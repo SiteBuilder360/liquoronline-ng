@@ -34,7 +34,7 @@ export default defineConfig({
     host: '0.0.0.0', // Allow access from external networks
     port: 5173, // Ensure this matches your dev server port
     strictPort: true,
-    allowedHosts: ['19c5-72-255-16-38.ngrok-free.app'], // Add your Ngrok domain here
+    allowedHosts: ['a14d-202-47-52-110.ngrok-free.app'], // Add your Ngrok domain here
     cors: true,
   }
 })
