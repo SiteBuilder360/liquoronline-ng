@@ -29,6 +29,13 @@ This project now includes a server component that handles Excel file operations.
    npm run setup-server
    ```
 
+2. **Add server/.env**
+
+   ```
+   PORT=5500 # defauts to 5000
+   MONGODB_URI=mongodb://localhost:27017/liquor-online
+   ```
+
 2. **Copy Excel File to Server**
 
    ```bash
