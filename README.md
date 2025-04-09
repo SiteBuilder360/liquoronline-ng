@@ -2,18 +2,22 @@
 
 A full-featured online store with product management via Excel integration.
 
-## Server Setup for Excel File Management
+### Server Setup for Excel File Management
 
 This project now includes a server component that handles Excel file operations. This ensures all product data changes are centralized and consistent across the application.
 
-### Features
+## Features
 
 - Centralized Excel file management through an Express server
 - API endpoints for CRUD operations on products
 - Automatic backups of the Excel file before changes
 - Consistent data access across the entire application
 
-### Setup Instructions
+## Requirements
+
+- Node v22.14.0+
+
+## Setup Instructions
 
 1. **Install Dependencies**
 
