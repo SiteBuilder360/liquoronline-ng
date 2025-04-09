@@ -34,6 +34,7 @@ This project now includes a server component that handles Excel file operations.
    ```
    PORT=5500 # defauts to 5000
    MONGODB_URI=mongodb://localhost:27017/liquor-online
+   API_URL=http://localhost:5500/api
    ```
 
 2. **Copy Excel File to Server**
