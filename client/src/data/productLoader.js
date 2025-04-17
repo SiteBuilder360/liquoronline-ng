@@ -5,15 +5,15 @@ import originalProducts, { categories, brands, countries, regions } from './prod
 let products = originalProducts;
 
 // API URL
-const API_URL = 'http://localhost:5000/api';
+const API_URL = import.meta.env.VITE_API_BASE_URL + '/api';
 
 /**
- * Loads products from an Excel file via the server API
+ * Loads products from the server API (MongoDB database)
  * @returns {Promise<Array>} - The products data
  */
 export async function loadProductsFromExcel() {
   try {
-    console.log('Loading products from server API');
+    console.log('Loading products from server API (MongoDB)');
     
     // Fetch products from the server
     const response = await fetch(`${API_URL}/products`);
@@ -27,7 +27,7 @@ export async function loadProductsFromExcel() {
     // Update the global products variable
     products = loadedProducts;
     
-    console.log(`Successfully loaded ${loadedProducts.length} products from server`);
+    console.log(`Successfully loaded ${loadedProducts.length} products from MongoDB`);
     return loadedProducts;
   } catch (error) {
     console.error('Error loading products from server:', error);
@@ -82,9 +82,9 @@ export async function getFilters() {
  * @param {Object} product - Product data from form
  * @returns {Promise<boolean>} - Success status
  */
-export const addProductToExcel = async (product) => {
+export const addProductToDatabase = async (product) => {
   try {
-    console.log('Adding product via server API:', product);
+    console.log('Adding product via server API to MongoDB:', product);
     
     // Send product data to the server
     const response = await fetch(`${API_URL}/products`, {
@@ -191,13 +191,13 @@ export const deleteProduct = async (productId) => {
 };
 
 /**
- * Gets the field structure from the Excel file via the server API
+ * Gets the field structure from the MongoDB database via the server API
  * This helps identify all possible fields and their data types
  * @returns {Promise<Object>} - Field structure information
  */
-export async function getExcelFieldStructure() {
+export async function getProductFieldStructure() {
   try {
-    console.log('Getting Excel field structure from server API');
+    console.log('Getting product field structure from MongoDB via server API');
     
     const response = await fetch(`${API_URL}/products/structure`);
     
@@ -254,12 +254,12 @@ export async function getExcelFieldStructure() {
 }
 
 /**
- * Extracts taxonomy data (categories, brands, countries, varietals) from the Excel file
+ * Extracts taxonomy data (categories, brands, countries, varietals) from MongoDB
  * @returns {Promise<Object>} - Counts of extracted items
  */
 export const extractTaxonomyData = async () => {
   try {
-    console.log('Extracting taxonomy data from Excel file');
+    console.log('Extracting taxonomy data from MongoDB');
     
     const response = await fetch(`${API_URL}/extract-taxonomy`);
     

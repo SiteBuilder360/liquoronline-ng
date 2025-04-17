@@ -23,7 +23,7 @@ export const SocketProvider = ({ children }) => {
   // Initialize socket connection
   useEffect(() => {
     // Connect to the server
-    const socketInstance = io('http://localhost:5000', {
+    const socketInstance = io(import.meta.env.VITE_API_BASE_URL, {
       transports: ['websocket'],
       autoConnect: true
     });
@@ -62,6 +62,54 @@ export const SocketProvider = ({ children }) => {
         }
       });
     });
+    
+    // Listen for product updates
+    socketInstance.on('productUpdated', (updatedProduct) => {
+      console.log('Received productUpdated event for product ID:', updatedProduct.id);
+      // Force refresh products when a product is updated
+      refreshProducts(true);
+      
+      // Show toast notification for product update
+      toast.success(`Product "${updatedProduct.name}" has been updated`, {
+        position: 'bottom-right',
+        autoClose: 2000,
+        hideProgressBar: false,
+        closeOnClick: true,
+        pauseOnHover: true,
+        draggable: true,
+        style: {
+          minHeight: '64px',
+          maxHeight: '64px',
+          padding: '0.75rem 1rem',
+          lineHeight: '1.5',
+          fontSize: '14px'
+        }
+      });
+    });
+    
+    // Listen for product deletions
+    socketInstance.on('productDeleted', (data) => {
+      console.log('Received productDeleted event for product ID:', data.id);
+      // Force refresh products when a product is deleted
+      refreshProducts(true);
+      
+      // Show toast notification for product deletion
+      toast.warning(`Product has been deleted`, {
+        position: 'bottom-right',
+        autoClose: 2000,
+        hideProgressBar: false,
+        closeOnClick: true,
+        pauseOnHover: true,
+        draggable: true,
+        style: {
+          minHeight: '64px',
+          maxHeight: '64px',
+          padding: '0.75rem 1rem',
+          lineHeight: '1.5',
+          fontSize: '14px'
+        }
+      });
+    });
 
     // Store socket instance in state
     setSocket(socketInstance);
@@ -70,6 +118,9 @@ export const SocketProvider = ({ children }) => {
     return () => {
       if (socketInstance) {
         console.log('Cleaning up socket connection');
+        socketInstance.off('stockUpdated');
+        socketInstance.off('productUpdated');
+        socketInstance.off('productDeleted');
         socketInstance.disconnect();
       }
     };

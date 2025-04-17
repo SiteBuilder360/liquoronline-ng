@@ -194,18 +194,12 @@ const AdminDashboard = () => {
           </div>
           
           <div className="py-4">
-            <p className="sidebar-heading px-5 text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2 font-serif">USERS</p>
+            <p className="sidebar-heading px-5 text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2 font-serif">CONTENT</p>
             <NavItem 
-              to="/admin/dashboard/profile" 
-              icon={<UserIcon className="h-5 w-5" />} 
-              label="Profile" 
-              active={activeMenu === 'profile'} 
-            />
-            <NavItem 
-              to="/admin/dashboard/customers" 
-              icon={<UsersIcon className="h-5 w-5" />} 
-              label="Customers" 
-              active={activeMenu === 'customers'} 
+              to="/admin/dashboard/edit-arrivals" 
+              icon={<TagIcon className="h-5 w-5" />} 
+              label="Edit Arrivals" 
+              active={activeMenu === 'edit-arrivals'} 
             />
           </div>
           

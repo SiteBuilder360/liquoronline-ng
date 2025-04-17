@@ -2,14 +2,15 @@ import { useState, useRef, useEffect } from 'react';
 import { XMarkIcon, ArrowUpTrayIcon } from '@heroicons/react/24/outline';
 import { uploadToCloudinary, testCloudinaryConnection } from '../../utils/cloudinaryUpload';
 import { 
-  addProductToExcel, 
-  getProducts, 
-  getExcelFieldStructure,
-  updateProduct
+  addProductToDatabase,
+  getProductFieldStructure,
+  updateProduct,
+  getProducts
 } from '../../data/productLoader';
 import { useProducts } from '../../context/ProductContext';
 import { useTaxonomy } from '../../context/TaxonomyContext';
 import '../../styles/admin.css';
+import { toast } from 'react-hot-toast';
 
 // Fields that don't need to be shown in the form (auto-generated)
 const HIDDEN_FIELDS = [
@@ -118,7 +119,8 @@ const NewProductForm = ({ onClose, onProductAdded, product = null, isEditing = f
     region: product?.region || '',
     varietal: product?.varietal || product?.['tax:wine_varietal'] || '',
     alcohol: product?.alcohol || '',
-    size: product?.size || product?.['attribute:pa_product-volume'] || '',
+    size: product?.size ? product.size.toString().replace(/[^0-9.]/g, '') : 
+          product?.['attribute:pa_product-volume'] ? product['attribute:pa_product-volume'].toString().replace(/[^0-9.]/g, '') : '',
     unit: 'ml',
     isHot: product?.isHot === true || product?.isHot === 'true',
     isLimitedEdition: product?.isLimitedEdition === true || product?.isLimitedEdition === 'true',
@@ -133,7 +135,8 @@ const NewProductForm = ({ onClose, onProductAdded, product = null, isEditing = f
     'tax:Country': product?.['tax:Country'] || product?.country || '',
     'tax:wine_varietal': product?.['tax:wine_varietal'] || product?.varietal || '',
     'attribute:pa_color': product?.['attribute:pa_color'] || '',
-    'attribute:pa_product-volume': product?.['attribute:pa_product-volume'] || product?.size || '',
+    'attribute:pa_product-volume': product?.['attribute:pa_product-volume'] || 
+                                 (product?.size ? `${product.size.toString().replace(/[^0-9.]/g, '')}ML` : ''),
     purchase_note: product?.purchase_note || '',
     image: null,
     imagePreview: product?.image || product?.image_url || product?.images || null
@@ -162,7 +165,7 @@ const NewProductForm = ({ onClose, onProductAdded, product = null, isEditing = f
         }
         
         // Get Excel structure to determine available fields
-        const structure = await getExcelFieldStructure();
+        const structure = await getProductFieldStructure();
         console.log('Excel field structure:', structure);
         
         // Handle case where structure or fields is undefined
@@ -368,6 +371,28 @@ const NewProductForm = ({ onClose, onProductAdded, product = null, isEditing = f
   const handleSubmit = async (e) => {
     e.preventDefault();
     
+    // Validate form data
+    if (!formData.name || !formData.category || !formData.price || !formData.size) {
+      toast.error("Please fill out all required fields.");
+      return;
+    }
+
+    // Ensure size is a number
+    const sizeValue = formData.size.toString().replace(/[^0-9.]/g, '');
+    if (!sizeValue || isNaN(Number(sizeValue))) {
+      toast.error("Size must be a valid number.");
+      return;
+    }
+
+    // Create data structure for API request
+    const productData = {
+      ...formData,
+      size: `${sizeValue}ml`, // Ensure consistent format with lowercase ml
+      'attribute:pa_product-volume': `${sizeValue}ML`, // Ensure consistent format with uppercase ML
+      regular_price: formData.price || formData.regular_price,
+      stock_quantity: formData.stock || formData.stock_quantity,
+    };
+
     // Validate form
     const validationResult = validateForm();
     if (!validationResult) {
@@ -386,7 +411,7 @@ const NewProductForm = ({ onClose, onProductAdded, product = null, isEditing = f
       }
 
       // Prepare product data
-      let productData = { ...formData };
+      let productDataToSend = { ...productData };
       
       // Only upload a new image if one was selected
       if (formData.image) {
@@ -394,50 +419,27 @@ const NewProductForm = ({ onClose, onProductAdded, product = null, isEditing = f
         const imageUrl = await uploadToCloudinary(formData.image);
         console.log('Image uploaded successfully:', imageUrl);
         
-        productData.image = imageUrl;
-        productData.image_url = imageUrl;
+        productDataToSend.image = imageUrl;
+        productDataToSend.image_url = imageUrl;
       } else if (isEditing) {
         // Keep the existing image URL for editing if no new image was uploaded
-        productData.image = product.image || product.image_url || product.images;
-        productData.image_url = product.image || product.image_url || product.images;
+        productDataToSend.image = product.image || product.image_url || product.images;
+        productDataToSend.image_url = product.image || product.image_url || product.images;
       }
       
       // Remove imagePreview as it's not needed for the Excel
-      delete productData.imagePreview;
-      
-      // Format the size and volume fields properly
-      // Store size with "ml" suffix (lowercase)
-      if (productData.size) {
-        // Remove any existing "ml" suffix if present and ensure it's numeric
-        const numericSize = productData.size.toString().replace(/[^0-9.]/g, '');
-        
-        // Validate the numeric value
-        if (!numericSize || isNaN(parseFloat(numericSize))) {
-          setError('Size must be a valid number');
-          setIsUploading(false);
-          return;
-        }
-        
-        // Add lowercase "ml" suffix
-        productData.size = `${numericSize}ml`;
-      }
-      
-      // Set the attribute:pa_product-volume field to have uppercase "ML"
-      if (productData.size) {
-        const numericSize = productData.size.toString().replace(/[^0-9.]/g, '');
-        productData['attribute:pa_product-volume'] = `${numericSize}ML`;
-      }
+      delete productDataToSend.imagePreview;
       
       // Filter out fields that aren't in the Excel file
       const filteredProductData = {};
-      Object.keys(productData).forEach(key => {
+      Object.keys(productDataToSend).forEach(key => {
         // Only include fields that exist in the Excel or are essential
         if (excelFields.includes(key) || ['image', 'image_url'].includes(key)) {
           // Handle boolean fields to match Excel format
-          if (typeof productData[key] === 'boolean') {
-            filteredProductData[key] = productData[key] ? 'true' : 'false';
+          if (typeof productDataToSend[key] === 'boolean') {
+            filteredProductData[key] = productDataToSend[key] ? 'true' : 'false';
           } else {
-            filteredProductData[key] = productData[key];
+            filteredProductData[key] = productDataToSend[key];
           }
         }
       });
@@ -496,7 +498,7 @@ const NewProductForm = ({ onClose, onProductAdded, product = null, isEditing = f
       } else {
         // Add new product
         console.log('Adding product to Excel with data:', filteredProductData);
-        success = await addProductToExcel(filteredProductData);
+        success = await addProductToDatabase(filteredProductData);
         
         if (success) {
           console.log('Product added successfully, now refreshing products list...');
@@ -522,7 +524,7 @@ const NewProductForm = ({ onClose, onProductAdded, product = null, isEditing = f
             }
           }, 3000);
           
-          // The alert is already shown in addProductToExcel
+          // The alert is already shown in addProductToDatabase
           if (onProductAdded) {
             onProductAdded();
           }

@@ -75,7 +75,7 @@ const AdminNotificationBell = () => {
       </button>
 
       {dropdownOpen && (
-        <div className="origin-top-right absolute right-0 mt-2 w-80 rounded-md shadow-lg bg-white ring-1 ring-black ring-opacity-5 focus:outline-none z-50">
+        <div className="origin-top-right absolute right-0 mt-2 w-80 rounded-md shadow-lg bg-white ring-1 ring-black ring-opacity-5 focus:outline-none z-[9999]">
           <div className="py-2 px-3 border-b border-gray-200 flex justify-between items-center">
             <h3 className="text-sm font-medium text-gray-700">Notifications</h3>
             <Link 

@@ -3,8 +3,6 @@ const fs = require('fs');
 const path = require('path');
 require('dotenv').config();
 
-const mongoURI = process.env.MONGODB_URI || 'mongodb://localhost:27017/liquor-online';
-
 // Define models
 const categorySchema = new mongoose.Schema({
   name: { 
@@ -63,7 +61,7 @@ async function cleanupOrphanedTaxonomies() {
     console.log('Starting cleanup of orphaned taxonomy entries...');
     
     // Connect to MongoDB
-    await mongoose.connect(mongoURI);
+    await mongoose.connect(process.env.MONGODB_URI);
     console.log('Connected to MongoDB');
     
     const collections = [

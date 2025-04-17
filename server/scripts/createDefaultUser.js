@@ -3,7 +3,7 @@ const { User } = require('../models');
 require('dotenv').config();
 
 // MongoDB connection string
-const mongoURI = process.env.MONGODB_URI || 'mongodb://localhost:27017/liquor-online';
+const mongoURI = process.env.MONGODB_URI;
 
 // Connect to MongoDB
 mongoose.connect(mongoURI)

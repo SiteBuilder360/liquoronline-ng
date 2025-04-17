@@ -27,19 +27,19 @@ function ExcelDemoPage() {
     loadAllProducts();
   }, []);
 
-  // Function to load products from the Excel file
-  const handleLoadFromExcel = async () => {
+  // Function to load products from the database
+  const handleLoadFromDatabase = async () => {
     setLoading(true);
     setError(null);
     
     try {
-      // Load products from the Excel file in the public folder
-      const data = await loadProductsFromExcel('/products.xlsx');
+      // Load products from the database via the API
+      const data = await loadProductsFromExcel();
       setProducts(data);
       setLoadedFromFile(true);
     } catch (err) {
-      console.error('Error loading Excel file:', err);
-      setError('Failed to load Excel file. Check console for details.');
+      console.error('Error loading products from database:', err);
+      setError('Failed to load products from database. Check console for details.');
     } finally {
       setLoading(false);
     }
@@ -96,11 +96,11 @@ function ExcelDemoPage() {
           
           <div className="mb-6">
             <button
-              onClick={handleLoadFromExcel}
+              onClick={handleLoadFromDatabase}
               disabled={loading}
               className="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded disabled:opacity-50"
             >
-              {loading ? 'Loading...' : 'Load Products from Excel File'}
+              {loading ? 'Loading...' : 'Load Products from Database'}
             </button>
             {error && <p className="mt-2 text-sm text-red-600">{error}</p>}
           </div>
@@ -108,7 +108,7 @@ function ExcelDemoPage() {
           {loadedFromFile ? (
             <div>
               <h3 className="text-xl font-semibold mb-4">
-                Products loaded from Excel file ({products.length})
+                Products loaded from database ({products.length})
               </h3>
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                 {products.map((product, index) => (
@@ -130,7 +130,7 @@ function ExcelDemoPage() {
             </div>
           ) : (
             <div className="text-center py-4 text-gray-500">
-              Click the button above to load products from the Excel file
+              Click the button above to load products from the database
             </div>
           )}
         </div>

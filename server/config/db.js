@@ -1,7 +1,8 @@
 const mongoose = require('mongoose');
+require('dotenv').config();
 
 // MongoDB connection URI
-const MONGODB_URI = process.env.MONGODB_URI || 'mongodb://localhost:27017/liquor-online';
+const MONGODB_URI = process.env.MONGODB_URI;
 
 // Connect to MongoDB
 const connectDB = async () => {

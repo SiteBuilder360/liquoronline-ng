@@ -29,7 +29,7 @@ const AdminOrderDetailPage = () => {
     const fetchOrderDetails = async () => {
       try {
         setLoading(true);
-        const response = await fetch(`http://localhost:5000/api/admin/orders/${orderId}`, {
+        const response = await fetch(`${import.meta.env.VITE_API_BASE_URL}/api/admin/orders/${orderId}`, {
           credentials: 'include'
         });
         
@@ -57,7 +57,7 @@ const AdminOrderDetailPage = () => {
     try {
       setUpdatingStatus(true);
       
-      const response = await fetch(`http://localhost:5000/api/admin/orders/${orderId}/status`, {
+      const response = await fetch(`${import.meta.env.VITE_API_BASE_URL}/api/admin/orders/${orderId}/status`, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json'

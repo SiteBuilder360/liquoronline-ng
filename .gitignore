@@ -58,4 +58,6 @@ logs
 .cache
 
 # Excel data backup (but keep the main one)
-/server/public/*.xlsx.bak 
+/server/public/*.xlsx.bak
+/server/backups/*.xlsx
+/server/temp/* 

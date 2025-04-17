@@ -2,7 +2,7 @@ import React, { createContext, useContext, useState, useEffect, useCallback } fr
 import { getProducts, loadProductsFromExcel } from '../data/productLoader';
 
 // API URL for direct fetching
-const API_URL = 'http://localhost:5000/api';
+const API_URL = import.meta.env.VITE_API_BASE_URL + '/api';
 
 // Create the context
 const ProductContext = createContext();

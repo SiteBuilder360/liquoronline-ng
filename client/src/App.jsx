@@ -74,6 +74,10 @@ const AdminNotificationDetailPage = lazy(() => import('./pages/admin/AdminNotifi
 const AdminOrdersPage = lazy(() => import('./pages/admin/AdminOrdersPage'));
 const AdminOrderDetailPage = lazy(() => import('./pages/admin/AdminOrderDetailPage'));
 const DiscountCodesPage = lazy(() => import('./pages/admin/DiscountCodesPage'));
+const AdminSettings = lazy(() => import('./pages/admin/AdminSettings'));
+const ForgotPassword = lazy(() => import('./pages/admin/ForgotPassword'));
+const ResetPassword = lazy(() => import('./pages/admin/ResetPassword'));
+const EditArrivals = lazy(() => import('./pages/admin/EditArrivals'));
 
 // HOC to wrap pages with animation
 const withPageAnimation = (Component) => (props) => (
@@ -138,6 +142,8 @@ const AdminRoutes = () => (
       <Route path="orders" element={<AnimatedAdminOrdersPage />} />
       <Route path="orders/:orderId" element={<AnimatedAdminOrderDetailPage />} />
       <Route path="discount-codes" element={<DiscountCodesPage />} />
+      <Route path="settings" element={<AdminSettings />} />
+      <Route path="edit-arrivals" element={<EditArrivals />} />
     </Route>
   </Routes>
 );
@@ -202,6 +208,8 @@ function App() {
                                   <Route path="/special-orders" element={<AnimatedSpecialOrdersPage />} />
                                   <Route path="/private-commercial" element={<AnimatedPrivateCommercialPage />} />
                                   <Route path="/free-draw" element={<AnimatedFreeDrawPage />} />
+                                  <Route path="/admin/forgot-password" element={<ForgotPassword />} />
+                                  <Route path="/admin/reset-password" element={<ResetPassword />} />
                                   <Route path="*" element={<AnimatedNotFoundPage />} />
                                 </Routes>
                               </Layout>

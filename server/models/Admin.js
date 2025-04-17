@@ -1,5 +1,5 @@
 const mongoose = require('mongoose');
-const bcrypt = require('bcryptjs');
+const argon2 = require('argon2');
 
 const adminSchema = new mongoose.Schema({
   username: {
@@ -20,6 +20,18 @@ const adminSchema = new mongoose.Schema({
     type: String,
     required: true
   },
+  resetCode: {
+    type: String,
+    default: null
+  },
+  resetCodeExpires: {
+    type: Date,
+    default: null
+  },
+  createdAt: {
+    type: Date,
+    default: Date.now
+  },
   isActive: {
     type: Boolean,
     default: true
@@ -36,10 +48,14 @@ adminSchema.pre('save', async function(next) {
   if (!this.isModified('password')) return next();
   
   try {
-    // Generate salt with 10 rounds
-    const salt = await bcrypt.genSalt(10);
-    // Hash password
-    this.password = await bcrypt.hash(this.password, salt);
+    // Using argon2id - balanced approach between argon2i and argon2d
+    // It's resistant against both side-channel attacks and GPU cracking attacks
+    this.password = await argon2.hash(this.password, {
+      type: argon2.argon2id,
+      memoryCost: 15 * 1024, // 15MB (expressed in KiB)
+      timeCost: 3, // 3 iterations
+      parallelism: 2 // 2 threads
+    });
     next();
   } catch (error) {
     next(error);
@@ -48,7 +64,11 @@ adminSchema.pre('save', async function(next) {
 
 // Method to compare provided password with stored hash
 adminSchema.methods.comparePassword = async function(candidatePassword) {
-  return await bcrypt.compare(candidatePassword, this.password);
+  try {
+    return await argon2.verify(this.password, candidatePassword);
+  } catch (error) {
+    throw new Error('Error verifying password: ' + error.message);
+  }
 };
 
 const Admin = mongoose.model('Admin', adminSchema);

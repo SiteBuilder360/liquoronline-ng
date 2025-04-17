@@ -2,22 +2,18 @@
 
 A full-featured online store with product management via Excel integration.
 
-### Server Setup for Excel File Management
+## Server Setup for Excel File Management
 
 This project now includes a server component that handles Excel file operations. This ensures all product data changes are centralized and consistent across the application.
 
-## Features
+### Features
 
 - Centralized Excel file management through an Express server
 - API endpoints for CRUD operations on products
 - Automatic backups of the Excel file before changes
 - Consistent data access across the entire application
 
-## Requirements
-
-- Node v22.14.0+
-
-## Setup Instructions
+### Setup Instructions
 
 1. **Install Dependencies**
 
@@ -27,14 +23,6 @@ This project now includes a server component that handles Excel file operations.
    
    # Alternatively, if you just need to set up the server
    npm run setup-server
-   ```
-
-2. **Add server/.env**
-
-   ```
-   PORT=5500 # defauts to 5000
-   MONGODB_URI=mongodb://localhost:27017/liquor-online
-   API_URL=http://localhost:5500/api
    ```
 
 2. **Copy Excel File to Server**

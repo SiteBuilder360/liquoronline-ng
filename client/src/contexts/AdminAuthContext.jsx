@@ -62,6 +62,22 @@ export const AdminAuthProvider = ({ children }) => {
     }
   };
 
+  // Refresh admin data function
+  const refreshAdmin = async () => {
+    try {
+      setLoading(true);
+      const response = await checkAdminAuth();
+      setAdmin(response.admin);
+      setError(null);
+      return response.admin;
+    } catch (err) {
+      console.error('Refresh admin error:', err);
+      return null;
+    } finally {
+      setLoading(false);
+    }
+  };
+
   // Context value
   const value = {
     admin,
@@ -69,7 +85,8 @@ export const AdminAuthProvider = ({ children }) => {
     loading,
     error,
     login,
-    logout
+    logout,
+    refreshAdmin
   };
 
   return (

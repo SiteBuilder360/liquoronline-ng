@@ -1,10 +1,10 @@
 {
-  "name": "liquoronline-ng",
+  "name": "liquor-online-clone",
   "version": "1.0.0",
   "description": "Liquor Online Store with Admin Dashboard",
   "main": "index.js",
   "scripts": {
-    "client": "cd client && npm run dev",
+    "client": "cd client && npm start",
     "server": "cd server && npm run dev",
     "dev": "concurrently \"npm run server\" \"npm run client\"",
     "start": "npm run dev",
@@ -13,11 +13,11 @@
     "copy-excel": "copyfiles -f client/public/products.xlsx server/public"
   },
   "devDependencies": {
-    "concurrently": "^9.1.2",
+    "concurrently": "^8.0.1",
     "copyfiles": "^2.4.1"
   },
   "dependencies": {
-    "recharts": "^2.15.2",
+    "recharts": "^2.15.1",
     "socket.io": "^4.8.1",
     "socket.io-client": "^4.8.1"
   }

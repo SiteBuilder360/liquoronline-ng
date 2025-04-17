@@ -285,11 +285,11 @@ const MyAccountPage = () => {
         password: loginForm.password
       });
       
-      if (!success) {
+      if (!success && !error) {
         setLoginError('Invalid credentials. Please try again.');
       }
     } catch (err) {
-      setLoginError(err.message || 'An error occurred during login');
+      // Error is already set in the context
       console.error('Login error:', err);
     }
   };
@@ -304,6 +304,15 @@ const MyAccountPage = () => {
       register: {}
     }));
     
+    // Mark the terms checkbox as touched regardless of interaction
+    setTouched(prev => ({
+      ...prev,
+      register: {
+        ...prev.register,
+        acceptTerms: true
+      }
+    }));
+    
     // Validate form before submission
     const isValid = validateRegisterForm();
     if (!isValid) return;
@@ -315,16 +324,49 @@ const MyAccountPage = () => {
         password: registerForm.password
       });
       
-      if (!success && !Object.keys(validationErrors).length) {
-        setRegisterError('Registration failed. Please try again.');
+      if (!success) {
+        // Check if there are validation errors related to existing user
+        if (validationErrors.username?.includes('already exists')) {
+          setRegisterError(`This username is already registered. Please use a different username or login to your account.`);
+          setFormErrors(prev => ({
+            ...prev,
+            register: {
+              ...prev.register,
+              username: 'This username already exists. Please choose another.'
+            }
+          }));
+          // Mark the field as touched to display the error
+          setTouched(prev => ({
+            ...prev,
+            register: {
+              ...prev.register,
+              username: true
+            }
+          }));
+        } else if (validationErrors.email?.includes('already exists')) {
+          setRegisterError(`This email is already registered. Please use a different email or login to your account.`);
+          setFormErrors(prev => ({
+            ...prev,
+            register: {
+              ...prev.register,
+              email: 'This email already exists. Please choose another.'
+            }
+          }));
+          // Mark the field as touched to display the error
+          setTouched(prev => ({
+            ...prev,
+            register: {
+              ...prev.register,
+              email: true
+            }
+          }));
+        } else if (!error) {
+          setRegisterError('Registration failed. Please try again.');
+        }
       }
     } catch (err) {
+      // Error is already set in the context
       console.error('Registration error:', err);
-      
-      // If no specific field validation errors were set by the context
-      if (!Object.keys(validationErrors).length) {
-        setRegisterError(err.message || 'An error occurred during registration');
-      }
     }
   };
 
@@ -470,7 +512,7 @@ const MyAccountPage = () => {
             <div className="border-b border-gray-200 mb-6"></div>
             
             {registerError && (
-              <div className="mb-4 p-3 bg-red-100 border-l-4 border-red-500 text-red-700">
+              <div className="mb-4 p-3 bg-red-100 border-l-4 border-red-500 text-red-700 font-medium">
                 <p>{registerError}</p>
               </div>
             )}
@@ -583,14 +625,20 @@ const MyAccountPage = () => {
                     checked={registerForm.acceptTerms}
                     onChange={handleRegisterChange}
                     onBlur={() => handleBlur('register', 'acceptTerms')}
-                    className={`mt-1 w-4 h-4 ${formErrors.register.acceptTerms && touched.register.acceptTerms ? 'border-red-500' : 'border-gray-300'}`}
+                    className={`mt-1 w-4 h-4 ${
+                      formErrors.register.acceptTerms && touched.register.acceptTerms 
+                        ? 'border-2 border-red-500 ring-2 ring-red-300' 
+                        : 'border-gray-300'
+                    }`}
+                    required
                   />
                   <span className="ml-2 text-gray-600">
                     I agree to the <Link to="/terms-and-conditions" className="text-[#c0a483] hover:underline">Terms and Conditions</Link> and <Link to="/privacy-policy" className="text-[#c0a483] hover:underline">Privacy Policy</Link>
+                    <span className="text-red-500 ml-1">*</span>
                   </span>
                 </label>
                 {formErrors.register.acceptTerms && touched.register.acceptTerms && (
-                  <p className="text-red-500 text-sm mt-1">{formErrors.register.acceptTerms}</p>
+                  <p className="text-red-500 text-sm mt-1 font-medium">{formErrors.register.acceptTerms}</p>
                 )}
               </div>
               

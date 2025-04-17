@@ -232,7 +232,7 @@ const NavBar = () => {
 
   // Handle login form change
   const handleLoginFormChange = (e) => {
-    const { name, value, type, checked } = e.target;
+    const { name, value, checked, type } = e.target;
     setLoginForm(prev => ({
       ...prev,
       [name]: type === 'checkbox' ? checked : value
@@ -259,6 +259,7 @@ const NavBar = () => {
       }
     } catch (err) {
       console.error('Login error:', err);
+      // Error is already handled by context
     }
   };
 

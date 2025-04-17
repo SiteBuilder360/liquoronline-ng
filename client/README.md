@@ -1,3 +1,68 @@
+# Liquor Online Store - Frontend
+
+## Environment Variables
+
+This application uses environment variables to configure the backend API URL. This makes it easy to switch between different environments (development, staging, production) without changing the code.
+
+### Available Environment Variables
+
+- `VITE_API_BASE_URL`: The base URL of the backend API (e.g., http://localhost:5000)
+- `VITE_GOOGLE_CLIENT_ID`: Google OAuth client ID for authentication
+- `VITE_CLOUDINARY_CLOUD_NAME`: Your Cloudinary cloud name for image uploads
+- `VITE_CLOUDINARY_UPLOAD_PRESET`: Cloudinary upload preset name (must be set to "unsigned" in Cloudinary dashboard)
+
+### Environment Files
+
+There are different environment files for different environments:
+
+- `.env.local`: Used for local development (not committed to Git)
+- `.env.production`: Used for production builds
+
+Example of `.env.local`:
+
+```
+# 👇 Backend API base URL. Change this when the server URL changes (e.g., during deployment).
+VITE_API_BASE_URL=http://localhost:5000
+VITE_GOOGLE_CLIENT_ID=your-google-client-id
+
+# Cloudinary configuration
+VITE_CLOUDINARY_CLOUD_NAME=your-cloud-name
+VITE_CLOUDINARY_UPLOAD_PRESET=your-upload-preset
+```
+
+Example of `.env.production`:
+
+```
+# 👇 Backend API base URL. Change this when the server URL changes (e.g., during deployment).
+VITE_API_BASE_URL=https://api.your-production-domain.com
+VITE_GOOGLE_CLIENT_ID=your-google-client-id
+
+# Cloudinary configuration
+VITE_CLOUDINARY_CLOUD_NAME=your-cloud-name
+VITE_CLOUDINARY_UPLOAD_PRESET=your-upload-preset
+```
+
+### How to Use
+
+When you need to access the API URL in your code, use:
+
+```javascript
+const apiBaseUrl = import.meta.env.VITE_API_BASE_URL;
+```
+
+For example, to create the full API URL for a specific endpoint:
+
+```javascript
+const API_URL = import.meta.env.VITE_API_BASE_URL + '/api';
+const response = await fetch(`${API_URL}/products`);
+```
+
+## Running the Application
+
+1. Create a `.env.local` file with the required environment variables
+2. Install dependencies: `npm install`
+3. Start the development server: `npm run dev`
+
 # React + TypeScript + Vite
 
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.

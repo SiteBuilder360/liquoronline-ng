@@ -4,13 +4,14 @@
  * @returns {Promise<string>} - The URL of the uploaded image
  */
 export const uploadToCloudinary = async (file) => {
-  // Your Cloudinary cloud name
-  const cloudName = 'dc3hqcovg';
+  // Get Cloudinary cloud name from environment variable
+  const cloudName = import.meta.env.VITE_CLOUDINARY_CLOUD_NAME || 'dc3hqcovg';
   
+  // Get upload preset from environment variable
   // IMPORTANT: You need to create this upload preset in your Cloudinary dashboard
   // Go to Settings > Upload > Upload presets > Add upload preset
   // Set "Signing Mode" to "Unsigned" and save
-  const uploadPreset = 'liquor_online_preset';
+  const uploadPreset = import.meta.env.VITE_CLOUDINARY_UPLOAD_PRESET || 'liquor_online_preset';
   
   const formData = new FormData();
   formData.append('file', file);
@@ -51,7 +52,8 @@ export const uploadToCloudinary = async (file) => {
  * @returns {Promise<boolean>} - Whether the API is accessible
  */
 export const testCloudinaryConnection = async () => {
-  const cloudName = 'dc3hqcovg';
+  // Get Cloudinary cloud name from environment variable
+  const cloudName = import.meta.env.VITE_CLOUDINARY_CLOUD_NAME || 'dc3hqcovg';
   
   try {
     // Just try a simple GET request to test connectivity

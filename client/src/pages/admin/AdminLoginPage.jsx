@@ -154,6 +154,9 @@ const AdminLoginPage = () => {
                 />
                 <label htmlFor="rememberMe" className="ml-2 text-gray-700 font-serif">Remember me</label>
               </div>
+              <Link to="/admin/forgot-password" className="text-[#c0a483] hover:text-black font-serif animated-link">
+                Forgot Password?
+              </Link>
             </div>
             
             <motion.button 

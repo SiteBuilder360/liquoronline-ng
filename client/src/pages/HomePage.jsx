@@ -61,7 +61,6 @@ import slide4 from '../assets/images/slide4697.jpg';
 import slide5 from '../assets/images/slide5697.jpg';
 
 const HomePage = () => {
-  // Use the ProductContext to get products
   const { products, loading, error } = useProducts();
   
   // Add state for filters
@@ -157,6 +156,34 @@ const HomePage = () => {
     }
   ];
 
+  // State for New Arrivals section content
+  const [newArrivalsContent, setNewArrivalsContent] = useState({
+    tagline: 'NEW ARRIVALS',
+    title: 'Vintage Collections',
+    buttonText: 'Shop now',
+    buttonLink: '/shop?collection=vintage',
+    imagePreview: vintageCollectionsBanner,
+  });
+
+  useEffect(() => {
+    // Check if there's saved content for New Arrivals in localStorage
+    const savedContent = localStorage.getItem('newArrivalsData');
+    if (savedContent) {
+      try {
+        const parsedContent = JSON.parse(savedContent);
+        setNewArrivalsContent({
+          tagline: parsedContent.tagline || 'NEW ARRIVALS',
+          title: parsedContent.title || 'Vintage Collections',
+          buttonText: parsedContent.buttonText || 'Shop now',
+          buttonLink: parsedContent.buttonLink || '/shop?collection=vintage',
+          imagePreview: parsedContent.imagePreview || vintageCollectionsBanner,
+        });
+      } catch (err) {
+        console.error('Error parsing saved New Arrivals content:', err);
+      }
+    }
+  }, []);
+
   return (
     <div className="bg-white">
 
@@ -210,7 +237,8 @@ const HomePage = () => {
                   </h2>
                   
                     <Link
-                      to={`/shop?category=${category.title.toLowerCase()}`}
+                      // to={`/shop?category=${category.title.toLowerCase()}`}
+                      to={`/shop`}
                       className="flex items-center border border-white text-white py-1 sm:py-2 px-4 sm:px-6 rounded-full hover:bg-[#c0a483] hover:border-[#c0a483] hover:text-white transition-colors"
                       style={{
                         animation: activeIndex === index ? 'fadeIn 1s ease-out 0.4s both' : 'none'
@@ -266,18 +294,18 @@ const HomePage = () => {
           {/* Top Banner - Vintage Collections */}
           <div className="relative h-[200px] sm:h-[240px] overflow-hidden group">
             <img 
-              src={vintageCollectionsBanner} 
+              src={newArrivalsContent.imagePreview} 
               alt="Vintage Collections" 
               className="w-full h-full object-cover transition-all duration-300 group-hover:grayscale"
             />
             <div className="absolute inset-0 flex flex-col justify-center p-4 sm:p-8">
-              <span className="text-white uppercase tracking-wide text-xs sm:text-sm font-medium">NEW ARRIVALS</span>
-              <h3 className="text-white text-3xl sm:text-4xl font-bold mt-1">Vintage<br />Collections</h3>
+              <span className="text-white uppercase tracking-wide text-xs sm:text-sm font-medium">{newArrivalsContent.tagline}</span>
+              <h3 className="text-white text-3xl sm:text-4xl font-bold mt-1">{newArrivalsContent.title}</h3>
               <Link 
-                to="/shop?collection=vintage" 
+                to={newArrivalsContent.buttonLink} 
                 className="mt-3 md:mt-4 bg-[#b12a2a] hover:bg-[#c0a483] text-white py-1 sm:py-2 px-4 sm:px-6 rounded-full inline-block w-fit"
               >
-                Shop now
+                {newArrivalsContent.buttonText}
               </Link>
             </div>
           </div>
@@ -479,49 +507,51 @@ const HomePage = () => {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
             {recommendedProducts.filter(product => product.isHot).slice(0, 4).map((product, index) => (
               <AnimatedSection key={product.id} delay={index * 0.1} className="h-full">
-                <div className="bg-white text-center relative">
-                  {/* Image container with border */}
-                  <div className="border border-gray-100 p-4 mb-4 relative">
-                    <div className="absolute top-4 right-4 bg-[#c0a483] text-white text-xs px-3 py-1 font-medium">
-                      Hot
-          </div>
-                    <div className="h-64 flex items-center justify-center relative">
-                      {/* Watermark background */}
-                      <div className="absolute inset-0 z-0 flex flex-col justify-center overflow-hidden opacity-10 w-full h-full">
-                        {[...Array(10)].map((_, row) => (
-                          <div key={row} className="flex whitespace-nowrap w-full">
-                            {[...Array(10)].map((_, col) => (
-                              <span
-                                key={`${row}-${col}`}
-                                className="text-transparent font-bold whitespace-nowrap py-4"
-                                style={{
-                                  fontSize: '2rem',
-                                  WebkitTextStroke: '1px #c0a483',
-                                  textStroke: '1px #c0a483',
-                                  letterSpacing: '0.01em'
-                                }}
-                              >
-                                LIQUOR ONLINE&nbsp;
-                              </span>
-                            ))}
-        </div>
-                        ))}
-              </div>
-                      {/* Product image */}
-                      <img
-                        src={product.image}
-                        alt={product.name}
-                        className="max-h-full max-w-full object-contain relative z-10"
-                      />
-              </div>
-              </div>
-                  {/* Text outside of border */}
-                  <div className="pt-2">
-                    <h3 className="text-xs md:text-sm uppercase font-bold tracking-wider mb-2 text-center">{product.name}</h3>
-                    <p className="text-[#c0a483] font-bold text-lg">${product.price.toLocaleString()}</p>
+                <Link to={`/product/${product.id || product.sku}`} className="block h-full">
+                  <div className="bg-white text-center relative">
+                    {/* Image container with border */}
+                    <div className="border border-gray-100 p-4 mb-4 relative">
+                      <div className="absolute top-4 right-4 bg-[#c0a483] text-white text-xs px-3 py-1 font-medium">
+                        Hot
+                      </div>
+                      <div className="h-64 flex items-center justify-center relative">
+                        {/* Watermark background */}
+                        <div className="absolute inset-0 z-0 flex flex-col justify-center overflow-hidden opacity-10 w-full h-full">
+                          {[...Array(10)].map((_, row) => (
+                            <div key={row} className="flex whitespace-nowrap w-full">
+                              {[...Array(10)].map((_, col) => (
+                                <span
+                                  key={`${row}-${col}`}
+                                  className="text-transparent font-bold whitespace-nowrap py-4"
+                                  style={{
+                                    fontSize: '2rem',
+                                    WebkitTextStroke: '1px #c0a483',
+                                    textStroke: '1px #c0a483',
+                                    letterSpacing: '0.01em'
+                                  }}
+                                >
+                                  LIQUOR ONLINE&nbsp;
+                                </span>
+                              ))}
+                            </div>
+                          ))}
+                        </div>
+                        {/* Product image */}
+                        <img
+                          src={product.image}
+                          alt={product.name}
+                          className="max-h-full max-w-full object-contain relative z-10"
+                        />
+                      </div>
+                    </div>
+                    {/* Text outside of border */}
+                    <div className="pt-2">
+                      <h3 className="text-xs md:text-sm uppercase font-bold tracking-wider mb-2 text-center">{product.name}</h3>
+                      <p className="text-[#c0a483] font-bold text-lg">${product.price.toLocaleString()}</p>
+                    </div>
                   </div>
-              </div>
-            </AnimatedSection>
+                </Link>
+              </AnimatedSection>
             ))}
           </div>
         </div>
@@ -546,7 +576,7 @@ const HomePage = () => {
                   <p className="text-white text-xs sm:text-sm font-serif uppercase mb-1 md:mb-2">No Commitment</p>
                   <h3 className="text-white text-xl sm:text-2xl font-serif uppercase mb-2 md:mb-3">WINE IN TIME CLUB</h3>
                   <Link
-                    to="/club"
+                    to="/contact"
                     className="mt-auto text-white uppercase text-xs sm:text-sm tracking-wider relative group"
                   >
                     <span>JOIN NOW</span>
@@ -594,7 +624,7 @@ const HomePage = () => {
                   <p className="text-white text-xs sm:text-sm font-serif uppercase mb-1 md:mb-2">Virtual</p>
                   <h3 className="text-white text-xl sm:text-2xl font-serif uppercase mb-2 md:mb-3">TASTING & EVENTS</h3>
                 <Link
-                    to="/events"
+                    to="/private-commercial"
                     className="mt-auto text-white uppercase text-xs sm:text-sm tracking-wider relative group"
                 >
                     <span>LEARN MORE</span>
@@ -623,49 +653,51 @@ const HomePage = () => {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
             {trendingProducts.filter(product => product.isTrending).slice(0, 4).map((product, index) => (
               <AnimatedSection key={product.id} delay={index * 0.1} className="h-full">
-                <div className="bg-white text-center relative">
-                  {/* Image container with border */}
-                  <div className="border border-gray-100 p-4 mb-4 relative">
-                    <div className="absolute top-4 right-4 bg-[#c0a483] text-white text-xs px-3 py-1 font-medium">
-                      Trending
+                <Link to={`/product/${product.id || product.sku}`} className="block h-full">
+                  <div className="bg-white text-center relative">
+                    {/* Image container with border */}
+                    <div className="border border-gray-100 p-4 mb-4 relative">
+                      <div className="absolute top-4 right-4 bg-[#c0a483] text-white text-xs px-3 py-1 font-medium">
+                        Trending
+                      </div>
+                      <div className="h-64 flex items-center justify-center relative">
+                        {/* Watermark background */}
+                        <div className="absolute inset-0 z-0 flex flex-col justify-center overflow-hidden opacity-10 w-full h-full">
+                          {[...Array(10)].map((_, row) => (
+                            <div key={row} className="flex whitespace-nowrap w-full">
+                              {[...Array(10)].map((_, col) => (
+                                <span
+                                  key={`${row}-${col}`}
+                                  className="text-transparent font-bold whitespace-nowrap py-4"
+                                  style={{
+                                    fontSize: '2rem',
+                                    WebkitTextStroke: '1px #c0a483',
+                                    textStroke: '1px #c0a483',
+                                    letterSpacing: '0.01em'
+                                  }}
+                                >
+                                  LIQUOR ONLINE&nbsp;
+                                </span>
+                              ))}
+                            </div>
+                          ))}
+                        </div>
+                        {/* Product image */}
+                        <img
+                          src={product.image}
+                          alt={product.name}
+                          className="max-h-full max-w-full object-contain relative z-10"
+                        />
+                      </div>
                     </div>
-                    <div className="h-64 flex items-center justify-center relative">
-                      {/* Watermark background */}
-                      <div className="absolute inset-0 z-0 flex flex-col justify-center overflow-hidden opacity-10 w-full h-full">
-                        {[...Array(10)].map((_, row) => (
-                          <div key={row} className="flex whitespace-nowrap w-full">
-                            {[...Array(10)].map((_, col) => (
-                              <span
-                                key={`${row}-${col}`}
-                                className="text-transparent font-bold whitespace-nowrap py-4"
-                                style={{
-                                  fontSize: '2rem',
-                                  WebkitTextStroke: '1px #c0a483',
-                                  textStroke: '1px #c0a483',
-                                  letterSpacing: '0.01em'
-                                }}
-                              >
-                                LIQUOR ONLINE&nbsp;
-                              </span>
-                            ))}
-        </div>
-                        ))}
-              </div>
-                      {/* Product image */}
-                      <img
-                        src={product.image}
-                        alt={product.name}
-                        className="max-h-full max-w-full object-contain relative z-10"
-                      />
-              </div>
-              </div>
-                  {/* Text outside of border */}
-                  <div className="pt-2">
-                    <h3 className="text-xs md:text-sm uppercase font-bold tracking-wider mb-2 text-center">{product.name}</h3>
-                    <p className="text-[#c0a483] font-bold text-lg">${product.price.toLocaleString()}</p>
+                    {/* Text outside of border */}
+                    <div className="pt-2">
+                      <h3 className="text-xs md:text-sm uppercase font-bold tracking-wider mb-2 text-center">{product.name}</h3>
+                      <p className="text-[#c0a483] font-bold text-lg">${product.price.toLocaleString()}</p>
+                    </div>
                   </div>
-              </div>
-            </AnimatedSection>
+                </Link>
+              </AnimatedSection>
             ))}
           </div>
         </div>
@@ -739,8 +771,8 @@ const HomePage = () => {
                       className="w-12 h-12 md:w-16 md:h-16 rounded-full mb-2 md:mb-3 border-2 border-[#c0a483]"
                     />
                     <h4 className="font-serif text-gray-800 uppercase font-bold text-sm md:text-base">Lyndsey Kletchco</h4>
+                  </div>
                 </div>
-              </div>
               </SwiperSlide>
 
               <SwiperSlide>

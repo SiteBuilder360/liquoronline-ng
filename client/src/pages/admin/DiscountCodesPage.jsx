@@ -35,7 +35,7 @@ const DiscountCodesPage = () => {
   const fetchDiscountCodes = async () => {
     try {
       setLoading(true);
-      const response = await fetch('http://localhost:5000/api/admin/discount-codes', {
+      const response = await fetch(`${import.meta.env.VITE_API_BASE_URL}/api/admin/discount-codes`, {
         credentials: 'include'
       });
 
@@ -117,8 +117,8 @@ const DiscountCodesPage = () => {
       };
 
       const url = currentCode
-        ? `http://localhost:5000/api/admin/discount-codes/${currentCode._id}`
-        : 'http://localhost:5000/api/admin/discount-codes';
+        ? `${import.meta.env.VITE_API_BASE_URL}/api/admin/discount-codes/${currentCode._id}`
+        : `${import.meta.env.VITE_API_BASE_URL}/api/admin/discount-codes`;
       
       const method = currentCode ? 'PUT' : 'POST';
 
@@ -162,7 +162,7 @@ const DiscountCodesPage = () => {
     }
     
     try {
-      const response = await fetch(`http://localhost:5000/api/admin/discount-codes/${id}`, {
+      const response = await fetch(`${import.meta.env.VITE_API_BASE_URL}/api/admin/discount-codes/${id}`, {
         method: 'DELETE',
         credentials: 'include'
       });

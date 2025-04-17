@@ -1,6 +1,7 @@
 const mongoose = require('mongoose');
 const Admin = require('./Admin');
 const User = require('./User');
+const Product = require('./Product');
 
 // Define schema for Category
 const categorySchema = new mongoose.Schema({
@@ -63,6 +64,7 @@ const Type = mongoose.model('Type', typeSchema);
 module.exports = {
   Admin,
   User,
+  Product,
   Category,
   Brand, 
   Country,

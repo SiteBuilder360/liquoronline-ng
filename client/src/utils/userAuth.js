@@ -1,5 +1,5 @@
 // API URL
-const API_URL = 'http://localhost:5000/api';
+const API_URL = import.meta.env.VITE_API_BASE_URL + '/api';
 
 /**
  * Handle API errors and extract error messages
@@ -11,7 +11,7 @@ const handleApiError = async (response) => {
   if (contentType && contentType.includes('application/json')) {
     const errorData = await response.json();
     
-    // Handle validation errors from express-validator
+    // Handle validation errors from express-validator or custom server errors
     if (errorData.errors && Array.isArray(errorData.errors)) {
       // Format validation errors to be more user-friendly
       const errorMap = {};
@@ -26,7 +26,36 @@ const handleApiError = async (response) => {
       throw error;
     }
     
+    // Handle specific authentication errors
+    if (response.status === 401) {
+      const error = new Error(errorData.message || 'Invalid credentials');
+      if (errorData.errors) {
+        const errorMap = {};
+        // Convert any error format to our validation map
+        if (Array.isArray(errorData.errors)) {
+          errorData.errors.forEach(err => {
+            errorMap[err.field] = err.message;
+          });
+        } else if (typeof errorData.errors === 'object') {
+          Object.keys(errorData.errors).forEach(key => {
+            errorMap[key] = errorData.errors[key];
+          });
+        }
+        error.validation = errorMap;
+      }
+      throw error;
+    }
+    
     throw new Error(errorData.message || `Error: ${response.status}`);
+  }
+  
+  // For non-JSON responses or network errors
+  if (response.status === 401) {
+    throw new Error('Invalid username or password. Please try again.');
+  } else if (response.status === 400) {
+    throw new Error('Please check your input and try again.');
+  } else if (response.status === 500) {
+    throw new Error('Server error. Please try again later.');
   }
   
   throw new Error(`Request failed with status ${response.status}`);

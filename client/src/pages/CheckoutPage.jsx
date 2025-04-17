@@ -282,7 +282,7 @@ const CheckoutPage = () => {
       setApplyingCoupon(true);
       
       // Call the validate endpoint with the code and current subtotal
-      const response = await fetch('http://localhost:5000/api/discount-codes/validate', {
+      const response = await fetch(import.meta.env.VITE_API_BASE_URL + '/api/discount-codes/validate', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json'

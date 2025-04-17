@@ -3,7 +3,8 @@ import ExcelFileUploader from '../../components/admin/ExcelFileUploader';
 import { getProducts } from '../../data/productLoader';
 import { DocumentTextIcon, TableCellsIcon, ArrowDownTrayIcon } from '@heroicons/react/24/outline';
 import { useTaxonomy } from '../../context/TaxonomyContext';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
+import '../../styles/admin.css';
 
 function ExcelManagement() {
   const [products, setProducts] = useState([]);
@@ -15,7 +16,7 @@ function ExcelManagement() {
   // Get taxonomy context for displaying last updated time
   const { lastUpdated } = useTaxonomy();
 
-  const API_URL = 'http://localhost:5000/api';
+  const API_URL = import.meta.env.VITE_API_BASE_URL + '/api';
 
   useEffect(() => {
     document.title = 'Excel Management - Admin Dashboard';

@@ -1,7 +1,29 @@
+// Load environment variables based on NODE_ENV
+const path = require('path');
+const dotenv = require('dotenv');
+
+// Determine which .env file to use based on NODE_ENV
+const envFile = process.env.NODE_ENV === 'production' ? '.env.production' : '.env.local';
+
+// Load the appropriate environment file with explicit path
+const result = dotenv.config({ path: path.resolve(__dirname, envFile) });
+
+// Fallback to default .env if specific file not found
+if (result.error) {
+  console.log(`Environment file ${envFile} not found, falling back to default .env`);
+  dotenv.config({ path: path.resolve(__dirname, '.env') });
+}
+
+// Debug environment variables
+console.log('Environment file used:', envFile);
+console.log('Environment variables loaded:');
+console.log('- CLIENT_URL:', process.env.CLIENT_URL);
+console.log('- PORT:', process.env.PORT);
+console.log('- MONGODB_URI:', process.env.MONGODB_URI);
+
 const express = require('express');
 const cors = require('cors');
 const fs = require('fs');
-const path = require('path');
 const XLSX = require('xlsx');
 const { promisify } = require('util');
 const copyFile = promisify(fs.copyFile);
@@ -21,21 +43,24 @@ const AdminNotification = require('./models/AdminNotification');
 const DiscountCode = require('./models/DiscountCode');
 const { validateRegistration, validateLogin } = require('./middleware/validators');
 const { sendOrderConfirmation } = require('./utils/emailService');
+const adminPasswordResetRoutes = require('./routes/adminPasswordReset');
 const http = require('http');
 const socketIo = require('socket.io');
 
+
 const app = express();
-const PORT = process.env.PORT || 5000;
+const PORT = process.env.PORT;
 
 // Create HTTP server and Socket.io instance
 const server = http.createServer(app);
 const io = socketIo(server, {
   cors: {
-    origin: ['http://localhost:3000', 'http://localhost:5173'],
+    origin: [process.env.CLIENT_URL],
     credentials: true
   }
 });
 
+console.log("process.env.CLIENT_URL", process.env.CLIENT_URL);
 // Socket.io connection handler
 io.on('connection', (socket) => {
   console.log('Client connected:', socket.id);
@@ -44,6 +69,9 @@ io.on('connection', (socket) => {
     console.log('Client disconnected:', socket.id);
   });
 });
+
+// console.log("Dotenv result:", result);
+// console.log("Environment variables:", process.env);
 
 // Connect to MongoDB
 connectDB()
@@ -55,7 +83,7 @@ cleanupTaxonomyDuplicates();
 
 // Middleware
 app.use(cors({
-  origin: ['http://localhost:3000', 'http://localhost:5173'],
+  origin: [process.env.CLIENT_URL],
   credentials: true
 }));
 app.use(express.json());
@@ -394,6 +422,24 @@ app.post('/api/products/upload', upload.single('excelFile'), async (req, res) =>
           await updateTaxonomyCollection(Varietal, varietals);
           await updateTaxonomyCollection(Type, types);
           
+          // Save products to MongoDB database
+          try {
+            const { Product } = require('./models');
+            
+            // Clear existing products
+            await Product.deleteMany({});
+            
+            // Insert all products at once
+            await Product.insertMany(products);
+            console.log(`Successfully saved ${products.length} products to MongoDB database`);
+            
+            // Emit socket event to notify clients of updated products
+            io.emit('stockUpdated', products);
+          } catch (productDbError) {
+            console.error('Error saving products to MongoDB:', productDbError);
+            // Continue even if MongoDB product save fails
+          }
+          
           console.log('MongoDB taxonomy collections updated after Excel upload');
           
           taxonomyCounts = {
@@ -401,7 +447,8 @@ app.post('/api/products/upload', upload.single('excelFile'), async (req, res) =>
             brands: brands.length,
             countries: countries.length,
             varietals: varietals.length,
-            types: types.length
+            types: types.length,
+            products: products.length
           };
         } catch (dbError) {
           console.error('Error updating MongoDB taxonomy collections after upload:', dbError);
@@ -442,12 +489,15 @@ app.post('/api/products/upload', upload.single('excelFile'), async (req, res) =>
 // API Routes
 
 // Get all products
-app.get('/api/products', (req, res) => {
+app.get('/api/products', async (req, res) => {
   try {
-    const products = readProductsFromExcel();
+    // Get products from MongoDB only
+    const { Product } = require('./models');
+    const products = await Product.find({});
+    console.log(`Returning ${products.length} products from MongoDB`);
     res.json(products);
   } catch (error) {
-    console.error('Error fetching products:', error);
+    console.error('Error fetching products from MongoDB:', error);
     res.status(500).json({ error: 'Failed to fetch products' });
   }
 });
@@ -455,9 +505,6 @@ app.get('/api/products', (req, res) => {
 // Add a new product
 app.post('/api/products', async (req, res) => {
   try {
-    // Get current products
-    const currentProducts = readProductsFromExcel();
-    
     // Get the new product data
     const newProductData = req.body;
     
@@ -465,12 +512,12 @@ app.post('/api/products', async (req, res) => {
       return res.status(400).json({ error: 'Invalid product data' });
     }
     
-    // Generate ID (find max ID and increment)
-    let maxId = 0;
-    currentProducts.forEach(p => {
-      const id = parseInt(p.id || p.ID || '0');
-      if (!isNaN(id) && id > maxId) maxId = id;
-    });
+    const { Product } = require('./models');
+    
+    // Find the highest product ID in MongoDB to generate a new one
+    const highestProduct = await Product.findOne().sort({ id: -1 });
+    let maxId = highestProduct ? parseInt(highestProduct.id) : 0;
+    if (isNaN(maxId)) maxId = 0;
     
     const productId = maxId + 1;
     const now = new Date();
@@ -486,23 +533,22 @@ app.post('/api/products', async (req, res) => {
       ...newProductData
     };
     
-    // Add product to array
-    currentProducts.push(product);
+    // Save to MongoDB
+    const newProduct = new Product(product);
+    await newProduct.save();
+    console.log(`New product saved to MongoDB with ID ${productId}`);
     
-    // Write to Excel file
-    const success = await writeProductsToExcel(currentProducts);
+    // Emit socket event to notify clients of product update
+    io.emit('productUpdated', newProduct);
+    io.emit('stockUpdated', await Product.find({}));
     
-    if (success) {
-      res.status(201).json({ 
-        success: true, 
-        message: 'Product added successfully',
-        product 
-      });
-    } else {
-      res.status(500).json({ error: 'Failed to add product' });
-    }
+    res.status(201).json({
+      success: true,
+      message: 'Product added successfully',
+      product: newProduct
+    });
   } catch (error) {
-    console.error('Error adding product:', error);
+    console.error('Error adding product to MongoDB:', error);
     res.status(500).json({ error: 'Failed to add product' });
   }
 });
@@ -512,63 +558,50 @@ app.put('/api/products/:id', async (req, res) => {
   try {
     const productId = req.params.id;
     const productData = req.body;
-    console.log(`Server: Updating product with ID ${productId}, type: ${typeof productId}`);
+    console.log(`Updating product with ID ${productId}`);
     
-    // Get current products
-    const products = readProductsFromExcel();
-    console.log(`Server: Found ${products.length} total products in Excel`);
+    const { Product } = require('./models');
     
-    // Find the product index - handle different ID formats
-    const index = products.findIndex(p => {
-      // Convert to string and trim for comparison
-      const pIdStr = p.id ? String(p.id).trim() : '';
-      const pIDStr = p.ID ? String(p.ID).trim() : '';
-      const prodIdStr = String(productId).trim();
-      
-      console.log(`Server: Comparing ID '${prodIdStr}' with '${pIdStr}' or '${pIDStr}'`);
-      return pIdStr === prodIdStr || pIDStr === prodIdStr;
-    });
+    // Find the product in MongoDB
+    const existingProduct = await Product.findOne({ id: productId });
     
-    if (index === -1) {
-      console.log(`Server: Product with ID ${productId} not found in Excel`);
-      
-      // Debug: Log first few product IDs
-      const idSamples = products.slice(0, 5).map(p => ({ id: p.id, ID: p.ID, type: typeof p.id }));
-      console.log('Server: Sample product IDs:', idSamples);
-      
+    if (!existingProduct) {
+      console.log(`Product with ID ${productId} not found in MongoDB`);
       return res.status(404).json({ error: 'Product not found' });
     }
     
-    console.log(`Server: Found product at index ${index}:`, products[index]);
+    console.log(`Found product in MongoDB:`, existingProduct.name);
     
-    // Update product
+    // Update product with timestamp
     const updatedProduct = {
-      ...products[index],
       ...productData,
       date_modified: new Date().toISOString()
     };
     
-    // Ensure ID fields remain the same type as they were
-    updatedProduct.id = products[index].id;
-    updatedProduct.ID = products[index].ID;
+    // Make sure ID remains unchanged
+    updatedProduct.id = productId;
+    if (existingProduct.ID) updatedProduct.ID = existingProduct.ID;
     
-    products[index] = updatedProduct;
-    console.log(`Server: Updated product:`, updatedProduct);
+    // Update in MongoDB
+    const result = await Product.findOneAndUpdate(
+      { id: productId }, 
+      updatedProduct, 
+      { new: true }
+    );
     
-    // Write to Excel file
-    const success = await writeProductsToExcel(products);
+    console.log(`Product updated in MongoDB: ${result.name}`);
     
-    if (success) {
-      res.json({ 
-        success: true, 
-        message: 'Product updated successfully',
-        product: updatedProduct 
-      });
-    } else {
-      res.status(500).json({ error: 'Failed to update product' });
-    }
+    // Emit socket event to notify clients of product update
+    io.emit('productUpdated', result);
+    io.emit('stockUpdated', await Product.find({}));
+    
+    res.json({
+      success: true,
+      message: 'Product updated successfully',
+      product: result
+    });
   } catch (error) {
-    console.error('Error updating product:', error);
+    console.error('Error updating product in MongoDB:', error);
     res.status(500).json({ error: 'Failed to update product' });
   }
 });
@@ -577,60 +610,39 @@ app.put('/api/products/:id', async (req, res) => {
 app.delete('/api/products/:id', async (req, res) => {
   try {
     const productId = req.params.id;
-    console.log(`Server: Deleting product with ID ${productId}, type: ${typeof productId}`);
+    console.log(`Deleting product with ID ${productId}`);
     
-    // Get current products
-    const products = readProductsFromExcel();
-    console.log(`Server: Found ${products.length} total products in Excel`);
+    const { Product } = require('./models');
     
-    // More robust comparison for filtering
-    const originalLength = products.length;
-    const filteredProducts = products.filter(p => {
-      // Convert to string and trim for comparison
-      const pIdStr = p.id ? String(p.id).trim() : '';
-      const pIDStr = p.ID ? String(p.ID).trim() : '';
-      const prodIdStr = String(productId).trim();
-      
-      const shouldKeep = pIdStr !== prodIdStr && pIDStr !== prodIdStr;
-      if (!shouldKeep) {
-        console.log(`Server: Found product to delete:`, p);
-      }
-      return shouldKeep;
-    });
+    // Delete from MongoDB
+    const result = await Product.deleteOne({ id: productId });
     
-    if (filteredProducts.length === originalLength) {
-      console.log(`Server: Product with ID ${productId} not found for deletion`);
-      
-      // Debug: Log first few product IDs
-      const idSamples = products.slice(0, 5).map(p => ({ id: p.id, ID: p.ID, type: typeof p.id }));
-      console.log('Server: Sample product IDs:', idSamples);
-      
+    if (result.deletedCount === 0) {
+      console.log(`Product with ID ${productId} not found in MongoDB`);
       return res.status(404).json({ error: 'Product not found' });
     }
     
-    console.log(`Server: Removed ${originalLength - filteredProducts.length} products`);
+    console.log(`MongoDB deletion result: ${result.deletedCount} product(s) deleted`);
     
-    // Write to Excel file
-    const success = await writeProductsToExcel(filteredProducts);
+    // Emit socket event to notify clients of product deletion
+    io.emit('productDeleted', { id: productId });
+    io.emit('stockUpdated', await Product.find({}));
     
-    if (success) {
-      res.json({ 
-        success: true, 
-        message: 'Product deleted successfully' 
-      });
-    } else {
-      res.status(500).json({ error: 'Failed to delete product' });
-    }
+    res.json({
+      success: true,
+      message: 'Product deleted successfully'
+    });
   } catch (error) {
-    console.error('Error deleting product:', error);
+    console.error('Error deleting product from MongoDB:', error);
     res.status(500).json({ error: 'Failed to delete product' });
   }
 });
 
 // Get product field structure
-app.get('/api/products/structure', (req, res) => {
+app.get('/api/products/structure', async (req, res) => {
   try {
-    const products = readProductsFromExcel();
+    const { Product } = require('./models');
+    const products = await Product.find({}).limit(100); // Limit to 100 to avoid performance issues
     
     if (!products || products.length === 0) {
       return res.json({ fields: [], sampleProduct: {}, fieldTypes: {} });
@@ -639,7 +651,14 @@ app.get('/api/products/structure', (req, res) => {
     // Collect all possible field names
     const allFields = new Set();
     products.forEach(p => {
-      Object.keys(p).forEach(key => allFields.add(key));
+      // Convert Mongoose document to plain object
+      const productObj = p.toObject();
+      Object.keys(productObj).forEach(key => {
+        // Skip internal Mongoose fields
+        if (!key.startsWith('_') && key !== '__v') {
+          allFields.add(key);
+        }
+      });
     });
     
     // Determine field types based on the first product that has the field
@@ -656,18 +675,31 @@ app.get('/api/products/structure', (req, res) => {
     
     // Get a sample product (the most complete one)
     const sampleProduct = products.reduce((best, current) => {
-      const bestFields = Object.keys(best).length;
-      const currentFields = Object.keys(current).length;
+      const bestObj = best.toObject();
+      const currentObj = current.toObject();
+      
+      // Filter out Mongoose internal fields
+      const bestFields = Object.keys(bestObj).filter(key => !key.startsWith('_') && key !== '__v').length;
+      const currentFields = Object.keys(currentObj).filter(key => !key.startsWith('_') && key !== '__v').length;
+      
       return currentFields > bestFields ? current : best;
     }, products[0]);
     
+    // Convert to plain object and remove Mongoose internal fields
+    const sampleProductObj = sampleProduct.toObject();
+    Object.keys(sampleProductObj).forEach(key => {
+      if (key.startsWith('_') || key === '__v') {
+        delete sampleProductObj[key];
+      }
+    });
+    
     res.json({
       fields,
-      sampleProduct,
+      sampleProduct: sampleProductObj,
       fieldTypes
     });
   } catch (error) {
-    console.error('Error getting product structure:', error);
+    console.error('Error getting product structure from MongoDB:', error);
     res.status(500).json({ error: 'Failed to get product structure' });
   }
 });
@@ -769,11 +801,12 @@ function extractUniqueValues(products) {
 // Extract and save unique values for categories, brands, countries, varietals, and types
 app.get('/api/extract-taxonomy', async (req, res) => {
   try {
-    // Read products from Excel
-    const products = readProductsFromExcel();
+    // Read products from MongoDB
+    const { Product } = require('./models');
+    const products = await Product.find({});
     
     if (!products || products.length === 0) {
-      return res.status(404).json({ error: 'No products found in Excel file' });
+      return res.status(404).json({ error: 'No products found in MongoDB' });
     }
     
     // Extract unique values
@@ -827,8 +860,6 @@ app.get('/api/extract-taxonomy', async (req, res) => {
       
       // Clear and update types collection
       await updateTaxonomyCollection(Type, types);
-      
-      console.log('MongoDB taxonomy collections updated successfully');
     } catch (dbError) {
       console.error('Error updating MongoDB taxonomy collections:', dbError);
       // Continue even if MongoDB update fails
@@ -2167,29 +2198,34 @@ app.post('/api/orders', async (req, res) => {
     }
 
     // Check stock availability before creating order
-    const products = readProductsFromExcel();
-    for (const item of orderData.items) {
-      const product = products.find(p => {
-        const pIdStr = p.id ? String(p.id).trim() : '';
-        const pIDStr = p.ID ? String(p.ID).trim() : '';
-        const prodIdStr = String(item.productId).trim();
-        return pIdStr === prodIdStr || pIDStr === prodIdStr;
+    try {
+      const { Product } = require('./models');
+      const mongoProducts = await Product.find({});
+      
+      for (const item of orderData.items) {
+        const product = mongoProducts.find(p => String(p.id).trim() === String(item.productId).trim());
+
+        if (!product) {
+          return res.status(400).json({
+            success: false,
+            message: `Product ${item.name} not found`
+          });
+        }
+
+        const currentStock = parseInt(product.stock || 0);
+        if (currentStock < item.quantity) {
+          return res.status(400).json({
+            success: false,
+            message: `Sorry, ${item.name} is out of stock. Only ${currentStock} units available.`
+          });
+        }
+      }
+    } catch (error) {
+      console.error('Error checking product stock in MongoDB:', error);
+      return res.status(500).json({
+        success: false,
+        message: 'Error checking product stock'
       });
-
-      if (!product) {
-        return res.status(400).json({
-          success: false,
-          message: `Product ${item.name} not found`
-        });
-      }
-
-      const currentStock = parseInt(product.stock || product.stock_quantity || 0);
-      if (currentStock < item.quantity) {
-        return res.status(400).json({
-          success: false,
-          message: `Sorry, ${item.name} is out of stock. Only ${currentStock} units available.`
-        });
-      }
     }
 
     // Set userType based on authentication
@@ -2214,60 +2250,70 @@ app.post('/api/orders', async (req, res) => {
     await order.save();
 
     // Update stock for each item in the order
+    const { Product } = require('./models');
+    
     for (const item of orderData.items) {
-      // Get current products
-      const products = readProductsFromExcel();
-      
-      // Find the product index
-      const index = products.findIndex(p => {
-        const pIdStr = p.id ? String(p.id).trim() : '';
-        const pIDStr = p.ID ? String(p.ID).trim() : '';
-        const prodIdStr = String(item.productId).trim();
-        return pIdStr === prodIdStr || pIDStr === prodIdStr;
-      });
-
-      if (index !== -1) {
-        // Update stock
-        const currentStock = parseInt(products[index].stock || products[index].stock_quantity || 0);
-        const newStock = Math.max(0, currentStock - item.quantity);
+      try {
+        // Find and update the product in MongoDB
+        const result = await Product.findOneAndUpdate(
+          { id: item.productId },
+          { $inc: { stock: -item.quantity } },
+          { new: true }
+        );
         
-        products[index].stock = newStock;
-        products[index].stock_quantity = newStock;
+        console.log(`Updated stock for product ID ${item.productId}, new stock: ${result.stock}`);
         
-        // Update stock status if needed
-        if (newStock === 0) {
-          products[index].stock_status = 'outofstock';
-          
+        // Create notifications for low or out of stock
+        if (result.stock === 0) {
           // Create admin notification for out of stock product
           const outOfStockNotification = new AdminNotification({
             title: 'Product Out of Stock',
-            message: `${products[index].name || products[index].post_title} is now out of stock.`,
+            message: `${result.name} is now out of stock.`,
             type: 'out_of_stock',
             orderId: order.orderId,
-            productId: products[index].id || products[index].ID,
+            productId: result.id,
             orderStatus: order.status
           });
           await outOfStockNotification.save();
-        } else if (newStock < 5) {
-          products[index].stock_status = 'lowstock';
           
+          // Update stock status in MongoDB
+          await Product.findOneAndUpdate(
+            { id: item.productId },
+            { stock_status: 'outofstock' }
+          );
+        } else if (result.stock < 5) {
           // Create admin notification for low stock product
           const lowStockNotification = new AdminNotification({
             title: 'Product Low Stock',
-            message: `${products[index].name || products[index].post_title} is running low on stock (${newStock} remaining).`,
+            message: `${result.name} is running low on stock (${result.stock} remaining).`,
             type: 'low_stock',
             orderId: order.orderId,
-            productId: products[index].id || products[index].ID,
+            productId: result.id,
             orderStatus: order.status
           });
           await lowStockNotification.save();
-        } else {
-          products[index].stock_status = 'instock';
+          
+          // Update stock status in MongoDB
+          await Product.findOneAndUpdate(
+            { id: item.productId },
+            { stock_status: 'lowstock' }
+          );
         }
         
-        // Write updated products back to Excel
-        await writeProductsToExcel(products);
+        // Emit socket event for stock update
+        io.emit('stockUpdated', [result]);
+      } catch (error) {
+        console.error(`Error updating stock for product ${item.productId}:`, error);
+        // Continue with other products even if this one fails
       }
+    }
+    
+    // Emit socket event for all products to ensure UI is in sync
+    try {
+      const allProducts = await Product.find({});
+      io.emit('stockUpdated', allProducts);
+    } catch (error) {
+      console.error('Error fetching products for socket update:', error);
     }
 
     // If a discount code was used, increment its usage count
@@ -3093,4 +3139,42 @@ app.post('/api/discount-codes/validate', async (req, res) => {
       error: error.message
     });
   }
-}); 
+});
+
+// Admin settings update route
+app.put('/api/admin/settings', authenticateAdmin, async (req, res) => {
+  try {
+    const { username, email, currentPassword, newPassword } = req.body;
+    const admin = req.admin;
+
+    if (!admin) {
+      return res.status(404).json({ message: 'Admin not found' });
+    }
+
+    // Verify current password
+    const isPasswordValid = await admin.comparePassword(currentPassword);
+    if (!isPasswordValid) {
+      return res.status(401).json({ message: 'Current password is incorrect' });
+    }
+
+    // Update username and email
+    admin.username = username;
+    admin.email = email;
+
+    // Update password if provided
+    if (newPassword) {
+      admin.password = newPassword;
+      // The pre-save hook will handle password hashing
+    }
+
+    await admin.save();
+
+    res.json({ message: 'Settings updated successfully' });
+  } catch (error) {
+    console.error('Error updating admin settings:', error);
+    res.status(500).json({ message: 'Error updating settings' });
+  }
+});
+
+// Use routes
+app.use('/api/admin', adminPasswordResetRoutes);

@@ -2,8 +2,14 @@ const nodemailer = require('nodemailer');
 const dotenv = require('dotenv');
 const path = require('path');
 
-// Load environment variables from .env file
-dotenv.config({ path: path.resolve(__dirname, '../.env') });
+// Load environment variables from .env file based on NODE_ENV
+const envFile = process.env.NODE_ENV === 'production' ? '.env.production' : '.env.local';
+const result = dotenv.config({ path: path.resolve(__dirname, '../', envFile) });
+
+// Fallback to default .env if specific file not found
+if (result.error) {
+  dotenv.config({ path: path.resolve(__dirname, '../.env') });
+}
 
 // Log environment variables (password partially hidden for security)
 console.log('Email config:', {
@@ -136,6 +142,34 @@ const sendOrderConfirmation = async (orderData) => {
   }
 };
 
+// Function to send password reset email
+const sendPasswordResetEmail = async (email, resetToken) => {
+  const resetUrl = `${process.env.CLIENT_URL}/admin/reset-password/${resetToken}`;
+  
+  const mailOptions = {
+    from: EMAIL_USER,
+    to: email,
+    subject: 'Password Reset Request',
+    html: `
+      <h2>Password Reset Request</h2>
+      <p>You requested a password reset for your admin account.</p>
+      <p>Click the link below to reset your password:</p>
+      <a href="${resetUrl}">${resetUrl}</a>
+      <p>This link will expire in 1 hour.</p>
+      <p>If you didn't request this, please ignore this email.</p>
+    `
+  };
+
+  try {
+    await transporter.sendMail(mailOptions);
+    return true;
+  } catch (error) {
+    console.error('Error sending password reset email:', error);
+    return false;
+  }
+};
+
 module.exports = {
-  sendOrderConfirmation
+  sendOrderConfirmation,
+  sendPasswordResetEmail
 }; 

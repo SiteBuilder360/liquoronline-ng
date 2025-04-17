@@ -4,11 +4,13 @@ import { ShoppingCartIcon, TrashIcon, XMarkIcon } from '@heroicons/react/24/outl
 import { motion, AnimatePresence } from 'framer-motion';
 import { useWishlist } from '../context/WishlistContext';
 import { useCart } from '../context/CartContext';
+import { useProducts } from '../context/ProductContext';
 import AnimatedSection from '../components/common/AnimatedSection';
 
 const WishlistPage = () => {
   const { wishlistItems, removeFromWishlist, clearWishlist } = useWishlist();
   const { addToCart } = useCart();
+  const { products } = useProducts();
   const [removedItemId, setRemovedItemId] = useState(null);
 
   // Page title
@@ -16,8 +18,43 @@ const WishlistPage = () => {
     document.title = 'My Wishlist | Liquor Store';
   }, []);
 
-  const handleAddToCart = (product) => {
-    addToCart(product);
+  // Function to check if a product is in stock
+  const isProductInStock = (productId) => {
+    const product = products.find(p => (p.id?.toString() || p.ID?.toString()) === productId?.toString());
+    return product && (product.stock > 0 || product.stock_quantity > 0);
+  };
+
+  // Function to get product stock quantity
+  const getProductStock = (productId) => {
+    const product = products.find(p => (p.id?.toString() || p.ID?.toString()) === productId?.toString());
+    return product ? (product.stock || product.stock_quantity || 0) : 0;
+  };
+
+  const handleAddToCart = (item) => {
+    // Get the actual product from products context to get current stock
+    const product = products.find(p => (p.id?.toString() || p.ID?.toString()) === item.productId?.toString());
+    
+    if (!product || (product.stock <= 0 && product.stock_quantity <= 0)) {
+      return; // Don't add out of stock products
+    }
+    
+    // Transform wishlist item to match cart item structure
+    const cartItem = {
+      id: item.productId,
+      name: item.name,
+      price: item.price,
+      salePrice: item.salePrice,
+      image: item.image,
+      category: item.category,
+      type: item.type,
+      country: item.country,
+      brand: item.brand,
+      varietal: item.varietal,
+      size: item.size,
+      abv: item.abv,
+      stock: product.stock || product.stock_quantity || 0 // Use actual stock
+    };
+    addToCart(cartItem);
   };
 
   const handleRemove = (id) => {
@@ -111,11 +148,11 @@ const WishlistPage = () => {
             <AnimatePresence>
               {wishlistItems.map(item => (
                 <motion.div 
-                  key={item.id}
+                  key={item.productId}
                   layout
                   variants={itemVariants}
                   exit={{ opacity: 0, x: -50 }}
-                  className={`bg-white rounded-lg shadow-sm overflow-hidden ${removedItemId === item.id ? 'animate-fadeOut' : ''}`}
+                  className={`bg-white rounded-lg shadow-sm overflow-hidden ${removedItemId === item.productId ? 'animate-fadeOut' : ''}`}
                 >
                   <div className="p-4 flex">
                     <div className="w-24 h-24 flex-shrink-0 mr-4">
@@ -126,7 +163,7 @@ const WishlistPage = () => {
                       />
                     </div>
                     <div className="flex-grow">
-                      <Link to={`/product/${item.id}`} className="text-dark font-medium hover:text-primary">
+                      <Link to={`/product/${item.productId}`} className="text-dark font-medium hover:text-primary">
                         {item.name}
                       </Link>
                       <p className="text-gray-500 text-sm mb-1">{item.category}</p>
@@ -134,13 +171,19 @@ const WishlistPage = () => {
                         ${(item.salePrice || item.price).toFixed(2)}
                       </div>
                       <div className="flex items-center mt-2 space-x-2">
-                        <button 
-                          onClick={() => handleAddToCart(item)}
-                          className="text-xs flex items-center gap-1 bg-gray-100 hover:bg-gray-200 text-dark py-1 px-2 rounded transition"
-                        >
-                          <ShoppingCartIcon className="h-3.5 w-3.5" />
-                          Add to Cart
-                        </button>
+                        {isProductInStock(item.productId) ? (
+                          <button 
+                            onClick={() => handleAddToCart(item)}
+                            className="text-xs flex items-center gap-1 bg-gray-100 hover:bg-gray-200 text-dark py-1 px-2 rounded transition"
+                          >
+                            <ShoppingCartIcon className="h-3.5 w-3.5" />
+                            Add to Cart
+                          </button>
+                        ) : (
+                          <span className="text-xs flex items-center gap-1 bg-gray-100 text-red-500 py-1 px-2 rounded">
+                            Out of Stock
+                          </span>
+                        )}
                         <button 
                           onClick={() => handleRemove(item.productId)}
                           className="text-xs flex items-center gap-1 bg-gray-100 hover:bg-gray-200 text-dark py-1 px-2 rounded transition"

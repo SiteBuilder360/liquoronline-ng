@@ -3,7 +3,7 @@ import { toast } from 'react-toastify';
 import { useUserAuth } from '../contexts/UserAuthContext';
 import { AUTH_EVENTS, authEvents } from '../contexts/UserAuthContext';
 
-const API_URL = 'http://localhost:5000/api';
+const API_URL = import.meta.env.VITE_API_BASE_URL + '/api';
 
 // Initial wishlist state
 const initialState = {
