@@ -22,6 +22,12 @@
 .env.test.local
 .env.production.local
 .env.production
+/client/.env
+/client/.env.local
+/client/.env.production
+/server/.env
+/server/.env.local
+/server/.env.production
 
 # Debug logs
 npm-debug.log*
@@ -45,6 +51,7 @@ logs
 
 # TypeScript build info
 *.tsbuildinfo
+/client/tsconfig.tsbuildinfo
 
 # File uploads & media
 /server/public/uploads/*
