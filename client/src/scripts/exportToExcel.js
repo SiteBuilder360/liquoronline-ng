@@ -1,4 +1,4 @@
-import * as XLSX from 'xlsx';
+import XLSX from '../utils/sheetjsWrapper';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
