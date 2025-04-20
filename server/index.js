@@ -24,7 +24,7 @@ console.log('- MONGODB_URI:', process.env.MONGODB_URI);
 const express = require('express');
 const cors = require('cors');
 const fs = require('fs');
-const XLSX = require('xlsx');
+const XLSX = require('./utils/sheetjsWrapper');
 const { promisify } = require('util');
 const copyFile = promisify(fs.copyFile);
 const multer = require('multer');
