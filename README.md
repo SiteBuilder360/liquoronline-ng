@@ -99,15 +99,9 @@ MINIO_SERVER=your-minio-server.com
 MINIO_ACCESS_KEY=your-access-key
 MINIO_SECRET_KEY=your-secret-key
 MINIO_BUCKET=your-bucket-name
-MINIO_REGION=us-east-1
 MINIO_USE_SSL=true
 
-# Email service (for order confirmations and notifications)
-EMAIL_SERVICE=gmail
-EMAIL_USER=your-email@gmail.com
-EMAIL_PASSWORD=your-app-password
-EMAIL_FROM=Liquor Online <your-email@gmail.com>
-```
+
 
 ## Available Scripts
 
