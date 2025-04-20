@@ -3,7 +3,7 @@ const router = express.Router();
 const jwt = require('jsonwebtoken');
 const Admin = require('../models/Admin');
 const { sendPasswordResetEmail } = require('../services/adminEmailService');
-const auth = require('../middleware/auth');
+const { authenticateAdmin } = require('../middleware/auth');
 
 // Generate a 6-digit numeric code
 const generateResetCode = () => {
@@ -125,7 +125,7 @@ router.post('/reset-password', async (req, res) => {
 // @route   PUT /api/admin/settings
 // @desc    Update admin settings
 // @access  Private
-router.put('/settings', auth, async (req, res) => {
+router.put('/settings', authenticateAdmin, async (req, res) => {
   try {
     const { username, email, currentPassword, newPassword } = req.body;
     const admin = await Admin.findById(req.admin.id);

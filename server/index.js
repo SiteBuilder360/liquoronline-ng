@@ -1,6 +1,6 @@
-// Load environment variables based on NODE_ENV
 const path = require('path');
 const dotenv = require('dotenv');
+
 
 // Determine which .env file to use based on NODE_ENV
 const envFile = process.env.NODE_ENV === 'production' ? '.env.production' : '.env.local';
@@ -44,9 +44,17 @@ const DiscountCode = require('./models/DiscountCode');
 const { validateRegistration, validateLogin } = require('./middleware/validators');
 const { sendOrderConfirmation } = require('./utils/emailService');
 const adminPasswordResetRoutes = require('./routes/adminPasswordReset');
+const uploadRoutes = require('./routes/uploadRoutes');
+const adminRoutes = require('./routes/admin');
 const http = require('http');
 const socketIo = require('socket.io');
 
+// Add MinIO S3 configuration
+process.env.MINIO_ACCESS_KEY = process.env.MINIO_ACCESS_KEY || 'liquoronline-ng';
+process.env.MINIO_SECRET_KEY = process.env.MINIO_SECRET_KEY || 'pX6Q9oBI7bsYLikGdyeqnzkSfjk8h5EEU21y9GGb';
+process.env.MINIO_SERVER = process.env.MINIO_SERVER || 'us-east1.s3.hosting360.ca';
+process.env.MINIO_BUCKET = process.env.MINIO_BUCKET || 'liquoronline-ng-staging';
+process.env.MINIO_REGION = process.env.MINIO_REGION || 'us-east-1';
 
 const app = express();
 const PORT = process.env.PORT;
@@ -90,6 +98,9 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
 app.use('/public', express.static(path.join(__dirname, 'public')));
+
+// Register API routes
+app.use('/api/upload', uploadRoutes);
 
 // Configure multer for file uploads
 const storage = multer.diskStorage({
@@ -514,12 +525,25 @@ app.post('/api/products', async (req, res) => {
     
     const { Product } = require('./models');
     
-    // Find the highest product ID in MongoDB to generate a new one
-    const highestProduct = await Product.findOne().sort({ id: -1 });
-    let maxId = highestProduct ? parseInt(highestProduct.id) : 0;
+    // Improved method to find the highest product ID in MongoDB
+    // Use aggregation to ensure we get the numeric highest ID
+    const highestProducts = await Product.aggregate([
+      // Convert string IDs to numbers where possible
+      { $addFields: { numericId: { $toInt: "$id" } } },
+      // Filter out any that couldn't be converted (will be null)
+      { $match: { numericId: { $ne: null } } },
+      // Sort by the numeric ID in descending order
+      { $sort: { numericId: -1 } },
+      // Take just the first one (highest)
+      { $limit: 1 }
+    ]);
+    
+    // Extract the highest ID
+    let maxId = highestProducts.length > 0 ? highestProducts[0].numericId : 0;
     if (isNaN(maxId)) maxId = 0;
     
-    const productId = maxId + 1;
+    // Add 100 to ensure we're well clear of any existing IDs
+    const productId = maxId + 100;
     const now = new Date();
     const dateStr = now.toISOString();
     
@@ -534,19 +558,50 @@ app.post('/api/products', async (req, res) => {
     };
     
     // Save to MongoDB
-    const newProduct = new Product(product);
-    await newProduct.save();
-    console.log(`New product saved to MongoDB with ID ${productId}`);
-    
-    // Emit socket event to notify clients of product update
-    io.emit('productUpdated', newProduct);
-    io.emit('stockUpdated', await Product.find({}));
-    
-    res.status(201).json({
-      success: true,
-      message: 'Product added successfully',
-      product: newProduct
-    });
+    try {
+      const newProduct = new Product(product);
+      await newProduct.save();
+      console.log(`New product saved to MongoDB with ID ${productId}`);
+      
+      // Emit socket event to notify clients of product update
+      io.emit('productUpdated', newProduct);
+      io.emit('stockUpdated', await Product.find({}));
+      
+      res.status(201).json({
+        success: true,
+        message: 'Product added successfully',
+        product: newProduct
+      });
+    } catch (saveError) {
+      // Check if it's a duplicate key error
+      if (saveError.code === 11000) {
+        // Generate a completely random ID as fallback
+        const fallbackId = Date.now().toString();
+        
+        // Try again with the fallback ID
+        product.id = fallbackId;
+        product.ID = fallbackId;
+        product.sku = `SKU-${fallbackId}-${Math.floor(Math.random() * 1000)}`;
+        
+        const fallbackProduct = new Product(product);
+        await fallbackProduct.save();
+        
+        console.log(`Used fallback ID for new product: ${fallbackId}`);
+        
+        // Emit socket event
+        io.emit('productUpdated', fallbackProduct);
+        io.emit('stockUpdated', await Product.find({}));
+        
+        res.status(201).json({
+          success: true,
+          message: 'Product added successfully (with fallback ID)',
+          product: fallbackProduct
+        });
+      } else {
+        // Not a duplicate key error, rethrow
+        throw saveError;
+      }
+    }
   } catch (error) {
     console.error('Error adding product to MongoDB:', error);
     res.status(500).json({ error: 'Failed to add product' });
@@ -1543,9 +1598,9 @@ app.post('/api/users/login', validateLogin, async (req, res) => {
     if (!user) {
       return res.status(401).json({ 
         success: false, 
-        message: 'Authentication failed',
+        message: 'Authentication failed: User not found',
         errors: [
-          { field: 'username', message: 'Invalid credentials' }
+          { field: 'username', message: 'This username or email does not exist in our records. Please check your credentials or register for a new account.' }
         ]
       });
     }
@@ -1555,9 +1610,9 @@ app.post('/api/users/login', validateLogin, async (req, res) => {
     if (!isMatch) {
       return res.status(401).json({ 
         success: false, 
-        message: 'Authentication failed',
+        message: 'Authentication failed: Incorrect password',
         errors: [
-          { field: 'password', message: 'Invalid credentials' }
+          { field: 'password', message: 'The password you entered is incorrect. Please try again or reset your password.' }
         ]
       });
     }
@@ -3176,5 +3231,9 @@ app.put('/api/admin/settings', authenticateAdmin, async (req, res) => {
   }
 });
 
-// Use routes
+// Register API routes
+app.use('/api/admin', adminRoutes);
 app.use('/api/admin', adminPasswordResetRoutes);
+// uploadRoutes already registered at the top
+
+// ... rest of the API routes and middleware ...

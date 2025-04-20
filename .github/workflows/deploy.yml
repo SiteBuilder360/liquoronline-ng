@@ -1,0 +1,75 @@
+name: Deploy Application
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - uses: actions/checkout@v4
+    
+    - name: Use Node.js 22.x
+      uses: actions/setup-node@v4
+      with:
+        node-version: 22.x
+        cache: 'npm'
+    
+    - name: Install dependencies
+      run: |
+        cd client
+        npm ci
+    
+    - name: Build client
+      run: |
+        cd client
+        npm run build
+    
+    - name: Install server dependencies
+      run: |
+        cd server
+        npm ci
+    
+    - name: Set up environment variables
+      run: |
+        cd client
+        echo "VITE_API_BASE_URL=${{ secrets.API_BASE_URL }}" > .env
+        echo "VITE_MINIO_BASE_URL=${{ secrets.MINIO_BASE_URL }}" >> .env
+        cd ../server
+        echo "NODE_ENV=production" > .env
+        echo "PORT=${{ secrets.PORT }}" >> .env
+        echo "JWT_SECRET=${{ secrets.JWT_SECRET }}" >> .env
+        echo "MONGO_URI=${{ secrets.MONGO_URI }}" >> .env
+        echo "MINIO_ENDPOINT=${{ secrets.MINIO_ENDPOINT }}" >> .env
+        echo "MINIO_PORT=${{ secrets.MINIO_PORT }}" >> .env
+        echo "MINIO_USE_SSL=${{ secrets.MINIO_USE_SSL }}" >> .env
+        echo "MINIO_ACCESS_KEY=${{ secrets.MINIO_ACCESS_KEY }}" >> .env
+        echo "MINIO_SECRET_KEY=${{ secrets.MINIO_SECRET_KEY }}" >> .env
+        echo "MINIO_BUCKET_NAME=${{ secrets.MINIO_BUCKET_NAME }}" >> .env
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    
+    steps:
+    - uses: actions/checkout@v4
+      
+    - name: Deploy to server
+      uses: appleboy/ssh-action@master
+      with:
+        host: ${{ secrets.SSH_HOST }}
+        username: ${{ secrets.SSH_USERNAME }}
+        key: ${{ secrets.SSH_PRIVATE_KEY }}
+        port: ${{ secrets.SSH_PORT }}
+        script: |
+          cd ${{ secrets.DEPLOY_PATH }}
+          git pull
+          cd client
+          npm ci
+          npm run build
+          cd ../server
+          npm ci
+          pm2 restart liquoronline-api || pm2 start npm --name "liquoronline-api" -- start 
