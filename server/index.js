@@ -54,7 +54,6 @@ process.env.MINIO_ACCESS_KEY = process.env.MINIO_ACCESS_KEY || 'liquoronline-ng'
 process.env.MINIO_SECRET_KEY = process.env.MINIO_SECRET_KEY || 'pX6Q9oBI7bsYLikGdyeqnzkSfjk8h5EEU21y9GGb';
 process.env.MINIO_SERVER = process.env.MINIO_SERVER || 'us-east1.s3.hosting360.ca';
 process.env.MINIO_BUCKET = process.env.MINIO_BUCKET || 'liquoronline-ng-staging';
-process.env.MINIO_REGION = process.env.MINIO_REGION || 'us-east-1';
 
 const app = express();
 const PORT = process.env.PORT;

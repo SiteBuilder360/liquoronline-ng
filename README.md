@@ -2,12 +2,6 @@
 
 A full-featured online liquor store with product management, user authentication, admin dashboard, and MinIO S3 integration for image storage.
 
-<<<<<<< HEAD
-## Project Structure
-=======
-### Server Setup for Excel File Management
->>>>>>> 67abe6276bad3311da228b1e5174ad75e8ec52e2
-
 The project is organized into two main components:
 
 - **Client**: React.js frontend (Vite) in the `client` directory
@@ -25,40 +19,38 @@ Before you begin, ensure you have the following installed:
 
 Follow these steps to get the project up and running:
 
-<<<<<<< HEAD
 ```bash
 # Clone the repository
 git clone <repository-url>
 cd liquoronline-ng
-=======
-2. **Setup ``server/.env.production``, example:**
-
-   ```
-   NODE_ENV= # optional, set to production if required
-   PORT=5000
-   MONGODB_URI=
-   EMAIL_SMTP_HOST=
-   EMAIL_SMTP_POST=
-   EMAIL_SMTP_SECURE= # optional, defaults to true
-   EMAIL_USER=
-   EMAIL_PASSWORD=
-   ```
-
-3. **Copy Excel File to Server**
->>>>>>> 67abe6276bad3311da228b1e5174ad75e8ec52e2
 
 # Install all dependencies (client and server)
 npm run install-all
 
-<<<<<<< HEAD
 # Set up environment variables (see below)
-=======
-4. **Start Development Environment**
->>>>>>> 67abe6276bad3311da228b1e5174ad75e8ec52e2
 
 # Start both client and server in development mode
 npm run dev
 ```
+
+### Server Production Environment
+
+Setup `server/.env.production` file. Example:
+
+```
+NODE_ENV=production
+PORT=5000
+MONGODB_URI=your-mongodb-connection-string
+EMAIL_SMTP_HOST=your-smtp-host
+EMAIL_SMTP_POST=your-smtp-port
+EMAIL_SMTP_SECURE=true
+EMAIL_USER=your-email
+EMAIL_PASSWORD=your-email-password
+```
+
+### Excel File Integration
+
+Make sure to copy the required Excel file to the server directory as needed.
 
 ## Environment Variables Setup
 
@@ -82,9 +74,6 @@ VITE_API_BASE_URL=http://localhost:5000
 
 # MinIO/S3 configuration for image storage
 VITE_MINIO_BASE_URL=https://your-minio-server.com/your-bucket-name
-
-# Google OAuth (optional)
-VITE_GOOGLE_CLIENT_ID=your-google-client-id
 ```
 
 ### Server Environment Variables
@@ -110,14 +99,7 @@ MINIO_SERVER=your-minio-server.com
 MINIO_ACCESS_KEY=your-access-key
 MINIO_SECRET_KEY=your-secret-key
 MINIO_BUCKET=your-bucket-name
-MINIO_REGION=us-east-1
 MINIO_USE_SSL=true
-
-# Email service (for order confirmations and notifications)
-EMAIL_SERVICE=gmail
-EMAIL_USER=your-email@gmail.com
-EMAIL_PASSWORD=your-app-password
-EMAIL_FROM=Liquor Online <your-email@gmail.com>
 ```
 
 ## Available Scripts
