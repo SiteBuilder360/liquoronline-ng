@@ -10,7 +10,8 @@
     "format": "prettier --write \"src/**/*.{js,jsx}\"",
     "preview": "vite preview",
     "test-minio": "node test-minio.js",
-    "test-api": "node test-api.js"
+    "test-api": "node test-api.js",
+    "add-trending": "node add_trending.js"
   },
   "dependencies": {
     "@emotion/react": "^11.14.0",
@@ -20,6 +21,7 @@
     "buffer": "^6.0.3",
     "crypto-browserify": "^3.12.1",
     "date-fns": "^4.1.0",
+    "exceljs": "^4.4.0",
     "file-saver": "^2.0.5",
     "framer-motion": "^12.5.0",
     "gapi-script": "^1.2.0",
