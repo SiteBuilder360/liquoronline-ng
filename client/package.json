@@ -8,17 +8,25 @@
     "build": "vite build --outDir build",
     "lint": "eslint src --fix",
     "format": "prettier --write \"src/**/*.{js,jsx}\"",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test-minio": "node test-minio.js",
+    "test-api": "node test-api.js"
   },
   "dependencies": {
     "@emotion/react": "^11.14.0",
     "@heroicons/react": "^2.2.0",
     "@react-oauth/google": "^0.12.1",
+    "aws-sdk": "^2.1692.0",
+    "buffer": "^6.0.3",
+    "crypto-browserify": "^3.12.1",
     "date-fns": "^4.1.0",
     "file-saver": "^2.0.5",
     "framer-motion": "^12.5.0",
     "gapi-script": "^1.2.0",
     "heroicons": "^2.2.0",
+    "multer": "^1.4.5-lts.2",
+    "path-browserify": "^1.0.1",
+    "process": "^0.11.10",
     "react": "^18.3.1",
     "react-awesome-reveal": "^4.3.1",
     "react-dom": "^18.3.1",
@@ -29,9 +37,13 @@
     "react-toastify": "^11.0.5",
     "recharts": "^2.15.1",
     "socket.io-client": "^4.8.1",
+    "stream-browserify": "^3.0.0",
     "swiper": "^11.2.6",
     "tailwindcss-animate": "^1.0.7",
-    "xlsx": "^0.18.5"
+    "url": "^0.11.4",
+    "util": "^0.12.5",
+    "xlsx": "^0.18.5",
+    "node-fetch": "^2.6.9"
   },
   "devDependencies": {
     "@eslint/js": "^9.18.0",

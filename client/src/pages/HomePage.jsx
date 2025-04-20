@@ -117,6 +117,7 @@ const HomePage = () => {
   // Use isTrending field first, but fall back to isHot if needed to ensure we have trending products
   const trendingProducts = products.filter(product => product.isTrending || product.isTrending === 'true' || product.isHot || product.isHot === 'true').slice(0, 8);
   const recommendedProducts = products.filter(product => product.isRecommended || product.isRecommended === 'true').slice(0, 5);
+  console.log("recommendedProducts", recommendedProducts);
   const champagnes = products.filter(product => 
     (product.category?.toLowerCase() === 'wine' || product['tax:product_cat']?.toLowerCase() === 'wine') && 
     (product.type?.toLowerCase() === 'champagne' || product['tax:product_type']?.toLowerCase() === 'champagne')
@@ -505,7 +506,7 @@ const HomePage = () => {
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
-            {recommendedProducts.filter(product => product.isHot).slice(0, 4).map((product, index) => (
+            {recommendedProducts.filter(product => product.isRecommended).slice(0, 4).map((product, index) => (
               <AnimatedSection key={product.id} delay={index * 0.1} className="h-full">
                 <Link to={`/product/${product.id || product.sku}`} className="block h-full">
                   <div className="bg-white text-center relative">

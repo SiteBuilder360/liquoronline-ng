@@ -1,39 +1,29 @@
-const products = [
+import { convertToMinIOUrl } from '../utils/imageHelper';
+
+// Raw product data
+const rawProducts = [
   {
-    id: 1,
-    sku: 1,
-    name: "Johnnie Walker Blue Label",
-    post_title: "Johnnie Walker Blue Label",
-    post_excerpt: "A remarkable blend made up of the finest aged Scottish whiskies with a depth of flavor that's truly extraordinary.",
-    category: "spirits",
-    "tax:product_cat": "SPIRITS",
-    type: "whiskey",
-    "tax:type": "WHISKEY",
-    "tax:type ": "WHISKEY  ",
-    varietal: null,
-    "tax:wine_varietal": null,
-    brand: "Johnnie Walker",
-    "tax:product_brand": "JOHNNIE WALKER",
+    id: "1",
+    name: "Glenlivet 12",
+    category: "Whisky",
+    brand: "Glenlivet",
     country: "Scotland",
-    "tax:Country": "SCOTLAND",
-    region: "Highlands",
-    price: 249.99,
-    cost_price: 199.99,
-    regular_price: 249.99,
+    type: "Single Malt",
+    description: "Rich, complex aroma and smooth taste. Sweet, creamy, fruity flavor with flowery notes.",
+    post_excerpt: "The Glenlivet 12 Year Old is a timeless classic that's smooth and balanced. A great introduction to single malt scotch.",
+    price: 74.99,
     image: "https://ext.same-assets.com/1701767421/458812689.png",
     images: "https://ext.same-assets.com/1701767421/458812689.png",
-    description: "A remarkable blend made up of the finest aged Scottish whiskies with a depth of flavor that's truly extraordinary.",
     isHot: true,
-    isSpecial: true,
-    isLimitedEdition: false,
     isRecommended: true,
+    isTrending: true,
     alcohol: "40%",
     size: "750ml",
     "attribute:pa_product-volume": "750 ML",
     "attribute:pa_product-count": "1 x 750 ML",
-    "tax:product_tag": "SPIRITS | WHISKEY",
+    "tax:product_tag": "WHISKY | SINGLE MALT",
     weight: "3 LB",
-    stock: 15,
+    stock: 10,
     "tax:product_visibility": "featured",
     "tax:product_type": "simple",
     purchase_note: "yes",
@@ -770,98 +760,109 @@ const products = [
     isRecommended: true,
     alcohol: "12%",
     size: "750ml",
-    // "attribute:pa_product-volume": "
     "attribute:pa_product-volume": "750 ML",
-"attribute:pa_product-count": "1 x 750 ML",
-"tax:product_tag": "WINE | CHAMPAGNE",
-weight: "3 LB",
-stock: 10,
-"tax:product_visibility": "featured",
-"tax:product_type": "simple",
-purchase_note: "yes",
-tax_status: "taxable",
-sold_individually: "no",
-backorders: "no",
-stock_status: "instock",
-visibility: "visible",
-post_status: "publish",
-comment_status: "open"
-},
-// Continue with all other products...
+    "attribute:pa_product-count": "1 x 750 ML",
+    "tax:product_tag": "WINE | CHAMPAGNE",
+    weight: "3 LB",
+    stock: 10,
+    "tax:product_visibility": "featured",
+    "tax:product_type": "simple",
+    purchase_note: "yes",
+    tax_status: "taxable",
+    sold_individually: "no",
+    backorders: "no",
+    stock_status: "instock",
+    visibility: "visible",
+    post_status: "publish",
+    comment_status: "open"
+  },
 ];
+
+// Convert all image URLs to use MinIO
+const products = rawProducts.map(product => ({
+  ...product,
+  image: convertToMinIOUrl(product.image),
+  images: convertToMinIOUrl(product.images)
+}));
+
 // Helper function to convert product to Excel format
 const convertToExcelFormat = (product) => {
-// Create uppercase versions of fields
-const categoryUpper = product.category ? product.category.toUpperCase() : null;
-const typeUpper = product.type ? product.type.toUpperCase() : null;
-const varietalUpper = product.varietal ? product.varietal.toUpperCase() : null;
-const brandUpper = product.brand ? product.brand.toUpperCase() : null;
-const countryUpper = product.country ? product.country.toUpperCase() : null;
-// Determine the color attribute for wine
-let color = null;
-if (product.category && product.category.toLowerCase() === "wine") {
-if (product.type && product.type.toLowerCase() === "red") {
-color = "RED";
-} else if (product.type && (product.type.toLowerCase() === "white" || product.type.toLowerCase() === "champagne")) {
-color = "WHITE";
-} else if (product.type && product.type.toLowerCase() === "rose") {
-color = "ROSE";
-}
-}
-// Construct the product tag
-let productTag = categoryUpper || "";
-if (typeUpper) {
-productTag += " | " + typeUpper;
-}
-if (varietalUpper && product.category.toLowerCase() === "wine") {
-productTag += " | " + varietalUpper;
-}
-// Convert the product size to appropriate volume attribute
-const volumeAttrib = product.size ? product.size.toUpperCase().replace("ml", " ML") : "750 ML";
-const countAttrib = "1 x " + volumeAttrib;
-// Generate a random stock between 5 and 15
-const stock = Math.floor(Math.random() * 11) + 5;
-// Determine visibility based on isRecommended
-const visibility = product.isRecommended ? "featured" : "visible";
-return {
-...product,
-sku: product.id,
-post_title: product.name,
-post_excerpt: product.description,
-"tax:product_cat": categoryUpper,
-"tax:type": typeUpper,
-"tax:type ": typeUpper + " ", // Notice the extra space that matches Excel format
-"tax:wine_varietal": varietalUpper,
-"tax:product_brand": brandUpper,
-"tax:Country": countryUpper,
-cost_price: parseFloat((product.price * 0.8).toFixed(2)),
-regular_price: product.price,
-images: product.image,
-"attribute:pa_product-volume": volumeAttrib,
-"attribute:pa_product-count": countAttrib,
-"tax:product_tag": productTag,
-...(color && { "attribute:pa_color": color }),
-weight: "3 LB",
-stock,
-"tax:product_visibility": visibility,
-"tax:product_type": "simple",
-purchase_note: "yes",
-tax_status: "taxable",
-sold_individually: "no",
-backorders: "no",
-stock_status: "instock",
-visibility: "visible",
-post_status: "publish",
-comment_status: "open"
+  // Create uppercase versions of fields
+  const categoryUpper = product.category ? product.category.toUpperCase() : null;
+  const typeUpper = product.type ? product.type.toUpperCase() : null;
+  const varietalUpper = product.varietal ? product.varietal.toUpperCase() : null;
+  const brandUpper = product.brand ? product.brand.toUpperCase() : null;
+  const countryUpper = product.country ? product.country.toUpperCase() : null;
+  // Determine the color attribute for wine
+  let color = null;
+  if (product.category && product.category.toLowerCase() === "wine") {
+    if (product.type && product.type.toLowerCase() === "red") {
+      color = "RED";
+    } else if (product.type && (product.type.toLowerCase() === "white" || product.type.toLowerCase() === "champagne")) {
+      color = "WHITE";
+    } else if (product.type && product.type.toLowerCase() === "rose") {
+      color = "ROSE";
+    }
+  }
+  // Construct the product tag
+  let productTag = categoryUpper || "";
+  if (typeUpper) {
+    productTag += " | " + typeUpper;
+  }
+  if (varietalUpper && product.category.toLowerCase() === "wine") {
+    productTag += " | " + varietalUpper;
+  }
+  // Convert the product size to appropriate volume attribute
+  const volumeAttrib = product.size ? product.size.toUpperCase().replace("ml", " ML") : "750 ML";
+  const countAttrib = "1 x " + volumeAttrib;
+  // Generate a random stock between 5 and 15
+  const stock = Math.floor(Math.random() * 11) + 5;
+  // Determine visibility based on isRecommended
+  const visibility = product.isRecommended ? "featured" : "visible";
+  return {
+    ...product,
+    sku: product.id,
+    post_title: product.name,
+    post_excerpt: product.description,
+    "tax:product_cat": categoryUpper,
+    "tax:type": typeUpper,
+    "tax:type ": typeUpper + " ", // Notice the extra space that matches Excel format
+    "tax:wine_varietal": varietalUpper,
+    "tax:product_brand": brandUpper,
+    "tax:Country": countryUpper,
+    cost_price: parseFloat((product.price * 0.8).toFixed(2)),
+    regular_price: product.price,
+    images: product.image,
+    "attribute:pa_product-volume": volumeAttrib,
+    "attribute:pa_product-count": countAttrib,
+    "tax:product_tag": productTag,
+    ...(color && { "attribute:pa_color": color }),
+    weight: "3 LB",
+    stock,
+    "tax:product_visibility": visibility,
+    "tax:product_type": "simple",
+    purchase_note: "yes",
+    tax_status: "taxable",
+    sold_individually: "no",
+    backorders: "no",
+    stock_status: "instock",
+    visibility: "visible",
+    post_status: "publish",
+    comment_status: "open"
+  };
 };
-};
+
 // Convert all products to Excel format
 const excelProducts = products.map(convertToExcelFormat);
+
 // Get unique categories, brands, countries, and regions for filtering
 const categories = [...new Set(products.map(p => p.category))];
 const brands = [...new Set(products.map(p => p.brand))];
 const countries = [...new Set(products.map(p => p.country))];
 const regions = [...new Set(products.map(p => p.region).filter(Boolean))];
+
 // Export both the original products and the Excel-formatted ones
 export { products, excelProducts, categories, brands, countries, regions };
+
+// Add default export for compatibility with existing imports
 export default products;

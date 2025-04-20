@@ -1,36 +1,37 @@
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
+import { convertToMinIOUrl } from '../../utils/imageHelper';
 
 const categories = [
   {
     id: 1,
-    name: 'Wines',
-    image: 'https://ext.same-assets.com/1701767421/2884727806.png',
-    link: '/shop?category=wine'
+    name: 'Whisky',
+    image: convertToMinIOUrl('https://ext.same-assets.com/1701767421/2884727806.png'),
+    link: '/products?category=whisky'
   },
   {
     id: 2,
-    name: 'Scotch',
-    image: 'https://ext.same-assets.com/1701767421/458812689.png',
-    link: '/shop?category=spirits&type=scotch'
+    name: 'Spirits',
+    image: convertToMinIOUrl('https://ext.same-assets.com/1701767421/458812689.png'),
+    link: '/products?category=spirits'
   },
   {
     id: 3,
-    name: 'Champagnes',
-    image: 'https://ext.same-assets.com/0/2034363354.svg',
-    link: '/shop?category=wine&type=champagne'
+    name: 'Wine',
+    image: convertToMinIOUrl('https://ext.same-assets.com/0/2034363354.svg'),
+    link: '/products?category=wine'
   },
   {
     id: 4,
-    name: 'Cognac',
-    image: 'https://ext.same-assets.com/0/2637691418.svg',
-    link: '/shop?category=spirits&type=cognac'
+    name: 'Beer',
+    image: convertToMinIOUrl('https://ext.same-assets.com/0/2637691418.svg'),
+    link: '/products?category=beer'
   },
   {
     id: 5,
-    name: 'Spirits',
-    image: 'https://ext.same-assets.com/1701767421/2633843034.png',
-    link: '/shop?category=spirits'
+    name: 'Liqueurs',
+    image: convertToMinIOUrl('https://ext.same-assets.com/1701767421/2633843034.png'),
+    link: '/products?category=liqueurs'
   }
 ];
 

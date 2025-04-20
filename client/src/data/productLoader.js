@@ -80,7 +80,7 @@ export async function getFilters() {
 /**
  * Adds a new product via the server API
  * @param {Object} product - Product data from form
- * @returns {Promise<boolean>} - Success status
+ * @returns {Promise<Object>} - Success response object
  */
 export const addProductToDatabase = async (product) => {
   try {
@@ -106,14 +106,15 @@ export const addProductToDatabase = async (product) => {
     // Update our local product list
     products = await loadProductsFromExcel();
     
-    // Show success message
-    alert("Product added successfully! The product will now be visible in your product listings.");
-    
-    return true;
+    // Return a properly structured response object that matches what the form expects
+    return {
+      success: true,
+      message: 'Product added successfully',
+      product: result.product || product
+    };
   } catch (error) {
     console.error('Error adding product:', error);
-    alert(`Failed to add product: ${error.message}`);
-    return false;
+    throw error; // Let the form component handle the error
   }
 };
 
@@ -121,7 +122,7 @@ export const addProductToDatabase = async (product) => {
  * Updates a product via the server API
  * @param {string} productId - ID of the product to update
  * @param {Object} productData - Updated product data
- * @returns {Promise<boolean>} - Success status
+ * @returns {Promise<Object>} - Success response object
  */
 export const updateProduct = async (productId, productData) => {
   try {
@@ -149,10 +150,15 @@ export const updateProduct = async (productId, productData) => {
     // Update our local product list
     products = await loadProductsFromExcel();
     
-    return true;
+    // Return a properly structured response object
+    return {
+      success: true, 
+      message: 'Product updated successfully',
+      product: result.product || productData
+    };
   } catch (error) {
     console.error('Error updating product:', error);
-    return false;
+    throw error; // Let the form component handle the error
   }
 };
 

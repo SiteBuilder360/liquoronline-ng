@@ -17,15 +17,9 @@
 // })
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
-import path from 'path'
 
 export default defineConfig({
   plugins: [react()],
-  resolve: {
-    alias: {
-      '@': path.resolve(__dirname, './src'),
-    },
-  },
   build: {
     outDir: 'build',
     emptyOutDir: true,
@@ -36,5 +30,12 @@ export default defineConfig({
     strictPort: true,
     allowedHosts: ['07f9-72-255-16-38.ngrok-free.app'], // Add your Ngrok domain here
     cors: true,
+    proxy: {
+      '/api': {
+        target: 'http://localhost:5000',
+        changeOrigin: true,
+        secure: false,
+      }
+    }
   }
 })

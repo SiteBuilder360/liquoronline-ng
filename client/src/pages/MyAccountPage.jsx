@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { UserIcon, ShieldCheckIcon, ExclamationCircleIcon } from '@heroicons/react/24/outline';
@@ -11,7 +11,7 @@ import bannerImg from '../assets/images/Slide1.jpg';
 
 const MyAccountPage = () => {
   const navigate = useNavigate();
-  const { login, register, loginWithGoogle, isAuthenticated, loading, error, validationErrors, clearErrors } = useUserAuth();
+  const { login, register, loginWithGoogle, isAuthenticated, loading, error, validationErrors, clearErrors, isInitialized } = useUserAuth();
   
   const [loginForm, setLoginForm] = useState({
     username: '',
@@ -49,73 +49,108 @@ const MyAccountPage = () => {
     color: 'bg-red-500'
   });
   
+  // Refs to track previous values and prevent unnecessary re-renders
+  const prevErrorRef = useRef(null);
+  const prevValidationErrorsRef = useRef({});
+  
   useEffect(() => {
     document.title = 'My Account - Liquor Online';
     
     // Redirect to home if already authenticated
-    if (isAuthenticated) {
+    // Redirect only when fully initialized to avoid navigation loop
+    if (isAuthenticated && isInitialized) {
+      console.log('User authenticated, redirecting to home');
       navigate('/');
     }
     
     // Clear authentication errors when component unmounts
     return () => {
-      clearErrors();
+      if (clearErrors) {
+        clearErrors();
+      }
     };
-  }, [isAuthenticated, navigate, clearErrors]);
+  }, [isAuthenticated, isInitialized, navigate, clearErrors]);
   
-  // Update local error states when context errors change
+  // Replace complex error useEffect with a simpler one
   useEffect(() => {
+    // Only handle context errors when the component is visible
     if (error) {
-      // Determine if error is related to login or registration based on the form that was submitted
-      if (loginForm.username && loginForm.password) {
+      // Simple determination if this is a login or register error
+      const isLoginError = loginForm.username.length > 0 || loginForm.password.length > 0;
+      
+      if (isLoginError) {
         setLoginError(error);
       } else {
         setRegisterError(error);
       }
     }
+  }, [error, loginForm.username, loginForm.password]);
+  
+  // Handle form field validation errors separately
+  useEffect(() => {
+    // Only process if we have validation errors
+    if (Object.keys(validationErrors).length === 0) return;
     
-    // Update form errors with server validation errors
-    if (Object.keys(validationErrors).length > 0) {
-      // Map server validation errors to our form structure
-      const loginValidationErrors = {};
-      const registerValidationErrors = {};
-      
-      Object.entries(validationErrors).forEach(([field, message]) => {
-        // For login form fields
-        if (field === 'username' || field === 'password') {
-          loginValidationErrors[field] = message;
+    // Process validation errors for login
+    const loginErrors = {};
+    const registerErrors = {};
+    
+    // Sort validation errors into appropriate forms
+    Object.entries(validationErrors).forEach(([field, message]) => {
+      // Simple login vs register field detection
+      if (field === 'username' || field === 'password') {
+        if (loginForm.username || loginForm.password) {
+          loginErrors[field] = message;
+        } else {
+          registerErrors[field] = message;
         }
-        
-        // For register form fields
-        if (['username', 'email', 'password'].includes(field)) {
-          registerValidationErrors[field] = message;
-          
-          // Set specific error message for already existing username/email
-          if (message.includes('already exists')) {
-            setRegisterError(`This ${field} is already registered. Please use a different ${field} or login to your account.`);
-            
-            // Set a specific field error message as well
-            registerValidationErrors[field] = `This ${field} already exists. Please choose another.`;
-          }
-        }
-      });
-      
-      // Update form errors
-      if (Object.keys(loginValidationErrors).length > 0) {
-        setFormErrors(prev => ({ 
-          ...prev, 
-          login: { ...prev.login, ...loginValidationErrors }
-        }));
       }
       
-      if (Object.keys(registerValidationErrors).length > 0) {
-        setFormErrors(prev => ({ 
-          ...prev, 
-          register: { ...prev.register, ...registerValidationErrors }
-        }));
+      // Register-specific fields
+      if (field === 'email' || field === 'confirmPassword' || field === 'acceptTerms') {
+        registerErrors[field] = message;
       }
+    });
+    
+    // Update form errors if needed
+    if (Object.keys(loginErrors).length > 0) {
+      setFormErrors(prev => ({
+        ...prev,
+        login: { ...loginErrors }
+      }));
+      
+      // Mark fields as touched to display errors
+      setTouched(prev => ({
+        ...prev,
+        login: {
+          ...prev.login,
+          ...Object.keys(loginErrors).reduce((acc, key) => {
+            acc[key] = true;
+            return acc;
+          }, {})
+        }
+      }));
     }
-  }, [error, validationErrors, loginForm.username, loginForm.password]);
+    
+    if (Object.keys(registerErrors).length > 0) {
+      setFormErrors(prev => ({
+        ...prev,
+        register: { ...registerErrors }
+      }));
+      
+      // Mark fields as touched to display errors
+      setTouched(prev => ({
+        ...prev,
+        register: {
+          ...prev.register,
+          ...Object.keys(registerErrors).reduce((acc, key) => {
+            acc[key] = true;
+            return acc;
+          }, {})
+        }
+      }));
+    }
+  }, [validationErrors, loginForm.username, loginForm.password]);
   
   // Validate login form
   const validateLoginForm = () => {
@@ -273,11 +308,16 @@ const MyAccountPage = () => {
   // Handle login form submit
   const handleLoginSubmit = async (e) => {
     e.preventDefault();
+    
+    // Clear previous errors
     setLoginError(null);
     
     // Validate form before submission
     const isValid = validateLoginForm();
-    if (!isValid) return;
+    if (!isValid) {
+      console.log('Login form validation failed', formErrors.login);
+      return;
+    }
     
     try {
       const success = await login({
@@ -285,26 +325,33 @@ const MyAccountPage = () => {
         password: loginForm.password
       });
       
-      if (!success && !error) {
-        setLoginError('Invalid credentials. Please try again.');
+      if (success) {
+        console.log('Login successful');
+        // Navigation will happen via useEffect that checks isAuthenticated
+      } else {
+        console.log('Login failed');
+        // Error handling will happen via the error useEffect
       }
     } catch (err) {
-      // Error is already set in the context
       console.error('Login error:', err);
+      setLoginError(err.message || 'Login failed');
     }
   };
   
   // Handle register form submit
   const handleRegisterSubmit = async (e) => {
     e.preventDefault();
+    
+    // Clear previous errors
     setRegisterError(null);
-    // Clear form errors
+    
+    // Reset form errors
     setFormErrors(prev => ({
       ...prev,
       register: {}
     }));
     
-    // Mark the terms checkbox as touched regardless of interaction
+    // Mark terms as touched
     setTouched(prev => ({
       ...prev,
       register: {
@@ -315,7 +362,10 @@ const MyAccountPage = () => {
     
     // Validate form before submission
     const isValid = validateRegisterForm();
-    if (!isValid) return;
+    if (!isValid) {
+      console.log('Register form validation failed');
+      return;
+    }
     
     try {
       const success = await register({
@@ -324,62 +374,43 @@ const MyAccountPage = () => {
         password: registerForm.password
       });
       
-      if (!success) {
-        // Check if there are validation errors related to existing user
-        if (validationErrors.username?.includes('already exists')) {
-          setRegisterError(`This username is already registered. Please use a different username or login to your account.`);
-          setFormErrors(prev => ({
-            ...prev,
-            register: {
-              ...prev.register,
-              username: 'This username already exists. Please choose another.'
-            }
-          }));
-          // Mark the field as touched to display the error
-          setTouched(prev => ({
-            ...prev,
-            register: {
-              ...prev.register,
-              username: true
-            }
-          }));
-        } else if (validationErrors.email?.includes('already exists')) {
-          setRegisterError(`This email is already registered. Please use a different email or login to your account.`);
-          setFormErrors(prev => ({
-            ...prev,
-            register: {
-              ...prev.register,
-              email: 'This email already exists. Please choose another.'
-            }
-          }));
-          // Mark the field as touched to display the error
-          setTouched(prev => ({
-            ...prev,
-            register: {
-              ...prev.register,
-              email: true
-            }
-          }));
-        } else if (!error) {
-          setRegisterError('Registration failed. Please try again.');
-        }
+      if (success) {
+        console.log('Registration successful');
+        // Navigation will happen via useEffect that checks isAuthenticated
+      } else {
+        console.log('Registration failed');
+        // Error handling will happen via the error useEffect
       }
     } catch (err) {
-      // Error is already set in the context
       console.error('Registration error:', err);
+      setRegisterError(err.message || 'Registration failed');
     }
   };
-
+  
   // Handle Google login success
   const handleGoogleLoginSuccess = async (credentialResponse) => {
-    const success = await loginWithGoogle(credentialResponse);
-    if (success) {
-      navigate('/');
+    try {
+      // Clear previous errors
+      setLoginError(null);
+      
+      const success = await loginWithGoogle(credentialResponse);
+      
+      if (success) {
+        console.log('Google login successful');
+        // Navigation will happen via useEffect that checks isAuthenticated
+      } else {
+        console.log('Google login failed');
+        // Error handling will happen via the error useEffect
+      }
+    } catch (err) {
+      console.error('Google login error:', err);
+      setLoginError(err.message || 'Google login failed');
     }
   };
 
   // Handle Google login error
   const handleGoogleLoginError = () => {
+    console.error('Google login error callback triggered');
     setLoginError('Google sign-in failed. Please try again or use email login.');
   };
 
@@ -417,8 +448,11 @@ const MyAccountPage = () => {
             <div className="border-b border-gray-200 mb-6"></div>
             
             {loginError && (
-              <div className="mb-4 p-3 bg-red-100 border-l-4 border-red-500 text-red-700">
-                <p>{loginError}</p>
+              <div className="mb-4 p-3 bg-red-100 border-l-4 border-red-500 text-red-700 font-medium">
+                <p className="flex items-start">
+                  <ExclamationCircleIcon className="h-5 w-5 mr-2 mt-0.5 flex-shrink-0" />
+                  <span>{loginError}</span>
+                </p>
               </div>
             )}
             
@@ -485,11 +519,14 @@ const MyAccountPage = () => {
               </button>
             </form>
             
+            {/* OR divider - Temporarily hidden along with Google login
             <div className="my-6 relative flex items-center justify-center">
               <div className="border-t border-gray-300 absolute w-full"></div>
               <span className="bg-white px-4 relative text-gray-500 text-sm">OR</span>
             </div>
+            */}
             
+            {/* Google Login - Temporarily disabled as per client request
             <div className="flex justify-center">
               <GoogleLogin
                 onSuccess={handleGoogleLoginSuccess}
@@ -501,6 +538,7 @@ const MyAccountPage = () => {
                 width="280"
               />
             </div>
+            */}
           </div>
           
           {/* Register Form */}
@@ -513,7 +551,10 @@ const MyAccountPage = () => {
             
             {registerError && (
               <div className="mb-4 p-3 bg-red-100 border-l-4 border-red-500 text-red-700 font-medium">
-                <p>{registerError}</p>
+                <p className="flex items-start">
+                  <ExclamationCircleIcon className="h-5 w-5 mr-2 mt-0.5 flex-shrink-0" />
+                  <span>{registerError}</span>
+                </p>
               </div>
             )}
             
@@ -652,7 +693,10 @@ const MyAccountPage = () => {
             </form>
             
             <div className="mt-6 text-center">
+              {/* Sign up with text - Temporarily hidden along with Google signup
               <p className="text-gray-500 mb-4">Or sign up with</p>
+              */}
+              {/* Google Sign Up - Temporarily disabled as per client request
               <div className="flex justify-center">
                 <GoogleLogin
                   onSuccess={handleGoogleLoginSuccess}
@@ -664,6 +708,7 @@ const MyAccountPage = () => {
                   width="280"
                 />
               </div>
+              */}
             </div>
           </div>
         </div>

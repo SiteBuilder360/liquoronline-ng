@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from 'react';
 import { XMarkIcon, ArrowUpTrayIcon } from '@heroicons/react/24/outline';
-import { uploadToCloudinary, testCloudinaryConnection } from '../../utils/cloudinaryUpload';
+import { uploadToMinIO, testMinIOConnection } from '../../utils/minioUpload';
 import { 
   addProductToDatabase,
   getProductFieldStructure,
@@ -149,19 +149,19 @@ const NewProductForm = ({ onClose, onProductAdded, product = null, isEditing = f
   const [loading, setLoading] = useState(true);
   const fileInputRef = useRef(null);
 
-  // Test Cloudinary connectivity on mount and load product metadata
+  // Test MinIO connectivity on mount and load product metadata
   useEffect(() => {
     const initialize = async () => {
       setIsTestingConnection(true);
       setLoading(true);
       
       try {
-        // Test Cloudinary connection
-        const isConnected = await testCloudinaryConnection();
+        // Test MinIO connection
+        const isConnected = await testMinIOConnection();
         if (!isConnected) {
-          console.warn('Cloudinary connection test failed - might be CORS or configuration issue');
+          console.warn('MinIO S3 connection test failed - might be CORS or configuration issue');
         } else {
-          console.log('Cloudinary connection test successful');
+          console.log('MinIO S3 connection test successful');
         }
         
         // Get Excel structure to determine available fields
@@ -201,7 +201,7 @@ const NewProductForm = ({ onClose, onProductAdded, product = null, isEditing = f
     };
     
     initialize();
-  }, [categories, brands, countries, varietals, types]);
+  }, []);
 
   const handleInputChange = (e) => {
     const { name, value, type, checked } = e.target;
@@ -296,35 +296,47 @@ const NewProductForm = ({ onClose, onProductAdded, product = null, isEditing = f
     setError(null);
   };
 
-  const testCloudinaryUpload = async () => {
-    try {
-      setIsUploading(true);
-      setError(null);
-      
+  const testMinIOUpload = async () => {
       if (!formData.image) {
-        alert('Please select an image file first');
-        setIsUploading(false);
+      toast.error('Please select an image file first', {
+        duration: 3000,
+      });
         return;
       }
       
-      // Display info about the upload preset requirement
-      alert(
-        'IMPORTANT: Before uploading, make sure you have created an upload preset in your Cloudinary dashboard:\n\n' +
-        '1. Go to Settings > Upload > Upload presets\n' +
-        '2. Click "Add upload preset"\n' +
-        '3. Name it "liquor_online_preset"\n' +
-        '4. Set "Signing Mode" to "Unsigned"\n' +
-        '5. Save the preset\n\n' +
-        'Also ensure CORS is enabled for your Cloudinary account.'
-      );
+    setIsUploading(true);
+    try {
+      toast('Testing MinIO upload... Please wait', {
+        duration: 5000,
+      });
       
-      // Test upload
-      const imageUrl = await uploadToCloudinary(formData.image);
-      console.log('Image uploaded to Cloudinary:', imageUrl);
-      alert(`Image uploaded successfully!\nURL: ${imageUrl}`);
-    } catch (err) {
-      console.error('Error uploading test image:', err);
-      setError(`Failed to upload image: ${err.message}`);
+      // Confirmation dialog for manual testing
+      const confirmMessage = 
+        'IMPORTANT: Before uploading, make sure your server is configured with MinIO settings:\n\n' +
+        '1. MinIO access key and secret key\n' +
+        '2. Bucket is created and accessible\n' +
+        '3. CORS is properly configured\n\n' +
+        'Continue with test upload?';
+      
+      if (window.confirm(confirmMessage)) {
+        const imageUrl = await uploadToMinIO(formData.image);
+        console.log('Image uploaded to MinIO S3:', imageUrl);
+        
+        toast.success(`Upload successful!\n${imageUrl}`, {
+          duration: 5000,
+        });
+        
+        // Update form data with the uploaded image URL
+        setFormData({
+          ...formData,
+          imagePreview: imageUrl
+        });
+      }
+    } catch (error) {
+      console.error('Upload test failed:', error);
+      toast.error(`Upload test failed: ${error.message}`, {
+        duration: 5000,
+      });
     } finally {
       setIsUploading(false);
     }
@@ -334,216 +346,129 @@ const NewProductForm = ({ onClose, onProductAdded, product = null, isEditing = f
     // Basic validation
     if (!formData.name || !formData.post_title) {
       setError('Product name is required');
-      return false;
+      return { valid: false, message: 'Product name is required' };
     }
     
     if (!formData.price || !formData.regular_price) {
       setError('Product price is required');
-      return false;
+      return { valid: false, message: 'Product price is required' };
     }
     
     if (!formData.category && !formData['tax:product_cat']) {
       setError('Product category is required');
-      return false;
+      return { valid: false, message: 'Product category is required' };
     }
     
     // Only require stock quantity if not out of stock
     if (formData.stock_status !== 'outofstock' && !formData.stock && !formData.stock_quantity) {
       setError('Stock quantity is required for in-stock products');
-      return false;
+      return { valid: false, message: 'Stock quantity is required for in-stock products' };
     }
     
     if (!formData.size) {
       setError('Product size is required');
-      return false;
+      return { valid: false, message: 'Product size is required' };
     }
     
     // Validate that size is a number
     if (formData.size && !/^\d*\.?\d*$/.test(formData.size.toString().replace(/ml|ML/g, ''))) {
       setError('Product size must be a numeric value');
-      return false;
+      return { valid: false, message: 'Product size must be a numeric value' };
     }
     
     // All validations passed
-    return true;
+    return { valid: true };
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     
-    // Validate form data
-    if (!formData.name || !formData.category || !formData.price || !formData.size) {
-      toast.error("Please fill out all required fields.");
-      return;
-    }
-
-    // Ensure size is a number
-    const sizeValue = formData.size.toString().replace(/[^0-9.]/g, '');
-    if (!sizeValue || isNaN(Number(sizeValue))) {
-      toast.error("Size must be a valid number.");
-      return;
-    }
-
-    // Create data structure for API request
-    const productData = {
-      ...formData,
-      size: `${sizeValue}ml`, // Ensure consistent format with lowercase ml
-      'attribute:pa_product-volume': `${sizeValue}ML`, // Ensure consistent format with uppercase ML
-      regular_price: formData.price || formData.regular_price,
-      stock_quantity: formData.stock || formData.stock_quantity,
-    };
-
-    // Validate form
+    // Validate the form
     const validationResult = validateForm();
-    if (!validationResult) {
+    if (!validationResult.valid) {
+      setError(validationResult.message);
       return;
     }
     
-    try {
       setIsUploading(true);
       setError(null);
 
-      // For new products, require an image
-      if (!isEditing && !formData.image) {
-        setError('Please select a product image');
-        setIsUploading(false);
-        return;
-      }
-
-      // Prepare product data
-      let productDataToSend = { ...productData };
+    try {
+      // Create a copy of the form data to prepare for submission
+      const productData = { ...formData };
       
-      // Only upload a new image if one was selected
+      // Upload image if provided
       if (formData.image) {
-        console.log('Uploading product image to Cloudinary...');
-        const imageUrl = await uploadToCloudinary(formData.image);
-        console.log('Image uploaded successfully:', imageUrl);
-        
-        productDataToSend.image = imageUrl;
-        productDataToSend.image_url = imageUrl;
-      } else if (isEditing) {
-        // Keep the existing image URL for editing if no new image was uploaded
-        productDataToSend.image = product.image || product.image_url || product.images;
-        productDataToSend.image_url = product.image || product.image_url || product.images;
+        console.log('Uploading product image to MinIO S3...');
+        const imageUrl = await uploadToMinIO(formData.image);
+        productData.image = imageUrl;
+        productData.image_url = imageUrl; // Add for compatibility
+        productData.images = imageUrl; // Add for compatibility
+      } else if (formData.imagePreview) {
+        // Keep existing image URL if no new image is uploaded
+        productData.image = formData.imagePreview;
+        productData.image_url = formData.imagePreview;
+        productData.images = formData.imagePreview;
       }
       
-      // Remove imagePreview as it's not needed for the Excel
-      delete productDataToSend.imagePreview;
+      // Clean up formData by removing non-API fields
+      delete productData.imagePreview;
+      delete productData.isEditing;
       
-      // Filter out fields that aren't in the Excel file
-      const filteredProductData = {};
-      Object.keys(productDataToSend).forEach(key => {
-        // Only include fields that exist in the Excel or are essential
-        if (excelFields.includes(key) || ['image', 'image_url'].includes(key)) {
-          // Handle boolean fields to match Excel format
-          if (typeof productDataToSend[key] === 'boolean') {
-            filteredProductData[key] = productDataToSend[key] ? 'true' : 'false';
-          } else {
-            filteredProductData[key] = productDataToSend[key];
-          }
-        }
-      });
+      // Set the fixed size field with unit
+      if (productData.size && productData.unit) {
+        productData['attribute:pa_product-volume'] = `${productData.size}${productData.unit.toUpperCase()}`;
+      }
       
-      // Convert numeric values
-      ['price', 'regular_price', 'sale_price', 'cost_price', 
-       'stock', 'stock_quantity', 'alcohol'].forEach(field => {
-        if (filteredProductData[field]) {
-          filteredProductData[field] = parseFloat(filteredProductData[field]);
-        }
-      });
-
-      // Filter out empty values
-      Object.keys(filteredProductData).forEach(key => {
-        if (filteredProductData[key] === undefined || filteredProductData[key] === '') {
-          delete filteredProductData[key];
-        }
-      });
-
-      let success = false;
-      
-      if (isEditing) {
-        // Update existing product
-        console.log(`Updating product ${product.id || product.ID} with data:`, filteredProductData);
-        success = await updateProduct(product.id || product.ID, filteredProductData);
+      // Use the appropriate API call (add or update)
+      let response;
+      if (isEditing && product) {
+        // For editing, pass the ID separately as the first parameter
+        console.log('Updating product:', productData);
+        response = await updateProduct(product.id, productData);
         
-        if (success) {
-          console.log('Product updated successfully');
-          
-          // Show success message
-          const successMessage = document.createElement('div');
-          successMessage.classList.add('fixed', 'top-4', 'right-4', 'bg-green-100', 'border-l-4', 'border-green-500', 'text-green-700', 'p-4', 'rounded', 'shadow-md', 'z-50');
-          successMessage.innerHTML = '<div class="flex"><div class="flex-shrink-0"><svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg></div><div class="ml-3"><p class="text-sm">Product updated successfully!</p></div></div>';
-          document.body.appendChild(successMessage);
-          
-          // Remove the success message after 3 seconds
-          setTimeout(() => {
-            if (document.body.contains(successMessage)) {
-              document.body.removeChild(successMessage);
-            }
-          }, 3000);
-          
-          // Refresh products
-          await refreshProducts(true);
-          
-          // Close form after a delay
-          setTimeout(() => {
-            if (onProductAdded) {
-              onProductAdded();
-            }
-            if (onClose) {
-              onClose();
-            }
-          }, 1000);
+        // Handle boolean response from updateProduct function
+        if (response === true) {
+          response = { success: true, product: productData };
+        } else if (!response || response.success === false) {
+          throw new Error(response?.message || 'Failed to update product');
         }
       } else {
-        // Add new product
-        console.log('Adding product to Excel with data:', filteredProductData);
-        success = await addProductToDatabase(filteredProductData);
-        
-        if (success) {
-          console.log('Product added successfully, now refreshing products list...');
-          
-          // Add a small delay before refreshing to ensure the API has completed its operation
-          await new Promise(resolve => setTimeout(resolve, 500));
-          
-          // Explicitly refresh products from ProductContext with force refresh parameter
-          // to ensure it refreshes even if other refreshes have happened recently
-          const refreshed = await refreshProducts(true);
-          console.log('Products refreshed:', refreshed);
-          
+        // For adding, don't pass an ID (it will be generated)
+        console.log('Adding new product:', productData);
+        response = await addProductToDatabase(productData);
+      }
+      
+      console.log('API response:', response);
+      
+      // Handle success
+      if (response && response.success) {
           // Show success message
-          const successMessage = document.createElement('div');
-          successMessage.classList.add('fixed', 'top-4', 'right-4', 'bg-green-100', 'border-l-4', 'border-green-500', 'text-green-700', 'p-4', 'rounded', 'shadow-md', 'z-50');
-          successMessage.innerHTML = '<div class="flex"><div class="flex-shrink-0"><svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg></div><div class="ml-3"><p class="text-sm">Product added successfully!</p></div></div>';
-          document.body.appendChild(successMessage);
-          
-          // Remove the success message after 3 seconds
-          setTimeout(() => {
-            if (document.body.contains(successMessage)) {
-              document.body.removeChild(successMessage);
-            }
-          }, 3000);
-          
-          // The alert is already shown in addProductToDatabase
+        toast.success(isEditing ? 'Product updated successfully!' : 'Product added successfully!', {
+          duration: 3000,
+        });
+        
+        // Refresh products in context
+        refreshProducts();
+        
+        // Notify parent component
           if (onProductAdded) {
-            onProductAdded();
+          onProductAdded(response.product);
           }
           
-          // Longer delay before closing the form to ensure refresh has fully propagated
-          setTimeout(() => {
+        // Close form
             if (onClose) {
               onClose();
             }
-          }, 1000);
-        }
-      }
-      
-      if (!success) {
-        setError(isEditing ? 'Failed to update product' : 'Failed to add product to database');
+      } else {
+        throw new Error(response?.message || 'Unknown error occurred');
       }
     } catch (err) {
-      console.error(`Error ${isEditing ? 'updating' : 'adding'} product:`, err);
-      setError(`Error ${isEditing ? 'updating' : 'adding'} product: ${err.message}`);
+      console.error('Error saving product:', err);
+      setError(`Failed to save product: ${err.message}`);
+      toast.error(`Error: ${err.message}`, {
+        duration: 5000,
+      });
     } finally {
       setIsUploading(false);
     }
@@ -864,20 +789,12 @@ const NewProductForm = ({ onClose, onProductAdded, product = null, isEditing = f
                   <div className="flex space-x-2">
                     <button
                       type="button"
-                      onClick={testCloudinaryUpload}
-                      disabled={isUploading || !formData.image || isTestingConnection}
+                      onClick={testMinIOUpload}
+                      disabled={isUploading || !formData.image}
                       className="text-sm bg-blue-50 text-blue-600 px-3 py-1 rounded hover:bg-blue-100 disabled:opacity-50"
                     >
-                      {isUploading ? 'Testing upload...' : 'Test Cloudinary Upload'}
+                      {isUploading ? 'Testing upload...' : 'Test MinIO S3 Upload'}
                     </button>
-                    <a 
-                      href="https://cloudinary.com/console/settings/upload" 
-                      target="_blank" 
-                      rel="noopener noreferrer"
-                      className="text-sm bg-gray-50 text-gray-600 px-3 py-1 rounded hover:bg-gray-100"
-                    >
-                      Cloudinary Settings
-                    </a>
                   </div>
                 </div>
               </div>

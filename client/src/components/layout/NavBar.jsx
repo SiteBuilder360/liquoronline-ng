@@ -10,7 +10,8 @@ import {
   XMarkIcon,
   PhoneIcon,
   MapPinIcon,
-  EnvelopeIcon
+  EnvelopeIcon,
+  ExclamationCircleIcon
 } from '@heroicons/react/24/outline';
 import { useCart } from '../../context/CartContext';
 import { useWishlist } from '../../context/WishlistContext';
@@ -615,8 +616,11 @@ const NavBar = () => {
                       </div>
                       
                       {userAuthError && (
-                        <div className="mb-4 p-3 bg-red-100 border-l-4 border-red-500 text-red-700">
-                          <p>{userAuthError}</p>
+                        <div className="mb-4 p-3 bg-red-100 border-l-4 border-red-500 text-red-700 font-medium">
+                          <p className="flex items-start">
+                            <ExclamationCircleIcon className="h-5 w-5 mr-2 mt-0.5 flex-shrink-0" />
+                            <span>{userAuthError}</span>
+                          </p>
                         </div>
                       )}
                       
@@ -677,11 +681,14 @@ const NavBar = () => {
                         </button>
                       </form>
 
+                      {/* OR divider - Temporarily hidden along with Google login
                       <div className="my-4 relative flex items-center justify-center">
                         <div className="border-t border-gray-300 absolute w-full"></div>
                         <span className="bg-white px-4 relative text-gray-500 text-sm">OR</span>
                       </div>
+                      */}
                       
+                      {/* Google Login - Temporarily disabled as per client request
                       <div className="flex justify-center">
                         <GoogleLogin
                           onSuccess={handleGoogleLoginSuccess}
@@ -693,6 +700,7 @@ const NavBar = () => {
                           width="280"
                         />
                       </div>
+                      */}
                     </div>
                   </div>
                 )}

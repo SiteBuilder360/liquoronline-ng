@@ -1,5 +1,4 @@
-import { createContext, useState, useContext, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { createContext, useState, useContext, useEffect, useCallback, useMemo } from 'react';
 import { loginUser, logoutUser, checkUserAuth, getUserInfo, saveUserInfo, removeUserInfo, registerUser } from '../utils/userAuth';
 import { googleLogin } from '../utils/googleAuth';
 
@@ -27,150 +26,241 @@ export const authEvents = {
 // User auth provider component
 export const UserAuthProvider = ({ children }) => {
   const [user, setUser] = useState(getUserInfo());
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
   const [validationErrors, setValidationErrors] = useState({});
-  const navigate = useNavigate();
+  const [isInitialized, setIsInitialized] = useState(false);
 
-  // Check authentication status on mount
-  useEffect(() => {
-    const verifyAuth = async () => {
-      try {
-        setLoading(true);
-        const response = await checkUserAuth();
-        if (response.user) {
-          setUser(response.user);
-          saveUserInfo(response.user);
-          // Don't emit login event here as it would trigger on every page load
-        } else {
-          setUser(null);
-          removeUserInfo();
-        }
-        setError(null);
-        setValidationErrors({});
-      } catch (err) {
-        console.log('Auth verification error:', err);
-        setUser(null);
-        removeUserInfo();
-        // Don't set error on initial load as it might be normal for user to not be logged in
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    verifyAuth();
-  }, []);
-
-  // Clear errors
-  const clearErrors = () => {
+  // Stable error clearing function
+  const clearErrors = useCallback(() => {
     setError(null);
     setValidationErrors({});
-  };
+  }, []);
 
-  // Login function
-  const login = async (credentials) => {
-    try {
-      setLoading(true);
-      clearErrors();
-      const response = await loginUser(credentials);
-      if (response.user) {
-        setUser(response.user);
-        saveUserInfo(response.user);
-        // Emit login event
-        authEvents.emit(AUTH_EVENTS.LOGIN, { user: response.user });
-        return true;
-      }
-      return false;
-    } catch (err) {
-      setError(err.message);
-      // Handle field-specific validation errors
-      if (err.validation) {
-        setValidationErrors(err.validation);
-      }
-      return false;
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  // Register function
-  const register = async (userData) => {
-    try {
-      setLoading(true);
-      clearErrors();
-      const response = await registerUser(userData);
-      if (response.user) {
-        setUser(response.user);
-        saveUserInfo(response.user);
-        // Emit login event
-        authEvents.emit(AUTH_EVENTS.LOGIN, { user: response.user });
-        return true;
-      }
-      return false;
-    } catch (err) {
-      console.log('Registration error:', err);
-      setError(err.message);
-      
-      // Handle field-specific validation errors
-      if (err.validation) {
-        // Enhanced logging for debugging
-        console.log('Validation errors:', err.validation);
-        setValidationErrors(err.validation);
-        
-        // If there's a username or email already exists error, make it more user-friendly
-        if (err.validation.username && err.validation.username.includes('already exists')) {
-          setError(`Username "${userData.username}" is already taken. Please choose another username.`);
-        } else if (err.validation.email && err.validation.email.includes('already exists')) {
-          setError(`Email "${userData.email}" is already registered. Please use a different email or login to your account.`);
+  // Verify authentication on mount - only once
+  useEffect(() => {
+    let isMounted = true;
+    
+    if (!isInitialized) {
+      const verifyAuth = async () => {
+        try {
+          setLoading(true);
+          
+          const response = await checkUserAuth();
+          
+          if (isMounted) {
+            if (response.user) {
+              setUser(response.user);
+              saveUserInfo(response.user);
+            } else {
+              setUser(null);
+              removeUserInfo();
+            }
+            
+            // Clear any stale errors
+            clearErrors();
+            setIsInitialized(true);
+          }
+        } catch (err) {
+          console.error('Auth verification error:', err);
+          
+          if (isMounted) {
+            setUser(null);
+            removeUserInfo();
+            setIsInitialized(true);
+          }
+        } finally {
+          if (isMounted) {
+            setLoading(false);
+          }
         }
+      };
+      
+      verifyAuth();
+    }
+    
+    return () => {
+      isMounted = false;
+    };
+  }, [isInitialized, clearErrors]);
+
+  // Login function with stable callback reference
+  const login = useCallback(async (credentials) => {
+    // Avoid rerunning login if already loading
+    if (loading) return false;
+    
+    try {
+      setLoading(true);
+      clearErrors();
+      
+      const response = await loginUser(credentials);
+      
+      if (response.user) {
+        setUser(response.user);
+        saveUserInfo(response.user);
+        
+        // Emit login event
+        authEvents.emit(AUTH_EVENTS.LOGIN, { user: response.user });
+        return true;
       }
+      return false;
+    } catch (err) {
+      console.error('Login error:', err);
+      
+      // Create state updates
+      const errorMessage = err.message || 'Login failed';
+      const validationObj = err.validation || {};
+      
+      // Get better error messages for common cases
+      if (validationObj.username && validationObj.username.includes('does not exist')) {
+        setError('This account doesn\'t exist. Please check your username/email or create a new account.');
+      } else if (validationObj.password && validationObj.password.includes('incorrect')) {
+        setError('The password you entered is incorrect. Please try again.');
+      } else {
+        setError(errorMessage);
+      }
+      
+      // Only set validation errors if present
+      if (Object.keys(validationObj).length > 0) {
+        setValidationErrors(validationObj);
+      }
+      
       return false;
     } finally {
       setLoading(false);
     }
-  };
+  }, [loading, clearErrors]);
 
-  // Logout function
-  const logout = async () => {
+  // Register function with stable callback reference
+  const register = useCallback(async (userData) => {
+    // Avoid rerunning if already loading
+    if (loading) return false;
+    
+    try {
+      setLoading(true);
+      clearErrors();
+      
+      // Basic client-side validation
+      if (!userData.username || !userData.email || !userData.password) {
+        const missingFields = [];
+        if (!userData.username) missingFields.push('username');
+        if (!userData.email) missingFields.push('email');
+        if (!userData.password) missingFields.push('password');
+        
+        const errorMsg = `Please fill in all required fields: ${missingFields.join(', ')}`;
+        setError(errorMsg);
+        
+        // Create validation object
+        const validationObj = {};
+        missingFields.forEach(field => {
+          validationObj[field] = `${field} is required`;
+        });
+        
+        setValidationErrors(validationObj);
+        return false;
+      }
+      
+      // Email format validation
+      if (userData.email && !userData.email.includes('@')) {
+        setError('Please enter a valid email address');
+        setValidationErrors({ email: 'Please enter a valid email address' });
+        return false;
+      }
+      
+      // Send registration request
+      const response = await registerUser(userData);
+      
+      if (response.user) {
+        setUser(response.user);
+        saveUserInfo(response.user);
+        clearErrors();
+        
+        // Emit login event
+        authEvents.emit(AUTH_EVENTS.LOGIN, { user: response.user });
+        return true;
+      }
+      return false;
+    } catch (err) {
+      console.error('Registration error:', err);
+      
+      // Determine the best error message
+      let errorMessage = 'Registration failed. Please try again.';
+      const validationObj = err.validation || {};
+      
+      // Set specific error messages for common cases
+      if (err.message && err.message.includes('already exists')) {
+        errorMessage = err.message;
+      } else if (validationObj.username && validationObj.username.includes('already exists')) {
+        errorMessage = `Username "${userData.username}" is already taken. Please choose another username.`;
+      } else if (validationObj.email && validationObj.email.includes('already exists')) {
+        errorMessage = `Email "${userData.email}" is already registered. Please use a different email or login to your account.`;
+      }
+      
+      setError(errorMessage);
+      
+      // Only set validation errors if present
+      if (Object.keys(validationObj).length > 0) {
+        setValidationErrors(validationObj);
+      }
+      
+      return false;
+    } finally {
+      setLoading(false);
+    }
+  }, [loading, clearErrors]);
+
+  // Logout function with stable callback reference
+  const logout = useCallback(async () => {
     try {
       setLoading(true);
       await logoutUser();
+      
       setUser(null);
       removeUserInfo();
+      
       // Emit logout event
       authEvents.emit(AUTH_EVENTS.LOGOUT);
-      navigate('/');
+      
+      // Don't use navigate here - let the component handle navigation
+      return true;
     } catch (err) {
       console.error('Logout error:', err);
+      return false;
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
-  // Login with Google
-  const loginWithGoogle = async (tokenResponse) => {
+  // Google login with stable callback reference
+  const loginWithGoogle = useCallback(async (tokenResponse) => {
+    if (loading) return false;
+    
     try {
       setLoading(true);
       clearErrors();
+      
       const response = await googleLogin(tokenResponse.credential);
+      
       if (response.user) {
         setUser(response.user);
         saveUserInfo(response.user);
+        
         // Emit login event
         authEvents.emit(AUTH_EVENTS.LOGIN, { user: response.user });
         return true;
       }
       return false;
     } catch (err) {
+      console.error('Google login error:', err);
       setError(err.message || 'Google authentication failed');
       return false;
     } finally {
       setLoading(false);
     }
-  };
+  }, [loading, clearErrors]);
 
-  // Context value
-  const value = {
+  // Memoize context value to prevent unnecessary re-renders
+  const contextValue = useMemo(() => ({
     user,
     isAuthenticated: !!user,
     loading,
@@ -180,11 +270,23 @@ export const UserAuthProvider = ({ children }) => {
     register,
     logout,
     clearErrors,
-    loginWithGoogle
-  };
+    loginWithGoogle,
+    isInitialized
+  }), [
+    user,
+    loading, 
+    error, 
+    validationErrors, 
+    login, 
+    register, 
+    logout, 
+    clearErrors, 
+    loginWithGoogle,
+    isInitialized
+  ]);
 
   return (
-    <UserAuthContext.Provider value={value}>
+    <UserAuthContext.Provider value={contextValue}>
       {children}
     </UserAuthContext.Provider>
   );

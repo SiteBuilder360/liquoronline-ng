@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { Swiper, SwiperSlide } from 'swiper/react';
 import { Autoplay, Pagination, Navigation, EffectFade } from 'swiper/modules';
 import { motion, AnimatePresence } from 'framer-motion';
+import { convertToMinIOUrl } from '../../utils/imageHelper';
 
 // Import Swiper styles
 import 'swiper/css';
@@ -13,7 +14,7 @@ import 'swiper/css/effect-fade';
 const heroSlides = [
   {
     id: 1,
-    image: 'https://ext.same-assets.com/1701767421/2441443055.jpeg',
+    image: convertToMinIOUrl('https://ext.same-assets.com/1701767421/2441443055.jpeg'),
     title: 'Fine Wine, Spirits & Beer Since 2021',
     subtitle: 'Discover our exceptional collection of premium alcoholic beverages',
     link: '/shop',
@@ -21,7 +22,7 @@ const heroSlides = [
   },
   {
     id: 2,
-    image: 'https://ext.same-assets.com/1701767421/4199861433.jpeg',
+    image: convertToMinIOUrl('https://ext.same-assets.com/1701767421/4199861433.jpeg'),
     title: 'Vintage Collections',
     subtitle: 'Rare and exceptional wines from around the world',
     link: '/shop?tag=vintage-collection',
@@ -29,7 +30,7 @@ const heroSlides = [
   },
   {
     id: 3,
-    image: 'https://ext.same-assets.com/1701767421/2369561328.jpeg',
+    image: convertToMinIOUrl('https://ext.same-assets.com/1701767421/2369561328.jpeg'),
     title: 'Limited Edition Whiskeys',
     subtitle: 'Discover our selection of rare and premium whiskeys',
     link: '/shop?category=spirits&type=whiskey&limited=true',
@@ -37,7 +38,7 @@ const heroSlides = [
   },
   {
     id: 4,
-    image: 'https://ext.same-assets.com/1701767421/945471438.jpeg',
+    image: convertToMinIOUrl('https://ext.same-assets.com/1701767421/945471438.jpeg'),
     title: 'Special Allocations',
     subtitle: 'Exclusive spirits allocated to us in limited quantities',
     link: '/shop?tag=special-allocations',

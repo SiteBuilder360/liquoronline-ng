@@ -124,8 +124,20 @@ const ProductsManagement = () => {
     if (sortConfig.key) {
       filteredProducts.sort((a, b) => {
         // Handle different property names in the Excel file
-        const aValue = a[sortConfig.key] || a.post_title || '';
-        const bValue = b[sortConfig.key] || b.post_title || '';
+        // const aValue = a[sortConfig.key] || a.post_title || '';
+        // const bValue = b[sortConfig.key] || b.post_title || '';
+
+        let aValue, bValue;
+        
+        if (sortConfig.key === 'stock') {
+          // Explicitly handle stock values as numbers
+          aValue = parseInt(a.stock || 0, 10);
+          bValue = parseInt(b.stock || 0, 10);
+        } else {
+          // Handle other fields
+          aValue = a[sortConfig.key] || a.post_title || '';
+          bValue = b[sortConfig.key] || b.post_title || '';
+        }
         
         if (aValue < bValue) {
           return sortConfig.direction === 'ascending' ? -1 : 1;

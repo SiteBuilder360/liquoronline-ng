@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MinIO S3 Upload Test</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+    .result {
+      margin-top: 20px;
+      padding: 10px;
+      border: 1px solid #ccc;
+      background-color: #f8f8f8;
+      white-space: pre-wrap;
+    }
+    button {
+      padding: 8px 16px;
+      background-color: #4CAF50;
+      color: white;
+      border: none;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+    input[type="file"] {
+      margin-bottom: 10px;
+    }
+    .presigned-url {
+      word-break: break-all;
+      margin-bottom: 10px;
+      font-family: monospace;
+      font-size: 12px;
+    }
+  </style>
+</head>
+<body>
+  <h1>MinIO S3 Upload Test</h1>
+  
+  <div>
+    <h2>Step 1: Get Pre-signed URL</h2>
+    <input type="file" id="file-input" accept="image/*">
+    <button id="get-url-btn">Get Pre-signed URL</button>
+    <div class="result" id="url-result"></div>
+  </div>
+  
+  <div>
+    <h2>Step 2: Upload Using Pre-signed URL</h2>
+    <div class="presigned-url" id="presigned-url-display"></div>
+    <button id="upload-btn" disabled>Upload to S3</button>
+    <div class="result" id="upload-result"></div>
+  </div>
+
+  <script>
+    let presignedUrl = '';
+    let publicUrl = '';
+    let selectedFile = null;
+    
+    document.getElementById('file-input').addEventListener('change', (e) => {
+      selectedFile = e.target.files[0];
+    });
+    
+    document.getElementById('get-url-btn').addEventListener('click', async () => {
+      if (!selectedFile) {
+        document.getElementById('url-result').textContent = 'Please select a file first';
+        return;
+      }
+      
+      const urlResult = document.getElementById('url-result');
+      urlResult.textContent = 'Requesting pre-signed URL...';
+      
+      try {
+        const now = new Date();
+        const uniqueId = now.getTime();
+        const extension = selectedFile.name.split('.').pop();
+        const fileName = `${uniqueId}-${selectedFile.name.split('.')[0].replace(/[^a-zA-Z0-9]/g, '')}.${extension}`;
+        
+        const response = await fetch('/api/upload/presigned-url', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            fileName,
+            contentType: selectedFile.type,
+          }),
+        });
+        
+        if (!response.ok) {
+          const errorText = await response.text();
+          throw new Error(`Failed to get pre-signed URL: ${response.status} ${errorText}`);
+        }
+        
+        const data = await response.json();
+        presignedUrl = data.presignedUrl;
+        publicUrl = data.publicUrl;
+        
+        urlResult.textContent = JSON.stringify(data, null, 2);
+        document.getElementById('presigned-url-display').textContent = presignedUrl;
+        document.getElementById('upload-btn').disabled = false;
+      } catch (error) {
+        urlResult.textContent = `Error: ${error.message}`;
+      }
+    });
+    
+    document.getElementById('upload-btn').addEventListener('click', async () => {
+      if (!presignedUrl || !selectedFile) {
+        return;
+      }
+      
+      const uploadResult = document.getElementById('upload-result');
+      uploadResult.textContent = 'Uploading...';
+      
+      try {
+        const uploadResponse = await fetch(presignedUrl, {
+          method: 'PUT',
+          headers: {
+            'Content-Type': selectedFile.type,
+          },
+          body: selectedFile,
+        });
+        
+        if (!uploadResponse.ok) {
+          const errorText = await uploadResponse.text();
+          throw new Error(`Upload failed: ${uploadResponse.status} ${errorText}`);
+        }
+        
+        uploadResult.textContent = `Upload successful!\nFile is available at: ${publicUrl}`;
+      } catch (error) {
+        uploadResult.textContent = `Error: ${error.message}\n\nThis may be a CORS issue. Check the browser console for more details.`;
+        console.error('Upload error:', error);
+      }
+    });
+  </script>
+</body>
+</html> 
