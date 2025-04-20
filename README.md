@@ -28,6 +28,8 @@ This project now includes a server component that handles Excel file operations.
 2. **Setup ``server/.env.production``, example:**
 
    ```
+   PORT=5000
+   MONGODB_URI=
    EMAIL_SMTP_HOST=
    EMAIL_SMTP_POST=
    EMAIL_SMTP_SECURE= # optional, defaults to true
