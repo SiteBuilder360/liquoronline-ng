@@ -94,6 +94,19 @@ const productSchema = new mongoose.Schema({
   strict: false // Allows for additional fields not specified in the schema
 });
 
+// Pre-save hook to ensure stock values are consistent
+productSchema.pre('save', function(next) {
+  // If stock_quantity is defined but stock is not, use stock_quantity for stock
+  if (this.stock_quantity !== undefined && this.stock === undefined) {
+    this.stock = this.stock_quantity;
+  }
+  // Always sync stock_quantity to match stock for backward compatibility
+  else if (this.stock !== undefined) {
+    this.stock_quantity = this.stock;
+  }
+  next();
+});
+
 // Index for faster queries
 productSchema.index({ id: 1 });
 productSchema.index({ sku: 1 });

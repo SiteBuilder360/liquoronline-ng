@@ -1,67 +1,131 @@
 # Liquor Online Store - Frontend
 
+This is the client-side application for the Liquor Online Store, built with React and Vite.
+
+## Features
+
+- User authentication and profile management
+- Product browsing with filters and search
+- Shopping cart and wishlist functionality
+- Checkout process
+- Admin dashboard for product and order management
+- Responsive design for all devices
+
+## Prerequisites
+
+- Node.js (v20.x or higher recommended)
+- npm (v10.x or higher)
+- Backend server running (see main README.md)
+
+## Getting Started
+
+1. Install dependencies:
+   ```bash
+   npm install
+   ```
+
+2. Set up environment variables (see below)
+
+3. Start the development server:
+   ```bash
+   npm run dev
+   ```
+
+4. Build for production:
+   ```bash
+   npm run build
+   ```
+
 ## Environment Variables
 
-This application uses environment variables to configure the backend API URL. This makes it easy to switch between different environments (development, staging, production) without changing the code.
+This application uses environment variables to configure various aspects of the app. Create the following files in the client directory:
 
-### Available Environment Variables
-
-- `VITE_API_BASE_URL`: The base URL of the backend API (e.g., http://localhost:5000)
-- `VITE_GOOGLE_CLIENT_ID`: Google OAuth client ID for authentication
-- `VITE_CLOUDINARY_CLOUD_NAME`: Your Cloudinary cloud name for image uploads
-- `VITE_CLOUDINARY_UPLOAD_PRESET`: Cloudinary upload preset name (must be set to "unsigned" in Cloudinary dashboard)
-
-### Environment Files
-
-There are different environment files for different environments:
-
-- `.env.local`: Used for local development (not committed to Git)
-- `.env.production`: Used for production builds
-
-Example of `.env.local`:
+### `.env.local` (Development)
 
 ```
-# 👇 Backend API base URL. Change this when the server URL changes (e.g., during deployment).
+# Backend API base URL (required)
 VITE_API_BASE_URL=http://localhost:5000
+
+# MinIO/S3 configuration for image storage
+VITE_MINIO_BASE_URL=https://your-minio-server.com/your-bucket-name
+
+# Google OAuth (optional)
 VITE_GOOGLE_CLIENT_ID=your-google-client-id
-
-# Cloudinary configuration
-VITE_CLOUDINARY_CLOUD_NAME=your-cloud-name
-VITE_CLOUDINARY_UPLOAD_PRESET=your-upload-preset
 ```
 
-Example of `.env.production`:
+### `.env.production` (Production)
 
 ```
-# 👇 Backend API base URL. Change this when the server URL changes (e.g., during deployment).
+# Backend API base URL (required)
 VITE_API_BASE_URL=https://api.your-production-domain.com
+
+# MinIO/S3 configuration for image storage
+VITE_MINIO_BASE_URL=https://your-minio-server.com/your-bucket-name
+
+# Google OAuth (optional)
 VITE_GOOGLE_CLIENT_ID=your-google-client-id
-
-# Cloudinary configuration
-VITE_CLOUDINARY_CLOUD_NAME=your-cloud-name
-VITE_CLOUDINARY_UPLOAD_PRESET=your-upload-preset
 ```
 
-### How to Use
+## Project Structure
 
-When you need to access the API URL in your code, use:
-
-```javascript
-const apiBaseUrl = import.meta.env.VITE_API_BASE_URL;
+```
+client/
+├── public/          # Public assets
+├── src/             # Source code
+│   ├── assets/      # Static assets (images, fonts, etc.)
+│   │   ├── admin/   # Admin-specific components
+│   │   ├── common/  # Common UI components
+│   │   ├── home/    # Homepage components
+│   │   └── ...
+│   ├── contexts/    # React context providers
+│   ├── hooks/       # Custom React hooks
+│   ├── pages/       # Page components
+│   │   ├── admin/   # Admin pages
+│   │   └── ...      # User-facing pages
+│   ├── utils/       # Utility functions
+│   ├── App.jsx      # Main application component
+│   └── main.jsx     # Application entry point
+└── .env.local       # Environment variables
 ```
 
-For example, to create the full API URL for a specific endpoint:
+## Available Scripts
 
-```javascript
-const API_URL = import.meta.env.VITE_API_BASE_URL + '/api';
-const response = await fetch(`${API_URL}/products`);
-```
+- `npm run dev` - Start the development server
+- `npm run build` - Build for production
+- `npm run preview` - Preview the production build
+- `npm run lint` - Run ESLint
+- `npm run test` - Run tests (if configured)
 
-## Running the Application
+## Authentication
 
-1. Create a `.env.local` file with the required environment variables
-2. Install dependencies: `npm install`
-3. Start the development server: `npm run dev`
+The application uses JWT for authentication, stored in HTTP-only cookies. It includes:
+
+- User registration and login
+- Admin login (separate from user authentication)
+- Protected routes for authenticated users and admins
+- Google OAuth integration (optional)
+
+## Image Upload
+
+The application uses MinIO/S3 compatible storage for uploading and serving images:
+
+1. Uses pre-signed URLs for client-side uploads directly to MinIO/S3
+2. Includes a backup server-side upload mechanism
+3. Handles image previews and validation before upload
+
+## Troubleshooting
+
+- **API Connection Issues**: Make sure the backend server is running and the `VITE_API_BASE_URL` is correctly set.
+- **Login Problems**: Check that cookies are enabled in your browser.
+- **Image Upload Issues**: Verify the MinIO configuration in both frontend and backend.
+
+## Browser Compatibility
+
+The application is tested and supported on:
+- Chrome (latest)
+- Firefox (latest)
+- Safari (latest)
+- Edge (latest)
 
 # React + TypeScript + Vite
 

@@ -10,6 +10,7 @@
   "dependencies": {
     "@sendgrid/mail": "^8.1.4",
     "argon2": "^0.41.1",
+    "aws-sdk": "^2.1692.0",
     "cookie-parser": "^1.4.7",
     "cors": "^2.8.5",
     "dotenv": "^16.5.0",
@@ -26,7 +27,7 @@
     "react-google-login": "^5.2.2",
     "socket.io": "^4.8.1",
     "socket.io-client": "^4.8.1",
-    "uuid": "^11.1.0",
+    "uuid": "^8.3.2",
     "xlsx": "^0.18.5"
   },
   "devDependencies": {
