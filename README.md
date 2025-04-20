@@ -25,14 +25,24 @@ This project now includes a server component that handles Excel file operations.
    npm run setup-server
    ```
 
-2. **Copy Excel File to Server**
+2. **Setup ``server/.env.production``, example:**
+
+   ```
+   EMAIL_SMTP_HOST=
+   EMAIL_SMTP_POST=
+   EMAIL_SMTP_SECURE= # optional, defaults to true
+   EMAIL_USER=
+   EMAIL_PASSWORD=
+   ```
+
+3. **Copy Excel File to Server**
 
    ```bash
    # Copy the products.xlsx file from client/public to server/public
    npm run copy-excel
    ```
 
-3. **Start Development Environment**
+4. **Start Development Environment**
 
    ```bash
    # Start both client and server in development mode
