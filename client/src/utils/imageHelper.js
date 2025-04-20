@@ -1,6 +1,5 @@
 /**
- * Converts ext.same-assets.com URLs to MinIO S3 URLs
- * This helper utility centralizes URL transformations for consistent handling
+ * Helper functions for handling image URLs with MinIO S3
  * @param {string} url - The original URL
  * @returns {string} - The transformed URL
  */
@@ -8,25 +7,24 @@ export const convertToMinIOUrl = (url) => {
   if (!url) return '';
   
   // Get MinIO configuration from environment
-  const minioServer = import.meta.env.VITE_MINIO_SERVER || 'us-east1.s3.hosting360.ca';
-  const minioBucket = import.meta.env.VITE_MINIO_BUCKET || 'liquoronline-ng-staging';
+  const minioBaseUrl = import.meta.env.VITE_MINIO_BASE_URL || '';
   
   // Check if the URL is already a MinIO URL
-  if (url.includes(minioServer)) {
+  if (minioBaseUrl && url.includes(minioBaseUrl)) {
     return url;
   }
   
-  // Check if the URL is an ext.same-assets.com URL
-  if (url.includes('ext.same-assets.com')) {
+  // If we have a full URL and a MinIO base URL is configured, use the filename with MinIO
+  if (url.startsWith('http') && minioBaseUrl) {
     // Extract the filename from the URL
     const parts = url.split('/');
     const filename = parts[parts.length - 1];
     
     // Return the MinIO URL
-    return `https://${minioServer}/${minioBucket}/${filename}`;
+    return `${minioBaseUrl}/${filename}`;
   }
   
-  // Return the original URL if it's not an ext.same-assets.com URL
+  // Return the original URL if it's not convertible
   return url;
 };
 
@@ -55,9 +53,8 @@ export const isImageUrl = (url) => {
 export const getImageWithFallback = (originalUrl) => {
   if (!originalUrl) {
     // Generate a placeholder URL using the MinIO setup
-    const minioServer = import.meta.env.VITE_MINIO_SERVER || 'us-east1.s3.hosting360.ca';
-    const minioBucket = import.meta.env.VITE_MINIO_BUCKET || 'liquoronline-ng-staging';
-    return `https://${minioServer}/${minioBucket}/placeholder.png`;
+    const minioBaseUrl = import.meta.env.VITE_MINIO_BASE_URL || '';
+    return minioBaseUrl ? `${minioBaseUrl}/placeholder.png` : '';
   }
   
   return convertToMinIOUrl(originalUrl);
