@@ -2,7 +2,7 @@
 
 A full-featured online store with product management via Excel integration.
 
-## Server Setup for Excel File Management
+### Server Setup for Excel File Management
 
 This project now includes a server component that handles Excel file operations. This ensures all product data changes are centralized and consistent across the application.
 
