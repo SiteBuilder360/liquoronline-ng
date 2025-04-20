@@ -2,7 +2,7 @@
 
 A full-featured online liquor store with product management, user authentication, admin dashboard, and MinIO S3 integration for image storage.
 
-## Project Structure
+
 
 The project is organized into two main components:
 
@@ -21,15 +21,36 @@ Before you begin, ensure you have the following installed:
 
 Follow these steps to get the project up and running:
 
+<<<<<<< feature/readme-updates
 ```bash
 # Clone the repository
 git clone <repository-url>
 cd liquoronline-ng
 
+2. **Setup ``server/.env.production``, example:**
+
+   ```
+   NODE_ENV= # optional, set to production if required
+   PORT=5000
+   MONGODB_URI=
+   EMAIL_SMTP_HOST=
+   EMAIL_SMTP_POST=
+   EMAIL_SMTP_SECURE= # optional, defaults to true
+   EMAIL_USER=
+   EMAIL_PASSWORD=
+   ```
+
+3. **Copy Excel File to Server**
+
+
 # Install all dependencies (client and server)
 npm run install-all
 
+<<<<<<< feature/readme-updates
 # Set up environment variables (see below)
+
+4. **Start Development Environment**
+>>>>>>> main
 
 # Start both client and server in development mode
 npm run dev
