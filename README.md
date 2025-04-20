@@ -100,7 +100,9 @@ MINIO_ACCESS_KEY=your-access-key
 MINIO_SECRET_KEY=your-secret-key
 MINIO_BUCKET=your-bucket-name
 MINIO_USE_SSL=true
+
 ```
+
 
 ## Available Scripts
 
