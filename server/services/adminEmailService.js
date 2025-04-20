@@ -12,15 +12,23 @@ if (result.error) {
   dotenv.config({ path: path.resolve(__dirname, '../.env') });
 }
 
-// Gmail credentials
-const EMAIL_USER = process.env.EMAIL_USER || 'sameerh64h@gmail.com';
-const EMAIL_PASSWORD = process.env.EMAIL_PASSWORD || 'jqeqcjbowjgkuabr';
+// Check if required SMTP settings exist
+if (!process.env.EMAIL_USER || !process.env.EMAIL_PASSWORD || 
+    !process.env.SMTP_HOST || !process.env.SMTP_PORT) {
+  console.error('ERROR: SMTP settings missing in environment variables');
+  console.error('Required variables: EMAIL_USER, EMAIL_PASSWORD, SMTP_HOST, SMTP_PORT');
+  process.exit(1);
+}
+
+// Email credentials from environment variables
+const EMAIL_USER = process.env.EMAIL_USER;
+const EMAIL_PASSWORD = process.env.EMAIL_PASSWORD;
 
 // Create reusable transporter object using SMTP transport
 const transporter = nodemailer.createTransport({
-  host: 'smtp.gmail.com',
-  port: 465,
-  secure: true,
+  host: process.env.SMTP_HOST,
+  port: parseInt(process.env.SMTP_PORT),
+  secure: process.env.SMTP_SECURE === 'true',
   auth: {
     user: EMAIL_USER,
     pass: EMAIL_PASSWORD
@@ -35,7 +43,7 @@ const generateResetToken = () => {
 // Send password reset email with code
 const sendPasswordResetEmail = async (email, code) => { 
   const mailOptions = {
-    from: process.env.EMAIL_USER,
+    from: EMAIL_USER,
     to: email,
     subject: 'Password Reset Code',
     html: `
