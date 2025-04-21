@@ -1,4 +1,4 @@
-# Liquor Online Store with Admin Dashboard
+# Liquor Online eCommerce Platform
 
 A full-featured online liquor store with product management, user authentication, admin dashboard, and MinIO S3 integration for image storage.
 
