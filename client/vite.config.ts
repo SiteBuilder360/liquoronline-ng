@@ -26,15 +26,19 @@ export default defineConfig({
   },
   server: {
     host: '0.0.0.0', // Allow access from external networks
-    port: 5173, // Ensure this matches your dev server port
+    port: parseInt(process.env.VITE_CLIENT_PORT || '5173'), // Use env var or default
     strictPort: true,
     cors: true,
     proxy: {
       '/api': {
-        target: 'http://localhost:5000',
+        target: process.env.VITE_API_URL || 'http://localhost:8081',
         changeOrigin: true,
-        secure: false,
-      }
+      },
+      '/socket.io': {
+        target: process.env.VITE_SOCKET_URL || 'http://localhost:8081',
+        changeOrigin: true,
+        ws: true,
+      },
     }
   }
 })
