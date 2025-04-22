@@ -52,11 +52,35 @@ jobs:
 
   deploy:
     needs: build
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     
     steps:
     - uses: actions/checkout@v4
       
+    - name: Ensure remote server is ready
+      uses: appleboy/ssh-action@master
+      with:
+        host: ${{ vars.SSH_HOST }}
+        username: ${{ vars.SSH_USERNAME }}
+        key: ${{ secrets.SSH_PRIVATE_KEY }}
+        port: ${{ vars.SSH_PORT }}
+        script: |
+          # Ensure required directories exist
+          mkdir -p ${{ vars.DEPLOY_PATH }}
+          cd ${{ vars.DEPLOY_PATH }}
+          
+          # Install required dependencies
+          if ! command -v git &> /dev/null; then
+            sudo apt update && sudo apt install -y git
+          fi
+          if ! command -v npm &> /dev/null; then
+            curl -fsSL https://deb.nodesource.com/setup_22.x | sudo -E bash -
+            sudo apt install -y nodejs
+          fi
+          if ! command -v pm2 &> /dev/null; then
+            npm install -g pm2
+          fi
+
     - name: Deploy to server
       uses: appleboy/ssh-action@master
       with:
@@ -72,4 +96,4 @@ jobs:
           npm run build
           cd ../server
           npm ci
-          pm2 restart liquoronline-api || pm2 start npm --name "liquoronline-api" -- start 
+          pm2 restart liquoronline-api || pm2 start npm --name "liquoronline-api" -- start
