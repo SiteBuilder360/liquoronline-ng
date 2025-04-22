@@ -30,17 +30,11 @@ This is the client-side application for the Liquor Online Store, built with Reac
    ```bash
    npm run dev
    ```
-
-4. Build for production:
-   ```bash
-   npm run build
-   ```
+   This will start the Vite development server at http://localhost:8080 by default.
 
 ## Environment Variables
 
-This application uses environment variables to configure various aspects of the app. Create the following files in the client directory:
-
-### `.env.local` (Development)
+Create a `.env.local` file in the client directory with:
 
 ```
 # Backend API base URL (required)
@@ -62,48 +56,13 @@ VITE_MINIO_BASE_URL=https://your-minio-server.com/your-bucket-name
 VITE_GOOGLE_CLIENT_ID=your-google-client-id
 ```
 
-### `.env.production` (Production)
-
-```
-# Backend API base URL (required)
-VITE_API_BASE_URL=https://api.your-production-domain.com
-
-# MinIO/S3 configuration for image storage
-VITE_MINIO_BASE_URL=https://your-minio-server.com/your-bucket-name
-
-# Google OAuth (optional)
-VITE_GOOGLE_CLIENT_ID=your-google-client-id
-```
-
-## Project Structure
-
-```
-client/
-├── public/          # Public assets
-├── src/             # Source code
-│   ├── assets/      # Static assets (images, fonts, etc.)
-│   │   ├── admin/   # Admin-specific components
-│   │   ├── common/  # Common UI components
-│   │   ├── home/    # Homepage components
-│   │   └── ...
-│   ├── contexts/    # React context providers
-│   ├── hooks/       # Custom React hooks
-│   ├── pages/       # Page components
-│   │   ├── admin/   # Admin pages
-│   │   └── ...      # User-facing pages
-│   ├── utils/       # Utility functions
-│   ├── App.jsx      # Main application component
-│   └── main.jsx     # Application entry point
-└── .env.local       # Environment variables
-```
-
 ## Available Scripts
 
-- `npm run dev` - Start the development server
+- `npm run dev` - Start the development server (will run on port 8080 by default)
 - `npm run build` - Build for production
 - `npm run preview` - Preview the production build
 - `npm run lint` - Run ESLint
-- `npm run test` - Run tests (if configured)
+- `npm run format` - Format code with Prettier
 
 ## Authentication
 
@@ -124,9 +83,10 @@ The application uses MinIO/S3 compatible storage for uploading and serving image
 
 ## Troubleshooting
 
-- **API Connection Issues**: Make sure the backend server is running and the `VITE_API_BASE_URL` is correctly set.
-- **Login Problems**: Check that cookies are enabled in your browser.
-- **Image Upload Issues**: Verify the MinIO configuration in both frontend and backend.
+- **API Connection Issues**: Make sure the backend server is running on port 8081 and the `VITE_API_BASE_URL` is correctly set.
+- **Port Conflicts**: If port 8080 is already in use, you can set a different port in your `.env.local` file using `VITE_CLIENT_PORT`.
+- **Build Errors**: Check that all dependencies are installed correctly with `npm install`.
+- **ARM64 Platform Issues**: If you encounter any errors related to `@rollup/rollup-linux-arm64-musl`, you can safely remove it from node_modules as it's only needed for ARM64 Linux builds.
 
 ## Browser Compatibility
 
