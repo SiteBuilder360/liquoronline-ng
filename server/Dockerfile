@@ -18,13 +18,6 @@ COPY . .
 # Create the temp directory needed for uploads
 RUN mkdir -p temp
 
-# Make port 8081 available to the world outside this container
-# Assuming the server runs on port 8081 based on README examples
-# Use an ARG and ENV to make the port configurable if needed
-ARG PORT=8081
-ENV PORT=${PORT}
-EXPOSE ${PORT}
-
 # Define the command to run the application
 # This assumes your package.json has a "start" script like "node index.js"
 CMD [ "npm", "start" ]
