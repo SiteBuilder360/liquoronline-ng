@@ -17,10 +17,6 @@ RUN npm install
 # Copy the rest of the client application code
 COPY . .
 
-ARG PORT=8080
-ENV PORT=${PORT}
-EXPOSE ${PORT}
-
 # Default command is handled by docker-compose.yml, but can be set for clarity
 # CMD [ "npm", "run", "dev" ] 
 # Note: The command in docker-compose.yml overrides this CMD
