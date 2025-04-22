@@ -26,7 +26,7 @@ export default defineConfig({
   },
   server: {
     host: '0.0.0.0', // Allow access from external networks
-    port: parseInt(process.env.VITE_CLIENT_PORT || '5173'), // Use env var or default
+    port: parseInt(process.env.VITE_CLIENT_PORT || '8080'), // Use env var or default
     strictPort: true,
     cors: true,
     proxy: {

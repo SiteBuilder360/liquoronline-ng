@@ -48,7 +48,7 @@ This application uses environment variables to configure various aspects of the 
 # Server configuration
 NODE_ENV=development
 PORT=8081
-CLIENT_URL=http://localhost:5173
+CLIENT_URL=http://localhost:8080
 
 # MongoDB connection string
 MONGODB_URI=mongodb://localhost:27017/liquoronline
