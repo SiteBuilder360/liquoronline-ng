@@ -44,7 +44,7 @@ The application requires several environment variables to be configured properly
 Create a `.env.local` file in the `client` directory with:
 
 ```
-# Backend API base URL (required)
+# Backend API base URL (REQUIRED - client code depends on this)
 VITE_API_BASE_URL=http://localhost:8081
 
 # API and Socket configuration
@@ -60,6 +60,8 @@ VITE_MINIO_BASE_URL=https://your-minio-server.com/your-bucket-name
 # Google OAuth (optional)
 VITE_GOOGLE_CLIENT_ID=your-google-client-id
 ```
+
+⚠️ **IMPORTANT**: The `VITE_API_BASE_URL` variable is required by the client code and must be correctly set to your server URL. If this variable is missing, the client will not be able to communicate with the server.
 
 ### Server Environment Variables
 
@@ -157,12 +159,23 @@ The application uses MinIO/S3 compatible storage for image uploads. Ensure your 
 
 The application uses JWT for authentication. Tokens are stored in cookies for secure session management.
 
+### Seeding Data
+
+If your MongoDB database is empty, you can use the provided scripts to seed sample data:
+
+```bash
+cd server
+node scripts/seedBasicProducts.js
+```
+
 ## Deployment
 
 See the [GITHUB_ACTIONS_SETUP.md](./GITHUB_ACTIONS_SETUP.md) file for instructions on setting up automated deployment using GitHub Actions.
 
 ## Troubleshooting
 
+- **Client-Server Connection Issues**: Ensure `VITE_API_BASE_URL` in client's `.env.local` matches your server URL (http://localhost:8081).
+- **No Products Appearing**: Check if MongoDB has products. Run the seed script if needed.
 - **MongoDB Connection Issues**: Ensure your MongoDB server is running and the connection string is correct.
 - **MinIO/S3 Upload Problems**: Check that your MinIO/S3 credentials are correct and the bucket has proper permissions.
 - **Port Conflicts**: If port 8081 is already in use, change the `PORT` in your server's `.env` file. If port 8080 is in use, set a different port in your client's `.env.local` file using `VITE_CLIENT_PORT`.

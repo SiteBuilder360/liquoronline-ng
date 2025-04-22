@@ -37,7 +37,7 @@ This is the client-side application for the Liquor Online Store, built with Reac
 Create a `.env.local` file in the client directory with:
 
 ```
-# Backend API base URL (required)
+# Backend API base URL (REQUIRED - client code depends on this variable)
 VITE_API_BASE_URL=http://localhost:8081
 
 
@@ -55,6 +55,17 @@ VITE_MINIO_BASE_URL=https://your-minio-server.com/your-bucket-name
 # Google OAuth (optional)
 VITE_GOOGLE_CLIENT_ID=your-google-client-id
 ```
+
+⚠️ **IMPORTANT**: The `VITE_API_BASE_URL` variable is required for all API requests. If this variable is missing, the client will not be able to communicate with the server, and no products will appear. This is the most common cause of connection issues.
+
+## Variable Explanations
+
+- `VITE_API_BASE_URL`: The base URL for all API requests (REQUIRED)
+- `VITE_API_URL`: Used for API proxy configuration in development
+- `VITE_SOCKET_URL`: Used for WebSocket connections
+- `VITE_CLIENT_PORT`: The port where the client runs (default: 8080)
+- `VITE_MINIO_BASE_URL`: Base URL for image storage
+- `VITE_GOOGLE_CLIENT_ID`: For Google authentication (optional)
 
 ## Available Scripts
 
@@ -83,7 +94,8 @@ The application uses MinIO/S3 compatible storage for uploading and serving image
 
 ## Troubleshooting
 
-- **API Connection Issues**: Make sure the backend server is running on port 8081 and the `VITE_API_BASE_URL` is correctly set.
+- **API Connection Issues**: Make sure the backend server is running on port 8081 and the `VITE_API_BASE_URL` is correctly set to http://localhost:8081.
+- **No Products Appearing**: Check if server is connected correctly and the MongoDB database has products.
 - **Port Conflicts**: If port 8080 is already in use, you can set a different port in your `.env.local` file using `VITE_CLIENT_PORT`.
 - **Build Errors**: Check that all dependencies are installed correctly with `npm install`.
 - **ARM64 Platform Issues**: If you encounter any errors related to `@rollup/rollup-linux-arm64-musl`, you can safely remove it from node_modules as it's only needed for ARM64 Linux builds.

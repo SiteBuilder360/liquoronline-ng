@@ -68,16 +68,41 @@ EMAIL_SMTP_SECURE=true
 EMAIL_FROM=Liquor Online <your-email@gmail.com>
 ```
 
+⚠️ **IMPORTANT**: 
+- The `PORT` variable determines where your server runs. The default is 8081.
+- The `CLIENT_URL` must match your client's actual URL (http://localhost:8080 by default) for CORS to work correctly.
+- These values must be synchronized with your client's `VITE_API_BASE_URL` setting.
+
+## Variable Explanations
+
+- `PORT`: The port where the server runs (default: 8081)
+- `CLIENT_URL`: The client's URL for CORS settings (default: http://localhost:8080)
+- `MONGODB_URI`: Connection string for MongoDB database
+- `JWT_SECRET`: Secret key for JWT token generation and validation
+- `MINIO_*`: Configuration for MinIO/S3 storage
+
 ## Available Scripts
 
 - `npm run dev` - Start the development server with nodemon (auto-restart on changes)
 - `npm start` - Start the server in production mode
 
+## Database Seeding
+
+If you need to populate your database with sample products, run:
+
+```bash
+node scripts/seedBasicProducts.js
+```
+
+This will add 5 sample products to the database. You can run this if no products are appearing in the client.
+
 ## Troubleshooting
 
+- **CORS Errors**: Ensure `CLIENT_URL` in server .env.local matches your client's actual URL (http://localhost:8080)
+- **Client Connection Issues**: Verify that the client's `VITE_API_BASE_URL` is set to http://localhost:8081
+- **No Products**: If MongoDB is empty, run the database seeding script
 - **MongoDB Connection Issues**: Ensure MongoDB is running and the connection string is correct
 - **JWT Errors**: Make sure the JWT_SECRET is properly set and consistent
 - **MinIO/S3 Errors**: Verify credentials and bucket existence
 - **Email Sending Failures**: Check email service credentials and settings
-- **Port Conflicts**: If port 8081 is already in use, change the `PORT` in your `.env.local` file and update the client configuration accordingly
-- **Client Connection Issues**: Verify that the `CLIENT_URL` is set correctly (http://localhost:8080 for development) 
+- **Port Conflicts**: If port 8081 is already in use, change the `PORT` in your `.env.local` file and update the client configuration accordingly 
