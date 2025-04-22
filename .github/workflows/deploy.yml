@@ -6,58 +6,13 @@ on:
   workflow_dispatch:
 
 jobs:
-  build:
-    runs-on: self-hosted
-    
-    steps:
-    - uses: actions/checkout@v4
-    
-    - name: Use Node.js 22.x
-      uses: actions/setup-node@v4
-      with:
-        node-version: 22.x
-        cache: 'npm'
-    
-    - name: Install dependencies
-      run: |
-        cd client
-        npm ci
-    
-    - name: Build client
-      run: |
-        cd client
-        npm run build
-    
-    - name: Install server dependencies
-      run: |
-        cd server
-        npm ci
-    
-    - name: Set up environment variables
-      run: |
-        cd client
-        echo "VITE_API_BASE_URL=${{ vars.API_BASE_URL }}" > .env
-        echo "VITE_MINIO_BASE_URL=${{ vars.MINIO_BASE_URL }}" >> .env
-        cd ../server
-        echo "NODE_ENV=production" > .env
-        echo "PORT=${{ vars.PORT }}" >> .env
-        echo "JWT_SECRET=${{ secrets.JWT_SECRET }}" >> .env
-        echo "MONGO_URI=${{ secrets.MONGO_URI }}" >> .env
-        echo "MINIO_ENDPOINT=${{ vars.MINIO_ENDPOINT }}" >> .env
-        echo "MINIO_PORT=${{ vars.MINIO_PORT }}" >> .env
-        echo "MINIO_USE_SSL=${{ vars.MINIO_USE_SSL }}" >> .env
-        echo "MINIO_ACCESS_KEY=${{ vars.MINIO_ACCESS_KEY }}" >> .env
-        echo "MINIO_SECRET_KEY=${{ secrets.MINIO_SECRET_KEY }}" >> .env
-        echo "MINIO_BUCKET_NAME=${{ vars.MINIO_BUCKET_NAME }}" >> .env
-
   deploy:
-    needs: build
     runs-on: self-hosted
-    
+
     steps:
     - uses: actions/checkout@v4
-      
-    - name: Ensure remote server is ready
+
+    - name: Deploy to server
       uses: appleboy/ssh-action@master
       with:
         host: ${{ vars.SSH_HOST }}
@@ -68,32 +23,20 @@ jobs:
           # Ensure required directories exist
           mkdir -p ${{ vars.DEPLOY_PATH }}
           cd ${{ vars.DEPLOY_PATH }}
-          
-          # Install required dependencies
-          if ! command -v git &> /dev/null; then
-            sudo apt update && sudo apt install -y git
-          fi
-          if ! command -v npm &> /dev/null; then
-            curl -fsSL https://deb.nodesource.com/setup_22.x | sudo -E bash -
-            sudo apt install -y nodejs
-          fi
-          if ! command -v pm2 &> /dev/null; then
-            npm install -g pm2
+
+          # Clone or update the repository
+          if [ ! -d ".git" ]; then
+            git clone ${{ vars.REPO_URL }} .
+          else
+            git pull
           fi
 
-    - name: Deploy to server
-      uses: appleboy/ssh-action@master
-      with:
-        host: ${{ vars.SSH_HOST }}
-        username: ${{ vars.SSH_USERNAME }}
-        key: ${{ secrets.SSH_PRIVATE_KEY }}
-        port: ${{ vars.SSH_PORT }}
-        script: |
-          cd ${{ vars.DEPLOY_PATH }}
-          git pull
+          # Install dependencies and build client
           cd client
           npm ci
           npm run build
+
+          # Install server dependencies and restart the server
           cd ../server
           npm ci
           pm2 restart liquoronline-api || pm2 start npm --name "liquoronline-api" -- start
