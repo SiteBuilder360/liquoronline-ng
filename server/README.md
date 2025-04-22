@@ -66,10 +66,12 @@ MINIO_BUCKET=your-bucket-name
 MINIO_REGION=us-east-1
 MINIO_USE_SSL=true
 
-# Email service (for order confirmations and notifications)
-EMAIL_SERVICE=gmail
+# Email configuration (SMTP)
 EMAIL_USER=your-email@gmail.com
 EMAIL_PASSWORD=your-app-password
+EMAIL_SMTP_HOST=smtp.gmail.com
+EMAIL_SMTP_PORT=465
+EMAIL_SMTP_SECURE=true
 EMAIL_FROM=Liquor Online <your-email@gmail.com>
 ```
 
@@ -95,10 +97,12 @@ MINIO_BUCKET=your-production-bucket-name
 MINIO_REGION=us-east-1
 MINIO_USE_SSL=true
 
-# Email service
-EMAIL_SERVICE=gmail
+# Email configuration (SMTP)
 EMAIL_USER=your-production-email@gmail.com
 EMAIL_PASSWORD=your-production-app-password
+EMAIL_SMTP_HOST=smtp.gmail.com
+EMAIL_SMTP_PORT=465
+EMAIL_SMTP_SECURE=true
 EMAIL_FROM=Liquor Online <your-production-email@gmail.com>
 ```
 
