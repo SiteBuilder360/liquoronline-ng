@@ -1,4 +1,4 @@
-import * as XLSX from 'xlsx';
+import XLSX from '../utils/sheetjsWrapper';
 import originalProducts, { categories, brands, countries, regions } from './products.js';
 
 // Default to using the original products

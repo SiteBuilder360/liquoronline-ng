@@ -24,7 +24,7 @@ console.log('- MONGODB_URI:', process.env.MONGODB_URI);
 const express = require('express');
 const cors = require('cors');
 const fs = require('fs');
-const XLSX = require('xlsx');
+const XLSX = require('./utils/sheetjsWrapper');
 const { promisify } = require('util');
 const copyFile = promisify(fs.copyFile);
 const multer = require('multer');
@@ -43,6 +43,7 @@ const AdminNotification = require('./models/AdminNotification');
 const DiscountCode = require('./models/DiscountCode');
 const { validateRegistration, validateLogin } = require('./middleware/validators');
 const { sendOrderConfirmation } = require('./utils/emailService');
+const { sendDiscordWebhook } = require('./utils/discordWebhook');
 const adminPasswordResetRoutes = require('./routes/adminPasswordReset');
 const uploadRoutes = require('./routes/uploadRoutes');
 const adminRoutes = require('./routes/admin');
@@ -2422,6 +2423,22 @@ app.post('/api/orders', async (req, res) => {
       // Continue with the order process even if email fails
     }
 
+    // Send Discord webhook for order payment
+    try {
+      const customerName = `${orderData.customerInfo.firstName} ${orderData.customerInfo.lastName}`;
+      await sendDiscordWebhook({
+        orderId: order.orderId,
+        customerName: customerName,
+        total: order.total,
+        itemCount: order.items.length,
+        paymentMethod: order.paymentMethod || 'Credit Card',
+        status: order.status
+      }, 'order.payment');
+    } catch (webhookError) {
+      console.error('Failed to send Discord webhook:', webhookError);
+      // Continue with the order process even if webhook fails
+    }
+
     // Clear the user's cart if they are authenticated
     if (orderData.userType === 'registered' && orderData.userId) {
       try {
@@ -3236,3 +3253,44 @@ app.use('/api/admin', adminPasswordResetRoutes);
 // uploadRoutes already registered at the top
 
 // ... rest of the API routes and middleware ...
+
+// Test route for Discord webhook (admin-only)
+app.post('/api/admin/test-discord-webhook', authenticateAdmin, async (req, res) => {
+  try {
+    // Get webhook URL and trigger from environment variables
+    const webhookUrl = process.env.DISCORD_WEBHOOK_URL;
+    const configuredTriggers = process.env.DISCORD_WEBHOOK_TRIGGER || '';
+    
+    if (!webhookUrl) {
+      return res.status(400).json({
+        success: false,
+        message: 'Discord webhook URL not configured in environment variables'
+      });
+    }
+    
+    // Send a test message
+    const result = await sendDiscordWebhook({
+      orderId: 'TEST-123',
+      customerName: 'Test Customer',
+      total: 99.99,
+      itemCount: 3,
+      paymentMethod: 'Credit Card',
+      status: 'Processing'
+    }, 'order.payment');
+    
+    return res.status(200).json({
+      success: true,
+      message: 'Discord webhook test sent successfully',
+      url: webhookUrl,
+      triggers: configuredTriggers,
+      result
+    });
+  } catch (error) {
+    console.error('Error testing Discord webhook:', error);
+    return res.status(500).json({
+      success: false,
+      message: 'Error testing Discord webhook',
+      error: error.message
+    });
+  }
+});
