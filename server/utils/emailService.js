@@ -20,12 +20,15 @@ console.log('Email config:', {
 // Gmail credentials
 const EMAIL_USER = process.env.EMAIL_USER || 'sameerh64h@gmail.com';
 const EMAIL_PASSWORD = process.env.EMAIL_PASSWORD || 'jqeqcjbowjgkuabr';
+const EMAIL_SMTP_HOST = process.env.EMAIL_SMTP_HOST || 'smtp.gmail.com';
+const EMAIL_SMTP_PORT = process.env.EMAIL_SMTP_PORT || 465;
+const EMAIL_SMTP_SECURE = process.env.EMAIL_SMTP_SECURE || true;
 
 // Create reusable transporter
 const transporter = nodemailer.createTransport({
-  host: 'smtp.gmail.com',
-  port: 465,
-  secure: true, // true for 465, false for other ports
+  host: EMAIL_SMTP_HOST,
+  port: EMAIL_SMTP_PORT,
+  secure: EMAIL_SMTP_SECURE, // true for 465, false for other ports
   auth: {
     user: EMAIL_USER,
     pass: EMAIL_PASSWORD
