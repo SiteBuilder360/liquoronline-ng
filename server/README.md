@@ -47,8 +47,8 @@ This application uses environment variables to configure various aspects of the 
 ```
 # Server configuration
 NODE_ENV=development
-PORT=5000
-CLIENT_URL=http://localhost:5173
+PORT=8081
+CLIENT_URL=http://localhost:8080
 
 # MongoDB connection string
 MONGODB_URI=mongodb://localhost:27017/liquoronline
@@ -80,7 +80,7 @@ EMAIL_FROM=Liquor Online <your-email@gmail.com>
 ```
 # Server configuration
 NODE_ENV=production
-PORT=5000
+PORT=8081
 CLIENT_URL=https://your-production-domain.com
 
 # MongoDB connection string

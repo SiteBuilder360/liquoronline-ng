@@ -39,7 +39,7 @@ Setup `server/.env.production` file. Example:
 
 ```
 NODE_ENV=production
-PORT=5000
+PORT=8081
 MONGODB_URI=your-mongodb-connection-string
 EMAIL_SMTP_HOST=your-smtp-host
 EMAIL_SMTP_POST=your-smtp-port
@@ -70,7 +70,7 @@ Create a `.env.local` file in the `client` directory with:
 
 ```
 # API Base URL - point to your Express server
-VITE_API_BASE_URL=http://localhost:5000
+VITE_API_BASE_URL=http://localhost:8081
 
 # MinIO/S3 configuration for image storage
 VITE_MINIO_BASE_URL=https://your-minio-server.com/your-bucket-name
@@ -83,8 +83,8 @@ Create a `.env.local` file in the `server` directory with:
 ```
 # Server configuration
 NODE_ENV=development
-PORT=5000
-CLIENT_URL=http://localhost:5173
+PORT=8081
+CLIENT_URL=http://localhost:8080
 
 # MongoDB connection string
 MONGODB_URI=mongodb://localhost:27017/liquoronline
@@ -168,7 +168,7 @@ See the [GITHUB_ACTIONS_SETUP.md](./GITHUB_ACTIONS_SETUP.md) file for instructio
 
 - **MongoDB Connection Issues**: Ensure your MongoDB server is running and the connection string is correct.
 - **MinIO/S3 Upload Problems**: Check that your MinIO/S3 credentials are correct and the bucket has proper permissions.
-- **Port Conflicts**: If port 5000 is already in use, change the `PORT` in your server's `.env` file.
+- **Port Conflicts**: If port 8081 is already in use, change the `PORT` in your server's `.env` file.
 
 ## License
 
