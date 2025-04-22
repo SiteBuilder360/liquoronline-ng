@@ -9,6 +9,9 @@ WORKDIR /app/server
 # Copy only these files first to leverage Docker cache for dependencies
 COPY package*.json ./
 
+# Install ALL dependencies (including devDependencies needed for 'npm run dev')
+RUN npm install
+
 # Install only production dependencies
 RUN npm ci --only=production
 
@@ -20,4 +23,4 @@ RUN mkdir -p temp
 
 # Define the command to run the application
 # This assumes your package.json has a "start" script like "node index.js"
-CMD [ "npm", "start" ]
+CMD ["npm", "run", "dev"]
