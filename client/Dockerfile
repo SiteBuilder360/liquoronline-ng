@@ -17,10 +17,7 @@ RUN npm install
 # Copy the rest of the client application code
 COPY . .
 
-# No need for temp directory here unless client specifically uses it
-
-# Make port 3000 available (Vite default, matches docker-compose)
-ARG PORT=3000
+ARG PORT=8080
 ENV PORT=${PORT}
 EXPOSE ${PORT}
 
