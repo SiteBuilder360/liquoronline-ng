@@ -28,7 +28,6 @@ export default defineConfig({
     host: '0.0.0.0', // Allow access from external networks
     port: 5173, // Ensure this matches your dev server port
     strictPort: true,
-    allowedHosts: ['07f9-72-255-16-38.ngrok-free.app'], // Add your Ngrok domain here
     cors: true,
     proxy: {
       '/api': {
