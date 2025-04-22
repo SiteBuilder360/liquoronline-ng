@@ -36,19 +36,19 @@ jobs:
     - name: Set up environment variables
       run: |
         cd client
-        echo "VITE_API_BASE_URL=${{ secrets.API_BASE_URL }}" > .env
-        echo "VITE_MINIO_BASE_URL=${{ secrets.MINIO_BASE_URL }}" >> .env
+        echo "VITE_API_BASE_URL=${{ vars.API_BASE_URL }}" > .env
+        echo "VITE_MINIO_BASE_URL=${{ vars.MINIO_BASE_URL }}" >> .env
         cd ../server
         echo "NODE_ENV=production" > .env
-        echo "PORT=${{ secrets.PORT }}" >> .env
+        echo "PORT=${{ vars.PORT }}" >> .env
         echo "JWT_SECRET=${{ secrets.JWT_SECRET }}" >> .env
         echo "MONGO_URI=${{ secrets.MONGO_URI }}" >> .env
-        echo "MINIO_ENDPOINT=${{ secrets.MINIO_ENDPOINT }}" >> .env
-        echo "MINIO_PORT=${{ secrets.MINIO_PORT }}" >> .env
-        echo "MINIO_USE_SSL=${{ secrets.MINIO_USE_SSL }}" >> .env
-        echo "MINIO_ACCESS_KEY=${{ secrets.MINIO_ACCESS_KEY }}" >> .env
+        echo "MINIO_ENDPOINT=${{ vars.MINIO_ENDPOINT }}" >> .env
+        echo "MINIO_PORT=${{ vars.MINIO_PORT }}" >> .env
+        echo "MINIO_USE_SSL=${{ vars.MINIO_USE_SSL }}" >> .env
+        echo "MINIO_ACCESS_KEY=${{ vars.MINIO_ACCESS_KEY }}" >> .env
         echo "MINIO_SECRET_KEY=${{ secrets.MINIO_SECRET_KEY }}" >> .env
-        echo "MINIO_BUCKET_NAME=${{ secrets.MINIO_BUCKET_NAME }}" >> .env
+        echo "MINIO_BUCKET_NAME=${{ vars.MINIO_BUCKET_NAME }}" >> .env
 
   deploy:
     needs: build
@@ -60,12 +60,12 @@ jobs:
     - name: Deploy to server
       uses: appleboy/ssh-action@master
       with:
-        host: ${{ secrets.SSH_HOST }}
-        username: ${{ secrets.SSH_USERNAME }}
+        host: ${{ vars.SSH_HOST }}
+        username: ${{ vars.SSH_USERNAME }}
         key: ${{ secrets.SSH_PRIVATE_KEY }}
-        port: ${{ secrets.SSH_PORT }}
+        port: ${{ vars.SSH_PORT }}
         script: |
-          cd ${{ secrets.DEPLOY_PATH }}
+          cd ${{ vars.DEPLOY_PATH }}
           git pull
           cd client
           npm ci
