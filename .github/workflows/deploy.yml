@@ -2,12 +2,12 @@ name: Deploy Application
 
 on:
   push:
-    branches: [ main ]
+    branches: [ main, docker ]
   workflow_dispatch:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     
     steps:
     - uses: actions/checkout@v4
@@ -36,40 +36,109 @@ jobs:
     - name: Set up environment variables
       run: |
         cd client
-        echo "VITE_API_BASE_URL=${{ secrets.API_BASE_URL }}" > .env
-        echo "VITE_MINIO_BASE_URL=${{ secrets.MINIO_BASE_URL }}" >> .env
+        echo "VITE_API_BASE_URL=${{ vars.API_BASE_URL }}" > .env
+        echo "VITE_MINIO_BASE_URL=${{ vars.MINIO_BASE_URL }}" >> .env
         cd ../server
         echo "NODE_ENV=production" > .env
-        echo "PORT=${{ secrets.PORT }}" >> .env
+        echo "PORT=${{ vars.PORT }}" >> .env
         echo "JWT_SECRET=${{ secrets.JWT_SECRET }}" >> .env
         echo "MONGO_URI=${{ secrets.MONGO_URI }}" >> .env
-        echo "MINIO_ENDPOINT=${{ secrets.MINIO_ENDPOINT }}" >> .env
-        echo "MINIO_PORT=${{ secrets.MINIO_PORT }}" >> .env
-        echo "MINIO_USE_SSL=${{ secrets.MINIO_USE_SSL }}" >> .env
-        echo "MINIO_ACCESS_KEY=${{ secrets.MINIO_ACCESS_KEY }}" >> .env
+        echo "MINIO_ENDPOINT=${{ vars.MINIO_ENDPOINT }}" >> .env
+        echo "MINIO_PORT=${{ vars.MINIO_PORT }}" >> .env
+        echo "MINIO_USE_SSL=${{ vars.MINIO_USE_SSL }}" >> .env
+        echo "MINIO_ACCESS_KEY=${{ vars.MINIO_ACCESS_KEY }}" >> .env
         echo "MINIO_SECRET_KEY=${{ secrets.MINIO_SECRET_KEY }}" >> .env
-        echo "MINIO_BUCKET_NAME=${{ secrets.MINIO_BUCKET_NAME }}" >> .env
+        echo "MINIO_BUCKET_NAME=${{ vars.MINIO_BUCKET_NAME }}" >> .env
 
   deploy:
     needs: build
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     
     steps:
     - uses: actions/checkout@v4
-      
+
+    - name: Install Docker CE
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y \
+          ca-certificates \
+          curl \
+          gnupg \
+          lsb-release
+        sudo mkdir -p /etc/apt/keyrings
+        curl -fsSL https://download.docker.com/linux/debian/gpg | sudo gpg --dearmor -o /etc/apt/keyrings/docker.gpg
+        echo \
+          "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.gpg] https://download.docker.com/linux/debian \
+          $(lsb_release -cs) stable" | sudo tee /etc/apt/sources.list.d/docker.list > /dev/null
+        sudo apt-get update
+        sudo apt-get install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+        sudo usermod -aG docker $USER
+        newgrp docker
+
+    - name: Ensure remote server is ready
+      uses: appleboy/ssh-action@master
+      with:
+        host: ${{ vars.SSH_HOST }}
+        username: ${{ vars.SSH_USERNAME }}
+        key: ${{ secrets.SSH_PRIVATE_KEY }}
+        port: ${{ vars.SSH_PORT }}
+        script: |
+          # Ensure required directories exist
+          mkdir -p ${{ vars.DEPLOY_PATH }}
+          cd ${{ vars.DEPLOY_PATH }}
+          
+          # Install required dependencies
+          if ! command -v git &> /dev/null; then
+            sudo apt update && sudo apt install -y git
+          fi
+          if ! command -v npm &> /dev/null; then
+            curl -fsSL https://deb.nodesource.com/setup_22.x | sudo -E bash -
+            sudo apt install -y nodejs
+          fi
+          if ! command -v pm2 &> /dev/null; then
+            npm install -g pm2
+          fi
+
+          # Install Docker if not installed
+          if ! command -v docker &> /dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y \
+              ca-certificates \
+              curl \
+              gnupg \
+              lsb-release
+            sudo mkdir -p /etc/apt/keyrings
+            curl -fsSL https://download.docker.com/linux/debian/gpg | sudo gpg --dearmor -o /etc/apt/keyrings/docker.gpg
+            echo \
+              "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.gpg] https://download.docker.com/linux/debian \
+              $(lsb_release -cs) stable" | sudo tee /etc/apt/sources.list.d/docker.list > /dev/null
+            sudo apt-get update
+            sudo apt-get install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+            sudo usermod -aG docker $USER
+          fi
+
+    - name: Transfer files to server
+      uses: appleboy/scp-action@master
+      with:
+        host: ${{ vars.SSH_HOST }}
+        username: ${{ vars.SSH_USERNAME }}
+        key: ${{ secrets.SSH_PRIVATE_KEY }}
+        port: ${{ vars.SSH_PORT }}
+        source: './'
+        target: '${{ vars.DEPLOY_PATH }}'
+
     - name: Deploy to server
       uses: appleboy/ssh-action@master
       with:
-        host: ${{ secrets.SSH_HOST }}
-        username: ${{ secrets.SSH_USERNAME }}
+        host: ${{ vars.SSH_HOST }}
+        username: ${{ vars.SSH_USERNAME }}
         key: ${{ secrets.SSH_PRIVATE_KEY }}
-        port: ${{ secrets.SSH_PORT }}
+        port: ${{ vars.SSH_PORT }}
         script: |
-          cd ${{ secrets.DEPLOY_PATH }}
-          git pull
+          cd ${{ vars.DEPLOY_PATH }}
           cd client
           npm ci
           npm run build
           cd ../server
           npm ci
-          pm2 restart liquoronline-api || pm2 start npm --name "liquoronline-api" -- start 
+          pm2 restart liquoronline-api || pm2 start npm --name "liquoronline-api" -- start

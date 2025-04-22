@@ -46,12 +46,14 @@ This application uses environment variables to configure various aspects of the 
 # Backend API base URL (required)
 VITE_API_BASE_URL=http://localhost:8081
 
+
 # API and Socket configuration
 VITE_API_URL=http://localhost:8081
 VITE_SOCKET_URL=http://localhost:8081
 
 # Client configuration
 VITE_CLIENT_PORT=8080
+
 
 # MinIO/S3 configuration for image storage
 VITE_MINIO_BASE_URL=https://your-minio-server.com/your-bucket-name

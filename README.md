@@ -1,4 +1,4 @@
-# Liquor Online Store with Admin Dashboard
+# Liquor Online eCommerce Platform
 
 A full-featured online liquor store with product management, user authentication, admin dashboard, and MinIO S3 integration for image storage.
 
@@ -100,7 +100,9 @@ MINIO_ACCESS_KEY=your-access-key
 MINIO_SECRET_KEY=your-secret-key
 MINIO_BUCKET=your-bucket-name
 MINIO_USE_SSL=true
+
 ```
+
 
 ## Available Scripts
 
