@@ -33,47 +33,32 @@ npm run install-all
 npm run dev
 ```
 
-### Server Production Environment
-
-Setup `server/.env.production` file. Example:
-
-```
-NODE_ENV=production
-PORT=8081
-MONGODB_URI=your-mongodb-connection-string
-EMAIL_SMTP_HOST=your-smtp-host
-EMAIL_SMTP_POST=your-smtp-port
-EMAIL_SMTP_SECURE=true
-EMAIL_USER=your-email
-EMAIL_PASSWORD=your-email-password
-```
-
-### Excel File Integration
-
-Make sure to copy the required Excel file to the server directory as needed.
+> **Note**: The frontend client runs on port 8080 by default, and the backend API runs on port 8081.
 
 ## Environment Variables Setup
 
 The application requires several environment variables to be configured properly. Create the following environment files:
-
-### Root Directory
-
-Create a `.env` file in the root directory with:
-
-```
-NODE_ENV=development
-```
 
 ### Client Environment Variables
 
 Create a `.env.local` file in the `client` directory with:
 
 ```
-# API Base URL - point to your Express server
+# Backend API base URL (required)
 VITE_API_BASE_URL=http://localhost:8081
+
+# API and Socket configuration
+VITE_API_URL=http://localhost:8081
+VITE_SOCKET_URL=http://localhost:8081
+
+# Client configuration
+VITE_CLIENT_PORT=8080
 
 # MinIO/S3 configuration for image storage
 VITE_MINIO_BASE_URL=https://your-minio-server.com/your-bucket-name
+
+# Google OAuth (optional)
+VITE_GOOGLE_CLIENT_ID=your-google-client-id
 ```
 
 ### Server Environment Variables
@@ -118,12 +103,22 @@ npm run client
 
 # Start only the server in development mode
 npm run server
+```
 
-# Build the client
-npm run build
+### Starting Components Individually
 
-# Run the server in production mode
-npm run start
+If you need to start the client or server separately:
+
+```bash
+# Start the client (Vite development server)
+cd client
+npm run dev
+# The client will be available at http://localhost:8080
+
+# Start the server (Express API)
+cd server
+npm run dev
+# The API will be available at http://localhost:8081
 ```
 
 ## Project Features
@@ -168,7 +163,10 @@ See the [GITHUB_ACTIONS_SETUP.md](./GITHUB_ACTIONS_SETUP.md) file for instructio
 
 - **MongoDB Connection Issues**: Ensure your MongoDB server is running and the connection string is correct.
 - **MinIO/S3 Upload Problems**: Check that your MinIO/S3 credentials are correct and the bucket has proper permissions.
-- **Port Conflicts**: If port 8081 is already in use, change the `PORT` in your server's `.env` file.
+- **Port Conflicts**: If port 8081 is already in use, change the `PORT` in your server's `.env` file. If port 8080 is in use, set a different port in your client's `.env.local` file using `VITE_CLIENT_PORT`.
+- **Client Not Starting**: Make sure you're using the correct command `npm run dev` in the client directory. Check browser console for any errors.
+- **Server Not Starting**: Verify MongoDB is running and the connection string is correct in your `.env.local` file.
+- **ARM64 Platform Issues**: If you encounter any errors related to `@rollup/rollup-linux-arm64-musl`, you can safely remove it from node_modules as it's only needed for ARM64 Linux builds.
 
 ## License
 
