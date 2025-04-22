@@ -81,6 +81,16 @@ jobs:
             npm install -g pm2
           fi
 
+    - name: Transfer files to server
+      uses: appleboy/scp-action@master
+      with:
+        host: ${{ vars.SSH_HOST }}
+        username: ${{ vars.SSH_USERNAME }}
+        key: ${{ secrets.SSH_PRIVATE_KEY }}
+        port: ${{ vars.SSH_PORT }}
+        source: './'
+        target: '${{ vars.DEPLOY_PATH }}'
+
     - name: Deploy to server
       uses: appleboy/ssh-action@master
       with:
@@ -90,7 +100,6 @@ jobs:
         port: ${{ vars.SSH_PORT }}
         script: |
           cd ${{ vars.DEPLOY_PATH }}
-          git pull
           cd client
           npm ci
           npm run build
