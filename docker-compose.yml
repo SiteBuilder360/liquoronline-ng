@@ -5,22 +5,22 @@ services:
       context: ./server
       dockerfile: Dockerfile
     ports:
-      - "5000:5000" # Maps host port 5000 to container port 5000
+      - "8081:8081"
     environment:
-      PORT: 5000 # Ensures the container uses port 5000, matching the EXPOSE and mapping
+      PORT: 8081
     volumes:
-      - ./server:/app # Mounts the server directory to /app in the container
+      - ./server:/app
 
   client:
     build:
       context: ./client
       dockerfile: Dockerfile
     ports:
-      - "5173:5173" # Maps host port 3000 to container port 3000
+      - "8080:8080"
     environment:
-      PORT: 3000 # Ensures the container uses port 3000, matching the EXPOSE and mapping
+      PORT: 8080
     volumes:
-      - ./client:/app # Mounts the client directory to /app in the container
+      - ./client:/app
     command: npm run dev 
     depends_on:
-      - server # Ensures the client starts after the server
+      - server

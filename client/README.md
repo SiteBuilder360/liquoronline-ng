@@ -44,7 +44,7 @@ This application uses environment variables to configure various aspects of the 
 
 ```
 # Backend API base URL (required)
-VITE_API_BASE_URL=http://localhost:5000
+VITE_API_BASE_URL=http://localhost:8081
 
 # MinIO/S3 configuration for image storage
 VITE_MINIO_BASE_URL=https://your-minio-server.com/your-bucket-name
