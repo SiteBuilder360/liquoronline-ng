@@ -14,6 +14,9 @@ RUN npm install
 # Or use 'npm ci' if you prefer strict installs based on package-lock.json
 # RUN npm ci
 
+# Install only production dependencies
+RUN npm ci --only=production
+
 # Copy the rest of the client application code
 COPY . .
 
