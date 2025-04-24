@@ -40,12 +40,14 @@ Create a `.env.local` file in the client directory with:
 # Backend API base URL (REQUIRED - client code depends on this variable)
 VITE_API_BASE_URL=http://localhost:8081
 
+
 # API and Socket configuration
 VITE_API_URL=http://localhost:8081
 VITE_SOCKET_URL=http://localhost:8081
 
 # Client configuration
 VITE_CLIENT_PORT=8080
+
 
 # MinIO/S3 configuration for image storage
 VITE_MINIO_BASE_URL=https://your-minio-server.com/your-bucket-name

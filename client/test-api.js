@@ -4,7 +4,7 @@ async function testPresignedUrl() {
   console.log('Testing presigned URL endpoint...');
   
   try {
-    const response = await fetch('http://localhost:5000/api/upload/presigned-url', {
+    const response = await fetch('http://localhost:8081/api/upload/presigned-url', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',

@@ -3,7 +3,7 @@ import fetch from 'node-fetch';
 async function testMinIOConnection() {
   try {
     console.log('Testing MinIO connection...');
-    const response = await fetch('http://localhost:5000/api/upload/test-connection');
+    const response = await fetch('http://localhost:8081/api/upload/test-connection');
     
     console.log('Response status:', response.status);
     
