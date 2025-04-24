@@ -24,6 +24,10 @@ services:
       VITE_SOCKET_URL: ws://localhost:8081
     volumes:
       - ./client:/app
+      - node_modules:/app/node_modules
     command: npm run dev
     depends_on:
       - server
+
+volumes:
+  node_modules: {}
