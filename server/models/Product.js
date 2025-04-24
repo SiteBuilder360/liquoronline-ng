@@ -107,9 +107,8 @@ productSchema.pre('save', function(next) {
   next();
 });
 
-// Index for faster queries
-productSchema.index({ id: 1 });
-productSchema.index({ sku: 1 });
+// Index for faster queries - removed duplicate id and sku indexes
+// Mongoose already creates indexes for fields marked as unique
 productSchema.index({ name: 'text', description: 'text', brand: 'text', category: 'text' });
 
 const Product = mongoose.model('Product', productSchema);
