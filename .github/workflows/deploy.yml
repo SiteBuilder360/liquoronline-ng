@@ -37,23 +37,25 @@ jobs:
           port: ${{ vars.SSH_PORT }}
           script: |
             echo "Creating .env files..."
-            echo "CLIENT_URL=${{ vars.CLIENT_URL }}" > ${{ vars.DEPLOY_PATH }}/server/.env
-            echo "MONGODB_URI=${{ secrets.MONGODB_URI }}" >> ${{ vars.DEPLOY_PATH }}/server/.env
-            echo "JWT_SECRET=${{ secrets.JWT_SECRET }}" >> ${{ vars.DEPLOY_PATH }}/server/.env
+            # Client Environment Variables
             echo "VITE_API_BASE_URL=${{ vars.VITE_API_BASE_URL }}" > ${{ vars.DEPLOY_PATH }}/client/.env
             echo "VITE_API_URL=${{ vars.VITE_API_URL }}" >> ${{ vars.DEPLOY_PATH }}/client/.env
             echo "VITE_SOCKET_URL=${{ vars.VITE_CLIENT_SOCKET_URL }}" >> ${{ vars.DEPLOY_PATH }}/client/.env
             echo "VITE_CLIENT_PORT=${{ vars.VITE_CLIENT_PORT }}" >> ${{ vars.DEPLOY_PATH }}/client/.env
-            echo "MINIO_ACCESS_KEY=${{ vars.MINIO_ACCESS_KEY }}" > ${{ vars.DEPLOY_PATH }}/server/.env
-            echo "MINIO_ACCESS_SECRET=${{ secrets.MINIO_ACCESS_SECRET }}" >> ${{ vars.DEPLOY_PATH }}/server/.env
-            echo "MINIO_SERVER=${{ vars.MINIO_SERVER }}" >> ${{ vars.DEPLOY_PATH }}/server/.env
-            echo "MINIO_BUCKET=${{ vars.MINIO_BUCKET }}" >> ${{ vars.DEPLOY_PATH }}/server/.env
             echo "MINIO_URL=${{ vars.MINIO_URL }}" >> ${{ vars.DEPLOY_PATH }}/client/.env
-            echo "EMAIL_SMTP_HOST=${{ vars.EMAIL_SMTP_HOST }}" >> ${{ vars.DEPLOY_PATH }}/server/.env
-            echo "EMAIL_SMTP_PORT=${{ vars.EMAIL_SMTP_PORT }}" >> ${{ vars.DEPLOY_PATH }}/server/.env
-            echo "EMAIL_SMTP_USER=${{ vars.EMAIL_SMTP_USER }}" >> ${{ vars.DEPLOY_PATH }}/server/.env
-            echo "EMAIL_SMTP_PASSWORD=${{ secrets.EMAIL_SMTP_PASSWORD }}" >> ${{ vars.DEPLOY_PATH }}/server/.env
-            echo "EMAIL_FROM=${{ vars.EMAIL_FROM }}" >> ${{ vars.DEPLOY_PATH }}/server/.env
+            echo "VITE_GOOGLE_CLIENT_ID=${{ vars.VITE_GOOGLE_CLIENT_ID }}" >> ${{ vars.DEPLOY_PATH }}/client/.env
+
+            # Server Environment Variables
+            echo "NODE_ENV=${{ vars.NODE_ENV }}" > ${{ vars.DEPLOY_PATH }}/server/.env
+            echo "PORT=${{ vars.PORT }}" >> ${{ vars.DEPLOY_PATH }}/server/.env
+            echo "CLIENT_URL=${{ vars.CLIENT_URL }}" >> ${{ vars.DEPLOY_PATH }}/server/.env
+            echo "MONGODB_URI=${{ secrets.MONGODB_URI }}" >> ${{ vars.DEPLOY_PATH }}/server/.env
+            echo "JWT_SECRET=${{ secrets.JWT_SECRET }}" >> ${{ vars.DEPLOY_PATH }}/server/.env
+            echo "MINIO_SERVER=${{ vars.MINIO_SERVER }}" >> ${{ vars.DEPLOY_PATH }}/server/.env
+            echo "MINIO_ACCESS_KEY=${{ vars.MINIO_ACCESS_KEY }}" >> ${{ vars.DEPLOY_PATH }}/server/.env
+            echo "MINIO_ACCESS_SECRET=${{ secrets.MINIO_ACCESS_SECRET }}" >> ${{ vars.DEPLOY_PATH }}/server/.env
+            echo "MINIO_BUCKET=${{ vars.MINIO_BUCKET }}" >> ${{ vars.DEPLOY_PATH }}/server/.env
+            echo "MINIO_USE_SSL=${{ vars.MINIO_USE_SSL }}" >> ${{ vars.DEPLOY_PATH }}/server/.env
 
       # Run Docker Compose
       - name: Run Docker Compose
