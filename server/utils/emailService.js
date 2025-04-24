@@ -14,12 +14,12 @@ if (result.error) {
 // Log environment variables (password partially hidden for security)
 console.log('Email config:', {
   user: process.env.EMAIL_SMTP_USER,
-  pass: process.env.EMAIL_SMTP_PASSWORD ? 'Password exists' : 'Password missing'
+  pass: process.env.EMAIL_SMTP_PASS ? 'Password exists' : 'Password missing'
 });
 
 // Gmail credentials
 const EMAIL_SMTP_USER = process.env.EMAIL_SMTP_USER || 'sameerh64h@gmail.com';
-const EMAIL_SMTP_PASSWORD = process.env.EMAIL_SMTP_PASSWORD || 'jqeqcjbowjgkuabr';
+const EMAIL_SMTP_PASS = process.env.EMAIL_SMTP_PASS || 'jqeqcjbowjgkuabr';
 const EMAIL_SMTP_HOST = process.env.EMAIL_SMTP_HOST || 'smtp.gmail.com';
 const EMAIL_SMTP_PORT = process.env.EMAIL_SMTP_PORT || 465;
 const EMAIL_SMTP_SECURE = process.env.EMAIL_SMTP_SECURE || true;
@@ -31,7 +31,7 @@ const transporter = nodemailer.createTransport({
   secure: EMAIL_SMTP_SECURE, // true for 465, false for other ports
   auth: {
     user: EMAIL_SMTP_USER,
-    pass: EMAIL_SMTP_PASSWORD
+    pass: EMAIL_SMTP_PASS
   }
 });
 

@@ -61,7 +61,7 @@ MINIO_USE_SSL=true
 
 # Email configuration (SMTP)
 EMAIL_SMTP_USER=your-email@gmail.com
-EMAIL_SMTP_PASSWORD=your-app-password
+EMAIL_SMTP_PASS=your-app-password
 EMAIL_SMTP_HOST=smtp.gmail.com
 EMAIL_SMTP_PORT=465
 EMAIL_SMTP_SECURE=true
