@@ -13,15 +13,15 @@ if (result.error) {
 }
 
 // Check if required SMTP settings exist
-if (!process.env.EMAIL_USER || !process.env.EMAIL_PASSWORD || 
+if (!process.env.EMAIL_SMTP_USER || !process.env.EMAIL_PASSWORD || 
     !process.env.EMAIL_SMTP_HOST || !process.env.EMAIL_SMTP_PORT) {
   console.error('ERROR: SMTP settings missing in environment variables');
-  console.error('Required variables: EMAIL_USER, EMAIL_PASSWORD, EMAIL_SMTP_HOST, EMAIL_SMTP_PORT');
+  console.error('Required variables: EMAIL_SMTP_USER, EMAIL_PASSWORD, EMAIL_SMTP_HOST, EMAIL_SMTP_PORT');
   process.exit(1);
 }
 
 // Email credentials from environment variables
-const EMAIL_USER = process.env.EMAIL_USER;
+const EMAIL_SMTP_USER = process.env.EMAIL_SMTP_USER;
 const EMAIL_PASSWORD = process.env.EMAIL_PASSWORD;
 
 // Create reusable transporter object using SMTP transport
@@ -30,7 +30,7 @@ const transporter = nodemailer.createTransport({
   port: parseInt(process.env.EMAIL_SMTP_PORT),
   secure: process.env.EMAIL_SMTP_SECURE === 'true',
   auth: {
-    user: EMAIL_USER,
+    user: EMAIL_SMTP_USER,
     pass: EMAIL_PASSWORD
   }
 });
@@ -43,7 +43,7 @@ const generateResetToken = () => {
 // Send password reset email with code
 const sendPasswordResetEmail = async (email, code) => { 
   const mailOptions = {
-    from: EMAIL_USER,
+    from: EMAIL_SMTP_USER,
     to: email,
     subject: 'Password Reset Code',
     html: `

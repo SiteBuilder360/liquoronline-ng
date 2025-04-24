@@ -60,7 +60,7 @@ MINIO_BUCKET=your-bucket-name
 MINIO_USE_SSL=true
 
 # Email configuration (SMTP)
-EMAIL_USER=your-email@gmail.com
+EMAIL_SMTP_USER=your-email@gmail.com
 EMAIL_PASSWORD=your-app-password
 EMAIL_SMTP_HOST=smtp.gmail.com
 EMAIL_SMTP_PORT=465

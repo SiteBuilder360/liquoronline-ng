@@ -1,10 +1,10 @@
 const nodemailer = require('nodemailer');
 
 // Check if required SMTP settings exist
-if (!process.env.EMAIL_USER || !process.env.EMAIL_PASSWORD || 
+if (!process.env.EMAIL_SMTP_USER || !process.env.EMAIL_PASSWORD || 
     !process.env.EMAIL_SMTP_HOST || !process.env.EMAIL_SMTP_PORT) {
   console.error('ERROR: SMTP settings missing in environment variables');
-  console.error('Required variables: EMAIL_USER, EMAIL_PASSWORD, EMAIL_SMTP_HOST, EMAIL_SMTP_PORT');
+  console.error('Required variables: EMAIL_SMTP_USER, EMAIL_PASSWORD, EMAIL_SMTP_HOST, EMAIL_SMTP_PORT');
   process.exit(1);
 }
 
@@ -13,7 +13,7 @@ const transporter = nodemailer.createTransport({
   port: parseInt(process.env.EMAIL_SMTP_PORT),
   secure: process.env.EMAIL_SMTP_SECURE === 'true',
   auth: {
-    user: process.env.EMAIL_USER,
+    user: process.env.EMAIL_SMTP_USER,
     pass: process.env.EMAIL_PASSWORD
   }
 });
@@ -23,7 +23,7 @@ const sendResetPasswordEmail = async (email, token) => {
     const resetUrl = `${process.env.CLIENT_URL}/admin/reset-password/${token}`;
     
     const mailOptions = {
-      from: process.env.EMAIL_USER,
+      from: process.env.EMAIL_SMTP_USER,
       to: email,
       subject: 'Password Reset Request',
       html: `

@@ -25,7 +25,7 @@ const validateSMTP = async () => {
   try {
     const smtpHost = process.env.EMAIL_SMTP_HOST || process.env.SMTP_HOST;
     const smtpPort = process.env.EMAIL_SMTP_PORT || process.env.SMTP_PORT;
-    const smtpUser = process.env.EMAIL_USER;
+    const smtpUser = process.env.EMAIL_SMTP_USER;
     const smtpPass = process.env.EMAIL_PASSWORD;
     const secure = process.env.EMAIL_SMTP_SECURE === 'true' || process.env.SMTP_SECURE === 'true';
     

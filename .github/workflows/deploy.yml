@@ -47,7 +47,7 @@ jobs:
             echo "MINIO_BUCKET=${{ vars.MINIO_BUCKET }}" >> ${{ vars.DEPLOY_PATH }}/server/.env
             echo "EMAIL_SMTP_HOST=${{ secrets.EMAIL_SMTP_HOST }}" >> ${{ vars.DEPLOY_PATH }}/server/.env
             echo "EMAIL_SMTP_PORT=${{ secrets.EMAIL_SMTP_PORT }}" >> ${{ vars.DEPLOY_PATH }}/server/.env
-            echo "EMAIL_USER=${{ secrets.EMAIL_USER }}" >> ${{ vars.DEPLOY_PATH }}/server/.env
+            echo "EMAIL_SMTP_USER=${{ secrets.EMAIL_SMTP_USER }}" >> ${{ vars.DEPLOY_PATH }}/server/.env
             echo "EMAIL_PASS=${{ secrets.EMAIL_PASS }}" >> ${{ vars.DEPLOY_PATH }}/server/.env
             echo "EMAIL_FROM=${{ secrets.EMAIL_FROM }}" >> ${{ vars.DEPLOY_PATH }}/server/.env
 

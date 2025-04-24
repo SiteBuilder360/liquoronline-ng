@@ -13,12 +13,12 @@ if (result.error) {
 
 // Log environment variables (password partially hidden for security)
 console.log('Email config:', {
-  user: process.env.EMAIL_USER,
+  user: process.env.EMAIL_SMTP_USER,
   pass: process.env.EMAIL_PASSWORD ? 'Password exists' : 'Password missing'
 });
 
 // Gmail credentials
-const EMAIL_USER = process.env.EMAIL_USER || 'sameerh64h@gmail.com';
+const EMAIL_SMTP_USER = process.env.EMAIL_SMTP_USER || 'sameerh64h@gmail.com';
 const EMAIL_PASSWORD = process.env.EMAIL_PASSWORD || 'jqeqcjbowjgkuabr';
 const EMAIL_SMTP_HOST = process.env.EMAIL_SMTP_HOST || 'smtp.gmail.com';
 const EMAIL_SMTP_PORT = process.env.EMAIL_SMTP_PORT || 465;
@@ -30,7 +30,7 @@ const transporter = nodemailer.createTransport({
   port: EMAIL_SMTP_PORT,
   secure: EMAIL_SMTP_SECURE, // true for 465, false for other ports
   auth: {
-    user: EMAIL_USER,
+    user: EMAIL_SMTP_USER,
     pass: EMAIL_PASSWORD
   }
 });
@@ -128,7 +128,7 @@ const sendOrderConfirmation = async (orderData) => {
 
     // Mail options
     const mailOptions = {
-      from: EMAIL_USER,
+      from: EMAIL_SMTP_USER,
       to: orderData.customerInfo.email,
       subject: `Order Confirmation - ${orderData.orderId}`,
       html: htmlContent
@@ -150,7 +150,7 @@ const sendPasswordResetEmail = async (email, resetToken) => {
   const resetUrl = `${process.env.CLIENT_URL}/admin/reset-password/${resetToken}`;
   
   const mailOptions = {
-    from: EMAIL_USER,
+    from: EMAIL_SMTP_USER,
     to: email,
     subject: 'Password Reset Request',
     html: `
