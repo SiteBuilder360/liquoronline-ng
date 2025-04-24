@@ -1,20 +1,3 @@
-// import { defineConfig } from 'vite'
-// import react from '@vitejs/plugin-react'
-// import path from 'path'
-
-// // https://vite.dev/config/
-// export default defineConfig({
-//   plugins: [react()],
-//   resolve: {
-//     alias: {
-//       '@': path.resolve(__dirname, './src'),
-//     },
-//   },
-//   build: {
-//     outDir: 'build',
-//     emptyOutDir: true,
-//   }
-// })
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 
@@ -29,6 +12,7 @@ export default defineConfig({
     port: parseInt(process.env.VITE_CLIENT_PORT || '8080'), // Use env var or default
     strictPort: true,
     cors: true,
+    allowedHosts: ['demo.liquoronline.ca'], // Add the allowed host here
     proxy: {
       '/api': {
         target: process.env.VITE_API_URL || 'http://localhost:8081',
