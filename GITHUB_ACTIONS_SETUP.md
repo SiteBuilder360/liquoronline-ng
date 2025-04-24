@@ -18,7 +18,7 @@ The deployment workflow requires the following secrets to be set up in your GitH
 - `MINIO_PORT`: MinIO server port
 - `MINIO_USE_SSL`: Whether to use SSL for MinIO connection (true/false)
 - `MINIO_ACCESS_KEY`: MinIO access key
-- `MINIO_SECRET_KEY`: MinIO secret key
+- `MINIO_ACCESS_SECRET`: MinIO secret key
 - `MINIO_BUCKET_NAME`: MinIO bucket name for storing files
 
 ### Deployment Secrets

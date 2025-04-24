@@ -90,7 +90,7 @@ JWT_SECRET=your-secret-key-at-least-32-chars-long
 # MinIO/S3 configuration
 MINIO_SERVER=your-minio-server.com
 MINIO_ACCESS_KEY=your-access-key
-MINIO_SECRET_KEY=your-secret-key
+MINIO_ACCESS_SECRET=your-secret-key
 MINIO_BUCKET=your-bucket-name
 MINIO_USE_SSL=true
 

@@ -62,7 +62,7 @@ const validateMinIO = async () => {
   try {
     const minioServer = process.env.MINIO_SERVER;
     const minioAccessKey = process.env.MINIO_ACCESS_KEY;
-    const minioSecretKey = process.env.MINIO_SECRET_KEY;
+    const minioSecretKey = process.env.MINIO_ACCESS_SECRET;
     const minioBucket = process.env.MINIO_BUCKET;
     
     if (!minioServer || !minioAccessKey || !minioSecretKey || !minioBucket) {

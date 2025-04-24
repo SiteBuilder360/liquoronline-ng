@@ -40,7 +40,7 @@ console.log('Initializing S3 client with endpoint:', minioEndpoint);
 const s3Client = new S3Client({
   credentials: {
     accessKeyId: process.env.MINIO_ACCESS_KEY || 'liquoronline-ng',
-    secretAccessKey: process.env.MINIO_SECRET_KEY || 'pX6Q9oBI7bsYLikGdyeqnzkSfjk8h5EEU21y9GGb'
+    secretAccessKey: process.env.MINIO_ACCESS_SECRET || 'pX6Q9oBI7bsYLikGdyeqnzkSfjk8h5EEU21y9GGb'
   },
   endpoint: minioEndpoint,
   forcePathStyle: true, // Use path-style endpoint
@@ -189,7 +189,7 @@ router.post('/upload', upload.single('file'), async (req, res) => {
     const uploadS3Client = new S3Client({
       credentials: {
         accessKeyId: process.env.MINIO_ACCESS_KEY || 'liquoronline-ng',
-        secretAccessKey: process.env.MINIO_SECRET_KEY || 'pX6Q9oBI7bsYLikGdyeqnzkSfjk8h5EEU21y9GGb'
+        secretAccessKey: process.env.MINIO_ACCESS_SECRET || 'pX6Q9oBI7bsYLikGdyeqnzkSfjk8h5EEU21y9GGb'
       },
       endpoint: minioEndpoint,
       forcePathStyle: true,

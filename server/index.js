@@ -52,7 +52,7 @@ const socketIo = require('socket.io');
 
 // Add MinIO S3 configuration
 process.env.MINIO_ACCESS_KEY = process.env.MINIO_ACCESS_KEY || 'liquoronline-ng';
-process.env.MINIO_SECRET_KEY = process.env.MINIO_SECRET_KEY || 'pX6Q9oBI7bsYLikGdyeqnzkSfjk8h5EEU21y9GGb';
+process.env.MINIO_ACCESS_SECRET = process.env.MINIO_ACCESS_SECRET || 'pX6Q9oBI7bsYLikGdyeqnzkSfjk8h5EEU21y9GGb';
 process.env.MINIO_SERVER = process.env.MINIO_SERVER || 'us-east1.s3.hosting360.ca';
 process.env.MINIO_BUCKET = process.env.MINIO_BUCKET || 'liquoronline-ng-staging';
 
