@@ -5,10 +5,6 @@ services:
       dockerfile: Dockerfile
     ports:
       - "8081:8081"
-    environment:
-      PORT: 8081
-      VITE_API_BASE_URL: http://localhost:8081
-      VITE_SOCKET_URL: ws://localhost:8081
     volumes:
       - ./server:/app
 
@@ -18,10 +14,6 @@ services:
       dockerfile: Dockerfile
     ports:
       - "${VITE_CLIENT_PORT:-8080}:${VITE_CLIENT_PORT:-8080}"
-    environment:
-      VITE_CLIENT_PORT: 8080
-      VITE_API_BASE_URL: http://localhost:8081
-      VITE_SOCKET_URL: ws://localhost:8081
     volumes:
       - ./client:/app
       - node_modules:/app/node_modules
