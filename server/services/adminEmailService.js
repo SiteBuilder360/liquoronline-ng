@@ -13,16 +13,16 @@ if (result.error) {
 }
 
 // Check if required SMTP settings exist
-if (!process.env.EMAIL_SMTP_USER || !process.env.EMAIL_PASSWORD || 
+if (!process.env.EMAIL_SMTP_USER || !process.env.EMAIL_SMTP_PASSWORDWORD || 
     !process.env.EMAIL_SMTP_HOST || !process.env.EMAIL_SMTP_PORT) {
   console.error('ERROR: SMTP settings missing in environment variables');
-  console.error('Required variables: EMAIL_SMTP_USER, EMAIL_PASSWORD, EMAIL_SMTP_HOST, EMAIL_SMTP_PORT');
+  console.error('Required variables: EMAIL_SMTP_USER, EMAIL_SMTP_PASSWORDWORD, EMAIL_SMTP_HOST, EMAIL_SMTP_PORT');
   process.exit(1);
 }
 
 // Email credentials from environment variables
 const EMAIL_SMTP_USER = process.env.EMAIL_SMTP_USER;
-const EMAIL_PASSWORD = process.env.EMAIL_PASSWORD;
+const EMAIL_SMTP_PASSWORDWORD = process.env.EMAIL_SMTP_PASSWORDWORD;
 
 // Create reusable transporter object using SMTP transport
 const transporter = nodemailer.createTransport({
@@ -31,7 +31,7 @@ const transporter = nodemailer.createTransport({
   secure: process.env.EMAIL_SMTP_SECURE === 'true',
   auth: {
     user: EMAIL_SMTP_USER,
-    pass: EMAIL_PASSWORD
+    pass: EMAIL_SMTP_PASSWORDWORD
   }
 });
 
