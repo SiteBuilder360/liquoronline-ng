@@ -13,11 +13,11 @@
     "copy-excel": "copyfiles -f client/public/products.xlsx server/public"
   },
   "devDependencies": {
-    "concurrently": "^8.0.1",
+    "concurrently": "^9.1.2",
     "copyfiles": "^2.4.1"
   },
   "dependencies": {
-    "recharts": "^2.15.1",
+    "recharts": "^2.15.3",
     "socket.io": "^4.8.1",
     "socket.io-client": "^4.8.1"
   }
