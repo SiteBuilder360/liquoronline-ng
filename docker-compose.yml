@@ -7,6 +7,7 @@ services:
       - "8081:8081"
     volumes:
       - ./server:/app
+      - node_modules_server:/app/node_modules
 
   client:
     build:
@@ -16,9 +17,10 @@ services:
       - "${VITE_CLIENT_PORT:-8080}:${VITE_CLIENT_PORT:-8080}"
     volumes:
       - ./client:/app
-      - node_modules:/app/node_modules
+      - node_modules_client:/app/node_modules
     depends_on:
       - server
 
 volumes:
-  node_modules: {}
+  node_modules_client: {}
+  node_modules_server: {}
