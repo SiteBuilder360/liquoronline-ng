@@ -62,9 +62,6 @@ VITE_CLIENT_PORT=8080
 
 # MinIO/S3 configuration for image storage
 MINIO_URL=https://your-minio-server.com/your-bucket-name
-
-# Google OAuth (optional)
-VITE_GOOGLE_CLIENT_ID=your-google-client-id
 ```
 
 ⚠️ **IMPORTANT**: The `VITE_API_BASE_URL` variable is required by the client code and must be correctly set to your server URL. If this variable is missing, the client will not be able to communicate with the server.
