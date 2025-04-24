@@ -1,5 +1,7 @@
 const express = require('express');
-const AWS = require('aws-sdk');
+// Update AWS SDK imports from v2 to v3
+const { S3Client, ListBucketsCommand, PutObjectCommand, DeleteObjectCommand } = require('@aws-sdk/client-s3');
+const { getSignedUrl } = require('@aws-sdk/s3-request-presigner');
 const router = express.Router();
 const multer = require('multer');
 const fs = require('fs');
@@ -34,14 +36,14 @@ const minioEndpoint = minioServer.startsWith('http') ? minioServer : `https://${
 
 console.log('Initializing S3 client with endpoint:', minioEndpoint);
 
-// Configure S3 client with MinIO credentials
-const s3Client = new AWS.S3({
-  accessKeyId: process.env.MINIO_ACCESS_KEY || 'liquoronline-ng',
-  secretAccessKey: process.env.MINIO_SECRET_KEY || 'pX6Q9oBI7bsYLikGdyeqnzkSfjk8h5EEU21y9GGb',
+// Configure S3 client with MinIO credentials (using AWS SDK v3)
+const s3Client = new S3Client({
+  credentials: {
+    accessKeyId: process.env.MINIO_ACCESS_KEY || 'liquoronline-ng',
+    secretAccessKey: process.env.MINIO_SECRET_KEY || 'pX6Q9oBI7bsYLikGdyeqnzkSfjk8h5EEU21y9GGb'
+  },
   endpoint: minioEndpoint,
-  s3ForcePathStyle: true, 
-  signatureVersion: 'v4',
-  sslEnabled: true,
+  forcePathStyle: true, // Use path-style endpoint
   region: 'us-east1', // Explicitly set the region to match the bucket's region
   logger: console
 });
@@ -52,8 +54,9 @@ router.get('/test-connection', async (req, res) => {
     console.log('Testing MinIO connection to endpoint:', minioEndpoint);
     console.log('Using accessKey:', process.env.MINIO_ACCESS_KEY || 'liquoronline-ng');
     
-    // List buckets to test connection
-    const buckets = await s3Client.listBuckets().promise();
+    // List buckets to test connection (using AWS SDK v3)
+    const listBucketsCommand = new ListBucketsCommand({});
+    const buckets = await s3Client.send(listBucketsCommand);
     console.log('MinIO connection successful, buckets:', buckets.Buckets?.map(b => b.Name));
     
     // Test write permissions by attempting to upload a small test file
@@ -62,20 +65,23 @@ router.get('/test-connection', async (req, res) => {
     
     try {
       console.log(`Testing write permissions to bucket: ${bucket}`);
-      const uploadResult = await s3Client.putObject({
+      const putObjectCommand = new PutObjectCommand({
         Bucket: bucket,
         Key: testKey,
         Body: 'This is a test file to verify write permissions',
         ContentType: 'text/plain',
-      }).promise();
+      });
       
+      const uploadResult = await s3Client.send(putObjectCommand);
       console.log('Write test successful:', uploadResult);
       
       // Clean up the test file
-      await s3Client.deleteObject({
+      const deleteObjectCommand = new DeleteObjectCommand({
         Bucket: bucket,
         Key: testKey
-      }).promise();
+      });
+      
+      await s3Client.send(deleteObjectCommand);
       
       return res.status(200).json({ 
         message: 'Connection successful with write permissions verified', 
@@ -112,23 +118,24 @@ router.post('/presigned-url', async (req, res) => {
     console.log('Using MinIO config:', {
       endpoint: minioEndpoint,
       accessKey: process.env.MINIO_ACCESS_KEY || 'liquoronline-ng',
-      bucket: bucket,
-      s3ForcePathStyle: s3Client.config.s3ForcePathStyle
+      bucket: bucket
     });
     
-    // Generate pre-signed URL for PUT operation
-    const presignedUrl = s3Client.getSignedUrl('putObject', {
+    // Generate pre-signed URL for PUT operation (using AWS SDK v3)
+    const putObjectCommand = new PutObjectCommand({
       Bucket: bucket,
       Key: fileName,
-      ContentType: contentType,
-      Expires: 60 * 5, // URL expires in 5 minutes
+      ContentType: contentType
     });
+    
+    // URL expires in 5 minutes
+    const presignedUrl = await getSignedUrl(s3Client, putObjectCommand, { expiresIn: 60 * 5 });
     
     console.log('Generated pre-signed URL:', presignedUrl);
     
-    // Construct the proper public URL based on s3ForcePathStyle
+    // Construct the proper public URL based on forcePathStyle
     let publicUrl;
-    if (s3Client.config.s3ForcePathStyle) {
+    if (s3Client.config?.forcePathStyle) {
       publicUrl = `${minioEndpoint}/${bucket}/${fileName}`;
     } else {
       // If not using path style, the bucket is part of the hostname
@@ -179,23 +186,23 @@ router.post('/upload', upload.single('file'), async (req, res) => {
     const fileContent = fs.readFileSync(file.path);
     
     // Create a special S3 client just for this upload with explicit region
-    const uploadS3Client = new AWS.S3({
-      accessKeyId: process.env.MINIO_ACCESS_KEY || 'liquoronline-ng',
-      secretAccessKey: process.env.MINIO_SECRET_KEY || 'pX6Q9oBI7bsYLikGdyeqnzkSfjk8h5EEU21y9GGb',
+    const uploadS3Client = new S3Client({
+      credentials: {
+        accessKeyId: process.env.MINIO_ACCESS_KEY || 'liquoronline-ng',
+        secretAccessKey: process.env.MINIO_SECRET_KEY || 'pX6Q9oBI7bsYLikGdyeqnzkSfjk8h5EEU21y9GGb'
+      },
       endpoint: minioEndpoint,
-      s3ForcePathStyle: true,
-      signatureVersion: 'v4',
-      sslEnabled: true,
+      forcePathStyle: true,
       region: 'us-east1', // Explicit region
       logger: console,
       // Increase timeout for larger files
-      httpOptions: {
+      requestHandler: {
         timeout: 300000, // 5 minute timeout
-        connectTimeout: 10000 // 10 seconds to establish connection
+        connectionTimeout: 10000 // 10 seconds to establish connection
       }
     });
     
-    // Upload to S3
+    // Upload to S3 using AWS SDK v3
     const params = {
       Bucket: bucket,
       Key: fileName,
@@ -213,27 +220,24 @@ router.post('/upload', upload.single('file'), async (req, res) => {
       Key: params.Key,
       ContentType: params.ContentType,
       ContentLength: fileContent.length,
-      Region: uploadS3Client.config.region
+      Region: uploadS3Client.config?.region
     });
     
-    const uploadResult = await uploadS3Client.upload(params).promise();
+    const putObjectCommand = new PutObjectCommand(params);
+    const uploadResult = await uploadS3Client.send(putObjectCommand);
     console.log('S3 Upload result:', uploadResult);
     
     // Delete the temporary file
     fs.unlinkSync(file.path);
     
-    // Use the URL from the upload result if available
-    let publicUrl = uploadResult.Location;
-    
-    // If Location isn't provided, construct it manually
-    if (!publicUrl) {
-      if (uploadS3Client.config.s3ForcePathStyle) {
-        publicUrl = `${minioEndpoint}/${bucket}/${fileName}`;
-      } else {
-        // If not using path style, the bucket is part of the hostname
-        const hostnameWithBucket = minioEndpoint.replace('https://', `https://${bucket}.`);
-        publicUrl = `${hostnameWithBucket}/${fileName}`;
-      }
+    // Construct the URL manually since Location isn't provided in v3
+    let publicUrl;
+    if (uploadS3Client.config?.forcePathStyle) {
+      publicUrl = `${minioEndpoint}/${bucket}/${fileName}`;
+    } else {
+      // If not using path style, the bucket is part of the hostname
+      const hostnameWithBucket = minioEndpoint.replace('https://', `https://${bucket}.`);
+      publicUrl = `${hostnameWithBucket}/${fileName}`;
     }
     
     console.log('File uploaded successfully to S3:', publicUrl);
