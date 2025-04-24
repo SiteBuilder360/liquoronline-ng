@@ -3,81 +3,54 @@ name: Deploy Application
 on:
   push:
     branches:
-      - none
+      - main
   workflow_dispatch:
 
 jobs:
   deploy:
     name: Deploy to Server
-    runs-on: ubuntu-latest
-
-    env:
-      NODE_ENV: production
+    runs-on: self-hosted
 
     steps:
       # Checkout the repository
       - name: Checkout Code
         uses: actions/checkout@v4
 
-      # Set up Node.js
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
+      # Upload code to the remote server
+      - name: Upload Code to Server
+        uses: appleboy/scp-action@v0.1.7
         with:
-          node-version: 22
+          host: ${{ vars.SSH_HOST }}
+          username: ${{ vars.SSH_USERNAME }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          port: ${{ vars.SSH_PORT }}
+          source: ./
+          target: ${{ vars.DEPLOY_PATH }}
 
-      # Install dependencies
-      - name: Install Dependencies
-        run: |
-          npm install
-          npm run install-all
-
-      # Build the client and server
-      - name: Build Client and Server
-        run: |
-          npm run build --prefix client
-          npm run build --prefix server
-
-      # Upload build artifacts (optional, for debugging)
-      - name: Upload Build Artifacts
-        uses: actions/upload-artifact@v3
-        with:
-          name: build-artifacts
-          path: |
-            client/dist
-            server/dist
-
-      # Deploy to the server using SSH
-      - name: Deploy to Server
+      # Create .env files on the remote server
+      - name: Create .env Files
         uses: appleboy/ssh-action@v0.1.7
         with:
-          host: ${{ secrets.SSH_HOST }}
-          username: ${{ secrets.SSH_USERNAME }}
+          host: ${{ vars.SSH_HOST }}
+          username: ${{ vars.SSH_USERNAME }}
           key: ${{ secrets.SSH_PRIVATE_KEY }}
-          port: ${{ secrets.SSH_PORT }}
+          port: ${{ vars.SSH_PORT }}
           script: |
-            # Navigate to deployment path
-            cd ${{ secrets.DEPLOY_PATH }}
+            echo "Creating .env files..."
+            echo "VITE_API_BASE_URL=${{ vars.CLIENT_API_BASE_URL }}" > ${{ vars.DEPLOY_PATH }}/client/.env
+            echo "MINIO_ACCESS_KEY=${{ vars.MINIO_ACCESS_KEY }}" > ${{ vars.DEPLOY_PATH }}/server/.env
+            echo "MINIO_SECRET_KEY=${{ secrets.MINIO_SECRET_KEY }}" >> ${{ vars.DEPLOY_PATH }}/server/.env
+            echo "MINIO_SERVER=${{ vars.MINIO_SERVER }}" >> ${{ vars.DEPLOY_PATH }}/server/.env
+            echo "MINIO_BUCKET=${{ vars.MINIO_BUCKET }}" >> ${{ vars.DEPLOY_PATH }}/server/.env
 
-            # Pull latest changes
-            git pull origin main
-
-            # Install server dependencies
-            cd server
-            npm install
-            cd ..
-
-            # Install client dependencies
-            cd client
-            npm install
-            cd ..
-
-            # Build the client and server
-            npm run build --prefix client
-            npm run build --prefix server
-
-            # Restart the application using PM2
-            pm2 restart all
-
-      # Notify deployment success
-      - name: Notify Success
-        run: echo "Deployment completed successfully!"
+      # Run Docker Compose
+      - name: Run Docker Compose
+        uses: appleboy/ssh-action@v0.1.7
+        with:
+          host: ${{ vars.SSH_HOST }}
+          username: ${{ vars.SSH_USERNAME }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          port: ${{ vars.SSH_PORT }}
+          script: |
+            cd ${{ vars.DEPLOY_PATH }}
+            docker-compose up -d --build
