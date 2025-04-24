@@ -51,8 +51,8 @@ const Footer = () => {
               </div>
               <div>
                 <span className=" text-black font-bold ">Email:</span>
-                <a href="mailto:admin@liquoronline.ca" className="hover:text-[#c0a483] transition-colors">
-                &nbsp;admin@liquoronline.ca
+                <a href="mailto:support@liquoronline.ca" className="hover:text-[#c0a483] transition-colors">
+                &nbsp;support@liquoronline.ca
                 </a>
               </div>
 
