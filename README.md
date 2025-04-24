@@ -27,6 +27,12 @@ cd liquoronline-ng
 # Install all dependencies (client and server)
 npm run install-all
 
+# Or to install client dependencies only:
+cd client
+npm install
+# This will install all required Tailwind CSS plugins including:
+# @tailwindcss/typography, @tailwindcss/forms, @tailwindcss/aspect-ratio
+
 # Set up environment variables (see below)
 
 # Start both client and server in development mode
