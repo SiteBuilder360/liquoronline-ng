@@ -302,12 +302,12 @@ const NavBar = () => {
           <nav className="hidden md:flex items-center space-x-8">
             <ul className="flex space-x-8">
               <li>
-                <Link to="/" className="nav-item font-serif uppercase text-dark hover:text-[#c0a483] transition-colors">
+                <Link to="/" className="nav-item font-serif uppercase text-black hover:text-[#c0a483] transition-colors">
                   HOME
                 </Link>
               </li>
               <li className="relative group dropdown">
-                <Link to="/shop?category=wine" className="nav-item font-serif uppercase text-dark hover:text-[#c0a483] transition-colors flex items-center">
+                <Link to="/shop?category=wine" className="nav-item font-serif uppercase text-black hover:text-[#c0a483] transition-colors flex items-center">
                   <span className=" border-[#c0a483]">WINES</span>
                   <svg className="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7"></path>
@@ -432,7 +432,7 @@ const NavBar = () => {
                 </div>
               </li>
               <li className="relative group dropdown">
-                <Link to="/shop?category=spirits" className="nav-item font-serif uppercase text-dark hover:text-[#c0a483] transition-colors flex items-center">
+                <Link to="/shop?category=spirits" className="nav-item font-serif uppercase text-black hover:text-[#c0a483] transition-colors flex items-center">
                   SPIRITS
                   <svg className="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7"></path>
@@ -497,7 +497,7 @@ const NavBar = () => {
                 </div>
               </li>
               <li className="relative group dropdown">
-                <Link to="/shop?category=beer" className="nav-item font-serif uppercase text-dark hover:text-[#c0a483] transition-colors flex items-center">
+                <Link to="/shop?category=beer" className="nav-item font-serif uppercase text-black hover:text-[#c0a483] transition-colors flex items-center">
                   BEER & MORE
                   <svg className="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7"></path>
@@ -560,7 +560,7 @@ const NavBar = () => {
                 </div>
               </li>
               <li className="relative group dropdown">
-                <Link to="/special-products" className="nav-item font-serif uppercase text-dark hover:text-[#c0a483] transition-colors flex items-center">
+                <Link to="/special-products" className="nav-item font-serif uppercase text-black hover:text-[#c0a483] transition-colors flex items-center">
                   SPECIAL PRODUCTS
                   <svg className="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7"></path>
@@ -585,7 +585,7 @@ const NavBar = () => {
                 </div>
               </li>
               {/* <li>
-                <Link to="/excel-demo" className="font-serif uppercase text-dark hover:text-primary transition-colors flex items-center ml-6">
+                <Link to="/excel-demo" className="font-serif uppercase text-black hover:text-primary transition-colors flex items-center ml-6">
                   Excel Demo
                 </Link>
               </li> */}
@@ -599,9 +599,9 @@ const NavBar = () => {
               <div className="hidden md:block relative">
                 <button 
                   onClick={toggleLoginForm}
-                  className="login-trigger text-dark p-2 hover:text-primary focus:outline-none"
+                  className="login-trigger text-black p-2 hover:text-primary focus:outline-none"
                 >
-                  <span className="text-dark font-medium uppercase hover:text-[#c0a483]">Login/Register</span>
+                  <span className="text-black font-medium uppercase hover:text-[#c0a483]">Login/Register</span>
                 </button>
                 
                 {/* Login Form Popup */}
@@ -609,7 +609,7 @@ const NavBar = () => {
                   <div className="login-form absolute right-0 border-t-2 border-t-[#c0a483] top-full mt-2 w-96 bg-white shadow-lg z-50 border border-gray-200">
                     <div className="p-6">
                       <div className="flex justify-between border-b pb-4 mb-4">
-                        <h2 className="text-xl font-serif text-dark">Sign in</h2>
+                        <h2 className="text-xl font-serif text-black">Sign in</h2>
                         <Link to="/my-account" className="text-[#c0a483] hover:underline hover:text-black font-serif">
                           Create An Account
                         </Link>
@@ -712,7 +712,7 @@ const NavBar = () => {
               <div className="hidden md:block">
                 <Link 
                   to="/admin/dashboard"
-                  className="text-dark font-medium uppercase hover:text-[#c0a483]"
+                  className="text-black font-medium uppercase hover:text-[#c0a483]"
                 >
                   Admin Dashboard
                 </Link>
@@ -723,10 +723,10 @@ const NavBar = () => {
             {isUserAuthenticated && !isAdminAuthenticated && (
               <div className="hidden md:block relative">
                 <div className="flex items-center space-x-2">
-                  <span className="text-dark font-medium">Hello, {user?.username}</span>
+                  <span className="text-black font-medium">Hello, {user?.username}</span>
                   <div className="relative profile-dropdown">
                     <button 
-                      className="flex items-center space-x-1 text-dark profile-trigger"
+                      className="flex items-center space-x-1 text-black profile-trigger"
                       onClick={toggleProfileDropdown}
                     >
                       <UserIcon className="h-5 w-5" />
@@ -767,7 +767,7 @@ const NavBar = () => {
             
             {/* Wishlist Icon - hide for admin users */}
             {!isAdminAuthenticated && (
-              <Link to="/wishlist" className="hidden md:block text-dark p-2 hover:hover:text-[#c0a483] focus:outline-none relative">
+              <Link to="/wishlist" className="hidden md:block text-black p-2 hover:hover:text-[#c0a483] focus:outline-none relative">
                 <HeartIcon className="h-6 w-6" />
                 {wishlistCount > 0 && (
                   <span className="absolute -top-1 -right-1 bg-[#c0a483] text-white text-xs rounded-full h-5 w-5 flex items-center justify-center">
@@ -779,7 +779,7 @@ const NavBar = () => {
             
             {/* Cart Icon - hide for admin users */}
             {!isAdminAuthenticated && (
-              <button onClick={toggleCart} className="text-dark p-2 hover:hover:text-[#c0a483] focus:outline-none relative">
+              <button onClick={toggleCart} className="text-black p-2 hover:hover:text-[#c0a483] focus:outline-none relative">
                 <ShoppingCartIcon className="h-6 w-6" />
                 {cartCount > 0 && (
                   <span className="absolute -top-1 -right-1 bg-[#c0a483] text-white text-xs rounded-full h-5 w-5 flex items-center justify-center">
@@ -790,7 +790,7 @@ const NavBar = () => {
             )}
 
             {/* Search Icon */}
-            <button onClick={toggleSearch} className="text-dark p-2 hover:hover:text-[#c0a483] focus:outline-none">
+            <button onClick={toggleSearch} className="text-black p-2 hover:hover:text-[#c0a483] focus:outline-none">
               <MagnifyingGlassIcon className="h-6 w-6" />
             </button>
 
@@ -812,15 +812,15 @@ const NavBar = () => {
       </div>
 
       {/* Green Section Below Navbar */}
-      <div className="bg-[#6c8d7f] text-white">
+      <div className="green-banner">
         <div className="container mx-auto flex flex-col md:flex-row justify-between items-center">
-          <div className="w-full md:w-1/2 text-center md:text-right pr-0 md:pr-6 py-1 md:py-2">
+          <div className="w-full md:half-width text-center md:text-right pr-0 md:pr-6 py-1 md:py-2">
             <p className="text-xs sm:text-sm uppercase tracking-wider leading-relaxed font-normal font-serif">
               GROW YOUR SALES ONLINE! START SELLING LIQUOR ON YOUR OWN WEBSITE TODAY
             </p>
           </div>
           <div className="hidden md:block h-12 w-px bg-white/30"></div>
-          <div className="w-full hidden md:block md:w-1/2 text-center md:text-left pl-0 md:pl-6 py-1 md:py-2">
+          <div className="w-full hidden md:block md:half-width text-center md:text-left pl-0 md:pl-6 py-1 md:py-2">
             <p className="text-xs sm:text-sm uppercase tracking-wider leading-relaxed font-normal font-serif">
               PRICES AND OTHER OPTIONS ARE AVAILABLE AT <a target="_blank" rel="noopener noreferrer" href="https://liquoronline.ca/pricing/" className="hover:text-[#c0a483]">LIQUORONLINE.CA/PRICING</a>
             </p>
@@ -844,7 +844,7 @@ const NavBar = () => {
               <li>
                 <Link 
                   to="/" 
-                  className="block py-2 font-serif text-dark uppercase hover:text-[#c0a483] transition-colors"
+                  className="block py-2 font-serif text-black uppercase hover:text-[#c0a483] transition-colors"
                   onClick={() => setMobileMenuOpen(false)}
                 >
                   HOME
@@ -853,7 +853,7 @@ const NavBar = () => {
               <li>
                 <Link 
                   to="/shop?category=wine" 
-                  className="block py-2 font-serif text-dark uppercase hover:text-[#c0a483] transition-colors"
+                  className="block py-2 font-serif text-black uppercase hover:text-[#c0a483] transition-colors"
                   onClick={() => setMobileMenuOpen(false)}
                 >
                   WINES
@@ -862,7 +862,7 @@ const NavBar = () => {
               <li>
                 <Link 
                   to="/shop?category=spirits" 
-                  className="block py-2 font-serif text-dark uppercase hover:text-[#c0a483] transition-colors"
+                  className="block py-2 font-serif text-black uppercase hover:text-[#c0a483] transition-colors"
                   onClick={() => setMobileMenuOpen(false)}
                 >
                   SPIRITS
@@ -871,7 +871,7 @@ const NavBar = () => {
               <li>
                 <Link 
                   to="/shop?category=beer" 
-                  className="block py-2 font-serif text-dark uppercase hover:text-[#c0a483] transition-colors"
+                  className="block py-2 font-serif text-black uppercase hover:text-[#c0a483] transition-colors"
                   onClick={() => setMobileMenuOpen(false)}
                 >
                   BEER & MORE
@@ -880,7 +880,7 @@ const NavBar = () => {
               <li>
                 <Link 
                   to="/special-products" 
-                  className="block py-2 font-serif text-dark uppercase hover:text-[#c0a483] transition-colors"
+                  className="block py-2 font-serif text-black uppercase hover:text-[#c0a483] transition-colors"
                   onClick={() => setMobileMenuOpen(false)}
                 >
                   SPECIAL PRODUCTS
@@ -889,7 +889,7 @@ const NavBar = () => {
                   <li>
                     <Link 
                       to="/special-orders"
-                      className="block py-1 text-dark hover:text-[#c0a483] transition-colors text-sm"
+                      className="block py-1 text-black hover:text-[#c0a483] transition-colors text-sm"
                       onClick={() => setMobileMenuOpen(false)}
                     >
                       Special Orders
@@ -898,7 +898,7 @@ const NavBar = () => {
                   <li>
                     <Link 
                       to="/private-commercial"
-                      className="block py-1 text-dark hover:text-[#c0a483] transition-colors text-sm"
+                      className="block py-1 text-black hover:text-[#c0a483] transition-colors text-sm"
                       onClick={() => setMobileMenuOpen(false)}
                     >
                       Private & Commercial
@@ -907,7 +907,7 @@ const NavBar = () => {
                   <li>
                     <Link 
                       to="/free-draw"
-                      className="block py-1 text-dark hover:text-[#c0a483] transition-colors text-sm"
+                      className="block py-1 text-black hover:text-[#c0a483] transition-colors text-sm"
                       onClick={() => setMobileMenuOpen(false)}
                     >
                       VIP Golf Weekend
@@ -934,14 +934,14 @@ const NavBar = () => {
               />
               <button 
                 type="submit" 
-                className="ml-2 p-2 text-dark hover:text-primary focus:outline-none"
+                className="ml-2 p-2 text-black hover:text-primary focus:outline-none"
               >
                 <MagnifyingGlassIcon className="h-6 w-6" />
               </button>
               <button 
                 type="button" 
                 onClick={toggleSearch} 
-                className="ml-2 p-2 text-dark hover:text-primary focus:outline-none"
+                className="ml-2 p-2 text-black hover:text-primary focus:outline-none"
               >
                 <XMarkIcon className="h-6 w-6" />
               </button>
@@ -976,7 +976,7 @@ const NavBar = () => {
                 <h2 className="text-lg font-medium font-serif">Your Cart ({cartCount})</h2>
                 <button 
                   onClick={toggleCart}
-                  className="text-gray-500 hover:text-dark"
+                  className="text-gray-500 hover:text-black"
                 >
                   <XMarkIcon className="h-6 w-6" />
                 </button>
@@ -1004,7 +1004,7 @@ const NavBar = () => {
                           className="w-20 h-20 object-contain"
                         />
                         <div className="flex-1">
-                          <h3 className="font-medium text-dark">{item.name}</h3>
+                          <h3 className="font-medium text-black">{item.name}</h3>
                           <div className="flex justify-between items-center mt-1">
                             <div className="flex items-center mt-2">
                               <button 

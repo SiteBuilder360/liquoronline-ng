@@ -131,6 +131,40 @@
     @apply grid gap-4 md:gap-6;
     grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
   }
+
+  /* Explicit classes for arbitrary values that are problematic */
+  .bg-\[\#cbd8f7\] {
+    background-color: #cbd8f7;
+  }
+
+  .bg-\[\#c0a483\] {
+    background-color: #c0a483;
+  }
+  
+  .bg-\[\#6c8d7f\] {
+    background-color: #6c8d7f;
+  }
+
+  .text-\[\#c0a483\] {
+    color: #c0a483;
+  }
+
+  .hover\:text-\[\#c0a483\]:hover {
+    color: #c0a483;
+  }
+
+  .text-right {
+    text-align: right;
+  }
+
+  .text-xs {
+    font-size: 0.75rem;
+    line-height: 1rem;
+  }
+
+  .h-12 {
+    height: 3rem;
+  }
 }
 
 @layer utilities {
