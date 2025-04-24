@@ -22,8 +22,5 @@
     "recharts": "^2.15.3",
     "socket.io": "^4.8.1",
     "socket.io-client": "^4.8.1"
-  },
-  "optionalDependencies": {
-    "@rollup/rollup-linux-arm64-musl": "4.40.0"
   }
 }

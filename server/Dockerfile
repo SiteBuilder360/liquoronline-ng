@@ -4,17 +4,14 @@ FROM node:22-alpine
 # Set the working directory in the container
 WORKDIR /app
 
-# Copy package.json and package-lock.json (if available)
-COPY package*.json ./
-
-# Install only production dependencies
-RUN npm ci --only=production
-
-# Copy the rest of the server application code
+# Copy the rest of the client application code
 COPY . .
 
-# Create the temp directory needed for uploads
-RUN mkdir -p temp
+# Install all dependencies (including devDependencies)
+RUN npm install
 
-# Define the command to run the application
-CMD ["npm", "run", "start"]
+# Build the client for production
+# RUN npm run build
+
+# Start the client (Vite development server)
+CMD ["npm", "run", "dev"]
