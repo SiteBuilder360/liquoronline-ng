@@ -55,6 +55,11 @@ jobs:
             echo "MINIO_ACCESS_SECRET=${{ secrets.MINIO_ACCESS_SECRET }}" >> ${{ vars.DEPLOY_PATH }}/server/.env
             echo "MINIO_BUCKET=${{ vars.MINIO_BUCKET }}" >> ${{ vars.DEPLOY_PATH }}/server/.env
             echo "MINIO_USE_SSL=${{ vars.MINIO_USE_SSL }}" >> ${{ vars.DEPLOY_PATH }}/server/.env
+            echo "EMAIL_SMTP_HOST=${{ vars.EMAIL_SMTP_HOST }}" >> ${{ vars.DEPLOY_PATH }}/server/.env
+            echo "EMAIL_SMTP_PORT=${{ vars.EMAIL_SMTP_PORT }}" >> ${{ vars.DEPLOY_PATH }}/server/.env
+            echo "EMAIL_SMTP_USER=${{ secrets.EMAIL_SMTP_USER }}" >> ${{ vars.DEPLOY_PATH }}/server/.env
+            echo "EMAIL_SMTP_PASS=${{ secrets.EMAIL_SMTP_PASS }}" >> ${{ vars.DEPLOY_PATH }}/server/.env
+            echo "EMAIL_FROM=${{ vars.EMAIL_FROM }}" >> ${{ vars.DEPLOY_PATH }}/server/.env
 
       # Run Docker Compose
       - name: Run Docker Compose
