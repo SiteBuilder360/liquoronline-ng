@@ -63,8 +63,8 @@ const discountCodeSchema = new mongoose.Schema({
   }
 });
 
-// Add index for faster queries
-discountCodeSchema.index({ code: 1 });
+// Add index for faster queries - removed duplicate code index
+// Mongoose already creates an index for fields marked as unique
 discountCodeSchema.index({ isActive: 1 });
 discountCodeSchema.index({ startDate: 1, endDate: 1 });
 

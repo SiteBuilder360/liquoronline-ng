@@ -293,28 +293,39 @@
 
 /* Responsive adjustments for green banner */
 @media (max-width: 768px) {
-  .bg-[#6c8d7f] .container {
+  .green-banner .container {
     flex-direction: column;
     padding: 0.5rem;
   }
   
-  .bg-[#6c8d7f] .w-1/2 {
+  .green-banner .half-width {
     width: 100%;
     text-align: center;
     padding: 0.25rem 0;
   }
   
-  .bg-[#6c8d7f] .text-right,
-  .bg-[#6c8d7f] .text-left {
+  .green-banner .text-right,
+  .green-banner .text-left {
     text-align: center;
     padding: 0.25rem 0;
   }
   
-  .bg-[#6c8d7f] .h-12 {
+  .green-banner .h-12 {
     display: none;
   }
   
-  .bg-[#6c8d7f] .text-xs {
+  .green-banner .text-xs {
     font-size: 0.65rem;
   }
+}
+
+/* CSS variable for the green banner color */
+:root {
+  --green-banner-color: #6c8d7f;
+}
+
+/* Green banner class */
+.green-banner {
+  background-color: var(--green-banner-color);
+  color: white;
 } 

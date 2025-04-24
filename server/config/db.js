@@ -7,17 +7,14 @@ const MONGODB_URI = process.env.MONGODB_URI;
 // Connect to MongoDB
 const connectDB = async () => {
   try {
-    const conn = await mongoose.connect(MONGODB_URI, {
-      useNewUrlParser: true,
-      useUnifiedTopology: true,
-    });
+    const conn = await mongoose.connect(MONGODB_URI);
 
     console.log(`MongoDB Connected: ${conn.connection.host}`);
     return conn;
   } catch (error) {
     console.error(`Error connecting to MongoDB: ${error.message}`);
-    // Instead of exiting, we just log the error and continue
-    // process.exit(1);
+    // Exit the process if MongoDB connection fails
+    process.exit(1);
   }
 };
 

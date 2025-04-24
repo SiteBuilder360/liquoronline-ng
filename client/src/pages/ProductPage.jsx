@@ -261,7 +261,7 @@ const ProductPage = () => {
                 onClick={handleAddToCart}
                 className={`py-2 px-8 w-[70%] ${
                   product.stock > 0 
-                    ? 'bg-dark hover:bg-[#c0a483]' 
+                    ? 'bg-black hover:bg-[#c0a483]' 
                     : 'bg-gray-400 cursor-not-allowed'
                 } text-white uppercase font-semibold transition-colors`}
                 disabled={product.stock <= 0}
