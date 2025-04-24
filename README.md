@@ -61,7 +61,7 @@ VITE_SOCKET_URL=http://localhost:8081
 VITE_CLIENT_PORT=8080
 
 # MinIO/S3 configuration for image storage
-VITE_MINIO_BASE_URL=https://your-minio-server.com/your-bucket-name
+MINIO_URL=https://your-minio-server.com/your-bucket-name
 
 # Google OAuth (optional)
 VITE_GOOGLE_CLIENT_ID=your-google-client-id

@@ -50,7 +50,7 @@ VITE_CLIENT_PORT=8080
 
 
 # MinIO/S3 configuration for image storage
-VITE_MINIO_BASE_URL=https://your-minio-server.com/your-bucket-name
+MINIO_URL=https://your-minio-server.com/your-bucket-name
 
 # Google OAuth (optional)
 VITE_GOOGLE_CLIENT_ID=your-google-client-id
@@ -64,7 +64,7 @@ VITE_GOOGLE_CLIENT_ID=your-google-client-id
 - `VITE_API_URL`: Used for API proxy configuration in development
 - `VITE_SOCKET_URL`: Used for WebSocket connections
 - `VITE_CLIENT_PORT`: The port where the client runs (default: 8080)
-- `VITE_MINIO_BASE_URL`: Base URL for image storage
+- `MINIO_URL`: Base URL for image storage
 - `VITE_GOOGLE_CLIENT_ID`: For Google authentication (optional)
 
 ## Available Scripts

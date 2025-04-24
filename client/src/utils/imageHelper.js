@@ -7,7 +7,7 @@ export const convertToMinIOUrl = (url) => {
   if (!url) return '';
   
   // Get MinIO configuration from environment
-  const minioBaseUrl = import.meta.env.VITE_MINIO_BASE_URL || '';
+  const minioBaseUrl = import.meta.env.MINIO_URL || '';
   
   // Check if the URL is already a MinIO URL
   if (minioBaseUrl && url.includes(minioBaseUrl)) {
@@ -53,7 +53,7 @@ export const isImageUrl = (url) => {
 export const getImageWithFallback = (originalUrl) => {
   if (!originalUrl) {
     // Generate a placeholder URL using the MinIO setup
-    const minioBaseUrl = import.meta.env.VITE_MINIO_BASE_URL || '';
+    const minioBaseUrl = import.meta.env.MINIO_URL || '';
     return minioBaseUrl ? `${minioBaseUrl}/placeholder.png` : '';
   }
   
