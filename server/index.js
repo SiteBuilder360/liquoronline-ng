@@ -82,12 +82,39 @@ io.on('connection', (socket) => {
 // console.log("Environment variables:", process.env);
 
 // Connect to MongoDB
-connectDB()
-  .then(() => console.log('Connected to MongoDB'))
-  .catch(err => console.error('Failed to connect to MongoDB:', err));
+let dbConnection;
+async function startServer() {
+  try {
+    // Connect to MongoDB
+    dbConnection = await connectDB();
+    if (!dbConnection) {
+      console.error('Failed to connect to MongoDB. Exiting application.');
+      process.exit(1);
+    }
+    
+    // Clean up any duplicates in taxonomy collections on startup
+    await cleanupTaxonomyDuplicates();
+    
+    // Validate critical services after database connection is established
+    const { validateServices } = require('./config/validation');
+    await validateServices();
 
-// Clean up any duplicates in taxonomy collections on startup
-cleanupTaxonomyDuplicates();
+    // Start listening only after validation succeeds
+    server.listen(PORT, () => {
+      console.log(`Server running on port ${PORT}`);
+      
+      // Copy Excel file from client public folder if it doesn't exist
+      const clientExcelPath = path.join(__dirname, '..', 'client', 'public', 'products.xlsx');
+      if (fs.existsSync(clientExcelPath) && !fs.existsSync(EXCEL_FILE_PATH)) {
+        fs.copyFileSync(clientExcelPath, EXCEL_FILE_PATH);
+        console.log('Copied Excel file from client public folder');
+      }
+    });
+  } catch (error) {
+    console.error('Failed to start the server:', error);
+    process.exit(1);
+  }
+}
 
 // Middleware
 app.use(cors({
@@ -2714,17 +2741,8 @@ app.get('/api/admin/orders/:orderId', authenticateAdmin, async (req, res) => {
   }
 });
 
-// Start the server
-server.listen(PORT, () => {
-  console.log(`Server running on port ${PORT}`);
-
-  // Copy Excel file from client public folder if it doesn't exist
-  const clientExcelPath = path.join(__dirname, '..', 'client', 'public', 'products.xlsx');
-  if (fs.existsSync(clientExcelPath) && !fs.existsSync(EXCEL_FILE_PATH)) {
-    fs.copyFileSync(clientExcelPath, EXCEL_FILE_PATH);
-    console.log('Copied Excel file from client public folder');
-  }
-});
+// Start the server with validation
+startServer();
 
 // Add notification routes before the server listen statement
 
