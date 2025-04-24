@@ -8,7 +8,7 @@ The deployment workflow requires the following secrets to be set up in your GitH
 
 ### Client Environment Variables
 - `API_BASE_URL`: The base URL for the API (e.g., https://api.yourdomain.com)
-- `MINIO_BASE_URL`: The base URL for MinIO access (e.g., https://minio.yourdomain.com)
+- `MINIO_URL`: The base URL for MinIO access (e.g., https://minio.yourdomain.com)
 
 ### Server Environment Variables
 - `PORT`: The port on which the server will run
