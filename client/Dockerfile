@@ -1,25 +1,23 @@
 # Use an official Node.js runtime as a parent image
-# Using Alpine Linux for a smaller image size
 FROM node:22-alpine
 
 # Set the working directory in the container
-WORKDIR /app/client
+WORKDIR /app
 
 # Copy package.json and package-lock.json (if available)
-# Copy only these files first to leverage Docker cache for dependencies
 COPY package*.json ./
 
-# Install ALL dependencies (including devDependencies needed for 'npm run dev')
-RUN npm install 
-# Or use 'npm ci' if you prefer strict installs based on package-lock.json
-# RUN npm ci
+# Install all dependencies (including devDependencies)
+RUN npm install
 
-# Install only production dependencies
-RUN npm ci --only=production
+# Remove ARM64-specific optional dependencies
+RUN rm -rf node_modules/@rollup/rollup-linux-arm64-musl
 
 # Copy the rest of the client application code
 COPY . .
 
-# Default command is handled by docker-compose.yml, but can be set for clarity
-# CMD [ "npm", "run", "dev" ] 
-# Note: The command in docker-compose.yml overrides this CMD
+# Build the client for production
+RUN npm run build
+
+# Serve the production build using a static file server
+CMD ["npx", "serve", "-s", "dist"]
