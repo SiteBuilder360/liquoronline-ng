@@ -15,11 +15,11 @@ export default defineConfig({
     allowedHosts: ['demo.liquoronline.ca'], // Add the allowed host here
     proxy: {
       '/api': {
-        target: process.env.VITE_API_URL || 'http://localhost:8081',
+        target: process.env.VITE_API_URL || 'http://server:8081',
         changeOrigin: true,
       },
       '/socket.io': {
-        target: process.env.VITE_SOCKET_URL || 'http://localhost:8081',
+        target: process.env.VITE_SOCKET_URL || 'http://server:8081',
         changeOrigin: true,
         ws: true,
       },
