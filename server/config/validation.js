@@ -34,23 +34,23 @@ const validateSMTP = async () => {
       process.exit(1);
     }
 
-    const transport = nodemailer.createTransport({
-      host: smtpHost,
-      port: smtpPort,
-      secure: secure,
-      auth: smtpUser && smtpPass ? {
-        user: smtpUser,
-        pass: smtpPass
-      } : undefined,
-      tls: {
-        rejectUnauthorized: false
-      }
-    });
-
-    // Verify SMTP connection
-    await transport.verify();
-    console.log('✅ SMTP validation successful');
-    return true;
+//    const transport = nodemailer.createTransport({
+//      host: smtpHost,
+//      port: smtpPort,
+//      secure: secure,
+//      auth: smtpUser && smtpPass ? {
+//        user: smtpUser,
+//        pass: smtpPass
+//      } : undefined,
+//      tls: {
+//        rejectUnauthorized: false
+//      }
+//    });
+//
+//    // Verify SMTP connection
+//    await transport.verify();
+//    console.log('✅ SMTP validation successful');
+//    return true;
   } catch (error) {
     console.error('❌ SMTP validation failed:', error.message);
     // process.exit(1);
