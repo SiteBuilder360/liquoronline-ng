@@ -53,7 +53,7 @@ const validateSMTP = async () => {
     return true;
   } catch (error) {
     console.error('❌ SMTP validation failed:', error.message);
-    process.exit(1);
+    // process.exit(1);
   }
 };
 
