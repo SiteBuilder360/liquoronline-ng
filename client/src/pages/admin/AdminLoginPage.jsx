@@ -347,22 +347,6 @@ const AdminLoginPage = () => {
             <Link to="/" className="text-[#c0a483] hover:text-black font-serif animated-link">Return to Homepage</Link>
           </div>
           
-          {/* Default credentials info for demo purposes */}
-          {!twoFactorData && (
-            <motion.div 
-              className="mt-8 pt-6 border-t border-gray-200"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: 0.6, delay: 0.5 }}
-            >
-              <div className="text-sm text-gray-600 font-serif bg-gray-50 p-4 rounded-md">
-                <p className="font-medium mb-2">Default Admin Credentials:</p>
-                <p>Username: admin</p>
-                <p>Email: admin@example.com</p>
-                <p>Password: admin</p>
-              </div>
-            </motion.div>
-          )}
         </motion.div>
       </div>
     </div>
