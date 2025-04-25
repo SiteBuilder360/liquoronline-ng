@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, useEffect } from 'react';
+import { createContext, useContext, useState, useEffect, useRef } from 'react';
 import { toast } from 'react-toastify';
 import { useUserAuth } from '../contexts/UserAuthContext';
 import { AUTH_EVENTS, authEvents } from '../contexts/UserAuthContext';
@@ -61,6 +61,7 @@ export const WishlistProvider = ({ children }) => {
   const [wishlistItems, setWishlistItems] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
   const { user, isAuthenticated } = useUserAuth();
+  const wishlistInitialized = useRef(false);
 
   // Listen for authentication events
   useEffect(() => {
@@ -73,7 +74,9 @@ export const WishlistProvider = ({ children }) => {
     const handleLogout = () => {
       // Save current wishlist to localStorage before clearing
       try {
-        localStorage.setItem('wishlist', JSON.stringify(wishlistItems));
+        if (Array.isArray(wishlistItems)) {
+          localStorage.setItem('wishlist', JSON.stringify(wishlistItems));
+        }
       } catch (error) {
         console.error('Error saving wishlist to localStorage:', error);
       }
@@ -88,32 +91,59 @@ export const WishlistProvider = ({ children }) => {
       loginCleanup();
       logoutCleanup();
     };
-  }, [wishlistItems]);
+  }, []); // Remove wishlistItems dependency to prevent re-registering events
 
-  // Load wishlist based on authentication status
+  // Initial wishlist load - runs only once
   useEffect(() => {
+    if (wishlistInitialized.current) return;
+    
     if (isAuthenticated) {
       fetchUserWishlist();
     } else {
       // Load wishlist from localStorage when not authenticated
       try {
         const savedWishlist = localStorage.getItem('wishlist');
-        if (savedWishlist) {
-          setWishlistItems(JSON.parse(savedWishlist));
+        if (savedWishlist && savedWishlist !== 'undefined' && savedWishlist !== 'null') {
+          const parsedWishlist = JSON.parse(savedWishlist);
+          if (Array.isArray(parsedWishlist)) {
+            setWishlistItems(parsedWishlist);
+          } else {
+            // Invalid wishlist format, reset to empty array
+            setWishlistItems([]);
+            localStorage.setItem('wishlist', JSON.stringify([]));
+          }
+        } else {
+          // No wishlist in localStorage, initialize with empty array
+          setWishlistItems([]);
+          localStorage.setItem('wishlist', JSON.stringify([]));
         }
       } catch (error) {
         console.error('Error loading wishlist from localStorage:', error);
         setWishlistItems([]);
+        localStorage.setItem('wishlist', JSON.stringify([]));
       }
+    }
+    
+    wishlistInitialized.current = true;
+  }, [isAuthenticated]);
+
+  // Handle authentication status changes after initial load
+  useEffect(() => {
+    if (!wishlistInitialized.current) return;
+    
+    if (isAuthenticated) {
+      syncLocalWishlistWithDatabase();
     }
   }, [isAuthenticated]);
 
   // Update localStorage whenever wishlistItems changes (only for non-authenticated users)
   useEffect(() => {
     try {
-      // Only save to localStorage if not authenticated
-      if (!isAuthenticated) {
-        localStorage.setItem('wishlist', JSON.stringify(wishlistItems));
+      // Only save to localStorage if not authenticated and initialization is complete
+      if (!isAuthenticated && wishlistInitialized.current) {
+        if (Array.isArray(wishlistItems)) {
+          localStorage.setItem('wishlist', JSON.stringify(wishlistItems));
+        }
       }
     } catch (error) {
       console.error('Error saving wishlist to localStorage:', error);
@@ -121,25 +151,53 @@ export const WishlistProvider = ({ children }) => {
   }, [wishlistItems, isAuthenticated]);
 
   // Sync local wishlist with database when user logs in
-  useEffect(() => {
-    if (isAuthenticated) {
-      // Check if we have items in local storage to sync
+  const syncLocalWishlistWithDatabase = async () => {
+    if (!isAuthenticated) return;
+
+    try {
       const savedWishlist = localStorage.getItem('wishlist');
-      if (savedWishlist) {
+      if (savedWishlist && savedWishlist !== 'undefined' && savedWishlist !== 'null') {
         const localItems = JSON.parse(savedWishlist);
-        if (localItems.length > 0) {
+        if (Array.isArray(localItems) && localItems.length > 0) {
           // Sync local wishlist with user's wishlist in the database
-          syncLocalWishlistWithDatabase(localItems);
+          setIsLoading(true);
+          const response = await fetch(`${API_URL}/wishlist`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json'
+            },
+            credentials: 'include',
+            body: JSON.stringify({ items: localItems })
+          });
+
+          if (!response.ok) {
+            throw new Error('Failed to sync wishlist');
+          }
+
+          const data = await response.json();
+          
+          if (data.success && data.wishlist) {
+            setWishlistItems(data.wishlist.items || []);
+            // Clear localStorage wishlist after successful sync
+            localStorage.removeItem('wishlist');
+          }
         } else {
-          // If local wishlist is empty, fetch user's wishlist from database
+          // If local wishlist is empty or invalid, fetch user's wishlist from database
           fetchUserWishlist();
         }
       } else {
         // If no local wishlist, fetch user's wishlist from database
         fetchUserWishlist();
       }
+    } catch (error) {
+      console.error('Error syncing wishlist:', error);
+      toast.error('Failed to sync your wishlist');
+      // Fallback to fetching user's wishlist
+      fetchUserWishlist();
+    } finally {
+      setIsLoading(false);
     }
-  }, [isAuthenticated]);
+  };
 
   // Fetch wishlist from the database
   const fetchUserWishlist = async () => {
@@ -163,44 +221,13 @@ export const WishlistProvider = ({ children }) => {
       
       if (data.success && data.wishlist) {
         setWishlistItems(data.wishlist.items || []);
+      } else {
+        setWishlistItems([]);
       }
     } catch (error) {
       console.error('Error fetching wishlist:', error);
       toast.error('Failed to load your wishlist');
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  // Sync local wishlist with database when user logs in
-  const syncLocalWishlistWithDatabase = async (localItems) => {
-    if (!isAuthenticated || !localItems.length) return;
-
-    try {
-      setIsLoading(true);
-      const response = await fetch(`${API_URL}/wishlist`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json'
-        },
-        credentials: 'include',
-        body: JSON.stringify({ items: localItems })
-      });
-
-      if (!response.ok) {
-        throw new Error('Failed to sync wishlist');
-      }
-
-      const data = await response.json();
-      
-      if (data.success && data.wishlist) {
-        setWishlistItems(data.wishlist.items || []);
-        // Clear localStorage wishlist after successful sync
-        localStorage.removeItem('wishlist');
-      }
-    } catch (error) {
-      console.error('Error syncing wishlist:', error);
-      toast.error('Failed to sync your wishlist');
+      setWishlistItems([]);
     } finally {
       setIsLoading(false);
     }
@@ -209,6 +236,8 @@ export const WishlistProvider = ({ children }) => {
   const addToWishlist = async (product) => {
     // Update state first for immediate UI feedback
     setWishlistItems(prevItems => {
+      if (!Array.isArray(prevItems)) prevItems = [];
+      
       // Check if item already exists in wishlist
       if (prevItems.some(item => item.productId === product.id)) {
         toast.info(`${product.name} is already in your wishlist`);
@@ -254,6 +283,8 @@ export const WishlistProvider = ({ children }) => {
   const removeFromWishlist = async (productId) => {
     // Update state first for immediate UI feedback
     setWishlistItems(prevItems => {
+      if (!Array.isArray(prevItems)) prevItems = [];
+      
       const removedItem = prevItems.find(item => item.productId === productId);
       const updatedItems = prevItems.filter(item => item.productId !== productId);
       
@@ -300,12 +331,12 @@ export const WishlistProvider = ({ children }) => {
   };
 
   const isInWishlist = (productId) => {
-    return wishlistItems.some(item => item.productId === productId);
+    return Array.isArray(wishlistItems) && wishlistItems.some(item => item.productId === productId);
   };
 
   const value = {
     wishlistItems,
-    wishlistCount: wishlistItems.length,
+    wishlistCount: Array.isArray(wishlistItems) ? wishlistItems.length : 0,
     isLoading,
     addToWishlist,
     removeFromWishlist,

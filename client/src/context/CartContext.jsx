@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, useEffect } from 'react';
+import { createContext, useContext, useState, useEffect, useRef } from 'react';
 import { toast } from 'react-toastify';
 import { useUserAuth } from '../contexts/UserAuthContext';
 import { AUTH_EVENTS, authEvents } from '../contexts/UserAuthContext';
@@ -15,6 +15,7 @@ export const CartProvider = ({ children }) => {
   const [cartTotal, setCartTotal] = useState(0);
   const [isLoading, setIsLoading] = useState(false);
   const { user, isAuthenticated } = useUserAuth();
+  const cartInitialized = useRef(false);
 
   // Listen for authentication events
   useEffect(() => {
@@ -27,7 +28,9 @@ export const CartProvider = ({ children }) => {
     const handleLogout = () => {
       // Save current cart to localStorage before clearing
       try {
-        localStorage.setItem('cart', JSON.stringify(cartItems));
+        if (Array.isArray(cartItems)) {
+          localStorage.setItem('cart', JSON.stringify(cartItems));
+        }
       } catch (error) {
         console.error('Error saving cart to localStorage:', error);
       }
@@ -42,23 +45,48 @@ export const CartProvider = ({ children }) => {
       loginCleanup();
       logoutCleanup();
     };
-  }, [cartItems]);
+  }, []); // Remove cartItems dependency to prevent re-registering events
 
-  // Fetch cart from API if user is authenticated
+  // Initial cart load - runs only once
   useEffect(() => {
+    if (cartInitialized.current) return;
+    
     if (isAuthenticated) {
       fetchUserCart();
     } else {
       // Load cart from localStorage when not authenticated
       try {
         const savedCart = localStorage.getItem('cart');
-        if (savedCart) {
-          setCartItems(JSON.parse(savedCart));
+        if (savedCart && savedCart !== 'undefined' && savedCart !== 'null') {
+          const parsedCart = JSON.parse(savedCart);
+          if (Array.isArray(parsedCart)) {
+            setCartItems(parsedCart);
+          } else {
+            // Invalid cart format, reset to empty array
+            setCartItems([]);
+            localStorage.setItem('cart', JSON.stringify([]));
+          }
+        } else {
+          // No cart in localStorage, initialize with empty array
+          setCartItems([]);
+          localStorage.setItem('cart', JSON.stringify([]));
         }
       } catch (error) {
         console.error('Error loading cart from localStorage:', error);
         setCartItems([]);
+        localStorage.setItem('cart', JSON.stringify([]));
       }
+    }
+    
+    cartInitialized.current = true;
+  }, [isAuthenticated]);
+
+  // Handle authentication status changes after initial load
+  useEffect(() => {
+    if (!cartInitialized.current) return;
+    
+    if (isAuthenticated) {
+      syncLocalCartWithDatabase();
     }
   }, [isAuthenticated]);
 
@@ -66,18 +94,21 @@ export const CartProvider = ({ children }) => {
   useEffect(() => {
     try {
       // Only save to localStorage if not authenticated
-      if (!isAuthenticated) {
-        localStorage.setItem('cart', JSON.stringify(cartItems));
+      if (!isAuthenticated && cartInitialized.current) {
+        if (Array.isArray(cartItems)) {
+          localStorage.setItem('cart', JSON.stringify(cartItems));
+        }
       }
       
       // Update cart count and total
-      const count = cartItems.reduce((total, item) => total + item.quantity, 0);
+      const count = Array.isArray(cartItems) 
+        ? cartItems.reduce((total, item) => total + item.quantity, 0) 
+        : 0;
       setCartCount(count);
       
-      const total = cartItems.reduce(
-        (sum, item) => sum + (item.salePrice || item.price) * item.quantity, 
-        0
-      );
+      const total = Array.isArray(cartItems)
+        ? cartItems.reduce((sum, item) => sum + (item.salePrice || item.price) * item.quantity, 0)
+        : 0;
       setCartTotal(total);
     } catch (error) {
       console.error('Error updating cart:', error);
@@ -85,25 +116,53 @@ export const CartProvider = ({ children }) => {
   }, [cartItems, isAuthenticated]);
 
   // Sync local cart with database when user logs in
-  useEffect(() => {
-    if (isAuthenticated) {
-      // Check if we have items in local storage to sync
+  const syncLocalCartWithDatabase = async () => {
+    if (!isAuthenticated) return;
+
+    try {
       const savedCart = localStorage.getItem('cart');
-      if (savedCart) {
+      if (savedCart && savedCart !== 'undefined' && savedCart !== 'null') {
         const localItems = JSON.parse(savedCart);
-        if (localItems.length > 0) {
+        if (Array.isArray(localItems) && localItems.length > 0) {
           // Sync local cart with user's cart in the database
-          syncLocalCartWithDatabase(localItems);
+          setIsLoading(true);
+          const response = await fetch(`${API_URL}/cart`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json'
+            },
+            credentials: 'include',
+            body: JSON.stringify({ items: localItems })
+          });
+
+          if (!response.ok) {
+            throw new Error('Failed to sync cart');
+          }
+
+          const data = await response.json();
+          
+          if (data.success && data.cart) {
+            setCartItems(data.cart.items || []);
+            // Clear localStorage cart after successful sync
+            localStorage.removeItem('cart');
+          }
         } else {
-          // If local cart is empty, fetch user's cart from database
+          // If local cart is empty or invalid, fetch user's cart from database
           fetchUserCart();
         }
       } else {
         // If no local cart, fetch user's cart from database
         fetchUserCart();
       }
+    } catch (error) {
+      console.error('Error syncing cart:', error);
+      toast.error('Failed to sync your cart');
+      // Fallback to fetching user's cart
+      fetchUserCart();
+    } finally {
+      setIsLoading(false);
     }
-  }, [isAuthenticated]);
+  };
 
   // Fetch cart from the database
   const fetchUserCart = async () => {
@@ -127,44 +186,13 @@ export const CartProvider = ({ children }) => {
       
       if (data.success && data.cart) {
         setCartItems(data.cart.items || []);
+      } else {
+        setCartItems([]);
       }
     } catch (error) {
       console.error('Error fetching cart:', error);
       toast.error('Failed to load your cart');
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  // Sync local cart with database when user logs in
-  const syncLocalCartWithDatabase = async (localItems) => {
-    if (!isAuthenticated || !localItems.length) return;
-
-    try {
-      setIsLoading(true);
-      const response = await fetch(`${API_URL}/cart`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json'
-        },
-        credentials: 'include',
-        body: JSON.stringify({ items: localItems })
-      });
-
-      if (!response.ok) {
-        throw new Error('Failed to sync cart');
-      }
-
-      const data = await response.json();
-      
-      if (data.success && data.cart) {
-        setCartItems(data.cart.items || []);
-        // Clear localStorage cart after successful sync
-        localStorage.removeItem('cart');
-      }
-    } catch (error) {
-      console.error('Error syncing cart:', error);
-      toast.error('Failed to sync your cart');
+      setCartItems([]);
     } finally {
       setIsLoading(false);
     }
@@ -205,6 +233,8 @@ export const CartProvider = ({ children }) => {
 
     // Update state first for immediate UI feedback
     setCartItems(prevItems => {
+      if (!Array.isArray(prevItems)) prevItems = [];
+      
       // Check if item already exists in cart
       const existingItemIndex = prevItems.findIndex(item => item.productId === product.id);
       
@@ -310,6 +340,8 @@ export const CartProvider = ({ children }) => {
     
     // Update state first for immediate UI feedback
     setCartItems(prevItems => {
+      if (!Array.isArray(prevItems)) prevItems = [];
+      
       // Find the current item to check its stock
       const currentItem = prevItems.find(item => item.productId === productId);
       
@@ -369,6 +401,8 @@ export const CartProvider = ({ children }) => {
   const removeFromCart = async (productId) => {
     // Update state first for immediate UI feedback
     setCartItems(prevItems => {
+      if (!Array.isArray(prevItems)) prevItems = [];
+      
       const removedItem = prevItems.find(item => item.productId === productId);
       const updatedItems = prevItems.filter(item => item.productId !== productId);
       
@@ -415,11 +449,11 @@ export const CartProvider = ({ children }) => {
   };
 
   const isInCart = (productId) => {
-    return cartItems.some(item => item.productId === productId);
+    return Array.isArray(cartItems) && cartItems.some(item => item.productId === productId);
   };
 
   const getCartItem = (productId) => {
-    return cartItems.find(item => item.productId === productId);
+    return Array.isArray(cartItems) ? cartItems.find(item => item.productId === productId) : null;
   };
 
   const value = {
