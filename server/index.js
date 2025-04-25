@@ -1475,6 +1475,48 @@ app.post('/api/admin/login', async (req, res) => {
       });
     }
 
+    // Check if 2FA is enabled and verified
+    if (admin.twoFactorEnabled && admin.twoFactorVerified) {
+      // For authenticator app method
+      if (admin.twoFactorMethod === 'authenticator' && admin.totpEnabled) {
+        // Return response requiring authenticator verification
+        return res.json({
+          success: true,
+          requiresTwoFactor: true,
+          twoFactorMethod: 'authenticator',
+          message: 'Please enter the code from your authenticator app',
+          email: admin.email,
+          emailMasked: admin.email.replace(/(.{2})(.*)(?=@)/, function(gp1, gp2, gp3) { return gp2 + "*".repeat(gp3.length); })
+        });
+      } else {
+        // Email-based 2FA is the default or fallback method
+        // Generate 2FA verification code
+        const verificationCode = Math.floor(100000 + Math.random() * 900000).toString();
+        const verificationExpires = new Date();
+        verificationExpires.setMinutes(verificationExpires.getMinutes() + 10); // 10 minutes expiry
+        
+        // Save to admin record
+        admin.twoFactorCode = verificationCode;
+        admin.twoFactorCodeExpires = verificationExpires;
+        await admin.save();
+        
+        // Send verification email
+        const { sendTwoFactorVerificationEmail } = require('./services/adminEmailService');
+        await sendTwoFactorVerificationEmail(admin.email, verificationCode);
+        
+        // Return response requiring 2FA verification
+        return res.json({
+          success: true,
+          requiresTwoFactor: true,
+          twoFactorMethod: 'email',
+          message: 'Please check your email for the verification code',
+          email: admin.email,
+          emailMasked: admin.email.replace(/(.{2})(.*)(?=@)/, function(gp1, gp2, gp3) { return gp2 + "*".repeat(gp3.length); })
+        });
+      }
+    }
+
+    // If 2FA is not enabled, proceed with normal login
     // Update last login time
     admin.lastLogin = new Date();
     await admin.save();
@@ -1528,7 +1570,11 @@ app.get('/api/admin/me', authenticateAdmin, (req, res) => {
       id: req.admin._id,
       username: req.admin.username,
       email: req.admin.email,
-      lastLogin: req.admin.lastLogin
+      lastLogin: req.admin.lastLogin,
+      twoFactorEnabled: req.admin.twoFactorEnabled || false,
+      twoFactorVerified: req.admin.twoFactorVerified || false,
+      twoFactorMethod: req.admin.twoFactorMethod || null,
+      totpEnabled: req.admin.totpEnabled || false
     }
   });
 });

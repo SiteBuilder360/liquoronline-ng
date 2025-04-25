@@ -1,6 +1,13 @@
 import { createContext, useState, useContext, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { loginAdmin, logoutAdmin, checkAdminAuth, getAdminInfo } from '../utils/adminAuth';
+import { 
+  loginAdmin, 
+  logoutAdmin, 
+  checkAdminAuth, 
+  getAdminInfo, 
+  verifyTwoFactorCode,
+  verifyAuthenticatorLogin
+} from '../utils/adminAuth';
 
 // Create context
 const AdminAuthContext = createContext();
@@ -38,11 +45,60 @@ export const AdminAuthProvider = ({ children }) => {
       setLoading(true);
       setError(null);
       const response = await loginAdmin(credentials);
+      
+      // Handle 2FA requirement
+      if (response.requiresTwoFactor) {
+        return response; // Return the 2FA requirement data
+      }
+      
+      // Normal login flow - admin is now authenticated
       setAdmin(response.admin);
-      return true;
+      return response;
     } catch (err) {
       setError(err.message);
-      return false;
+      return { success: false, error: err.message };
+    } finally {
+      setLoading(false);
+    }
+  };
+  
+  // 2FA Verification function
+  const verify2FA = async (verificationData) => {
+    try {
+      setLoading(true);
+      setError(null);
+      const response = await verifyTwoFactorCode(verificationData);
+      
+      if (response.success && response.admin) {
+        // Update auth state with the admin info
+        setAdmin(response.admin);
+      }
+      
+      return response;
+    } catch (err) {
+      setError(err.message);
+      return { success: false, error: err.message };
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // Authenticator app verification function
+  const verifyAuthenticator = async (verificationData) => {
+    try {
+      setLoading(true);
+      setError(null);
+      const response = await verifyAuthenticatorLogin(verificationData);
+      
+      if (response.success && response.admin) {
+        // Update auth state with the admin info
+        setAdmin(response.admin);
+      }
+      
+      return response;
+    } catch (err) {
+      setError(err.message);
+      return { success: false, error: err.message };
     } finally {
       setLoading(false);
     }
@@ -85,6 +141,8 @@ export const AdminAuthProvider = ({ children }) => {
     loading,
     error,
     login,
+    verify2FA,
+    verifyAuthenticator,
     logout,
     refreshAdmin
   };

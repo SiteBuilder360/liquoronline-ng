@@ -68,7 +68,36 @@ const sendPasswordResetEmail = async (email, code) => {
   }
 };
 
+// Send 2FA verification code email
+const sendTwoFactorVerificationEmail = async (email, code) => {
+  const mailOptions = {
+    from: EMAIL_SMTP_USER,
+    to: email,
+    subject: 'Your 2FA Verification Code',
+    html: `
+      <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+        <h2 style="color: #333;">Two-Factor Authentication</h2>
+        <p>You are logging in to your admin account. Please use the following verification code to complete your login:</p>
+        <div style="background-color: #f5f5f5; padding: 20px; text-align: center; margin: 20px 0;">
+          <h1 style="color: #333; margin: 0;">${code}</h1>
+        </div>
+        <p>This code will expire in 10 minutes.</p>
+        <p>If you did not attempt to log in, please secure your account immediately.</p>
+        <p style="color: #666; font-size: 12px; margin-top: 20px;">This is an automated message, please do not reply.</p>
+      </div>
+    `
+  };
+
+  try {
+    await transporter.sendMail(mailOptions);
+  } catch (error) {
+    console.error('Error sending 2FA verification email:', error);
+    throw new Error('Failed to send 2FA verification email');
+  }
+};
+
 module.exports = {
   generateResetToken,
-  sendPasswordResetEmail
+  sendPasswordResetEmail,
+  sendTwoFactorVerificationEmail
 }; 
