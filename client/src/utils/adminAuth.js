@@ -6,7 +6,7 @@ const API_URL = import.meta.env.VITE_API_BASE_URL + '/api';
  * @param {Object} credentials - Admin credentials
  * @param {string} credentials.username - Username or email
  * @param {string} credentials.password - Password
- * @returns {Promise<Object>} - Admin data or error
+ * @returns {Promise<Object>} - Admin data or error and 2FA status
  */
 export const loginAdmin = async (credentials) => {
   try {
@@ -25,6 +25,18 @@ export const loginAdmin = async (credentials) => {
       throw new Error(data.message || 'Login failed');
     }
 
+    // Check if 2FA verification is required
+    if (data.requiresTwoFactor) {
+      // Return the 2FA requirement status and email for verification
+      return {
+        requiresTwoFactor: true,
+        email: data.email,
+        emailMasked: data.emailMasked,
+        twoFactorMethod: data.twoFactorMethod || 'email',
+        message: data.message
+      };
+    }
+
     // Store admin info in localStorage for UI purposes
     // (actual authentication is handled by httpOnly cookie)
     localStorage.setItem('adminInfo', JSON.stringify({
@@ -37,6 +49,254 @@ export const loginAdmin = async (credentials) => {
     return data;
   } catch (error) {
     console.error('Login error:', error);
+    throw error;
+  }
+};
+
+/**
+ * Verify 2FA code during login
+ * @param {Object} verificationData - 2FA verification data
+ * @param {string} verificationData.email - Admin email
+ * @param {string} verificationData.code - 2FA verification code
+ * @returns {Promise<Object>} - Admin data or error
+ */
+export const verifyTwoFactorCode = async (verificationData) => {
+  try {
+    console.log(`Verifying 2FA login code: ${verificationData.code} for email: ${verificationData.email}`);
+    
+    const response = await fetch(`${API_URL}/admin/2fa/verify`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      credentials: 'include', // Include cookies
+      body: JSON.stringify({
+        email: verificationData.email,
+        code: verificationData.code
+      }),
+    });
+
+    const data = await response.json();
+    console.log('2FA verification response:', data);
+
+    if (!response.ok) {
+      throw new Error(data.msg || 'Verification failed');
+    }
+
+    // If verification successful for login, store admin info
+    if (data.success && data.admin) {
+      const adminInfo = {
+        id: data.admin.id,
+        username: data.admin.username,
+        email: data.admin.email,
+        lastLogin: data.admin.lastLogin
+      };
+      
+      console.log('Storing admin info in localStorage:', adminInfo);
+      localStorage.setItem('adminInfo', JSON.stringify(adminInfo));
+    }
+
+    return data;
+  } catch (error) {
+    console.error('2FA verification error:', error);
+    throw error;
+  }
+};
+
+/**
+ * Verify authenticator app code during login
+ * @param {Object} verificationData - 2FA verification data
+ * @param {string} verificationData.email - Admin email
+ * @param {string} verificationData.token - TOTP verification code
+ * @returns {Promise<Object>} - Admin data or error
+ */
+export const verifyAuthenticatorLogin = async (verificationData) => {
+  try {
+    console.log(`Verifying authenticator login code for email: ${verificationData.email}`);
+    
+    const response = await fetch(`${API_URL}/admin/2fa/verify-login-authenticator`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      credentials: 'include', // Include cookies
+      body: JSON.stringify({
+        email: verificationData.email,
+        token: verificationData.token
+      }),
+    });
+
+    const data = await response.json();
+    console.log('Authenticator verification response:', data);
+
+    if (!response.ok) {
+      throw new Error(data.msg || 'Verification failed');
+    }
+
+    // If verification successful for login, store admin info
+    if (data.success && data.admin) {
+      const adminInfo = {
+        id: data.admin.id,
+        username: data.admin.username,
+        email: data.admin.email,
+        lastLogin: data.admin.lastLogin
+      };
+      
+      console.log('Storing admin info in localStorage:', adminInfo);
+      localStorage.setItem('adminInfo', JSON.stringify(adminInfo));
+    }
+
+    return data;
+  } catch (error) {
+    console.error('Authenticator verification error:', error);
+    throw error;
+  }
+};
+
+/**
+ * Enable 2FA for admin account
+ * @returns {Promise<Object>} - Response with verification details
+ */
+export const enableTwoFactor = async () => {
+  try {
+    console.log('Sending request to enable 2FA');
+    const response = await fetch(`${API_URL}/admin/2fa/enable`, {
+      method: 'POST',
+      credentials: 'include', // Include cookies
+    });
+
+    const data = await response.json();
+    console.log('2FA enable response:', data);
+
+    if (!response.ok) {
+      throw new Error(data.msg || 'Failed to enable 2FA');
+    }
+
+    return data;
+  } catch (error) {
+    console.error('Enable 2FA error:', error);
+    throw error;
+  }
+};
+
+/**
+ * Set up authenticator app for 2FA
+ * @returns {Promise<Object>} - Response with QR code and secret
+ */
+export const setupAuthenticator = async () => {
+  try {
+    console.log('Sending request to set up authenticator app');
+    const response = await fetch(`${API_URL}/admin/2fa/setup-authenticator`, {
+      method: 'POST',
+      credentials: 'include', // Include cookies
+    });
+
+    const data = await response.json();
+    console.log('Authenticator setup response:', data);
+
+    if (!response.ok) {
+      throw new Error(data.msg || 'Failed to set up authenticator');
+    }
+
+    return data;
+  } catch (error) {
+    console.error('Authenticator setup error:', error);
+    throw error;
+  }
+};
+
+/**
+ * Verify authenticator app setup
+ * @param {string} token - TOTP code from authenticator app
+ * @returns {Promise<Object>} - Success response
+ */
+export const verifyAuthenticatorSetup = async (token) => {
+  try {
+    console.log(`Sending authenticator verification request with token: ${token}`);
+    const response = await fetch(`${API_URL}/admin/2fa/verify-authenticator`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      credentials: 'include', // Include cookies
+      body: JSON.stringify({ token }),
+    });
+
+    const data = await response.json();
+    console.log('Authenticator verification response:', data);
+
+    if (!response.ok) {
+      throw new Error(data.msg || 'Verification failed');
+    }
+
+    return data;
+  } catch (error) {
+    console.error('Authenticator verification error:', error);
+    throw error;
+  }
+};
+
+/**
+ * Verify 2FA setup with code
+ * @param {string} code - Verification code
+ * @param {string} email - Admin email address
+ * @returns {Promise<Object>} - Success response
+ */
+export const verifyTwoFactorSetup = async (code, email) => {
+  try {
+    console.log(`Sending 2FA verification request with code: ${code}, email: ${email}`);
+    const response = await fetch(`${API_URL}/admin/2fa/verify`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      credentials: 'include', // Include cookies
+      body: JSON.stringify({
+        code,
+        email,
+        setupMode: true
+      }),
+    });
+
+    const data = await response.json();
+    console.log('2FA verification response:', data);
+
+    if (!response.ok) {
+      throw new Error(data.msg || 'Verification failed');
+    }
+
+    return data;
+  } catch (error) {
+    console.error('2FA setup verification error:', error);
+    throw error;
+  }
+};
+
+/**
+ * Disable 2FA for admin account
+ * @param {string} password - Admin password for confirmation
+ * @returns {Promise<Object>} - Success response
+ */
+export const disableTwoFactor = async (password) => {
+  try {
+    const response = await fetch(`${API_URL}/admin/2fa/disable`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      credentials: 'include', // Include cookies
+      body: JSON.stringify({ password }),
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.msg || 'Failed to disable 2FA');
+    }
+
+    return data;
+  } catch (error) {
+    console.error('Disable 2FA error:', error);
     throw error;
   }
 };

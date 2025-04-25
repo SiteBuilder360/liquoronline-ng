@@ -27,9 +27,11 @@
     "nodemailer": "^6.10.0",
     "passport": "^0.7.0",
     "passport-google-oauth20": "^2.0.0",
+    "qrcode": "^1.5.4",
     "react-google-login": "^5.2.2",
     "socket.io": "^4.8.1",
     "socket.io-client": "^4.8.1",
+    "speakeasy": "^2.0.0",
     "uuid": "^8.3.2",
     "xlsx": "^0.18.5"
   },

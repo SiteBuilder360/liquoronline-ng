@@ -28,6 +28,36 @@ const adminSchema = new mongoose.Schema({
     type: Date,
     default: null
   },
+  twoFactorEnabled: {
+    type: Boolean,
+    default: false
+  },
+  twoFactorVerified: {
+    type: Boolean,
+    default: false
+  },
+  twoFactorCode: {
+    type: String,
+    default: null
+  },
+  twoFactorCodeExpires: {
+    type: Date,
+    default: null
+  },
+  // New fields for authenticator app support
+  totpSecret: {
+    type: String,
+    default: null
+  },
+  totpEnabled: {
+    type: Boolean,
+    default: false
+  },
+  twoFactorMethod: {
+    type: String,
+    enum: ['email', 'authenticator', null],
+    default: null
+  },
   createdAt: {
     type: Date,
     default: Date.now
