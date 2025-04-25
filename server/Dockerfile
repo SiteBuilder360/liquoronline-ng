@@ -1,5 +1,4 @@
 # Use an official Node.js runtime as a parent image
-# Consider pinning the image to a specific digest for better reproducibility, e.g., node:22-alpine@sha256:...
 FROM node:22-alpine
 
 # Set the working directory in the container
