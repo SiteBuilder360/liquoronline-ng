@@ -75,7 +75,7 @@ export const WishlistProvider = ({ children }) => {
       // Save current wishlist to localStorage before clearing
       try {
         if (Array.isArray(wishlistItems)) {
-          localStorage.setItem('wishlist', JSON.stringify(wishlistItems));
+        localStorage.setItem('wishlist', JSON.stringify(wishlistItems));
         }
       } catch (error) {
         console.error('Error saving wishlist to localStorage:', error);
@@ -142,7 +142,7 @@ export const WishlistProvider = ({ children }) => {
       // Only save to localStorage if not authenticated and initialization is complete
       if (!isAuthenticated && wishlistInitialized.current) {
         if (Array.isArray(wishlistItems)) {
-          localStorage.setItem('wishlist', JSON.stringify(wishlistItems));
+        localStorage.setItem('wishlist', JSON.stringify(wishlistItems));
         }
       }
     } catch (error) {

@@ -571,7 +571,7 @@ const NavBar = () => {
                     <div>
                       <h3>SPECIAL COLLECTIONS</h3>
                       <ul>
-                        <li><Link to="/shop?special=limited-edition">limited edition</Link></li>
+                        <li><Link to="/shop?special=limited-edition">Limited Edition</Link></li>
                         <li><Link to="/shop?special=rare-find">rare finds</Link></li>
                         <li><Link to="/shop?special=exclusive">exclusive products</Link></li>
                         <li><Link to="/shop?special=gift-sets">gift sets</Link></li>
