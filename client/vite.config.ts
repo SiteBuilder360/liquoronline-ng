@@ -12,14 +12,14 @@ export default defineConfig({
     port: parseInt(process.env.VITE_CLIENT_PORT || '8080'), // Use env var or default
     strictPort: true,
     cors: true,
-    allowedHosts: ['demo.liquoronline.ca'], // Add the allowed host here
+    allowedHosts: ['demo.liquoronline.ca','server'], // Add the allowed host here
     proxy: {
       '/api': {
-        target: process.env.VITE_API_URL || 'http://server:8081',
+        target: process.env.VITE_API_URL || 'http://localhost:8081',
         changeOrigin: true,
       },
       '/socket.io': {
-        target: process.env.VITE_SOCKET_URL || 'http://server:8081',
+        target: process.env.VITE_SOCKET_URL || 'http://localhost:8081',
         changeOrigin: true,
         ws: true,
       },
