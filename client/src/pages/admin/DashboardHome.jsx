@@ -358,8 +358,14 @@ const DashboardHome = () => {
                           </div>
                         </td>
                         <td className="px-4 py-3 whitespace-nowrap">
-                          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800">
-                            {product.stock || product.stock_quantity || 0} left
+                          <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
+                            product.stock_status === 'outofstock'
+                              ? 'bg-red-100 text-red-800' 
+                              : 'bg-yellow-100 text-yellow-800'
+                          }`}>
+                            {product.stock_status === 'outofstock' ? 
+                              "Out of Stock" : 
+                              `${product.stock || product.stock_quantity || 0} left`}
                           </span>
                         </td>
                         <td className="px-4 py-3 whitespace-nowrap">

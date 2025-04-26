@@ -78,6 +78,8 @@ const AdminSettings = lazy(() => import('./pages/admin/AdminSettings'));
 const ForgotPassword = lazy(() => import('./pages/admin/ForgotPassword'));
 const ResetPassword = lazy(() => import('./pages/admin/ResetPassword'));
 const EditArrivals = lazy(() => import('./pages/admin/EditArrivals'));
+const EmailTemplatesPage = lazy(() => import('./pages/admin/EmailTemplatesPage'));
+const EmailTemplateEdit = lazy(() => import('./pages/admin/EmailTemplateEdit'));
 
 // HOC to wrap pages with animation
 const withPageAnimation = (Component) => (props) => (
@@ -144,6 +146,9 @@ const AdminRoutes = () => (
       <Route path="discount-codes" element={<DiscountCodesPage />} />
       <Route path="settings" element={<AdminSettings />} />
       <Route path="edit-arrivals" element={<EditArrivals />} />
+      <Route path="email-templates" element={<EmailTemplatesPage />} />
+      <Route path="email-templates/:id" element={<EmailTemplateEdit />} />
+      <Route path="email-templates/new" element={<EmailTemplateEdit isNew={true} />} />
     </Route>
   </Routes>
 );

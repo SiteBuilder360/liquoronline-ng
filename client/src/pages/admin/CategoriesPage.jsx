@@ -274,7 +274,18 @@ function CategoriesPage() {
                             </td>
                             <td className="px-6 py-4 whitespace-nowrap">
                               <div className="text-sm text-gray-900">
-                                {product.stock || product.stock_quantity}
+                                {product.stock_status === 'outofstock' ? 
+                                  <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800">
+                                    Out of Stock
+                                  </span> : 
+                                  <span className={`${
+                                    parseInt(product.stock || product.stock_quantity || 0) < 5 
+                                      ? 'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800' 
+                                      : ''
+                                  }`}>
+                                    {product.stock || product.stock_quantity || 0}
+                                  </span>
+                                }
                               </div>
                             </td>
                             <td className="px-6 py-4 whitespace-nowrap">

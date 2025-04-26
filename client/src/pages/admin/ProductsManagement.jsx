@@ -429,7 +429,9 @@ const ProductsManagement = () => {
                       ${product.price || product.regular_price || '0.00'}
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                      {product.stock_quantity || product.stock || '0'}
+                      {(product.stock_quantity === 0 || product.stock === 0) ? 
+                        <span className="text-red-600 font-medium">Out of Stock</span> : 
+                        (product.stock_quantity || product.stock || '0')}
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
                       <div className="flex items-center justify-end space-x-3">

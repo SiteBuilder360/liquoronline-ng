@@ -2,6 +2,7 @@ const mongoose = require('mongoose');
 const Admin = require('./Admin');
 const User = require('./User');
 const Product = require('./Product');
+const EmailTemplate = require('./EmailTemplate');
 
 // Define schema for Category
 const categorySchema = new mongoose.Schema({
@@ -69,5 +70,6 @@ module.exports = {
   Brand, 
   Country,
   Varietal,
-  Type
+  Type,
+  EmailTemplate
 }; 

@@ -19,7 +19,8 @@ import {
   BookmarkIcon,
   GlobeAltIcon,
   BeakerIcon,
-  BellIcon
+  BellIcon,
+  EnvelopeIcon
 } from '@heroicons/react/24/outline';
 import { useAdminAuth } from '../../contexts/AdminAuthContext';
 import AdminNotificationBell from '../../components/admin/AdminNotificationBell';
@@ -222,6 +223,16 @@ const AdminDashboard = () => {
               icon={<Cog6ToothIcon className="h-5 w-5" />} 
               label="Settings" 
               active={activeMenu === 'settings'} 
+            />
+          </div>
+          
+          <div className="py-4">
+            <p className="sidebar-heading px-5 text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2 font-serif">SETTINGS</p>
+            <NavItem 
+              to="/admin/dashboard/email-templates" 
+              icon={<EnvelopeIcon className="h-5 w-5" />} 
+              label="Email Templates" 
+              active={activeMenu === 'email-templates'} 
             />
           </div>
         </div>

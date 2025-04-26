@@ -2,6 +2,8 @@ const nodemailer = require('nodemailer');
 const crypto = require('crypto');
 const dotenv = require('dotenv');
 const path = require('path');
+const { adminPasswordResetTemplate, adminTwoFactorTemplate } = require('../utils/emailTemplates');
+const { EmailTemplate } = require('../models');
 
 // Load environment variables from .env file based on NODE_ENV
 const envFile = process.env.NODE_ENV === 'production' ? '.env.production' : '.env.local';
@@ -40,28 +42,116 @@ const generateResetToken = () => {
   return crypto.randomBytes(20).toString('hex');
 };
 
+/**
+ * Get an email template from the database by name
+ * @param {string} templateName - The name of the template to retrieve
+ * @returns {Promise<Object>} - The template object or null if not found
+ */
+const getEmailTemplate = async (templateName) => {
+  try {
+    console.log(`Attempting to fetch email template: "${templateName}"`);
+    const template = await EmailTemplate.findOne({ name: templateName, active: true });
+    console.log(`Template found: ${template ? 'Yes' : 'No'}`);
+    if (!template) {
+      console.log(`No active template found with name: "${templateName}"`);
+    }
+    return template;
+  } catch (error) {
+    console.error('Error fetching email template:', error);
+    return null;
+  }
+};
+
+/**
+ * Process a template with variables
+ * @param {string} template - The HTML template string
+ * @param {Object} variables - Object with variable values
+ * @returns {string} - Processed template with variables replaced
+ */
+const processTemplate = (template, variables) => {
+  if (!template) return '';
+  
+  let processedTemplate = template;
+  
+  // Replace all variables in the template
+  Object.keys(variables).forEach(key => {
+    const regex = new RegExp(`{{${key}}}`, 'g');
+    processedTemplate = processedTemplate.replace(regex, variables[key]);
+  });
+  
+  return processedTemplate;
+};
+
+/**
+ * Send an email using a template from the database
+ * @param {Object} options - Email options
+ * @param {string} options.to - Recipient email address
+ * @param {string} options.templateName - Name of the template in the database
+ * @param {Object} options.variables - Variables to replace in the template
+ * @param {string} options.subject - Optional subject (uses template subject if not provided)
+ * @returns {Promise} - Promise that resolves when email is sent
+ */
+const sendTemplatedEmail = async (options) => {
+  try {
+    const { to, templateName, variables = {}, subject = null } = options;
+    
+    // Get template from database
+    const templateData = await getEmailTemplate(templateName);
+    
+    if (!templateData) {
+      throw new Error(`Email template "${templateName}" not found or inactive`);
+    }
+    
+    // Process template with variables
+    const htmlContent = processTemplate(templateData.template, variables);
+    
+    // Use template subject if not overridden
+    const emailSubject = subject || templateData.subject;
+    
+    // Mail options
+    const mailOptions = {
+      from: EMAIL_SMTP_USER,
+      to,
+      subject: emailSubject,
+      html: htmlContent
+    };
+    
+    // Send email
+    const info = await transporter.sendMail(mailOptions);
+    console.log(`Email sent using template "${templateName}":`, info.messageId);
+    return info;
+  } catch (error) {
+    console.error('Error sending templated email:', error);
+    throw error;
+  }
+};
+
 // Send password reset email with code
 const sendPasswordResetEmail = async (email, code) => { 
-  const mailOptions = {
-    from: EMAIL_SMTP_USER,
-    to: email,
-    subject: 'Password Reset Code',
-    html: `
-      <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
-        <h2 style="color: #333;">Password Reset Request</h2>
-        <p>You have requested to reset your password. Please use the following code to reset your password:</p>
-        <div style="background-color: #f5f5f5; padding: 20px; text-align: center; margin: 20px 0;">
-          <h1 style="color: #333; margin: 0;">${code}</h1>
-        </div>
-        <p>This code will expire in 1 hour.</p>
-        <p>If you did not request this password reset, please ignore this email.</p>
-        <p style="color: #666; font-size: 12px; margin-top: 20px;">This is an automated message, please do not reply.</p>
-      </div>
-    `
-  };
-
   try {
-    await transporter.sendMail(mailOptions);
+    // Try to use database template first
+    try {
+      console.log(`Attempting to send password reset email with code to ${email}`);
+      return await sendTemplatedEmail({
+        to: email,
+        templateName: 'Admin Password Reset Code',
+        variables: { code },
+        subject: 'Password Reset Code'
+      });
+    } catch (templateError) {
+      console.warn('Falling back to hardcoded template:', templateError.message);
+      console.warn('Error details:', templateError);
+      
+      // Fallback to hardcoded template
+      const mailOptions = {
+        from: EMAIL_SMTP_USER,
+        to: email,
+        subject: 'Password Reset Code',
+        html: adminPasswordResetTemplate(code)
+      };
+
+      await transporter.sendMail(mailOptions);
+    }
   } catch (error) {
     console.error('Error sending reset email:', error);
     throw new Error('Failed to send reset email');
@@ -70,26 +160,28 @@ const sendPasswordResetEmail = async (email, code) => {
 
 // Send 2FA verification code email
 const sendTwoFactorVerificationEmail = async (email, code) => {
-  const mailOptions = {
-    from: EMAIL_SMTP_USER,
-    to: email,
-    subject: 'Your 2FA Verification Code',
-    html: `
-      <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
-        <h2 style="color: #333;">Two-Factor Authentication</h2>
-        <p>You are logging in to your admin account. Please use the following verification code to complete your login:</p>
-        <div style="background-color: #f5f5f5; padding: 20px; text-align: center; margin: 20px 0;">
-          <h1 style="color: #333; margin: 0;">${code}</h1>
-        </div>
-        <p>This code will expire in 10 minutes.</p>
-        <p>If you did not attempt to log in, please secure your account immediately.</p>
-        <p style="color: #666; font-size: 12px; margin-top: 20px;">This is an automated message, please do not reply.</p>
-      </div>
-    `
-  };
-
   try {
-    await transporter.sendMail(mailOptions);
+    // Try to use database template first
+    try {
+      return await sendTemplatedEmail({
+        to: email,
+        templateName: 'Admin Two Factor Authentication',
+        variables: { code },
+        subject: 'Your 2FA Verification Code'
+      });
+    } catch (templateError) {
+      console.warn('Falling back to hardcoded template:', templateError.message);
+      
+      // Fallback to hardcoded template
+      const mailOptions = {
+        from: EMAIL_SMTP_USER,
+        to: email,
+        subject: 'Your 2FA Verification Code',
+        html: adminTwoFactorTemplate(code)
+      };
+
+      await transporter.sendMail(mailOptions);
+    }
   } catch (error) {
     console.error('Error sending 2FA verification email:', error);
     throw new Error('Failed to send 2FA verification email');
@@ -99,5 +191,6 @@ const sendTwoFactorVerificationEmail = async (email, code) => {
 module.exports = {
   generateResetToken,
   sendPasswordResetEmail,
-  sendTwoFactorVerificationEmail
+  sendTwoFactorVerificationEmail,
+  sendTemplatedEmail
 }; 
