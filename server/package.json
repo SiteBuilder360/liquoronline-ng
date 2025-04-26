@@ -5,7 +5,9 @@
   "main": "index.js",
   "scripts": {
     "start": "node index.js",
-    "dev": "nodemon index.js"
+    "dev": "nodemon index.js",
+    "seed-templates": "node scripts/seedEmailTemplates.js",
+    "reset-templates": "node scripts/resetEmailTemplates.js"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.796.0",

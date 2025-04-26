@@ -223,11 +223,16 @@ const ProductPage = () => {
               </p>
             </div>
 
-            {product.stock > 0 ? (
-              <div className="text-green-600 font-medium mb-4">{product.stock} in stock</div>
-            ) : (
-              <div className="text-red-600 font-medium mb-4">Out of stock</div>
-            )}
+            <div className="mt-4">
+              <p className="text-sm mb-2">
+                Availability:{" "}
+                {product.stock > 0 ? (
+                  <span className="text-green-600">In Stock</span>
+                ) : (
+                  <span className="text-red-600">Out of Stock</span>
+                )}
+              </p>
+            </div>
 
             <div className="flex flex-wrap items-center mb-6 gap-4">
               <div className="flex border border-gray-300">

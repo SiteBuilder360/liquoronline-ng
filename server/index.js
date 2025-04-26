@@ -49,6 +49,8 @@ const uploadRoutes = require('./routes/uploadRoutes');
 const adminRoutes = require('./routes/admin');
 const http = require('http');
 const socketIo = require('socket.io');
+// Import email templates route
+const emailTemplatesRoutes = require('./routes/emailTemplates');
 
 // Add MinIO S3 configuration
 process.env.MINIO_ACCESS_KEY = process.env.MINIO_ACCESS_KEY || 'liquoronline-ng';
@@ -3358,3 +3360,6 @@ app.post('/api/admin/test-discord-webhook', authenticateAdmin, async (req, res) 
     });
   }
 });
+
+// Email templates routes
+app.use('/api/email-templates', emailTemplatesRoutes);

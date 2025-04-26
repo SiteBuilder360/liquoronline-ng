@@ -38,8 +38,14 @@ router.post('/forgot-password', async (req, res) => {
     await admin.save();
 
     // Send reset email with code
-    await sendPasswordResetEmail(email, resetCode);
-    console.log('Reset email sent successfully to:', email);
+    console.log(`About to send reset email with code to ${email}`);
+    try {
+      await sendPasswordResetEmail(email, resetCode);
+      console.log('Reset email sent successfully to:', email);
+    } catch (emailError) {
+      console.error('Failed to send reset email:', emailError);
+      // Continue since admin record is already updated
+    }
 
     res.json({ message: 'Password reset code sent successfully' });
   } catch (error) {

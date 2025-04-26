@@ -1,6 +1,8 @@
 const nodemailer = require('nodemailer');
 const dotenv = require('dotenv');
 const path = require('path');
+const { userOrderConfirmationTemplate, adminPasswordResetLinkTemplate } = require('./emailTemplates');
+const { EmailTemplate } = require('../models');
 
 // Load environment variables from .env file based on NODE_ENV
 const envFile = process.env.NODE_ENV === 'production' ? '.env.production' : '.env.local';
@@ -45,134 +47,223 @@ transporter.verify((error, success) => {
 });
 
 /**
+ * Get an email template from the database by name
+ * @param {string} templateName - The name of the template to retrieve
+ * @returns {Promise<Object>} - The template object or null if not found
+ */
+const getEmailTemplate = async (templateName) => {
+  try {
+    console.log(`[emailService] Attempting to fetch email template: "${templateName}"`);
+    const template = await EmailTemplate.findOne({ name: templateName, active: true });
+    console.log(`[emailService] Template found: ${template ? 'Yes' : 'No'}`);
+    if (!template) {
+      console.log(`[emailService] No active template found with name: "${templateName}"`);
+    }
+    return template;
+  } catch (error) {
+    console.error('[emailService] Error fetching email template:', error);
+    return null;
+  }
+};
+
+/**
+ * Process a template with variables
+ * @param {string} template - The HTML template string
+ * @param {Object} variables - Object with variable values
+ * @returns {string} - Processed template with variables replaced
+ */
+const processTemplate = (template, variables) => {
+  if (!template) return '';
+  
+  let processedTemplate = template;
+  
+  // Replace all variables in the template
+  Object.keys(variables).forEach(key => {
+    const regex = new RegExp(`{{${key}}}`, 'g');
+    processedTemplate = processedTemplate.replace(regex, variables[key]);
+  });
+  
+  return processedTemplate;
+};
+
+/**
+ * Send an email using a template from the database
+ * @param {Object} options - Email options
+ * @param {string} options.to - Recipient email address
+ * @param {string} options.templateName - Name of the template in the database
+ * @param {Object} options.variables - Variables to replace in the template
+ * @param {string} options.subject - Optional subject (uses template subject if not provided)
+ * @returns {Promise} - Promise that resolves when email is sent
+ */
+const sendTemplatedEmail = async (options) => {
+  try {
+    const { to, templateName, variables = {}, subject = null } = options;
+    
+    // Get template from database
+    const templateData = await getEmailTemplate(templateName);
+    
+    if (!templateData) {
+      throw new Error(`Email template "${templateName}" not found or inactive`);
+    }
+    
+    // Process template with variables
+    const htmlContent = processTemplate(templateData.template, variables);
+    
+    // Use template subject if not overridden
+    const emailSubject = subject || templateData.subject;
+    
+    // Mail options
+    const mailOptions = {
+      from: EMAIL_SMTP_USER,
+      to,
+      subject: emailSubject,
+      html: htmlContent
+    };
+    
+    // Send email
+    const info = await transporter.sendMail(mailOptions);
+    console.log(`Email sent using template "${templateName}":`, info.messageId);
+    return info;
+  } catch (error) {
+    console.error('Error sending templated email:', error);
+    throw error;
+  }
+};
+
+/**
  * Send order confirmation email
  * @param {Object} orderData - The order data
  * @returns {Promise} - Promise that resolves when email is sent
  */
 const sendOrderConfirmation = async (orderData) => {
   try {
-    // Format items for the email
-    const itemsList = orderData.items.map(item => 
-      `<tr>
-        <td style="padding: 8px; border-bottom: 1px solid #eee;">${item.name}</td>
-        <td style="padding: 8px; border-bottom: 1px solid #eee; text-align: center;">${item.quantity}</td>
-        <td style="padding: 8px; border-bottom: 1px solid #eee; text-align: right;">$${(item.salePrice || item.price).toFixed(2)}</td>
-        <td style="padding: 8px; border-bottom: 1px solid #eee; text-align: right;">$${((item.salePrice || item.price) * item.quantity).toFixed(2)}</td>
-      </tr>`
-    ).join('');
-
-    // Email template
-    const htmlContent = `
-      <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #eee;">
-        <h2 style="color: #333; text-align: center;">Order Confirmation</h2>
-        <p>Hello ${orderData.customerInfo.firstName},</p>
-        <p>Thank you for your order! We're processing it right now.</p>
-        
-        <div style="margin: 20px 0; padding: 15px; background-color: #f8f8f8; border-radius: 5px;">
-          <h3 style="margin-top: 0; color: #333;">Order Details</h3>
-          <p><strong>Order ID:</strong> ${orderData.orderId}</p>
-          <p><strong>Date:</strong> ${new Date(orderData.createdAt).toLocaleString()}</p>
-          <p><strong>Status:</strong> ${orderData.status}</p>
-        </div>
-        
-        <h3 style="color: #333;">Items Ordered</h3>
-        <table style="width: 100%; border-collapse: collapse;">
-          <thead>
-            <tr style="background-color: #f2f2f2;">
-              <th style="padding: 10px; text-align: left;">Product</th>
-              <th style="padding: 10px; text-align: center;">Qty</th>
-              <th style="padding: 10px; text-align: right;">Price</th>
-              <th style="padding: 10px; text-align: right;">Total</th>
-            </tr>
-          </thead>
-          <tbody>
-            ${itemsList}
-          </tbody>
-          <tfoot>
-            <tr>
-              <td colspan="3" style="padding: 8px; text-align: right;"><strong>Subtotal:</strong></td>
-              <td style="padding: 8px; text-align: right;">$${orderData.subtotal.toFixed(2)}</td>
-            </tr>
-            <tr>
-              <td colspan="3" style="padding: 8px; text-align: right;"><strong>Shipping:</strong></td>
-              <td style="padding: 8px; text-align: right;">$${orderData.shippingCost.toFixed(2)}</td>
-            </tr>
-            <tr>
-              <td colspan="3" style="padding: 8px; text-align: right;"><strong>Tax:</strong></td>
-              <td style="padding: 8px; text-align: right;">$${orderData.tax.toFixed(2)}</td>
-            </tr>
-            <tr>
-              <td colspan="3" style="padding: 8px; text-align: right;"><strong>Total:</strong></td>
-              <td style="padding: 8px; font-weight: bold; text-align: right;">$${orderData.total.toFixed(2)}</td>
-            </tr>
-          </tfoot>
-        </table>
-        
-        <div style="margin: 20px 0; padding: 15px; background-color: #f8f8f8; border-radius: 5px;">
-          <h3 style="margin-top: 0; color: #333;">Shipping Information</h3>
-          <p>${orderData.customerInfo.firstName} ${orderData.customerInfo.lastName}</p>
-          <p>${orderData.customerInfo.address.street}</p>
-          <p>${orderData.customerInfo.address.city}, ${orderData.customerInfo.address.state} ${orderData.customerInfo.address.zipCode}</p>
-          <p>${orderData.customerInfo.address.country}</p>
-          <p>Shipping Method: ${orderData.shippingMethod}</p>
-        </div>
-        
-        <p>You can track your order status using your Order ID: <strong>${orderData.orderId}</strong></p>
-        <p>If you have any questions about your order, please contact our customer service team.</p>
-        
-        <div style="margin-top: 30px; padding-top: 20px; border-top: 1px solid #eee; text-align: center; color: #777; font-size: 12px;">
-          <p>Thank you for shopping with us!</p>
-        </div>
-      </div>
-    `;
-
-    // Mail options
-    const mailOptions = {
-      from: EMAIL_SMTP_USER,
-      to: orderData.customerInfo.email,
-      subject: `Order Confirmation - ${orderData.orderId}`,
-      html: htmlContent
-    };
-
-    // Send email
-    const info = await transporter.sendMail(mailOptions);
-    console.log('Order confirmation email sent:', info.messageId);
-    return info;
-    
+    // Try to use database template first
+    try {
+      return await sendTemplatedEmail({
+        to: orderData.customerInfo.email,
+        templateName: 'Order Confirmation',
+        variables: {
+          firstName: orderData.customerInfo.firstName,
+          orderId: orderData.orderId,
+          orderDate: new Date(orderData.createdAt).toLocaleString(),
+          orderStatus: orderData.status,
+          items: generateItemsHtml(orderData.items),
+          subtotal: orderData.subtotal.toFixed(2),
+          shipping: orderData.shippingCost.toFixed(2),
+          tax: orderData.tax.toFixed(2),
+          total: orderData.total.toFixed(2),
+          customerName: `${orderData.customerInfo.firstName} ${orderData.customerInfo.lastName}`,
+          street: orderData.customerInfo.address.street,
+          city: orderData.customerInfo.address.city,
+          state: orderData.customerInfo.address.state,
+          zipCode: orderData.customerInfo.address.zipCode,
+          country: orderData.customerInfo.address.country,
+          shippingMethod: orderData.shippingMethod
+        },
+        subject: `Order Confirmation - ${orderData.orderId}`
+      });
+    } catch (templateError) {
+      console.warn('Falling back to hardcoded template:', templateError.message);
+      
+      // Format items for the email (original code)
+      const itemsList = orderData.items.map(item => 
+        `<tr>
+          <td>${item.name}</td>
+          <td style="text-align: center;">${item.quantity}</td>
+          <td style="text-align: right;">$${(item.salePrice || item.price).toFixed(2)}</td>
+          <td style="text-align: right;">$${((item.salePrice || item.price) * item.quantity).toFixed(2)}</td>
+        </tr>`
+      ).join('');
+      
+      // Use the existing code as fallback
+      const mailOptions = {
+        from: EMAIL_SMTP_USER,
+        to: orderData.customerInfo.email,
+        subject: `Order Confirmation - ${orderData.orderId}`,
+        html: userOrderConfirmationTemplate(orderData)
+      };
+      
+      // Send email
+      const info = await transporter.sendMail(mailOptions);
+      console.log('Order confirmation email sent (fallback):', info.messageId);
+      return info;
+    }
   } catch (error) {
     console.error('Error sending order confirmation email:', error);
     throw error;
   }
 };
 
+// Helper function to generate HTML for items in an order
+const generateItemsHtml = (items) => {
+  return items.map(item => 
+    `<tr>
+      <td>${item.name}</td>
+      <td style="text-align: center;">${item.quantity}</td>
+      <td style="text-align: right;">$${(item.salePrice || item.price).toFixed(2)}</td>
+      <td style="text-align: right;">$${((item.salePrice || item.price) * item.quantity).toFixed(2)}</td>
+    </tr>`
+  ).join('');
+};
+
 // Function to send password reset email
 const sendPasswordResetEmail = async (email, resetToken) => {
-  const resetUrl = `${process.env.CLIENT_URL}/admin/reset-password/${resetToken}`;
-  
-  const mailOptions = {
-    from: EMAIL_SMTP_USER,
-    to: email,
-    subject: 'Password Reset Request',
-    html: `
-      <h2>Password Reset Request</h2>
-      <p>You requested a password reset for your admin account.</p>
-      <p>Click the link below to reset your password:</p>
-      <a href="${resetUrl}">${resetUrl}</a>
-      <p>This link will expire in 1 hour.</p>
-      <p>If you didn't request this, please ignore this email.</p>
-    `
-  };
-
   try {
-    await transporter.sendMail(mailOptions);
-    return true;
+    const resetUrl = `${process.env.CLIENT_URL}/admin/reset-password/${resetToken}`;
+    
+    console.log(`[emailService] Attempting to send password reset email with LINK to ${email}`);
+    console.log(`[emailService] Reset URL: ${resetUrl}`);
+    
+    // Try to use database template first
+    try {
+      // First try "Admin Password Reset Link" template name
+      try {
+        return await sendTemplatedEmail({
+          to: email,
+          templateName: 'Admin Password Reset Link',
+          variables: {
+            resetUrl
+          },
+          subject: 'Password Reset Request'
+        });
+      } catch (firstError) {
+        console.warn('[emailService] Failed with "Admin Password Reset Link", trying "Admin Password Reset"');
+        
+        // Fallback to "Admin Password Reset" template name for compatibility
+        return await sendTemplatedEmail({
+          to: email,
+          templateName: 'Admin Password Reset',
+          variables: {
+            resetUrl
+          },
+          subject: 'Password Reset Request'
+        });
+      }
+    } catch (templateError) {
+      console.warn('[emailService] Falling back to hardcoded template:', templateError.message);
+      console.warn('[emailService] Error details:', templateError);
+      
+      // Use the existing code as fallback
+      const mailOptions = {
+        from: EMAIL_SMTP_USER,
+        to: email,
+        subject: 'Password Reset Request',
+        html: adminPasswordResetLinkTemplate(resetUrl)
+      };
+      
+      await transporter.sendMail(mailOptions);
+      return true;
+    }
   } catch (error) {
-    console.error('Error sending password reset email:', error);
+    console.error('[emailService] Error sending password reset email:', error);
     return false;
   }
 };
 
 module.exports = {
   sendOrderConfirmation,
-  sendPasswordResetEmail
+  sendPasswordResetEmail,
+  sendTemplatedEmail,
+  getEmailTemplate,
+  processTemplate
 }; 
