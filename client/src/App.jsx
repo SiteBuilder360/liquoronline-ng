@@ -77,9 +77,14 @@ const DiscountCodesPage = lazy(() => import('./pages/admin/DiscountCodesPage'));
 const AdminSettings = lazy(() => import('./pages/admin/AdminSettings'));
 const ForgotPassword = lazy(() => import('./pages/admin/ForgotPassword'));
 const ResetPassword = lazy(() => import('./pages/admin/ResetPassword'));
-const EditArrivals = lazy(() => import('./pages/admin/EditArrivals'));
+const ContentManager = lazy(() => import('./pages/admin/ContentManager'));
 const EmailTemplatesPage = lazy(() => import('./pages/admin/EmailTemplatesPage'));
 const EmailTemplateEdit = lazy(() => import('./pages/admin/EmailTemplateEdit'));
+const TestimonialsManager = lazy(() => import('./pages/admin/TestimonialsManager'));
+const CategoriesManager = lazy(() => import('./pages/admin/CategoriesManager'));
+const ClientTestimonialsManager = lazy(() => import('./pages/admin/ClientTestimonialsManager'));
+const BrandsManager = lazy(() => import('./pages/admin/BrandsManager'));
+const ContactDetailsManager = lazy(() => import('./pages/admin/ContactDetailsManager'));
 
 // HOC to wrap pages with animation
 const withPageAnimation = (Component) => (props) => (
@@ -145,10 +150,15 @@ const AdminRoutes = () => (
       <Route path="orders/:orderId" element={<AnimatedAdminOrderDetailPage />} />
       <Route path="discount-codes" element={<DiscountCodesPage />} />
       <Route path="settings" element={<AdminSettings />} />
-      <Route path="edit-arrivals" element={<EditArrivals />} />
+      <Route path="content-manager" element={<ContentManager />} />
+      <Route path="testimonials" element={<TestimonialsManager />} />
       <Route path="email-templates" element={<EmailTemplatesPage />} />
       <Route path="email-templates/:id" element={<EmailTemplateEdit />} />
       <Route path="email-templates/new" element={<EmailTemplateEdit isNew={true} />} />
+      <Route path="popular-categories" element={<CategoriesManager />} />
+      <Route path="client-testimonials" element={<ClientTestimonialsManager />} />
+      <Route path="top-brands" element={<BrandsManager />} />
+      <Route path="contact-details" element={<ContactDetailsManager />} />
     </Route>
   </Routes>
 );

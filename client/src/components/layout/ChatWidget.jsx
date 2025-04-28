@@ -46,10 +46,67 @@ const ChatWidget = () => {
   const [newMessage, setNewMessage] = useState('');
   const [isTyping, setIsTyping] = useState(false);
   const messagesEndRef = useRef(null);
+  const [contactDetails, setContactDetails] = useState({
+    phone: '1 833 306 SELL', // Default value
+  });
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   };
+
+  // Function to fetch contact details
+  const fetchContactDetails = async () => {
+    try {
+      const response = await fetch('/api/customizations/contact_details');
+      
+      if (response.ok) {
+        const data = await response.json();
+        if (data && data.content) {
+          setContactDetails(data.content);
+        }
+      }
+    } catch (error) {
+      console.error('Error fetching contact details:', error);
+    }
+  };
+
+  // Fetch contact details when component mounts
+  useEffect(() => {
+    fetchContactDetails();
+  }, []);
+
+  // Listen for customization updates
+  useEffect(() => {
+    // Handler for the customization update event
+    const handleCustomizationUpdate = (event) => {
+      if (event.detail && event.detail.section === 'contact_details') {
+        setContactDetails(event.detail.content);
+      }
+    };
+
+    // Check localStorage for updates from other tabs
+    const checkForUpdates = () => {
+      const contactDetailsLastUpdate = localStorage.getItem('contactDetailsLastUpdate');
+      
+      if (contactDetailsLastUpdate && contactDetailsLastUpdate !== previousUpdateTime.current) {
+        previousUpdateTime.current = contactDetailsLastUpdate;
+        fetchContactDetails();
+      }
+    };
+
+    // Reference to store the last update timestamp
+    const previousUpdateTime = { current: localStorage.getItem('contactDetailsLastUpdate') };
+
+    // Add event listeners
+    window.addEventListener('customizationUpdate', handleCustomizationUpdate);
+    window.addEventListener('storage', checkForUpdates);
+    
+    // Remove event listeners on cleanup
+    return () => {
+      window.removeEventListener('customizationUpdate', handleCustomizationUpdate);
+      window.removeEventListener('storage', checkForUpdates);
+    };
+  }, []);
 
   useEffect(() => {
     scrollToBottom();
@@ -79,7 +136,7 @@ const ChatWidget = () => {
       setMessages(prev => [
         ...prev, 
         { 
-          content: "Thanks for your message! One of our representatives will get back to you shortly. For immediate assistance, please call us at 1-833-306 ", 
+          content: `Thanks for your message! One of our representatives will get back to you shortly. For immediate assistance, please call us at ${contactDetails.phone}`, 
           isBot: true,
           isNew: true
         }

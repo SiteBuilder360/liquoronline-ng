@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { 
@@ -286,15 +286,184 @@ const NavBar = () => {
     console.error('Google login failed');
   };
 
+  // State for banner customization
+  const [headerContent, setHeaderContent] = useState({
+    leftContent: 'GROW YOUR SALES ONLINE! START SELLING LIQUOR ON YOUR OWN WEBSITE TODAY',
+    rightTextBefore: 'PRICES AND OTHER OPTIONS ARE AVAILABLE AT',
+    rightLinkText: 'LIQUORONLINE.CA/PRICING',
+    rightLinkURL: 'https://liquoronline.ca/pricing/'
+  });
+  
+  // State for logo customization
+  const [logoContent, setLogoContent] = useState({
+    logoType: 'image',
+    imageUrl: null,
+    textLogo: 'LIQUOR ONLINE'
+  });
+
+  // Fetch customization data for the logo
+  const fetchLogoCustomization = useCallback(async () => {
+    try {
+      console.log("Fetching logo customization...");
+      const response = await fetch('/api/customizations/logo', {
+        headers: {
+          'Cache-Control': 'no-cache',
+          'Pragma': 'no-cache'
+        }
+      });
+      
+      if (response.ok) {
+        const data = await response.json();
+        console.log("Received logo data:", data);
+        if (data && data.content) {
+          console.log("Setting logo content:", data.content);
+          setLogoContent(prevContent => {
+            const newContent = {
+              logoType: data.content.logoType || prevContent.logoType,
+              imageUrl: data.content.imageUrl || prevContent.imageUrl,
+              textLogo: data.content.textLogo || prevContent.textLogo
+            };
+            console.log("New logo content:", newContent);
+            return newContent;
+          });
+        }
+      }
+    } catch (error) {
+      console.error('Error fetching logo customization:', error);
+    }
+  }, []);
+
+  // Use localStorage to track when updates were made to logo customizations
+  const [logoLastUpdate, setLogoLastUpdate] = useState(localStorage.getItem('logoLastUpdate') || Date.now().toString());
+  
+  // Check localStorage every second for logo updates
+  useEffect(() => {
+    const checkForLogoUpdates = () => {
+      const storedLastUpdate = localStorage.getItem('logoLastUpdate');
+      if (storedLastUpdate && storedLastUpdate !== logoLastUpdate) {
+        console.log(`Detected logo update in localStorage: ${storedLastUpdate} vs ${logoLastUpdate}`);
+        setLogoLastUpdate(storedLastUpdate);
+        fetchLogoCustomization();
+      }
+    };
+    
+    const interval = setInterval(checkForLogoUpdates, 1000);
+    return () => clearInterval(interval);
+  }, [logoLastUpdate, fetchLogoCustomization]);
+
+  // Add a single dedicated function to handle logo customization updates
+  const updateLogoContent = useCallback(() => {
+    console.log("Updating logo content due to event");
+    fetchLogoCustomization();
+  }, [fetchLogoCustomization]);
+
+  // Fetch customization data for the header banner
+  const fetchHeaderCustomization = useCallback(async () => {
+    try {
+      console.log("Fetching header customization...");
+      const response = await fetch('/api/customizations/header', {
+        // Add cache-busting query parameter
+        headers: {
+          'Cache-Control': 'no-cache',
+          'Pragma': 'no-cache'
+        }
+      });
+      if (response.ok) {
+        const data = await response.json();
+        console.log("Received header data:", data);
+        if (data && data.content) {
+          console.log("Setting header content:", data.content);
+          setHeaderContent(prevContent => {
+            const newContent = {
+              leftContent: data.content.leftContent || prevContent.leftContent,
+              rightTextBefore: data.content.rightTextBefore || prevContent.rightTextBefore,
+              rightLinkText: data.content.rightLinkText || prevContent.rightLinkText,
+              rightLinkURL: data.content.rightLinkURL || prevContent.rightLinkURL
+            };
+            console.log("New header content:", newContent);
+            return newContent;
+          });
+        }
+      }
+    } catch (error) {
+      console.error('Error fetching header customization:', error);
+    }
+  }, []);
+
+  // Use localStorage to track when updates were made to customizations
+  const [lastUpdate, setLastUpdate] = useState(localStorage.getItem('headerLastUpdate') || Date.now().toString());
+  
+  // Check localStorage every second for updates
+  useEffect(() => {
+    const checkForUpdates = () => {
+      const storedLastUpdate = localStorage.getItem('headerLastUpdate');
+      if (storedLastUpdate && storedLastUpdate !== lastUpdate) {
+        console.log(`Detected header update in localStorage: ${storedLastUpdate} vs ${lastUpdate}`);
+        setLastUpdate(storedLastUpdate);
+        fetchHeaderCustomization();
+      }
+    };
+    
+    const interval = setInterval(checkForUpdates, 1000);
+    return () => clearInterval(interval);
+  }, [lastUpdate, fetchHeaderCustomization]);
+
+  // Add a single dedicated function to handle customization updates
+  const updateHeaderContent = useCallback(() => {
+    console.log("Updating header content due to event");
+    fetchHeaderCustomization();
+  }, [fetchHeaderCustomization]);
+
+  useEffect(() => {
+    // Initial fetch for both header and logo
+    fetchHeaderCustomization();
+    fetchLogoCustomization();
+    
+    // Add event listener for visibilitychange to refresh data when tab gets focus
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === 'visible') {
+        console.log("Page became visible, updating content");
+        updateHeaderContent();
+        updateLogoContent();
+      }
+    };
+    
+    // Add event listener for custom event
+    const handleCustomizationUpdate = (event) => {
+      console.log("Received customizationUpdate event", event?.detail?.section);
+      updateHeaderContent();
+      updateLogoContent();
+    };
+    
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    window.addEventListener('customizationUpdate', handleCustomizationUpdate);
+    
+    // Cleanup
+    return () => {
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+      window.removeEventListener('customizationUpdate', handleCustomizationUpdate);
+    };
+  }, [updateHeaderContent, updateLogoContent]);
+
   return (
-    <header className="bg-white z-50 top-0 shadow-sm ">
+    <header className="bg-white z-50 top-0 shadow-lg ">
       {/* Main Navigation */}
       <div className="container-fluid mx-auto px-4 md:px-6 py-2">
         <div className="flex justify-between items-center py-4">
           {/* Logo */}
           <div className="flex-shrink-0">
             <Link to="/" className="block">
-              <img src={logoGif} alt="Liquor Online" className="h-8 w-48 md:w-full md:h-10 lg:h-12" />
+              {logoContent.logoType === 'image' ? (
+                <img 
+                  src={logoContent.imageUrl || logoGif} 
+                  alt="Liquor Online" 
+                  className="h-8 w-48 md:w-full md:h-10 lg:h-12 object-contain" 
+                />
+              ) : (
+                <span className="text-xl md:text-2xl lg:text-3xl font-bold font-serif">
+                  {logoContent.textLogo || 'LIQUOR ONLINE'}
+                </span>
+              )}
             </Link>
           </div>
 
@@ -812,17 +981,25 @@ const NavBar = () => {
       </div>
 
       {/* Green Section Below Navbar */}
-      <div className="green-banner">
-        <div className="container mx-auto flex flex-col md:flex-row justify-between items-center">
-          <div className="w-full md:half-width text-center md:text-right pr-0 md:pr-6 py-1 md:py-2">
-            <p className="text-xs sm:text-sm uppercase tracking-wider leading-relaxed font-normal font-serif">
-              GROW YOUR SALES ONLINE! START SELLING LIQUOR ON YOUR OWN WEBSITE TODAY
+      <div className="w-full bg-[#6c8d7f] text-white font-serif">
+        <div className="container mx-auto flex flex-col md:flex-row justify-center items-center">
+          <div className="w-full md:w-1/2 text-center md:text-right pr-0 md:pr-6 py-1 md:py-2">
+            <p className="text-xs sm:text-sm uppercase tracking-wider leading-relaxed font-normal">
+              {headerContent.leftContent}
             </p>
           </div>
           <div className="hidden md:block h-12 w-px bg-white/30"></div>
-          <div className="w-full hidden md:block md:half-width text-center md:text-left pl-0 md:pl-6 py-1 md:py-2">
-            <p className="text-xs sm:text-sm uppercase tracking-wider leading-relaxed font-normal font-serif">
-              PRICES AND OTHER OPTIONS ARE AVAILABLE AT <a target="_blank" rel="noopener noreferrer" href="https://liquoronline.ca/pricing/" className="hover:text-[#c0a483]">LIQUORONLINE.CA/PRICING</a>
+          <div className="w-full md:w-1/2 text-center md:text-left pl-0 md:pl-6 py-1 md:py-2">
+            <p className="text-xs sm:text-sm uppercase tracking-wider leading-relaxed font-normal">
+              <span className="header-right-text">{headerContent.rightTextBefore}</span>{' '}
+              <a 
+                target="_blank" 
+                rel="noopener noreferrer" 
+                href={headerContent.rightLinkURL}
+                className="hover:text-[#c0a483] header-right-link"
+              >
+                {headerContent.rightLinkText}
+              </a>
             </p>
           </div>
         </div>

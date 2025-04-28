@@ -51,6 +51,15 @@ const http = require('http');
 const socketIo = require('socket.io');
 // Import email templates route
 const emailTemplatesRoutes = require('./routes/emailTemplates');
+// Import the customization routes
+const customizationRoutes = require('./routes/customizationRoutes');
+// Import the testimonial routes
+const testimonialRoutes = require('./routes/testimonialRoutes');
+// Import category routes
+const categoryRoutes = require('./routes/categoryRoutes');
+// Import client testimonial routes
+const clientTestimonialRoutes = require('./routes/clientTestimonialRoutes');
+const brandRoutes = require('./routes/brandRoutes');
 
 // Add MinIO S3 configuration
 process.env.MINIO_ACCESS_KEY = process.env.MINIO_ACCESS_KEY || 'liquoronline-ng';
@@ -130,6 +139,14 @@ app.use('/public', express.static(path.join(__dirname, 'public')));
 
 // Register API routes
 app.use('/api/upload', uploadRoutes);
+app.use('/api/admin', adminRoutes);
+app.use('/api/admin', adminPasswordResetRoutes);
+app.use('/api/email-templates', emailTemplatesRoutes);
+app.use('/api/customizations', customizationRoutes);
+app.use('/api/testimonials', testimonialRoutes);
+app.use('/api/popular-categories', categoryRoutes);
+app.use('/api/client-testimonials', clientTestimonialRoutes);
+app.use('/api/brands', brandRoutes);
 
 // Configure multer for file uploads
 const storage = multer.diskStorage({
@@ -3363,3 +3380,6 @@ app.post('/api/admin/test-discord-webhook', authenticateAdmin, async (req, res) 
 
 // Email templates routes
 app.use('/api/email-templates', emailTemplatesRoutes);
+
+// After other route registrations
+app.use('/api/customizations', customizationRoutes);

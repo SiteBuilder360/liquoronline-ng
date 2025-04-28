@@ -1,0 +1,1645 @@
+import React, { useState, useEffect, useRef } from 'react';
+import { 
+  ArrowUpTrayIcon, 
+  XMarkIcon, 
+  CheckIcon, 
+  ExclamationCircleIcon,
+  PencilIcon,
+  TrashIcon
+} from '@heroicons/react/24/outline';
+import { Tabs, TabList, Tab, TabPanel } from 'react-tabs';
+import 'react-tabs/style/react-tabs.css';
+import { uploadToMinIO } from '../../utils/minioUpload';
+import { toast } from 'react-hot-toast';
+
+// Import default images
+import vintageCollectionsBanner from '../../assets/images/banner1.jpg';
+import winesBanner from '../../assets/images/banner2.jpg';
+import logoBanner from '../../assets/images/banner11.jpg';
+import headerBanner from '../../assets/images/banner12.jpg';
+import promoBanner from '../../assets/images/banner13.jpg';
+import testimonialBg from '../../assets/images/banner12.jpg';
+import featurePanel1 from '../../assets/images/banner13.jpg';
+import featurePanel2 from '../../assets/images/banner14.jpg';
+import featurePanel3 from '../../assets/images/banner15.jpg';
+
+const ContentManager = () => {
+  const [tabIndex, setTabIndex] = useState(0);
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState(null);
+  const [success, setSuccess] = useState(null);
+  const [customizations, setCustomizations] = useState({});
+  const fileInputRef = useRef(null);
+
+  // Define default content for each section
+  const defaultContent = {
+    logo: {
+      imageUrl: logoBanner,
+      title: 'LIQUOR ONLINE',
+      subtitle: 'Premium Liquor Store',
+    },
+    header: {
+      leftContent: 'GROW YOUR SALES ONLINE! START SELLING LIQUOR ON YOUR OWN WEBSITE TODAY',
+      rightContent: 'PRICES AND OTHER OPTIONS ARE AVAILABLE AT LIQUORONLINE.CA/PRICING',
+    },
+    vintage_collections: {
+      imageUrl: vintageCollectionsBanner,
+      tagline: 'NEW ARRIVALS',
+      title: 'Vintage Collections',
+      buttonText: 'Shop now',
+      buttonLink: '/shop?collection=vintage'
+    },
+    fine_wines: {
+      imageUrl: winesBanner,
+      tagline: 'SPECIAL SELECTION',
+      title: 'Fine Red & White Wines',
+      buttonText: 'Shop now',
+      buttonLink: '/shop?category=wine'
+    },
+    special_deal: {
+      imageUrl: promoBanner,
+      tagline: 'LIQUOR ONLINE',
+      title: 'FINE WINE, SPIRITS & BEER SINCE 2021',
+      description: 'Liquor Online provides over 1600 Alberta Retailers with up to date SKUs, Images, Descriptions, and Customized Pricing to match specific Inventories.',
+      buttonText: 'DISCOVERY',
+      buttonLink: '/shop?special=true'
+    },
+    testimonial_background: {
+      imageUrl: testimonialBg,
+      title: 'Testimonial Background'
+    },
+    feature_panels: {
+      panel1: {
+        imageUrl: featurePanel1,
+        smallHeading: 'No Commitment',
+        mainHeading: 'WINE IN TIME CLUB',
+        linkText: 'JOIN NOW',
+        linkUrl: '/contact'
+      },
+      panel2: {
+        imageUrl: featurePanel2,
+        smallHeading: '',
+        mainHeading: 'LIQUOR ONLINE',
+        linkText: 'CONTACT US TODAY',
+        linkUrl: '/contact'
+      },
+      panel3: {
+        imageUrl: featurePanel3,
+        smallHeading: 'Virtual',
+        mainHeading: 'TASTING & EVENTS',
+        linkText: 'LEARN MORE',
+        linkUrl: '/private-commercial'
+      }
+    },
+    newsletter: {
+      heading: 'Sign up for our newsletter',
+      subheading: 'Keep updated with the latest and greatest from Liquor Online Ltd.'
+    }
+  };
+
+  // Functions to handle section titles for UI
+  const getSectionTitle = (section) => {
+    switch(section) {
+      case 'logo': return 'Logo';
+      case 'header': return 'Header Banner';
+      case 'vintage_collections': return 'Vintage Collections Banner';
+      case 'fine_wines': return 'Fine Wines Banner';
+      case 'special_deal': return 'Special Deal Banner';
+      case 'testimonial_background': return 'Testimonial Background';
+      case 'feature_panels': return 'Feature Panels';
+      case 'newsletter': return 'Newsletter';
+      default: return section;
+    }
+  };
+
+  // Load customizations from the database on component mount
+  useEffect(() => {
+    const fetchCustomizations = async () => {
+      try {
+        setIsLoading(true);
+        const response = await fetch('/api/customizations');
+        
+        if (!response.ok) {
+          throw new Error('Failed to fetch customizations');
+        }
+        
+        const data = await response.json();
+        
+        // Convert array to object with section as key
+        const customizationsObj = {};
+        data.forEach(item => {
+          customizationsObj[item.section] = item.content;
+        });
+        
+        setCustomizations(customizationsObj);
+      } catch (error) {
+        console.error('Error fetching customizations:', error);
+        setError('Failed to load customizations. Please try again.');
+      } finally {
+        setIsLoading(false);
+      }
+    };
+    
+    fetchCustomizations();
+  }, []);
+
+  // Get content for a specific section (from DB or defaults)
+  const getSectionContent = (section) => {
+    return customizations[section] || defaultContent[section] || {};
+  };
+
+  // Handle form submit for updating a section
+  const handleSubmit = async (section, formData) => {
+    setIsLoading(true);
+    setError(null);
+    setSuccess(null);
+    
+    try {
+      console.log(`Submitting ${section} update with data:`, formData);
+      
+      // Create form data for API request
+      const apiFormData = new FormData();
+      
+      // Special handling for feature_panels section
+      if (section === 'feature_panels') {
+        const { panel1Image, panel2Image, panel3Image, ...panelsData } = formData;
+        
+        // Add content as a JSON string
+        apiFormData.append('content', JSON.stringify(panelsData));
+        
+        // Add panel images if available
+        if (panel1Image instanceof File) {
+          apiFormData.append('panel1_image', panel1Image);
+        }
+        if (panel2Image instanceof File) {
+          apiFormData.append('panel2_image', panel2Image);
+        }
+        if (panel3Image instanceof File) {
+          apiFormData.append('panel3_image', panel3Image);
+        }
+      } else {
+        // Regular handling for other sections
+        // Remove the image property from formData if it's a File object
+        // Since we'll handle it separately
+        const contentData = { ...formData };
+        delete contentData.image;
+        
+        // Add content as a JSON string
+        apiFormData.append('content', JSON.stringify(contentData));
+        
+        // Add image if it's a File object
+        if (formData.image instanceof File) {
+          apiFormData.append('image', formData.image);
+        }
+      }
+      
+      // Send to the API
+      const response = await fetch(`/api/customizations/${section}`, {
+        method: 'POST',
+        body: apiFormData
+      });
+      
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.error || 'Failed to update content');
+      }
+      
+      const updatedCustomization = await response.json();
+      console.log(`Received updated ${section} data:`, updatedCustomization);
+      
+      // Update local state
+      setCustomizations({
+        ...customizations,
+        [section]: updatedCustomization.content
+      });
+      
+      // If updating header, trigger an immediate update to NavBar
+      if (section === 'header') {
+        // Set a timestamp in localStorage to trigger updates across browser tabs
+        const timestamp = Date.now().toString();
+        localStorage.setItem('headerLastUpdate', timestamp);
+        console.log('Updated headerLastUpdate in localStorage to', timestamp);
+        
+        // Dispatch custom event for the current tab
+        window.dispatchEvent(new CustomEvent('customizationUpdate', { 
+          detail: { section: 'header', content: updatedCustomization.content } 
+        }));
+        console.log('Dispatched customizationUpdate event with data');
+
+        // As a failsafe, refresh the right content directly in the DOM
+        try {
+          // Try to force a direct DOM update as a last resort
+          const rightText = document.querySelector('.header-right-text');
+          const rightLink = document.querySelector('.header-right-link');
+          
+          if (rightText && rightLink && updatedCustomization.content) {
+            // Update text node content directly if elements exist
+            const content = updatedCustomization.content;
+            if (content.rightTextBefore) {
+              rightText.textContent = content.rightTextBefore + ' ';
+            }
+            if (content.rightLinkText) {
+              rightLink.textContent = content.rightLinkText;
+            }
+            if (content.rightLinkURL) {
+              rightLink.setAttribute('href', content.rightLinkURL);
+            }
+            console.log('Applied direct DOM updates to header banner');
+          }
+        } catch (domError) {
+          console.error('Failed to apply direct DOM updates:', domError);
+        }
+      }
+      
+      // If updating logo, trigger an immediate update to NavBar
+      if (section === 'logo') {
+        // Set a timestamp in localStorage to trigger updates across browser tabs
+        const timestamp = Date.now().toString();
+        localStorage.setItem('logoLastUpdate', timestamp);
+        console.log('Updated logoLastUpdate in localStorage to', timestamp);
+        
+        // Dispatch custom event for the current tab
+        window.dispatchEvent(new CustomEvent('customizationUpdate', { 
+          detail: { section: 'logo', content: updatedCustomization.content } 
+        }));
+        console.log('Dispatched customizationUpdate event for logo with data');
+      }
+      
+      // If updating newsletter, trigger an immediate update to the Footer
+      if (section === 'newsletter') {
+        // Set a timestamp in localStorage to trigger updates across browser tabs
+        const timestamp = Date.now().toString();
+        localStorage.setItem('newsletterLastUpdate', timestamp);
+        console.log('Updated newsletterLastUpdate in localStorage to', timestamp);
+        
+        // Dispatch custom event for the current tab
+        window.dispatchEvent(new CustomEvent('customizationUpdate', { 
+          detail: { section: 'newsletter', content: updatedCustomization.content } 
+        }));
+        console.log('Dispatched customizationUpdate event for newsletter with data');
+      }
+      
+      setSuccess(`${getSectionTitle(section)} updated successfully!`);
+      
+      // Reset any file input
+      if (fileInputRef.current) {
+        fileInputRef.current.value = '';
+      }
+    } catch (error) {
+      console.error('Error updating content:', error);
+      setError(`Failed to update content: ${error.message}`);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  return (
+    <div className="space-y-6">
+      {/* Page Header */}
+      <div className="bg-white p-6 rounded-lg shadow-sm border border-gray-200">
+        <h1 className="text-2xl font-bold text-gray-800 font-serif">Website Content Manager</h1>
+        <p className="text-gray-600 mt-1 font-serif">
+          Update the content and images for different sections of the website.
+        </p>
+      </div>
+
+      {/* Success Message */}
+      {success && (
+        <div className="bg-green-50 border-l-4 border-green-500 p-4 rounded-md">
+          <div className="flex items-center">
+            <div className="flex-shrink-0 text-green-500">
+              <CheckIcon className="h-5 w-5" />
+            </div>
+            <div className="ml-3 flex-grow">
+              <p className="text-sm text-green-700 font-serif">{success}</p>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Error Message */}
+      {error && (
+        <div className="bg-red-50 border-l-4 border-red-500 p-4 rounded-md">
+          <div className="flex items-center">
+            <div className="flex-shrink-0 text-red-500">
+              <ExclamationCircleIcon className="h-5 w-5" />
+            </div>
+            <div className="ml-3">
+              <p className="text-sm text-red-700 font-serif">{error}</p>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Tabs for different content sections */}
+      <div className="bg-white p-6 rounded-lg shadow-sm border border-gray-200">
+        <Tabs selectedIndex={tabIndex} onSelect={index => setTabIndex(index)}>
+          <TabList className="flex flex-wrap border-b border-gray-200 mb-6">
+            <Tab className="px-4 py-2 cursor-pointer hover:text-[#c0a483] focus:outline-none border-b-2 border-transparent ui-selected:border-[#c0a483] ui-selected:text-[#c0a483]">Logo & Brand</Tab>
+            <Tab className="px-4 py-2 cursor-pointer hover:text-[#c0a483] focus:outline-none border-b-2 border-transparent ui-selected:border-[#c0a483] ui-selected:text-[#c0a483]">Header Banner</Tab>
+            <Tab className="px-4 py-2 cursor-pointer hover:text-[#c0a483] focus:outline-none border-b-2 border-transparent ui-selected:border-[#c0a483] ui-selected:text-[#c0a483]">Vintage Collections</Tab>
+            <Tab className="px-4 py-2 cursor-pointer hover:text-[#c0a483] focus:outline-none border-b-2 border-transparent ui-selected:border-[#c0a483] ui-selected:text-[#c0a483]">Fine Wines</Tab>
+            <Tab className="px-4 py-2 cursor-pointer hover:text-[#c0a483] focus:outline-none border-b-2 border-transparent ui-selected:border-[#c0a483] ui-selected:text-[#c0a483]">Special Deal Banner</Tab>
+            <Tab className="px-4 py-2 cursor-pointer hover:text-[#c0a483] focus:outline-none border-b-2 border-transparent ui-selected:border-[#c0a483] ui-selected:text-[#c0a483]">Testimonial Background</Tab>
+            <Tab className="px-4 py-2 cursor-pointer hover:text-[#c0a483] focus:outline-none border-b-2 border-transparent ui-selected:border-[#c0a483] ui-selected:text-[#c0a483]">Feature Panels</Tab>
+            <Tab className="px-4 py-2 cursor-pointer hover:text-[#c0a483] focus:outline-none border-b-2 border-transparent ui-selected:border-[#c0a483] ui-selected:text-[#c0a483]">Newsletter</Tab>
+          </TabList>
+
+          {/* Logo & Brand */}
+          <TabPanel>
+            <LogoSection 
+              content={getSectionContent('logo')} 
+              onSubmit={(data) => handleSubmit('logo', data)}
+              isLoading={isLoading}
+            />
+          </TabPanel>
+
+          {/* Header Banner */}
+          <TabPanel>
+            <HeaderSection 
+              content={getSectionContent('header')} 
+              onSubmit={(data) => handleSubmit('header', data)}
+              isLoading={isLoading}
+            />
+          </TabPanel>
+
+          {/* Vintage Collections */}
+          <TabPanel>
+            <BannerSection 
+              content={getSectionContent('vintage_collections')} 
+              onSubmit={(data) => handleSubmit('vintage_collections', data)}
+              isLoading={isLoading}
+              title="Vintage Collections Banner"
+            />
+          </TabPanel>
+
+          {/* Fine Wines */}
+          <TabPanel>
+            <BannerSection 
+              content={getSectionContent('fine_wines')} 
+              onSubmit={(data) => handleSubmit('fine_wines', data)}
+              isLoading={isLoading}
+              title="Fine Wines Banner"
+            />
+          </TabPanel>
+
+          {/* Special Deal */}
+          <TabPanel>
+            <BannerSection 
+              content={getSectionContent('special_deal')}
+              onSubmit={(formData) => handleSubmit('special_deal', formData)}
+              isLoading={isLoading}
+              title="Special Deal Banner"
+            />
+          </TabPanel>
+
+          {/* Testimonial Background */}
+          <TabPanel>
+            <TestimonialBgSection 
+              content={getSectionContent('testimonial_background')}
+              onSubmit={(formData) => handleSubmit('testimonial_background', formData)}
+              isLoading={isLoading}
+            />
+          </TabPanel>
+
+          {/* Feature Panels */}
+          <TabPanel>
+            <FeaturePanelsSection
+              content={getSectionContent('feature_panels')}
+              onSubmit={(formData) => handleSubmit('feature_panels', formData)}
+              isLoading={isLoading}
+            />
+          </TabPanel>
+
+          {/* Newsletter */}
+          <TabPanel>
+            <NewsletterSection
+              content={getSectionContent('newsletter')}
+              onSubmit={(formData) => handleSubmit('newsletter', formData)}
+              isLoading={isLoading}
+            />
+          </TabPanel>
+        </Tabs>
+      </div>
+    </div>
+  );
+};
+
+// Logo Section Component
+const LogoSection = ({ content, onSubmit, isLoading }) => {
+  const [formData, setFormData] = useState({
+    logoType: content.logoType || 'image', // 'image' or 'text'
+    imageUrl: content.imageUrl || null,
+    textLogo: content.textLogo || 'LIQUOR ONLINE',
+    image: null
+  });
+  
+  const fileInputRef = useRef(null);
+
+  useEffect(() => {
+    setFormData({
+      logoType: content.logoType || 'image',
+      imageUrl: content.imageUrl || null,
+      textLogo: content.textLogo || 'LIQUOR ONLINE',
+      image: null
+    });
+  }, [content]);
+
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    setFormData({
+      ...formData,
+      [name]: value,
+    });
+  };
+
+  const handleLogoTypeChange = (type) => {
+    setFormData({
+      ...formData,
+      logoType: type
+    });
+  };
+
+  const handleFileChange = (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    // Check if file is an image
+    if (!file.type.match('image.*')) {
+      toast.error('Please select an image file (png, jpg, jpeg)');
+      return;
+    }
+
+    // Check file size (max 2MB)
+    if (file.size > 2 * 1024 * 1024) {
+      toast.error('Image size should be less than 2MB');
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      setFormData({
+        ...formData,
+        imageUrl: reader.result,
+        image: file,
+        logoType: 'image'
+      });
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const triggerFileInput = () => {
+    fileInputRef.current.click();
+  };
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    onSubmit(formData);
+  };
+
+  return (
+    <form onSubmit={handleSubmit} className="space-y-6">
+      <div className="border-b border-gray-200 pb-6">
+        <h2 className="text-lg font-medium text-gray-800 font-serif mb-4">Logo Type</h2>
+        <div className="flex space-x-4 mb-6">
+          <button
+            type="button"
+            onClick={() => handleLogoTypeChange('image')}
+            className={`px-4 py-2 rounded-md ${
+              formData.logoType === 'image' 
+                ? 'bg-[#b12a2a] text-white' 
+                : 'bg-gray-200 text-gray-700'
+            }`}
+          >
+            Image Logo
+          </button>
+          <button
+            type="button"
+            onClick={() => handleLogoTypeChange('text')}
+            className={`px-4 py-2 rounded-md ${
+              formData.logoType === 'text' 
+                ? 'bg-[#b12a2a] text-white' 
+                : 'bg-gray-200 text-gray-700'
+            }`}
+          >
+            Text Logo
+          </button>
+        </div>
+
+        {formData.logoType === 'image' ? (
+          <div className="flex flex-col items-center p-4 border border-dashed border-gray-300 rounded-md bg-gray-50">
+            {formData.imageUrl ? (
+              <div className="relative">
+                <img 
+                  src={formData.imageUrl} 
+                  alt="Logo" 
+                  className="h-16 object-contain mx-auto mb-4"
+                />
+                <button
+                  type="button"
+                  onClick={() => setFormData({ ...formData, imageUrl: null, image: null })}
+                  className="absolute -top-2 -right-2 bg-white rounded-full p-1 shadow-md hover:bg-gray-100"
+                >
+                  <XMarkIcon className="h-4 w-4 text-gray-500" />
+                </button>
+              </div>
+            ) : (
+              <div className="text-gray-500 mb-4">No logo image uploaded</div>
+            )}
+            
+            <div className="flex items-center justify-center w-full">
+              <input
+                type="file"
+                ref={fileInputRef}
+                onChange={handleFileChange}
+                accept="image/*"
+                className="hidden"
+              />
+              <button
+                type="button"
+                onClick={triggerFileInput}
+                className="flex items-center px-4 py-2 bg-gray-200 rounded-md hover:bg-gray-300 transition-colors"
+              >
+                <ArrowUpTrayIcon className="h-5 w-5 mr-2" />
+                {formData.imageUrl ? 'Change Logo' : 'Upload Logo'}
+              </button>
+            </div>
+          </div>
+        ) : (
+          <div className="space-y-4">
+            <div>
+              <label htmlFor="textLogo" className="block text-sm font-medium text-gray-700 font-serif">
+                Text Logo
+              </label>
+              <input
+                type="text"
+                id="textLogo"
+                name="textLogo"
+                value={formData.textLogo}
+                onChange={handleChange}
+                className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-[#c0a483] focus:border-[#c0a483] sm:text-sm"
+                placeholder="LIQUOR ONLINE"
+              />
+              <p className="mt-1 text-sm text-gray-500">
+                Enter the text to be displayed as your logo.
+              </p>
+            </div>
+            
+            <div className="p-4 border border-gray-300 rounded-md bg-gray-50">
+              <h3 className="text-sm font-medium text-gray-700 mb-2">Preview:</h3>
+              <div className="flex justify-center p-2">
+                <span className="text-xl font-bold font-serif">
+                  {formData.textLogo || 'LIQUOR ONLINE'}
+                </span>
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+
+      <div className="flex justify-end">
+        <button
+          type="submit"
+          disabled={isLoading}
+          className="px-4 py-2 bg-[#b12a2a] hover:bg-[#c0a483] text-white rounded-md transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center"
+        >
+          {isLoading ? (
+            <>
+              <span className="animate-spin rounded-full h-4 w-4 border-t-2 border-b-2 border-white mr-2"></span>
+              Saving...
+            </>
+          ) : 'Save Changes'}
+        </button>
+      </div>
+    </form>
+  );
+};
+
+// Header Section Component
+const HeaderSection = ({ content, onSubmit, isLoading }) => {
+  const [formData, setFormData] = useState({
+    leftContent: content.leftContent || 'GROW YOUR SALES ONLINE! START SELLING LIQUOR ON YOUR OWN WEBSITE TODAY',
+    rightTextBefore: content.rightTextBefore || 'PRICES AND OTHER OPTIONS ARE AVAILABLE AT',
+    rightLinkText: content.rightLinkText || 'LIQUORONLINE.CA/PRICING',
+    rightLinkURL: content.rightLinkURL || 'https://liquoronline.ca/pricing/'
+  });
+
+  useEffect(() => {
+    setFormData({
+      leftContent: content.leftContent || 'GROW YOUR SALES ONLINE! START SELLING LIQUOR ON YOUR OWN WEBSITE TODAY',
+      rightTextBefore: content.rightTextBefore || 'PRICES AND OTHER OPTIONS ARE AVAILABLE AT',
+      rightLinkText: content.rightLinkText || 'LIQUORONLINE.CA/PRICING',
+      rightLinkURL: content.rightLinkURL || 'https://liquoronline.ca/pricing/'
+    });
+  }, [content]);
+
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    setFormData({
+      ...formData,
+      [name]: value,
+    });
+  };
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    onSubmit(formData);
+  };
+
+  return (
+    <form onSubmit={handleSubmit} className="space-y-6">
+      <div className="border-b border-gray-200 pb-6">
+        <h2 className="text-lg font-medium text-gray-800 font-serif mb-4">Header Banner Preview</h2>
+        <div className="w-full bg-gray-100 p-4 rounded-lg">
+          <div className="w-full bg-[#6c8d7f] text-white p-3 rounded font-serif">
+            <div className="container mx-auto flex flex-col md:flex-row justify-center items-center">
+              <div className="w-full md:w-1/2 text-center md:text-right pr-0 md:pr-6 py-1 md:py-2">
+                <p className="text-xs sm:text-sm uppercase tracking-wider leading-relaxed font-normal">
+                  {formData.leftContent}
+                </p>
+              </div>
+              <div className="hidden md:block h-12 w-px bg-white/30"></div>
+              <div className="w-full md:w-1/2 text-center md:text-left pl-0 md:pl-6 py-1 md:py-2">
+                <p className="text-xs sm:text-sm uppercase tracking-wider leading-relaxed font-normal">
+                  {formData.rightTextBefore} <span className="hover:text-[#c0a483]">{formData.rightLinkText}</span>
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="border-b border-gray-200 pb-6">
+        <h2 className="text-lg font-medium text-gray-800 font-serif mb-4">Left Content</h2>
+        <div className="grid grid-cols-1 gap-6">
+          <div>
+            <label htmlFor="leftContent" className="block text-sm font-medium text-gray-700 font-serif">
+              Left Side Text
+            </label>
+            <input
+              type="text"
+              name="leftContent"
+              id="leftContent"
+              value={formData.leftContent}
+              onChange={handleChange}
+              className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-[#c0a483] focus:border-[#c0a483] sm:text-sm"
+            />
+            <p className="mt-1 text-sm text-gray-500">
+              The text displayed on the left side of the header banner.
+            </p>
+          </div>
+        </div>
+      </div>
+      
+      <div className="border-b border-gray-200 pb-6">
+        <h2 className="text-lg font-medium text-gray-800 font-serif mb-4">Right Content</h2>
+        <div className="grid grid-cols-1 gap-6">
+          <div>
+            <label htmlFor="rightTextBefore" className="block text-sm font-medium text-gray-700 font-serif">
+              Text Before Link
+            </label>
+            <input
+              type="text"
+              name="rightTextBefore"
+              id="rightTextBefore"
+              value={formData.rightTextBefore}
+              onChange={handleChange}
+              className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-[#c0a483] focus:border-[#c0a483] sm:text-sm"
+            />
+            <p className="mt-1 text-sm text-gray-500">
+              The text displayed before the link.
+            </p>
+          </div>
+          
+          <div>
+            <label htmlFor="rightLinkText" className="block text-sm font-medium text-gray-700 font-serif">
+              Link Text
+            </label>
+            <input
+              type="text"
+              name="rightLinkText"
+              id="rightLinkText"
+              value={formData.rightLinkText}
+              onChange={handleChange}
+              className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-[#c0a483] focus:border-[#c0a483] sm:text-sm"
+            />
+            <p className="mt-1 text-sm text-gray-500">
+              The text for the link (will be highlighted on hover).
+            </p>
+          </div>
+          
+          <div>
+            <label htmlFor="rightLinkURL" className="block text-sm font-medium text-gray-700 font-serif">
+              Link URL
+            </label>
+            <input
+              type="url"
+              name="rightLinkURL"
+              id="rightLinkURL"
+              value={formData.rightLinkURL}
+              onChange={handleChange}
+              className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-[#c0a483] focus:border-[#c0a483] sm:text-sm"
+            />
+            <p className="mt-1 text-sm text-gray-500">
+              The URL where the link should point to.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div className="flex justify-end">
+        <button
+          type="submit"
+          disabled={isLoading}
+          className="px-4 py-2 bg-[#b12a2a] hover:bg-[#c0a483] text-white rounded-md transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center"
+        >
+          {isLoading ? (
+            <>
+              <span className="animate-spin rounded-full h-4 w-4 border-t-2 border-b-2 border-white mr-2"></span>
+              Saving...
+            </>
+          ) : 'Save Changes'}
+        </button>
+      </div>
+    </form>
+  );
+};
+
+// Banner Section Component (for both Vintage Collections and Fine Wines)
+const BannerSection = ({ content, onSubmit, isLoading, title }) => {
+  const [formData, setFormData] = useState({
+    tagline: content.tagline || 'NEW ARRIVALS',
+    title: content.title || 'Collection Title',
+    buttonText: content.buttonText || 'Shop now',
+    buttonLink: content.buttonLink || '/shop',
+    imageUrl: content.imageUrl || null,
+    image: null
+  });
+  
+  const fileInputRef = useRef(null);
+
+  useEffect(() => {
+    setFormData({
+      tagline: content.tagline || 'NEW ARRIVALS',
+      title: content.title || 'Collection Title',
+      buttonText: content.buttonText || 'Shop now',
+      buttonLink: content.buttonLink || '/shop',
+      imageUrl: content.imageUrl || null,
+      image: null
+    });
+  }, [content]);
+
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    setFormData({
+      ...formData,
+      [name]: value,
+    });
+  };
+
+  const handleFileChange = (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    // Check if file is an image
+    if (!file.type.match('image.*')) {
+      toast.error('Please select an image file (png, jpg, jpeg)');
+      return;
+    }
+
+    // Check file size (max 2MB)
+    if (file.size > 2 * 1024 * 1024) {
+      toast.error('Image size should be less than 2MB');
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      setFormData({
+        ...formData,
+        imageUrl: reader.result,
+        image: file
+      });
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const triggerFileInput = () => {
+    fileInputRef.current.click();
+  };
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    onSubmit(formData);
+  };
+
+  return (
+    <form onSubmit={handleSubmit} className="space-y-6">
+      <div className="border-b border-gray-200 pb-6">
+        <h2 className="text-lg font-medium text-gray-800 font-serif mb-4">{title} Preview</h2>
+        <div className="relative h-[200px] sm:h-[240px] overflow-hidden group rounded-lg">
+          {formData.imageUrl ? (
+            <img 
+              src={formData.imageUrl} 
+              alt="Banner Preview" 
+              className="w-full h-full object-cover transition-all duration-300"
+            />
+          ) : (
+            <div className="w-full h-full bg-gray-200 flex items-center justify-center">
+              <p className="text-gray-500">No image selected</p>
+            </div>
+          )}
+          <div className="absolute inset-0 flex flex-col justify-center p-4 sm:p-8">
+            <span className="text-white uppercase tracking-wide text-xs sm:text-sm font-medium">
+              {formData.tagline}
+            </span>
+            <h3 className="text-white text-3xl sm:text-4xl font-bold mt-1">
+              {formData.title}
+            </h3>
+            <button 
+              type="button"
+              className="mt-3 md:mt-4 bg-[#b12a2a] hover:bg-[#c0a483] text-white py-1 sm:py-2 px-4 sm:px-6 rounded-full inline-block w-fit"
+            >
+              {formData.buttonText}
+            </button>
+          </div>
+        </div>
+
+        <div className="mt-4 flex items-center justify-center">
+          <input
+            type="file"
+            ref={fileInputRef}
+            onChange={handleFileChange}
+            accept="image/*"
+            className="hidden"
+          />
+          <button
+            type="button"
+            onClick={triggerFileInput}
+            className="flex items-center px-4 py-2 bg-gray-200 rounded-md hover:bg-gray-300 transition-colors"
+          >
+            <ArrowUpTrayIcon className="h-5 w-5 mr-2" />
+            {formData.imageUrl ? 'Change Banner Image' : 'Upload Banner Image'}
+          </button>
+        </div>
+      </div>
+
+      <div className="border-b border-gray-200 pb-6">
+        <h2 className="text-lg font-medium text-gray-800 font-serif mb-4">Banner Content</h2>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div>
+            <label htmlFor="tagline" className="block text-sm font-medium text-gray-700 font-serif">
+              Tagline
+            </label>
+            <input
+              type="text"
+              name="tagline"
+              id="tagline"
+              value={formData.tagline}
+              onChange={handleChange}
+              className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-[#c0a483] focus:border-[#c0a483] sm:text-sm"
+            />
+            <p className="mt-1 text-sm text-gray-500">
+              The small text displayed above the title (like "NEW ARRIVALS").
+            </p>
+          </div>
+          
+          <div>
+            <label htmlFor="title" className="block text-sm font-medium text-gray-700 font-serif">
+              Title
+            </label>
+            <input
+              type="text"
+              name="title"
+              id="title"
+              value={formData.title}
+              onChange={handleChange}
+              className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-[#c0a483] focus:border-[#c0a483] sm:text-sm"
+            />
+            <p className="mt-1 text-sm text-gray-500">
+              The main heading for this section.
+            </p>
+          </div>
+          
+          <div>
+            <label htmlFor="buttonText" className="block text-sm font-medium text-gray-700 font-serif">
+              Button Text
+            </label>
+            <input
+              type="text"
+              name="buttonText"
+              id="buttonText"
+              value={formData.buttonText}
+              onChange={handleChange}
+              className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-[#c0a483] focus:border-[#c0a483] sm:text-sm"
+            />
+            <p className="mt-1 text-sm text-gray-500">
+              Text displayed on the call-to-action button.
+            </p>
+          </div>
+          
+          <div>
+            <label htmlFor="buttonLink" className="block text-sm font-medium text-gray-700 font-serif">
+              Button Link
+            </label>
+            <input
+              type="text"
+              name="buttonLink"
+              id="buttonLink"
+              value={formData.buttonLink}
+              onChange={handleChange}
+              className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-[#c0a483] focus:border-[#c0a483] sm:text-sm"
+            />
+            <p className="mt-1 text-sm text-gray-500">
+              The URL the button should link to (e.g., '/shop?category=wine').
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div className="flex justify-end">
+        <button
+          type="submit"
+          disabled={isLoading}
+          className="px-4 py-2 bg-[#b12a2a] hover:bg-[#c0a483] text-white rounded-md transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center"
+        >
+          {isLoading ? (
+            <>
+              <span className="animate-spin rounded-full h-4 w-4 border-t-2 border-b-2 border-white mr-2"></span>
+              Saving...
+            </>
+          ) : 'Save Changes'}
+        </button>
+      </div>
+    </form>
+  );
+};
+
+// Testimonial Background Section Component
+const TestimonialBgSection = ({ content, onSubmit, isLoading }) => {
+  const [formData, setFormData] = useState({
+    imageUrl: content.imageUrl || null,
+    image: null
+  });
+  
+  const fileInputRef = useRef(null);
+
+  useEffect(() => {
+    setFormData({
+      imageUrl: content.imageUrl || null,
+      image: null
+    });
+  }, [content]);
+
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    setFormData({
+      ...formData,
+      [name]: value,
+    });
+  };
+
+  const handleFileChange = (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    // Check if file is an image
+    if (!file.type.match('image.*')) {
+      toast.error('Please select an image file (png, jpg, jpeg)');
+      return;
+    }
+
+    // Check file size (max 2MB)
+    if (file.size > 2 * 1024 * 1024) {
+      toast.error('Image size should be less than 2MB');
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      setFormData({
+        ...formData,
+        imageUrl: reader.result,
+        image: file
+      });
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const triggerFileInput = () => {
+    fileInputRef.current.click();
+  };
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    onSubmit(formData);
+  };
+
+  return (
+    <form onSubmit={handleSubmit} className="space-y-6">
+      <div className="border-b border-gray-200 pb-6">
+        <h2 className="text-lg font-medium text-gray-800 font-serif mb-4">Testimonial Background Image</h2>
+        <div className="flex flex-col items-center p-4 border border-dashed border-gray-300 rounded-md bg-gray-50">
+          {formData.imageUrl ? (
+            <div className="relative">
+              <img 
+                src={formData.imageUrl} 
+                alt="Testimonial Background" 
+                className="h-16 object-contain mx-auto mb-4"
+              />
+              <button
+                type="button"
+                onClick={() => setFormData({ ...formData, imageUrl: null, image: null })}
+                className="absolute -top-2 -right-2 bg-white rounded-full p-1 shadow-md hover:bg-gray-100"
+              >
+                <XMarkIcon className="h-4 w-4 text-gray-500" />
+              </button>
+            </div>
+          ) : (
+            <div className="text-gray-500 mb-4">No image selected</div>
+          )}
+          
+          <div className="flex items-center justify-center w-full">
+            <input
+              type="file"
+              ref={fileInputRef}
+              onChange={handleFileChange}
+              accept="image/*"
+              className="hidden"
+            />
+            <button
+              type="button"
+              onClick={triggerFileInput}
+              className="flex items-center px-4 py-2 bg-gray-200 rounded-md hover:bg-gray-300 transition-colors"
+            >
+              <ArrowUpTrayIcon className="h-5 w-5 mr-2" />
+              {formData.imageUrl ? 'Change Image' : 'Upload Image'}
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div className="flex justify-end">
+        <button
+          type="submit"
+          disabled={isLoading}
+          className="px-4 py-2 bg-[#b12a2a] hover:bg-[#c0a483] text-white rounded-md transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center"
+        >
+          {isLoading ? (
+            <>
+              <span className="animate-spin rounded-full h-4 w-4 border-t-2 border-b-2 border-white mr-2"></span>
+              Saving...
+            </>
+          ) : 'Save Changes'}
+        </button>
+      </div>
+    </form>
+  );
+};
+
+// Feature Panels Section Component
+const FeaturePanelsSection = ({ content, onSubmit, isLoading }) => {
+  const [formData, setFormData] = useState({
+    panel1: {
+      imageUrl: content.panel1?.imageUrl || null,
+      smallHeading: content.panel1?.smallHeading || 'No Commitment',
+      mainHeading: content.panel1?.mainHeading || 'WINE IN TIME CLUB',
+      linkText: content.panel1?.linkText || 'JOIN NOW',
+      linkUrl: content.panel1?.linkUrl || '/contact'
+    },
+    panel2: {
+      imageUrl: content.panel2?.imageUrl || null,
+      smallHeading: content.panel2?.smallHeading || '',
+      mainHeading: content.panel2?.mainHeading || 'LIQUOR ONLINE',
+      linkText: content.panel2?.linkText || 'CONTACT US TODAY',
+      linkUrl: content.panel2?.linkUrl || '/contact'
+    },
+    panel3: {
+      imageUrl: content.panel3?.imageUrl || null,
+      smallHeading: content.panel3?.smallHeading || 'Virtual',
+      mainHeading: content.panel3?.mainHeading || 'TASTING & EVENTS',
+      linkText: content.panel3?.linkText || 'LEARN MORE',
+      linkUrl: content.panel3?.linkUrl || '/private-commercial'
+    }
+  });
+  
+  const fileInputRefs = {
+    panel1: useRef(null),
+    panel2: useRef(null),
+    panel3: useRef(null)
+  };
+
+  useEffect(() => {
+    setFormData({
+      panel1: {
+        imageUrl: content.panel1?.imageUrl || null,
+        smallHeading: content.panel1?.smallHeading || 'No Commitment',
+        mainHeading: content.panel1?.mainHeading || 'WINE IN TIME CLUB',
+        linkText: content.panel1?.linkText || 'JOIN NOW',
+        linkUrl: content.panel1?.linkUrl || '/contact'
+      },
+      panel2: {
+        imageUrl: content.panel2?.imageUrl || null,
+        smallHeading: content.panel2?.smallHeading || '',
+        mainHeading: content.panel2?.mainHeading || 'LIQUOR ONLINE',
+        linkText: content.panel2?.linkText || 'CONTACT US TODAY',
+        linkUrl: content.panel2?.linkUrl || '/contact'
+      },
+      panel3: {
+        imageUrl: content.panel3?.imageUrl || null,
+        smallHeading: content.panel3?.smallHeading || 'Virtual',
+        mainHeading: content.panel3?.mainHeading || 'TASTING & EVENTS',
+        linkText: content.panel3?.linkText || 'LEARN MORE',
+        linkUrl: content.panel3?.linkUrl || '/private-commercial'
+      }
+    });
+  }, [content]);
+
+  const handleChange = (e, panel, field) => {
+    setFormData({
+      ...formData,
+      [panel]: {
+        ...formData[panel],
+        [field]: e.target.value
+      }
+    });
+  };
+
+  const handleFileChange = (e, panel) => {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    // Check if file is an image
+    if (!file.type.match('image.*')) {
+      toast.error('Please select an image file (png, jpg, jpeg)');
+      return;
+    }
+
+    // Check file size (max 2MB)
+    if (file.size > 2 * 1024 * 1024) {
+      toast.error('Image size should be less than 2MB');
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      setFormData({
+        ...formData,
+        [panel]: {
+          ...formData[panel],
+          imageUrl: reader.result,
+          image: file
+        }
+      });
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const triggerFileInput = (panel) => {
+    fileInputRefs[panel].current.click();
+  };
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    
+    // For feature panels, we need to handle panel images differently
+    // Create a copy of the form data
+    const panelsData = { ...formData };
+    
+    // Check for file uploads in each panel
+    const panel1Image = formData.panel1.image instanceof File ? formData.panel1.image : null;
+    const panel2Image = formData.panel2.image instanceof File ? formData.panel2.image : null;
+    const panel3Image = formData.panel3.image instanceof File ? formData.panel3.image : null;
+    
+    // Remove image File objects from the data
+    if (panelsData.panel1) {
+      delete panelsData.panel1.image;
+    }
+    if (panelsData.panel2) {
+      delete panelsData.panel2.image;
+    }
+    if (panelsData.panel3) {
+      delete panelsData.panel3.image;
+    }
+    
+    // Create customized data for the feature panels section
+    const customizedData = {
+      ...panelsData,
+      panel1Image,
+      panel2Image,
+      panel3Image
+    };
+    
+    onSubmit(customizedData);
+  };
+
+  return (
+    <form onSubmit={handleSubmit} className="space-y-6">
+      <div className="border-b border-gray-200 pb-6">
+        <h2 className="text-lg font-medium text-gray-800 font-serif mb-4">Feature Panels</h2>
+        <div className="grid grid-cols-1 gap-8">
+          {/* Panel 1 */}
+          <div className="border rounded-lg p-4">
+            <h3 className="font-medium text-lg mb-4">Panel 1</h3>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div>
+                <label htmlFor="panel1.smallHeading" className="block text-sm font-medium text-gray-700 font-serif mb-1">
+                  Small Heading
+                </label>
+                <input
+                  type="text"
+                  value={formData.panel1.smallHeading}
+                  onChange={(e) => handleChange(e, 'panel1', 'smallHeading')}
+                  className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-[#c0a483] focus:border-[#c0a483] sm:text-sm"
+                />
+              </div>
+              <div>
+                <label htmlFor="panel1.mainHeading" className="block text-sm font-medium text-gray-700 font-serif mb-1">
+                  Main Heading
+                </label>
+                <input
+                  type="text"
+                  value={formData.panel1.mainHeading}
+                  onChange={(e) => handleChange(e, 'panel1', 'mainHeading')}
+                  className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-[#c0a483] focus:border-[#c0a483] sm:text-sm"
+                />
+              </div>
+              <div>
+                <label htmlFor="panel1.linkText" className="block text-sm font-medium text-gray-700 font-serif mb-1">
+                  Link Text
+                </label>
+                <input
+                  type="text"
+                  value={formData.panel1.linkText}
+                  onChange={(e) => handleChange(e, 'panel1', 'linkText')}
+                  className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-[#c0a483] focus:border-[#c0a483] sm:text-sm"
+                />
+              </div>
+              <div>
+                <label htmlFor="panel1.linkUrl" className="block text-sm font-medium text-gray-700 font-serif mb-1">
+                  Link URL
+                </label>
+                <input
+                  type="text"
+                  value={formData.panel1.linkUrl}
+                  onChange={(e) => handleChange(e, 'panel1', 'linkUrl')}
+                  className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-[#c0a483] focus:border-[#c0a483] sm:text-sm"
+                />
+              </div>
+            </div>
+            
+            <div className="mt-4">
+              <label htmlFor="panel1.imageUrl" className="block text-sm font-medium text-gray-700 font-serif mb-1">
+                Panel 1 Image
+              </label>
+              <input
+                type="file"
+                ref={fileInputRefs.panel1}
+                onChange={(e) => handleFileChange(e, 'panel1')}
+                accept="image/*"
+                className="hidden"
+              />
+              <div className="flex flex-col items-center p-4 border border-dashed border-gray-300 rounded-md bg-gray-50">
+                {formData.panel1.imageUrl ? (
+                  <div className="relative">
+                    <img 
+                      src={formData.panel1.imageUrl} 
+                      alt="Feature Panel 1" 
+                      className="h-16 object-contain mx-auto mb-4"
+                    />
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        setFormData({
+                          ...formData,
+                          panel1: { ...formData.panel1, imageUrl: null, image: null } }
+                        );
+                      }}
+                      className="absolute -top-2 -right-2 bg-white rounded-full p-1 shadow-md hover:bg-gray-100"
+                    >
+                      <XMarkIcon className="h-4 w-4 text-gray-500" />
+                    </button>
+                  </div>
+                ) : (
+                  <div className="text-gray-500 mb-4">No image selected</div>
+                )}
+                
+                <div className="flex items-center justify-center w-full">
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      triggerFileInput('panel1');
+                    }}
+                    className="flex items-center px-4 py-2 bg-gray-200 rounded-md hover:bg-gray-300 transition-colors"
+                  >
+                    <ArrowUpTrayIcon className="h-5 w-5 mr-2" />
+                    {formData.panel1.imageUrl ? 'Change Image' : 'Upload Image'}
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          {/* Panel 2 */}
+          <div className="border rounded-lg p-4">
+            <h3 className="font-medium text-lg mb-4">Panel 2</h3>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div>
+                <label htmlFor="panel2.smallHeading" className="block text-sm font-medium text-gray-700 font-serif mb-1">
+                  Small Heading (Optional)
+                </label>
+                <input
+                  type="text"
+                  value={formData.panel2.smallHeading}
+                  onChange={(e) => handleChange(e, 'panel2', 'smallHeading')}
+                  className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-[#c0a483] focus:border-[#c0a483] sm:text-sm"
+                />
+              </div>
+              <div>
+                <label htmlFor="panel2.mainHeading" className="block text-sm font-medium text-gray-700 font-serif mb-1">
+                  Main Heading
+                </label>
+                <input
+                  type="text"
+                  value={formData.panel2.mainHeading}
+                  onChange={(e) => handleChange(e, 'panel2', 'mainHeading')}
+                  className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-[#c0a483] focus:border-[#c0a483] sm:text-sm"
+                />
+              </div>
+              <div>
+                <label htmlFor="panel2.linkText" className="block text-sm font-medium text-gray-700 font-serif mb-1">
+                  Link Text
+                </label>
+                <input
+                  type="text"
+                  value={formData.panel2.linkText}
+                  onChange={(e) => handleChange(e, 'panel2', 'linkText')}
+                  className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-[#c0a483] focus:border-[#c0a483] sm:text-sm"
+                />
+              </div>
+              <div>
+                <label htmlFor="panel2.linkUrl" className="block text-sm font-medium text-gray-700 font-serif mb-1">
+                  Link URL
+                </label>
+                <input
+                  type="text"
+                  value={formData.panel2.linkUrl}
+                  onChange={(e) => handleChange(e, 'panel2', 'linkUrl')}
+                  className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-[#c0a483] focus:border-[#c0a483] sm:text-sm"
+                />
+              </div>
+            </div>
+            
+            <div className="mt-4">
+              <label htmlFor="panel2.imageUrl" className="block text-sm font-medium text-gray-700 font-serif mb-1">
+                Panel 2 Image
+              </label>
+              <input
+                type="file"
+                ref={fileInputRefs.panel2}
+                onChange={(e) => handleFileChange(e, 'panel2')}
+                accept="image/*"
+                className="hidden"
+              />
+              <div className="flex flex-col items-center p-4 border border-dashed border-gray-300 rounded-md bg-gray-50">
+                {formData.panel2.imageUrl ? (
+                  <div className="relative">
+                    <img 
+                      src={formData.panel2.imageUrl} 
+                      alt="Feature Panel 2" 
+                      className="h-16 object-contain mx-auto mb-4"
+                    />
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        setFormData({
+                          ...formData,
+                          panel2: { ...formData.panel2, imageUrl: null, image: null } }
+                        );
+                      }}
+                      className="absolute -top-2 -right-2 bg-white rounded-full p-1 shadow-md hover:bg-gray-100"
+                    >
+                      <XMarkIcon className="h-4 w-4 text-gray-500" />
+                    </button>
+                  </div>
+                ) : (
+                  <div className="text-gray-500 mb-4">No image selected</div>
+                )}
+                
+                <div className="flex items-center justify-center w-full">
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      triggerFileInput('panel2');
+                    }}
+                    className="flex items-center px-4 py-2 bg-gray-200 rounded-md hover:bg-gray-300 transition-colors"
+                  >
+                    <ArrowUpTrayIcon className="h-5 w-5 mr-2" />
+                    {formData.panel2.imageUrl ? 'Change Image' : 'Upload Image'}
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          {/* Panel 3 */}
+          <div className="border rounded-lg p-4">
+            <h3 className="font-medium text-lg mb-4">Panel 3</h3>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div>
+                <label htmlFor="panel3.smallHeading" className="block text-sm font-medium text-gray-700 font-serif mb-1">
+                  Small Heading
+                </label>
+                <input
+                  type="text"
+                  value={formData.panel3.smallHeading}
+                  onChange={(e) => handleChange(e, 'panel3', 'smallHeading')}
+                  className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-[#c0a483] focus:border-[#c0a483] sm:text-sm"
+                />
+              </div>
+              <div>
+                <label htmlFor="panel3.mainHeading" className="block text-sm font-medium text-gray-700 font-serif mb-1">
+                  Main Heading
+                </label>
+                <input
+                  type="text"
+                  value={formData.panel3.mainHeading}
+                  onChange={(e) => handleChange(e, 'panel3', 'mainHeading')}
+                  className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-[#c0a483] focus:border-[#c0a483] sm:text-sm"
+                />
+              </div>
+              <div>
+                <label htmlFor="panel3.linkText" className="block text-sm font-medium text-gray-700 font-serif mb-1">
+                  Link Text
+                </label>
+                <input
+                  type="text"
+                  value={formData.panel3.linkText}
+                  onChange={(e) => handleChange(e, 'panel3', 'linkText')}
+                  className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-[#c0a483] focus:border-[#c0a483] sm:text-sm"
+                />
+              </div>
+              <div>
+                <label htmlFor="panel3.linkUrl" className="block text-sm font-medium text-gray-700 font-serif mb-1">
+                  Link URL
+                </label>
+                <input
+                  type="text"
+                  value={formData.panel3.linkUrl}
+                  onChange={(e) => handleChange(e, 'panel3', 'linkUrl')}
+                  className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-[#c0a483] focus:border-[#c0a483] sm:text-sm"
+                />
+              </div>
+            </div>
+            
+            <div className="mt-4">
+              <label htmlFor="panel3.imageUrl" className="block text-sm font-medium text-gray-700 font-serif mb-1">
+                Panel 3 Image
+              </label>
+              <input
+                type="file"
+                ref={fileInputRefs.panel3}
+                onChange={(e) => handleFileChange(e, 'panel3')}
+                accept="image/*"
+                className="hidden"
+              />
+              <div className="flex flex-col items-center p-4 border border-dashed border-gray-300 rounded-md bg-gray-50">
+                {formData.panel3.imageUrl ? (
+                  <div className="relative">
+                    <img 
+                      src={formData.panel3.imageUrl} 
+                      alt="Feature Panel 3" 
+                      className="h-16 object-contain mx-auto mb-4"
+                    />
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        setFormData({
+                          ...formData,
+                          panel3: { ...formData.panel3, imageUrl: null, image: null } }
+                        );
+                      }}
+                      className="absolute -top-2 -right-2 bg-white rounded-full p-1 shadow-md hover:bg-gray-100"
+                    >
+                      <XMarkIcon className="h-4 w-4 text-gray-500" />
+                    </button>
+                  </div>
+                ) : (
+                  <div className="text-gray-500 mb-4">No image selected</div>
+                )}
+                
+                <div className="flex items-center justify-center w-full">
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      triggerFileInput('panel3');
+                    }}
+                    className="flex items-center px-4 py-2 bg-gray-200 rounded-md hover:bg-gray-300 transition-colors"
+                  >
+                    <ArrowUpTrayIcon className="h-5 w-5 mr-2" />
+                    {formData.panel3.imageUrl ? 'Change Image' : 'Upload Image'}
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="flex justify-end">
+        <button
+          type="submit"
+          disabled={isLoading}
+          className="px-4 py-2 bg-[#b12a2a] hover:bg-[#c0a483] text-white rounded-md transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center"
+        >
+          {isLoading ? (
+            <>
+              <span className="animate-spin rounded-full h-4 w-4 border-t-2 border-b-2 border-white mr-2"></span>
+              Saving...
+            </>
+          ) : 'Save Changes'}
+        </button>
+      </div>
+    </form>
+  );
+};
+
+// Newsletter Section Component
+const NewsletterSection = ({ content, onSubmit, isLoading }) => {
+  const [formData, setFormData] = useState({
+    heading: content.heading || 'Sign up for our newsletter',
+    subheading: content.subheading || 'Keep updated with the latest and greatest from Liquor Online Ltd.'
+  });
+
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    setFormData({
+      ...formData,
+      [name]: value,
+    });
+  };
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    onSubmit(formData);
+  };
+
+  return (
+    <form onSubmit={handleSubmit} className="space-y-6">
+      <div className="border-b border-gray-200 pb-6">
+        <h2 className="text-lg font-medium text-gray-800 font-serif mb-4">Newsletter</h2>
+        <div className="grid grid-cols-1 gap-6">
+          <div>
+            <label htmlFor="heading" className="block text-sm font-medium text-gray-700 font-serif mb-1">
+              Heading
+            </label>
+            <input
+              type="text"
+              name="heading"
+              id="heading"
+              value={formData.heading}
+              onChange={handleChange}
+              className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-[#c0a483] focus:border-[#c0a483] sm:text-sm"
+            />
+          </div>
+          <div>
+            <label htmlFor="subheading" className="block text-sm font-medium text-gray-700 font-serif mb-1">
+              Subheading
+            </label>
+            <input
+              type="text"
+              name="subheading"
+              id="subheading"
+              value={formData.subheading}
+              onChange={handleChange}
+              className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-[#c0a483] focus:border-[#c0a483] sm:text-sm"
+            />
+          </div>
+        </div>
+      </div>
+
+      <div className="flex justify-end">
+        <button
+          type="submit"
+          disabled={isLoading}
+          className="px-4 py-2 bg-[#b12a2a] hover:bg-[#c0a483] text-white rounded-md transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center"
+        >
+          {isLoading ? (
+            <>
+              <span className="animate-spin rounded-full h-4 w-4 border-t-2 border-b-2 border-white mr-2"></span>
+              Saving...
+            </>
+          ) : 'Save Changes'}
+        </button>
+      </div>
+    </form>
+  );
+};
+
+export default ContentManager; 

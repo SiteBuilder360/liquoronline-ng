@@ -67,6 +67,11 @@ const DashboardHome = () => {
   });
   const lowStockProducts = lowStockProductsArray.length;
   const outOfStockProducts = products.filter(p => {
+    // Check for stock_status === 'outofstock' first, which is a string value
+    if (p.stock_status === 'outofstock') {
+      return true;
+    }
+    // Then check numerical stock values
     const stock = parseInt(p.stock || p.stock_quantity || 0);
     return stock === 0;
   }).length;
@@ -322,7 +327,7 @@ const DashboardHome = () => {
               Low Stock Products
             </h2>
             
-            {lowStockProductsArray.length === 0 ? (
+            {lowStockProductsArray.length === 0 && outOfStockProducts === 0 ? (
               <div className="bg-green-50 p-4 rounded-md text-green-700 font-serif">
                 <p className="flex items-center">
                   <CheckCircleIcon className="h-5 w-5 mr-2" />
@@ -340,8 +345,9 @@ const DashboardHome = () => {
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-gray-200">
-                    {lowStockProductsArray.map((product, index) => (
-                      <tr key={product._id} className="hover:bg-gray-50 transition-colors duration-150">
+                    {/* Out of stock products first */}
+                    {products.filter(p => p.stock_status === 'outofstock' || parseInt(p.stock || p.stock_quantity || 0) === 0).map((product, index) => (
+                      <tr key={`out-${product._id || index}`} className="hover:bg-gray-50 transition-colors duration-150">
                         <td className="px-4 py-3 whitespace-nowrap">
                           <div className="flex items-center">
                             <div className="w-10 h-10 flex-shrink-0 mr-3">
@@ -358,14 +364,44 @@ const DashboardHome = () => {
                           </div>
                         </td>
                         <td className="px-4 py-3 whitespace-nowrap">
-                          <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
-                            product.stock_status === 'outofstock'
-                              ? 'bg-red-100 text-red-800' 
-                              : 'bg-yellow-100 text-yellow-800'
-                          }`}>
-                            {product.stock_status === 'outofstock' ? 
-                              "Out of Stock" : 
-                              `${product.stock || product.stock_quantity || 0} left`}
+                          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800">
+                            Out of Stock
+                          </span>
+                        </td>
+                        <td className="px-4 py-3 whitespace-nowrap">
+                          <Link
+                            to="/admin/dashboard/products"
+                            className="inline-flex items-center px-3 py-1 border border-transparent text-xs leading-4 font-medium rounded-md text-[#c0a483] bg-[#f8f5f0] hover:bg-[#f0e9df] transition-colors duration-150"
+                          >
+                            Edit
+                          </Link>
+                        </td>
+                      </tr>
+                    ))}
+                    
+                    {/* Low stock products next */}
+                    {lowStockProductsArray
+                      .filter(p => p.stock_status !== 'outofstock' && parseInt(p.stock || p.stock_quantity || 0) > 0)
+                      .map((product, index) => (
+                      <tr key={`low-${product._id || index}`} className="hover:bg-gray-50 transition-colors duration-150">
+                        <td className="px-4 py-3 whitespace-nowrap">
+                          <div className="flex items-center">
+                            <div className="w-10 h-10 flex-shrink-0 mr-3">
+                              <img 
+                                src={product.image_url} 
+                                alt={product.name}
+                                className="w-10 h-10 object-cover rounded-md border border-gray-200" 
+                              />
+                            </div>
+                            <div>
+                              <p className="font-medium text-gray-800">{product.name}</p>
+                              <p className="text-xs text-gray-500">{product.brand}</p>
+                            </div>
+                          </div>
+                        </td>
+                        <td className="px-4 py-3 whitespace-nowrap">
+                          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800">
+                            {product.stock || product.stock_quantity || 0} left
                           </span>
                         </td>
                         <td className="px-4 py-3 whitespace-nowrap">

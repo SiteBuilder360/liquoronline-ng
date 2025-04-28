@@ -3,19 +3,14 @@ const Admin = require('./Admin');
 const User = require('./User');
 const Product = require('./Product');
 const EmailTemplate = require('./EmailTemplate');
+const SiteCustomization = require('./SiteCustomization');
+const CarouselTestimonial = require('./CarouselTestimonial');
+const PopularCategory = require('./PopularCategory');
+const ClientTestimonial = require('./ClientTestimonial');
+const Brand = require('./Brand');
 
 // Define schema for Category
 const categorySchema = new mongoose.Schema({
-  name: { 
-    type: String, 
-    required: true,
-    unique: true,
-    trim: true
-  }
-}, { timestamps: true });
-
-// Define schema for Brand
-const brandSchema = new mongoose.Schema({
   name: { 
     type: String, 
     required: true,
@@ -56,7 +51,6 @@ const typeSchema = new mongoose.Schema({
 
 // Create models
 const Category = mongoose.model('Category', categorySchema);
-const Brand = mongoose.model('Brand', brandSchema);
 const Country = mongoose.model('Country', countrySchema);
 const Varietal = mongoose.model('Varietal', varietalSchema);
 const Type = mongoose.model('Type', typeSchema);
@@ -71,5 +65,9 @@ module.exports = {
   Country,
   Varietal,
   Type,
-  EmailTemplate
+  EmailTemplate,
+  SiteCustomization,
+  CarouselTestimonial,
+  PopularCategory,
+  ClientTestimonial
 }; 
