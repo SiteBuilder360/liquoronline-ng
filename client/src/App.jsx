@@ -27,6 +27,7 @@ import ProductPage from './pages/ProductPage';
 import PageWrapper from './components/common/PageWrapper';
 import ProtectedCustomerRoute from './components/common/ProtectedCustomerRoute';
 import ProtectedAdminRoute from './components/common/ProtectedAdminRoute';
+import ProtectedRegistrationRoute from './components/common/ProtectedRegistrationRoute';
 
 // Pages
 const HomePage = lazy(() => import('./pages/HomePage'));
@@ -44,6 +45,7 @@ const NotFoundPage = lazy(() => import('./pages/NotFoundPage'));
 const ShopPage = lazy(() => import('./pages/ShopPage'));
 const LoginPage = lazy(() => import('./pages/LoginPage'));
 const RegisterPage = lazy(() => import('./pages/RegisterPage'));
+const RegisterConfirmationPage = lazy(() => import('./pages/RegisterConfirmationPage'));
 const AdminLoginPage = lazy(() => import('./pages/admin/AdminLoginPage'));
 const AdminDashboard = lazy(() => import('./pages/admin/AdminDashboard'));
 const DashboardHome = lazy(() => import('./pages/admin/DashboardHome'));
@@ -109,6 +111,7 @@ const AnimatedNotFoundPage = withPageAnimation(NotFoundPage);
 const AnimatedShopPage = withPageAnimation(ShopPage);
 const AnimatedLoginPage = withPageAnimation(LoginPage);
 const AnimatedRegisterPage = withPageAnimation(RegisterPage);
+const AnimatedRegisterConfirmationPage = withPageAnimation(RegisterConfirmationPage);
 const AnimatedAdminLoginPage = withPageAnimation(AdminLoginPage);
 const AnimatedFavoritesPage = withPageAnimation(FavoritesPage);
 const AnimatedProfilePage = withPageAnimation(ProfilePage);
@@ -204,6 +207,10 @@ function App() {
                                   <Route path="/shop" element={<AnimatedShopPage />} />
                                   <Route path="/login" element={<AnimatedLoginPage />} />
                                   <Route path="/register" element={<AnimatedRegisterPage />} />
+                                  <Route 
+                                    path="/register-confirmation" 
+                                    element={<ProtectedRegistrationRoute element={<AnimatedRegisterConfirmationPage />} />}
+                                  />
                                   
                                   {/* Admin Routes */}
                                   <Route path="/admin" element={<AnimatedAdminLoginPage />} />
