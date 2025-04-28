@@ -31,7 +31,7 @@ import cognacImg from '../assets/images/cognac.jpg';
 import tequilaImg from '../assets/images/tequila.jpg';
 import rumImg from '../assets/images/rum.jpg';
 import beerImg from '../assets/images/beercat1.jpg';
-import promoBanner from '../assets/images/banner13.jpg';
+import promoBanner from '../assets/images/banner11.jpg';
 import banner12 from '../assets/images/banner12.jpg';
 import banner13 from '../assets/images/banner13.jpg';
 import banner14 from '../assets/images/banner14.jpg';
@@ -1230,20 +1230,18 @@ const HomePage = () => {
       </section>
 
       {/* BrandShowcase Component */}
-      {!brandsLoading && brands.length > 0 && (
-        <section className="py-8 md:py-16 bg-white">
-          <div className="container mx-auto px-4">
-            <div className="text-center mb-6 md:mb-10">
-              <h2 className="text-2xl md:text-3xl font-serif mb-2 md:mb-4 relative uppercase">
-                TOP BRANDS
-              </h2>
-              <img src={imgTitle} alt="Decorative ornament" className="h-6 md:h-8 w-auto mx-auto" />
-            </div>
-            
-            <BrandShowcase brands={brands} />
+      <section className="py-8 md:py-16 bg-white">
+        <div className="container mx-auto px-4">
+          <div className="text-center mb-6 md:mb-10">
+            <h2 className="text-2xl md:text-3xl font-serif mb-2 md:mb-4 relative uppercase">
+              TOP BRANDS
+            </h2>
+            <img src={imgTitle} alt="Decorative ornament" className="h-6 md:h-8 w-auto mx-auto" />
           </div>
-        </section>
-      )}
+          
+          <BrandShowcase brands={brands} />
+        </div>
+      </section>
 
       {/* Add CSS keyframes for animations */}
       <style jsx="true">{`
