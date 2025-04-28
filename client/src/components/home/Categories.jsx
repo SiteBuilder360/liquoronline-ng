@@ -1,8 +1,10 @@
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
+import { useState, useEffect } from 'react';
 import { convertToMinIOUrl } from '../../utils/imageHelper';
 
-const categories = [
+// Fallback categories in case API fails
+const fallbackCategories = [
   {
     id: 1,
     name: 'Whisky',
@@ -51,6 +53,40 @@ const item = {
 };
 
 const Categories = () => {
+  const [categories, setCategories] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+
+  useEffect(() => {
+    const fetchCategories = async () => {
+      try {
+        setLoading(true);
+        const response = await fetch('/api/popular-categories');
+        
+        if (!response.ok) {
+          throw new Error('Failed to fetch categories');
+        }
+        
+        const data = await response.json();
+        // Filter only active categories and sort by order
+        const activeCategories = data
+          .filter(category => category.active)
+          .sort((a, b) => a.order - b.order);
+        
+        setCategories(activeCategories);
+      } catch (error) {
+        console.error('Error fetching categories:', error);
+        setError('Failed to load categories');
+        // Use fallback categories if API fails
+        setCategories(fallbackCategories);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchCategories();
+  }, []);
+
   return (
     <section className="py-16 bg-light">
       <div className="container mx-auto px-4">
@@ -66,7 +102,7 @@ const Categories = () => {
           className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-6"
         >
           {categories.map((category) => (
-            <motion.div key={category.id} variants={item} className="category-item">
+            <motion.div key={category._id || category.id} variants={item} className="category-item">
               <Link
                 to={category.link}
                 className="flex flex-col items-center p-6 bg-white rounded-lg shadow-sm transition-transform duration-300 hover:shadow-md hover:-translate-y-1"

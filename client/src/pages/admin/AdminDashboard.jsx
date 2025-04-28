@@ -20,7 +20,8 @@ import {
   GlobeAltIcon,
   BeakerIcon,
   BellIcon,
-  EnvelopeIcon
+  EnvelopeIcon,
+  UserGroupIcon
 } from '@heroicons/react/24/outline';
 import { useAdminAuth } from '../../contexts/AdminAuthContext';
 import AdminNotificationBell from '../../components/admin/AdminNotificationBell';
@@ -76,7 +77,7 @@ const AdminDashboard = () => {
   // Show access denied if not authenticated
   if (!isAuthenticated) {
     return (
-      <div className="admin-page flex h-screen items-center justify-center bg-white">
+      <div className="admin-page flex h-screen items-center justify-center bg-white border-t-2 border-b-2 border-red-600 ">
         <div className="text-center">
           <p className="text-red-600 font-bold text-xl font-serif">Access Denied</p>
           <p className="mt-2 text-gray-600 font-serif">Please log in to access the admin dashboard.</p>
@@ -92,7 +93,7 @@ const AdminDashboard = () => {
   }
 
   return (
-    <div className="admin-page flex h-screen bg-white overflow-hidden">
+    <div className="admin-page flex h-screen bg-white overflow-hidden border-t-4 border-[#c0a483] ">
       {/* Sidebar */}
       <div className="w-64 bg-black text-white flex flex-col sidebar overflow-y-auto">
         {/* Logo */}
@@ -197,10 +198,40 @@ const AdminDashboard = () => {
           <div className="py-4">
             <p className="sidebar-heading px-5 text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2 font-serif">CONTENT</p>
             <NavItem 
-              to="/admin/dashboard/edit-arrivals" 
+              to="/admin/dashboard/content-manager" 
               icon={<TagIcon className="h-5 w-5" />} 
-              label="Edit Arrivals" 
-              active={activeMenu === 'edit-arrivals'} 
+              label="Content Manager" 
+              active={activeMenu === 'content-manager'} 
+            />
+            <NavItem 
+              to="/admin/dashboard/contact-details" 
+              icon={<EnvelopeIcon className="h-5 w-5" />} 
+              label="Contact Details" 
+              active={activeMenu === 'contact-details'} 
+            />
+            <NavItem 
+              to="/admin/dashboard/testimonials" 
+              icon={<ShoppingBagIcon className="h-5 w-5" />} 
+              label="Carousel Testimonials" 
+              active={activeMenu === 'testimonials'} 
+            />
+            <NavItem 
+              to="/admin/dashboard/client-testimonials" 
+              icon={<UserGroupIcon className="h-5 w-5" />} 
+              label="Client Testimonials" 
+              active={activeMenu === 'client-testimonials'} 
+            />
+            <NavItem 
+              to="/admin/dashboard/popular-categories" 
+              icon={<TagIcon className="h-5 w-5" />} 
+              label="Popular Categories" 
+              active={activeMenu === 'popular-categories'} 
+            />
+            <NavItem 
+              to="/admin/dashboard/top-brands" 
+              icon={<BookmarkIcon className="h-5 w-5" />} 
+              label="Top Brands" 
+              active={activeMenu === 'top-brands'} 
             />
           </div>
           

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Swiper, SwiperSlide } from 'swiper/react';
@@ -14,6 +14,8 @@ import { getFilters } from '../data/productLoader';
 import { useProducts } from '../context/ProductContext';
 import AnimatedSection from '../components/home/AnimatedSection';
 import ProductCard from '../components/product/ProductCard';
+import axios from 'axios';
+import BrandShowcase from '../components/home/BrandShowcase';
 
 // Import local images
 import bottleImage from '../assets/images/opus-1.png';
@@ -29,7 +31,7 @@ import cognacImg from '../assets/images/cognac.jpg';
 import tequilaImg from '../assets/images/tequila.jpg';
 import rumImg from '../assets/images/rum.jpg';
 import beerImg from '../assets/images/beercat1.jpg';
-import promoBanner from '../assets/images/banner11.jpg';
+import promoBanner from '../assets/images/banner13.jpg';
 import banner12 from '../assets/images/banner12.jpg';
 import banner13 from '../assets/images/banner13.jpg';
 import banner14 from '../assets/images/banner14.jpg';
@@ -66,6 +68,36 @@ const HomePage = () => {
   // Add state for filters
   const [categories, setCategories] = useState([]);
   const [brands, setBrands] = useState([]);
+  const [brandsLoading, setBrandsLoading] = useState(true);
+  const brandsLoadedRef = useRef(false);
+  
+  // Add state for popular categories
+  const [popularCategories, setPopularCategories] = useState([]);
+  const [popularCategoriesLoading, setPopularCategoriesLoading] = useState(true);
+  const popularCategoriesLoadedRef = useRef(false);
+
+  // Add state for client testimonials
+  const [clientTestimonials, setClientTestimonials] = useState([]);
+  const [clientTestimonialsLoading, setClientTestimonialsLoading] = useState(true);
+  const clientTestimonialsLoadedRef = useRef(false);
+
+  // Add state for brands
+  const [showAllCategories, setShowAllCategories] = useState(false);
+  const [allCategories, setAllCategories] = useState([]);
+  const [featuredCategories, setFeaturedCategories] = useState([]);
+  const [isAtTop, setIsAtTop] = useState(false);
+  const [testimonials, setTestimonials] = useState([]);
+  const [testimonialsLoading, setTestimonialsLoading] = useState(true);
+  const testimonialsLoadedRef = useRef(false);
+
+  // Add state for special deal content
+  const [specialDealContent, setSpecialDealContent] = useState(null);
+
+  // Add state for testimonial background customization
+  const [testimonialBgContent, setTestimonialBgContent] = useState(null);
+
+  // Add state for feature panels customization
+  const [featurePanelsContent, setFeaturePanelsContent] = useState(null);
 
   // Load filters when products are available
   useEffect(() => {
@@ -84,6 +116,152 @@ const HomePage = () => {
     }
   }, [products]);
 
+  // Fetch popular categories from API
+  useEffect(() => {
+    // Skip fetching if we've already loaded the popular categories
+    if (popularCategoriesLoadedRef.current) return;
+
+    const fetchPopularCategories = async () => {
+      try {
+        setPopularCategoriesLoading(true);
+        
+        const response = await fetch('/api/popular-categories');
+        
+        if (response.ok) {
+          const data = await response.json();
+          
+          // Check if we have data
+          if (data && data.length > 0) {
+            // Filter only active categories and sort by order
+            const activeCategories = data
+              .filter(category => category.active)
+              .sort((a, b) => a.order - b.order);
+            
+            setPopularCategories(activeCategories);
+          } else {
+            // Use fallback if no data
+            console.log('No popular categories found, using fallbacks');
+            setPopularCategories([]);
+          }
+        } else {
+          console.error('Failed to fetch popular categories');
+          setPopularCategories([]);
+        }
+      } catch (error) {
+        console.error('Error fetching popular categories:', error);
+        setPopularCategories([]);
+      } finally {
+        setPopularCategoriesLoading(false);
+        popularCategoriesLoadedRef.current = true; // Mark as loaded
+      }
+    };
+
+    fetchPopularCategories();
+  }, []);
+
+  // Fetch client testimonials from API
+  useEffect(() => {
+    // Skip fetching if we've already loaded the client testimonials
+    if (clientTestimonialsLoadedRef.current) return;
+
+    const fetchClientTestimonials = async () => {
+      try {
+        setClientTestimonialsLoading(true);
+        
+        const response = await fetch('/api/client-testimonials');
+        
+        if (response.ok) {
+          const data = await response.json();
+          
+          // Check if we have data
+          if (data && data.length > 0) {
+            // Filter only active testimonials and sort by order
+            const activeTestimonials = data
+              .filter(testimonial => testimonial.active)
+              .sort((a, b) => a.order - b.order);
+            
+            setClientTestimonials(activeTestimonials);
+          } else {
+            // Use fallback if no data
+            console.log('No client testimonials found, using fallbacks');
+            setClientTestimonials([]);
+          }
+        } else {
+          console.error('Failed to fetch client testimonials');
+          setClientTestimonials([]);
+        }
+      } catch (error) {
+        console.error('Error fetching client testimonials:', error);
+        setClientTestimonials([]);
+      } finally {
+        setClientTestimonialsLoading(false);
+        clientTestimonialsLoadedRef.current = true; // Mark as loaded
+      }
+    };
+
+    fetchClientTestimonials();
+  }, []);
+
+  // Fetch testimonials on mount
+  useEffect(() => {
+    if (!testimonialsLoadedRef.current) {
+      setTestimonialsLoading(true);
+      axios
+        .get('/api/client-testimonials/active')
+        .then((response) => {
+          const sortedTestimonials = response.data.sort((a, b) => a.order - b.order);
+          setTestimonials(sortedTestimonials);
+          testimonialsLoadedRef.current = true;
+        })
+        .catch((error) => {
+          console.error('Error fetching testimonials:', error);
+        })
+        .finally(() => {
+          setTestimonialsLoading(false);
+        });
+    }
+  }, []);
+
+  // Fetch brands from API
+  useEffect(() => {
+    // Skip fetching if we've already loaded the brands
+    if (brandsLoadedRef.current) return;
+
+    const fetchBrands = async () => {
+      try {
+        setBrandsLoading(true);
+        
+        const response = await axios.get('/api/brands/active');
+        
+        if (response.status === 200) {
+          const data = response.data;
+          
+          // Sort by order field
+          const sortedBrands = data.sort((a, b) => a.order - b.order);
+          
+          // Check if we have data
+          if (sortedBrands && sortedBrands.length > 0) {
+            setBrands(sortedBrands);
+          } else {
+            console.log('No brands found, using default');
+            setBrands([]);
+          }
+        } else {
+          console.error('Failed to fetch brands');
+          setBrands([]);
+        }
+      } catch (error) {
+        console.error('Error fetching brands:', error);
+        setBrands([]);
+      } finally {
+        setBrandsLoading(false);
+        brandsLoadedRef.current = true; // Mark as loaded
+      }
+    };
+
+    fetchBrands();
+  }, []);
+
   useEffect(() => {
     document.title = 'Liquor Online - Best Online Liquor Store in Canada';
   }, []);
@@ -94,19 +272,10 @@ const HomePage = () => {
 
   // Function to determine background transition effect
   const getBackgroundTransition = (effect, isActive) => {
-    switch (effect) {
-      case 'fade':
-        return isActive ? 'opacity-100' : 'opacity-0';
-      case 'slide':
-        return isActive ? 'translate-x-0' : '-translate-x-full';
-      case 'zoom':
-        return isActive ? 'scale-100 opacity-100' : 'scale-150 opacity-0';
-      case 'flip':
-        return isActive ? 'rotateY-0 opacity-100' : 'rotateY-90 opacity-0';
-      case 'rotate':
-        return isActive ? 'rotate-0 scale-100 opacity-100' : 'rotate-12 scale-110 opacity-0';
-      default:
-        return isActive ? 'opacity-100' : 'opacity-0';
+    if (isActive) {
+      return 'opacity-100';
+    } else {
+      return 'opacity-0';
     }
   };
 
@@ -123,8 +292,72 @@ const HomePage = () => {
     (product.type?.toLowerCase() === 'champagne' || product['tax:product_type']?.toLowerCase() === 'champagne')
   ).slice(0, 5);
 
-  const liquorCategories = [
-    { 
+  const [liquorCategories, setLiquorCategories] = useState([]);
+  const [carouselLoading, setCarouselLoading] = useState(true);
+  const carouselLoadedRef = useRef(false);
+
+  useEffect(() => {
+    // Skip fetching if we've already loaded the carousel
+    if (carouselLoadedRef.current) return;
+
+    const fetchTestimonials = async () => {
+      try {
+        setCarouselLoading(true);
+        
+        // Add a minimum loading time to prevent flashing
+        const fetchStart = Date.now();
+        const response = await fetch('/api/testimonials');
+        
+        if (response.ok) {
+          const data = await response.json();
+          
+          // Check if we have data
+          if (data && data.length > 0) {
+            // Map the database testimonials to the format expected by the component
+            const mappedTestimonials = data
+              .filter(item => item.active) // Only use active testimonials
+              .sort((a, b) => a.order - b.order) // Sort by order
+              .map(item => ({
+                id: item._id, // Add ID to ensure unique keys
+                title: item.title,
+                image: item.bottleImage,
+                backgroundImage: item.backgroundImage,
+                transitionEffect: item.transitionEffect || 'fade',
+                products: item.title.toLowerCase() === 'champagnes' ? champagnes : []
+              }));
+            
+            if (mappedTestimonials.length > 0) {
+              setLiquorCategories(mappedTestimonials);
+            } else {
+              setDefaultTestimonials();
+            }
+          } else {
+            setDefaultTestimonials();
+          }
+        } else {
+          console.error('Failed to fetch testimonials');
+          setDefaultTestimonials();
+        }
+        
+        // Ensure minimum loading time of 500ms to prevent flashing
+        const loadingTime = Date.now() - fetchStart;
+        if (loadingTime < 500) {
+          await new Promise(resolve => setTimeout(resolve, 500 - loadingTime));
+        }
+      } catch (error) {
+        console.error('Error fetching testimonials:', error);
+        setDefaultTestimonials();
+      } finally {
+        setCarouselLoading(false);
+        carouselLoadedRef.current = true; // Mark as loaded
+      }
+    };
+    
+    const setDefaultTestimonials = () => {
+      console.log('Setting default testimonials');
+      setLiquorCategories([
+        { 
+          id: 'default-1',
       title: 'Champagnes', 
       image: opus,
       backgroundImage: slide1,
@@ -132,148 +365,259 @@ const HomePage = () => {
       products: champagnes
     },
     { 
+          id: 'default-2',
       title: 'Scotch', 
       image: scotchBottle,
       backgroundImage: slide2,
-      transitionEffect: 'slide'
+          transitionEffect: 'slide-left'
     },
     { 
+          id: 'default-3',
       title: 'Cognac', 
       image: louisxllBottle,
       backgroundImage: slide3,
-      transitionEffect: 'zoom'
+          transitionEffect: 'fade'
     },
     { 
+          id: 'default-4',
       title: 'Wines', 
       image: leChemin,
       backgroundImage: slide4,
-      transitionEffect: 'flip'
+          transitionEffect: 'fade'
     },
     { 
+          id: 'default-5',
       title: 'Spirits', 
       image: dodhombBottle,
       backgroundImage: slide5,
-      transitionEffect: 'rotate'
+          transitionEffect: 'fade'
     }
-  ];
+      ]);
+    };
+    
+    fetchTestimonials();
+  }, [champagnes]); // Only run once when component mounts or champagnes changes
 
-  // State for New Arrivals section content
-  const [newArrivalsContent, setNewArrivalsContent] = useState({
+  // State for customizations from the database
+  const [customizations, setCustomizations] = useState({
+    vintage_collections: {
     tagline: 'NEW ARRIVALS',
     title: 'Vintage Collections',
     buttonText: 'Shop now',
     buttonLink: '/shop?collection=vintage',
-    imagePreview: vintageCollectionsBanner,
+      imageUrl: vintageCollectionsBanner,
+    },
+    fine_wines: {
+      tagline: 'SPECIAL SELECTION',
+      title: 'Fine Red & White Wines',
+      buttonText: 'Shop now',
+      buttonLink: '/shop?category=wine',
+      imageUrl: winesBanner,
+    },
+    logo: {
+      title: 'LIQUOR ONLINE',
+      subtitle: 'Premium Liquor Store',
+      imageUrl: null
+    },
+    header: {
+      leftContent: 'GROW YOUR SALES ONLINE! START SELLING LIQUOR ON YOUR OWN WEBSITE TODAY',
+      rightContent: 'PRICES AND OTHER OPTIONS ARE AVAILABLE AT LIQUORONLINE.CA/PRICING'
+    }
   });
 
+  // Load customizations from the database
   useEffect(() => {
-    // Check if there's saved content for New Arrivals in localStorage
-    const savedContent = localStorage.getItem('newArrivalsData');
-    if (savedContent) {
+    const fetchCustomizations = async () => {
       try {
-        const parsedContent = JSON.parse(savedContent);
-        setNewArrivalsContent({
-          tagline: parsedContent.tagline || 'NEW ARRIVALS',
-          title: parsedContent.title || 'Vintage Collections',
-          buttonText: parsedContent.buttonText || 'Shop now',
-          buttonLink: parsedContent.buttonLink || '/shop?collection=vintage',
-          imagePreview: parsedContent.imagePreview || vintageCollectionsBanner,
-        });
-      } catch (err) {
-        console.error('Error parsing saved New Arrivals content:', err);
+        const response = await fetch('/api/customizations');
+        
+        if (response.ok) {
+          const data = await response.json();
+          
+          // Create a customizations object from the response
+          const customizationsObj = {};
+          data.forEach(item => {
+            customizationsObj[item.section] = item.content;
+          });
+          
+          // Update the state with database values, keeping defaults for missing ones
+          setCustomizations(prev => ({
+            vintage_collections: {
+              ...prev.vintage_collections,
+              ...customizationsObj.vintage_collections
+            },
+            fine_wines: {
+              ...prev.fine_wines,
+              ...customizationsObj.fine_wines
+            },
+            logo: {
+              ...prev.logo,
+              ...customizationsObj.logo
+            },
+            header: {
+              ...prev.header,
+              ...customizationsObj.header
+            }
+          }));
+        }
+      } catch (error) {
+        console.error('Error fetching customizations:', error);
       }
-    }
+    };
+    
+    fetchCustomizations();
+  }, []);
+
+  // Add a new useEffect to fetch the special deal customization
+  useEffect(() => {
+    const fetchSpecialDealContent = async () => {
+      try {
+        const response = await fetch('/api/customizations/special_deal');
+        if (response.ok) {
+          const data = await response.json();
+          setSpecialDealContent(data.content);
+        }
+      } catch (error) {
+        console.error('Error fetching special deal content:', error);
+      }
+    };
+    
+    fetchSpecialDealContent();
+  }, []);
+
+  // Add a new useEffect to fetch the testimonial background customization
+  useEffect(() => {
+    const fetchTestimonialBgContent = async () => {
+      try {
+        const response = await fetch('/api/customizations/testimonial_background');
+        if (response.ok) {
+          const data = await response.json();
+          setTestimonialBgContent(data.content);
+        }
+      } catch (error) {
+        console.error('Error fetching testimonial background content:', error);
+      }
+    };
+    
+    fetchTestimonialBgContent();
+  }, []);
+
+  // Add a new useEffect to fetch the feature panels customization
+  useEffect(() => {
+    const fetchFeaturePanelsContent = async () => {
+      try {
+        const response = await fetch('/api/customizations/feature_panels');
+        if (response.ok) {
+          const data = await response.json();
+          setFeaturePanelsContent(data.content);
+        }
+      } catch (error) {
+        console.error('Error fetching feature panels content:', error);
+      }
+    };
+    
+    fetchFeaturePanelsContent();
   }, []);
 
   return (
     <div className="bg-white">
 
+      
+
       {/* Hero Banner */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-2 md:mt-6 mb-4 md:mb-8 px-4 sm:px-8 md:px-16 lg:px-24 max-w-screen-2xl mx-auto">
         {/* Left Side - Champagnes Carousel */}
         <div className="relative h-[400px] md:h-[500px] overflow-hidden">
+          {carouselLoading ? (
+            <div className="h-full flex items-center justify-center bg-gray-100">
+              <p className="text-gray-500">Loading carousel...</p>
+            </div>
+          ) : liquorCategories.length > 0 ? (
         <Swiper
             modules={[Pagination, Autoplay, EffectFade]}
             pagination={{
               clickable: true
             }}
-          autoplay={{ delay: 5000 }}
+              autoplay={{ 
+                delay: 5000,
+                disableOnInteraction: false
+              }}
           loop={true}
             effect="fade"
+              fadeEffect={{ crossFade: true }}
             className="h-full carousel-liquor"
             onSlideChange={(swiper) => {
               setActiveIndex(swiper.realIndex);
               setSlideChanged(true);
-              setTimeout(() => setSlideChanged(false), 100); // Reset after animation starts
+                setTimeout(() => setSlideChanged(false), 100);
             }}
+              key={`carousel-${liquorCategories.length}`} // Force re-render when data changes
           >
             {liquorCategories.map((category, index) => (
-              <SwiperSlide key={index}>
+                <SwiperSlide key={category.id || index}>
                 <div
                   className="relative h-full flex flex-col justify-center pb-8 md:pb-16"
+                  >
+                    {/* Background image with preloading */}
+                    <div 
+                      className="absolute inset-0 bg-cover bg-center z-0"
                   style={{
                     backgroundImage: `url(${category.backgroundImage})`,
-                    backgroundSize: 'cover',
-                    backgroundPosition: 'center',
+                        transition: 'opacity 0.3s ease-in-out',
                   }}
-                >
-                  {/* Background with transition effect */}
-                  <div
-                    className={`absolute inset-0 bg-black bg-opacity-50 transition-transform duration-1000 transform ${activeIndex === index ? getBackgroundTransition(category.transitionEffect, true) : getBackgroundTransition(category.transitionEffect, false)
-                      }`}
                   ></div>
 
-                  {/* Content container with better positioning */}
+                    {/* Dark overlay on the background */}
+                    <div className="absolute inset-0 bg-black bg-opacity-50 z-5"></div>
+
+                    {/* Content container with proper z-index */}
                   <div className="relative z-20 flex flex-col items-start justify-end h-full pl-6 sm:pl-10 md:pl-16 pb-16 md:pb-32 w-full md:w-3/5">
                     <h2
                       className="text-white text-4xl sm:text-5xl md:text-6xl font-bold tracking-wide uppercase mb-3 md:mb-6"
                       style={{
                         animation: activeIndex === index ?
                           `${index % 2 === 0 ? 'slideInLeft' : 'slideInUp'} 0.7s ease-out` : 'none',
-                        opacity: activeIndex === index ? 1 : 0,
-                        transform: activeIndex === index ? 'translateX(0)' : 'translateX(-50px)'
                       }}
                     >
                     {category.title}
                   </h2>
                   
                     <Link
-                      // to={`/shop?category=${category.title.toLowerCase()}`}
-                      to={`/shop`}
+                        to="/shop"
                       className="flex items-center border border-white text-white py-1 sm:py-2 px-4 sm:px-6 rounded-full hover:bg-[#c0a483] hover:border-[#c0a483] hover:text-white transition-colors"
                       style={{
                         animation: activeIndex === index ? 'fadeIn 1s ease-out 0.4s both' : 'none'
                       }}
                     >
                       Shop Collection
-                      <ArrowRightIcon className="h-4 w-4 ml-2 " />
+                        <ArrowRightIcon className="h-4 w-4 ml-2" />
                     </Link>
                   </div>
                   
-                <motion.div
+                    {/* Product image with proper z-index */}
+                    <div
                     className="absolute inset-0 flex items-center justify-end pr-0 sm:pr-6 md:pr-12 z-10"
-                    initial={{ x: 100, opacity: 0 }}
-                    animate={{ 
-                      x: activeIndex === index ? 0 : 100,
-                      opacity: activeIndex === index ? 1 : 0,
-                    }}
-                    transition={{ 
-                      type: "spring",
-                      stiffness: 50,
-                      damping: 20,
-                      duration: 0.8,
-                    }}
                   >
                     <img 
                       src={category.image}
                       alt={category.title}
                       className="h-[280px] sm:h-[320px] md:h-[400px] object-contain"
+                        style={{
+                          opacity: activeIndex === index ? 1 : 0,
+                          transform: activeIndex === index ? 'translateX(0)' : 'translateX(50px)',
+                          transition: 'all 0.5s ease-in-out'
+                        }}
                     />
-                  </motion.div>
+                    </div>
                 </div>
               </SwiperSlide>
             ))}
           </Swiper>
+          ) : (
+            <div className="h-full flex items-center justify-center bg-gray-800 text-white">
+              <p>No carousel items available</p>
+            </div>
+          )}
           
           {/* Add custom styles for this specific carousel pagination */}
           <style jsx="true">{`
@@ -287,6 +631,12 @@ const HomePage = () => {
             .carousel-liquor .swiper-pagination-bullet-active {
               background: #ffffff;
             }
+            .swiper-slide {
+              transition: all 0.3s ease;
+            }
+            .swiper-slide-active {
+              z-index: 10;
+            }
           `}</style>
               </div>
         
@@ -295,18 +645,18 @@ const HomePage = () => {
           {/* Top Banner - Vintage Collections */}
           <div className="relative h-[200px] sm:h-[240px] overflow-hidden group">
             <img 
-              src={newArrivalsContent.imagePreview} 
+              src={customizations.vintage_collections.imageUrl || vintageCollectionsBanner} 
               alt="Vintage Collections" 
               className="w-full h-full object-cover transition-all duration-300 group-hover:grayscale"
             />
             <div className="absolute inset-0 flex flex-col justify-center p-4 sm:p-8">
-              <span className="text-white uppercase tracking-wide text-xs sm:text-sm font-medium">{newArrivalsContent.tagline}</span>
-              <h3 className="text-white text-3xl sm:text-4xl font-bold mt-1">{newArrivalsContent.title}</h3>
+              <span className="text-white uppercase tracking-wide text-xs sm:text-sm font-medium">{customizations.vintage_collections.tagline}</span>
+              <h3 className="text-white text-3xl sm:text-4xl font-bold mt-1">{customizations.vintage_collections.title}</h3>
               <Link 
-                to={newArrivalsContent.buttonLink} 
+                to={customizations.vintage_collections.buttonLink} 
                 className="mt-3 md:mt-4 bg-[#b12a2a] hover:bg-[#c0a483] text-white py-1 sm:py-2 px-4 sm:px-6 rounded-full inline-block w-fit"
               >
-                {newArrivalsContent.buttonText}
+                {customizations.vintage_collections.buttonText}
               </Link>
             </div>
           </div>
@@ -314,18 +664,22 @@ const HomePage = () => {
           {/* Bottom Banner - Fine Red & White Wines */}
           <div className="relative h-[200px] sm:h-[240px] overflow-hidden group">
             <img 
-              src={winesBanner} 
+              src={customizations.fine_wines.imageUrl || winesBanner} 
               alt="Fine Red & White Wines" 
               className="w-full h-full object-cover transition-all duration-300 group-hover:grayscale"
             />
             <div className="absolute inset-0 flex flex-col justify-center p-4 sm:p-8">
-              <span className="text-white uppercase tracking-wide text-xs sm:text-sm font-medium">SPECIAL SELECTION</span>
-              <h3 className="text-white text-3xl sm:text-4xl font-bold mt-1">Fine Red & White<br />Wines</h3>
+              <span className="text-white uppercase tracking-wide text-xs sm:text-sm font-medium">
+                {customizations.fine_wines.tagline}
+              </span>
+              <h3 className="text-white text-3xl sm:text-4xl font-bold mt-1">
+                {customizations.fine_wines.title}
+              </h3>
                   <Link
-                to="/shop?category=wine" 
+                to={customizations.fine_wines.buttonLink} 
                 className="mt-3 md:mt-4 bg-[#b12a2a] hover:bg-[#c0a483] text-white py-1 sm:py-2 px-4 sm:px-6 rounded-full inline-block w-fit"
                   >
-                    Shop now
+                {customizations.fine_wines.buttonText}
                   </Link>
             </div>
           </div>
@@ -375,55 +729,56 @@ const HomePage = () => {
             className="mx-0"
             loop={true}
           >
-            <SwiperSlide>
-              <div className="flex flex-col items-center">
-                <img src={cognacImg} alt="Cognac" className="h-64 object-contain mb-4" />
-                <h4 className="uppercase text-lg font-medium tracking-wide">COGNAC</h4>
-              </div>
-            </SwiperSlide>
+            {popularCategories.map((category) => (
+              <SwiperSlide key={category._id || category.id}>
+                <div className="flex flex-col items-center">
+                  <Link to={category.link} className="flex flex-col items-center">
+                    <img src={category.image} alt={category.name} className="h-64 object-contain mb-4" />
+                    <h4 className="uppercase text-lg font-medium tracking-wide">{category.name}</h4>
+                  </Link>
+                </div>
+              </SwiperSlide>
+            ))}
             
-            <SwiperSlide>
-              <div className="flex flex-col items-center">
-                <img src={tequilaImg} alt="Tequila" className="h-64 object-contain mb-4" />
-                <h4 className="uppercase text-lg font-medium tracking-wide">TEQUILA</h4>
-              </div>
-            </SwiperSlide>
-            
-            <SwiperSlide>
-              <div className="flex flex-col items-center">
-                <img src={rumImg} alt="Rum" className="h-64 object-contain mb-4" />
-                <h4 className="uppercase text-lg font-medium tracking-wide">RUM</h4>
-              </div>
-            </SwiperSlide>
-            
-            <SwiperSlide>
-              <div className="flex flex-col items-center">
-                <img src={beerImg} alt="Beer" className="h-64 object-contain mb-4" />
-                <h4 className="uppercase text-lg font-medium tracking-wide">BEER</h4>
-              </div>
-            </SwiperSlide>
-            
-            <SwiperSlide>
-              <div className="flex flex-col items-center">
-                <img src={redWineImg} alt="Red Wine" className="h-64 object-contain mb-4" />
-                <h4 className="uppercase text-lg font-medium tracking-wide">RED WINE</h4>
-              </div>
-            </SwiperSlide>
-            
-            {/* Additional slides for loop */}
-            <SwiperSlide>
-              <div className="flex flex-col items-center">
-                <img src={cognacImg} alt="Cognac" className="h-64 object-contain mb-4" />
-                <h4 className="uppercase text-lg font-medium tracking-wide">COGNAC</h4>
-              </div>
-            </SwiperSlide>
-            
-            <SwiperSlide>
-              <div className="flex flex-col items-center">
-                <img src={tequilaImg} alt="Tequila" className="h-64 object-contain mb-4" />
-                <h4 className="uppercase text-lg font-medium tracking-wide">TEQUILA</h4>
-              </div>
-            </SwiperSlide>
+            {/* If there are no categories or still loading, show placeholders */}
+            {(popularCategories.length === 0 || popularCategoriesLoading) && (
+              <>
+                <SwiperSlide>
+                  <div className="flex flex-col items-center">
+                    <img src={cognacImg} alt="Cognac" className="h-64 object-contain mb-4" />
+                    <h4 className="uppercase text-lg font-medium tracking-wide">COGNAC</h4>
+                  </div>
+                </SwiperSlide>
+                
+                <SwiperSlide>
+                  <div className="flex flex-col items-center">
+                    <img src={tequilaImg} alt="Tequila" className="h-64 object-contain mb-4" />
+                    <h4 className="uppercase text-lg font-medium tracking-wide">TEQUILA</h4>
+                  </div>
+                </SwiperSlide>
+                
+                <SwiperSlide>
+                  <div className="flex flex-col items-center">
+                    <img src={rumImg} alt="Rum" className="h-64 object-contain mb-4" />
+                    <h4 className="uppercase text-lg font-medium tracking-wide">RUM</h4>
+                  </div>
+                </SwiperSlide>
+                
+                <SwiperSlide>
+                  <div className="flex flex-col items-center">
+                    <img src={beerImg} alt="Beer" className="h-64 object-contain mb-4" />
+                    <h4 className="uppercase text-lg font-medium tracking-wide">BEER</h4>
+                  </div>
+                </SwiperSlide>
+                
+                <SwiperSlide>
+                  <div className="flex flex-col items-center">
+                    <img src={redWineImg} alt="Red Wine" className="h-64 object-contain mb-4" />
+                    <h4 className="uppercase text-lg font-medium tracking-wide">RED WINE</h4>
+                  </div>
+                </SwiperSlide>
+              </>
+            )}
           </Swiper>
           
           {/* Next button - updated to match brands gold circular buttons */}
@@ -470,25 +825,30 @@ const HomePage = () => {
       {/* Special Deal Banner */}
       <section className="py-0 bg-white w-full">
         <div className="w-full">
-          <div className="relative overflow-hidden bg-cover bg-center h-[300px] md:h-[400px] lg:h-[500px]" style={{ backgroundImage: `url(${promoBanner})` }}>
+          <div className="relative overflow-hidden bg-cover bg-center h-[300px] md:h-[400px] lg:h-[500px]" 
+               style={{ backgroundImage: `url(${specialDealContent?.imageUrl || promoBanner})` }}>
             <div className="absolute inset-0"></div>
             <div className="relative z-10 container mx-auto h-full flex flex-col justify-center items-end px-4 sm:px-8 md:px-16">
               <AnimatedSection>
-                <h3 className="text-base sm:text-lg md:text-xl font-medium text-black uppercase mb-1 md:mb-2 tracking-widest">LIQUOR ONLINE</h3>
+                <h3 className="text-base sm:text-lg md:text-xl font-medium text-black uppercase mb-1 md:mb-2 tracking-widest">
+                  {specialDealContent?.tagline || "LIQUOR ONLINE"}
+                </h3>
                 <div className="py-1 md:py-2 mb-2 md:mb-4 ">
-                  <h2 className="text-xl sm:text-2xl md:text-4xl text-black tracking-wide">FINE  WINE,  SPIRITS  &  <br />BEER  SINCE  2021</h2>
-              </div>
-                <p className="text-sm md:text-base  text-[#868686] mb-4 md:mb-8 max-w-xl">
-                  Liquor Online provides over 1600 Alberta Retailers with up to date SKUs, Images, Descriptions, and Customized Pricing to match specific Inventories.
+                  <h2 className="text-xl sm:text-2xl md:text-4xl text-black tracking-wide">
+                    {specialDealContent?.title || "FINE WINE, SPIRITS & BEER SINCE 2021"}
+                  </h2>
+                </div>
+                <p className="text-sm md:text-base text-[#868686] mb-4 md:mb-8 max-w-xl">
+                  {specialDealContent?.description || "Liquor Online provides over 1600 Alberta Retailers with up to date SKUs, Images, Descriptions, and Customized Pricing to match specific Inventories."}
                 </p>
                 <Link
-                  to="/shop?special=true"
+                  to={specialDealContent?.buttonLink || "/shop?special=true"}
                   className="bg-black hover:bg-[#c0a483] text-white font-medium py-2 md:py-3 px-6 md:px-8 inline-flex items-center transition-all duration-300"
                 >
-                  DISCOVERY <ArrowRightIcon className="h-4 w-4 md:h-5 md:w-5 ml-2" />
+                  {specialDealContent?.buttonText || "DISCOVERY"} <ArrowRightIcon className="h-4 w-4 md:h-5 md:w-5 ml-2" />
                 </Link>
-            </AnimatedSection>
-              </div>
+              </AnimatedSection>
+            </div>
           </div>
         </div>
       </section>
@@ -566,7 +926,7 @@ const HomePage = () => {
             <div className="relative overflow-hidden md:col-span-4 group w-full md:w-[35%] mx-auto">
               <div className="absolute inset-[15px] border border-white z-10 pointer-events-none"></div>
               <img
-                src={banner13}
+                src={featurePanelsContent?.panel1?.imageUrl || banner13}
                 alt="Wine In Time Club"
                 className="w-full h-[300px] md:h-[400px] object-cover transition-all duration-500 group-hover:grayscale"
               />
@@ -574,16 +934,16 @@ const HomePage = () => {
                 <div>
                 </div>
                 <div>
-                  <p className="text-white text-xs sm:text-sm font-serif uppercase mb-1 md:mb-2">No Commitment</p>
-                  <h3 className="text-white text-xl sm:text-2xl font-serif uppercase mb-2 md:mb-3">WINE IN TIME CLUB</h3>
+                  <p className="text-white text-xs sm:text-sm font-serif uppercase mb-1 md:mb-2">{featurePanelsContent?.panel1?.smallHeading || "No Commitment"}</p>
+                  <h3 className="text-white text-xl sm:text-2xl font-serif uppercase mb-2 md:mb-3">{featurePanelsContent?.panel1?.mainHeading || "WINE IN TIME CLUB"}</h3>
                   <Link
-                    to="/contact"
+                    to={featurePanelsContent?.panel1?.linkUrl || "/contact"}
                     className="mt-auto text-white uppercase text-xs sm:text-sm tracking-wider relative group"
                   >
-                    <span>JOIN NOW</span>
+                    <span>{featurePanelsContent?.panel1?.linkText || "JOIN NOW"}</span>
                     <span className="absolute -bottom-1 left-1/2 transform -translate-x-1/2 w-full h-[2px] bg-white group-hover:w-[40%] transition-all duration-500"></span>
-                </Link>
-              </div>
+                  </Link>
+                </div>
               </div>
             </div>
 
@@ -591,30 +951,33 @@ const HomePage = () => {
             <div className="relative overflow-hidden md:col-span-4 group w-full md:w-[25%] mx-auto">
               <div className="absolute inset-[15px] border border-white z-10 pointer-events-none"></div>
               <img
-                src={banner14}
+                src={featurePanelsContent?.panel2?.imageUrl || banner14}
                 alt="Liquor Online"
                 className="w-full h-[300px] md:h-[400px] object-cover transition-all duration-500 group-hover:grayscale"
               />
               <div className="absolute inset-0 flex flex-col items-center justify-end text-center p-6 md:p-10">
                 <div></div>
                 <div>
-                  <h3 className="text-white text-xl sm:text-2xl font-serif uppercase mb-2 md:mb-3">LIQUOR ONLINE</h3>
+                  {featurePanelsContent?.panel2?.smallHeading && (
+                    <p className="text-white text-xs sm:text-sm font-serif uppercase mb-1 md:mb-2">{featurePanelsContent.panel2.smallHeading}</p>
+                  )}
+                  <h3 className="text-white text-xl sm:text-2xl font-serif uppercase mb-2 md:mb-3">{featurePanelsContent?.panel2?.mainHeading || "LIQUOR ONLINE"}</h3>
                   <Link
-                    to="/contact"
+                    to={featurePanelsContent?.panel2?.linkUrl || "/contact"}
                     className="mt-auto text-white uppercase text-xs sm:text-sm tracking-wider relative group"
                   >
-                    <span>CONTACT US TODAY</span>
+                    <span>{featurePanelsContent?.panel2?.linkText || "CONTACT US TODAY"}</span>
                     <span className="absolute -bottom-1 left-1/2 transform -translate-x-1/2 w-full h-[2px] bg-white group-hover:w-[40%] transition-all duration-500"></span>
-                </Link>
+                  </Link>
+                </div>
               </div>
-          </div>
-        </div>
+            </div>
 
             {/* Virtual Tasting Panel */}
             <div className="relative overflow-hidden md:col-span-4 group w-full md:w-[35%] mx-auto">
               <div className="absolute inset-[15px] border border-white z-10 pointer-events-none"></div>
               <img
-                src={banner15}
+                src={featurePanelsContent?.panel3?.imageUrl || banner15}
                 alt="Virtual Tasting & Events"
                 className="w-full h-[300px] md:h-[400px] object-cover transition-all duration-500 group-hover:grayscale"
               />
@@ -622,18 +985,18 @@ const HomePage = () => {
                 <div>
                 </div>
                 <div>
-                  <p className="text-white text-xs sm:text-sm font-serif uppercase mb-1 md:mb-2">Virtual</p>
-                  <h3 className="text-white text-xl sm:text-2xl font-serif uppercase mb-2 md:mb-3">TASTING & EVENTS</h3>
-                <Link
-                    to="/private-commercial"
+                  <p className="text-white text-xs sm:text-sm font-serif uppercase mb-1 md:mb-2">{featurePanelsContent?.panel3?.smallHeading || "Virtual"}</p>
+                  <h3 className="text-white text-xl sm:text-2xl font-serif uppercase mb-2 md:mb-3">{featurePanelsContent?.panel3?.mainHeading || "TASTING & EVENTS"}</h3>
+                  <Link
+                    to={featurePanelsContent?.panel3?.linkUrl || "/private-commercial"}
                     className="mt-auto text-white uppercase text-xs sm:text-sm tracking-wider relative group"
-                >
-                    <span>LEARN MORE</span>
+                  >
+                    <span>{featurePanelsContent?.panel3?.linkText || "LEARN MORE"}</span>
                     <span className="absolute -bottom-1 left-1/2 transform -translate-x-1/2 w-full h-[2px] bg-white group-hover:w-[40%] transition-all duration-500"></span>
-                </Link>
+                  </Link>
+                </div>
+              </div>
             </div>
-          </div>
-        </div>
           </div>
         </div>
       </section>
@@ -707,7 +1070,11 @@ const HomePage = () => {
       {/* Testimonials */}
       <section className="py-8 md:py-16 relative">
         <div className="absolute inset-0 z-0 w-full h-full">
-          <img src={banner12} alt="Background" className="w-full h-full object-cover" />
+          <img 
+            src={testimonialBgContent?.imageUrl || banner12} 
+            alt="Background" 
+            className="w-full h-full object-cover" 
+          />
           <div className="absolute inset-0"></div>
         </div>
 
@@ -728,101 +1095,133 @@ const HomePage = () => {
               loop={true}
               className="testimonial-swiper"
             >
-              <SwiperSlide>
-                <div className="text-center px-4 md:px-20">
-                  <div className="flex justify-center mb-4 md:mb-6">
-                    <FaQuoteLeft className="text-[#c0a483] text-4xl md:text-7xl" />
-                  </div>
-                  <div className="flex justify-center mb-4 md:mb-6">
-                    {[...Array(4)].map((_, i) => (
-                      <StarIcon key={i} className="h-4 w-4 md:h-5 md:w-5 text-[#ffc107]" />
-                  ))}
-                </div>
-                  <p className="text-black text-lg sm:text-2xl md:text-[30px] leading-[28px] sm:leading-[32px] md:leading-[35px] mb-6 md:mb-8 font-serif font-normal">
-                    Liquor Online updated our full database and products to perfectly sync with LiquorConnect, BDL, and all other major distributors. They saved us months or work!
-              </p>
-                  <div className="flex flex-col items-center">
-                    <img
-                      src={testimonyDF}
-                      alt="Darrell Forbes"
-                      className="w-12 h-12 md:w-16 md:h-16 rounded-full mb-2 md:mb-3 border-2 border-[#c0a483]"
-                    />
-                    <h4 className="font-serif text-gray-800 uppercase font-bold text-sm md:text-base">Darrell Forbes</h4>
-                </div>
-              </div>
-              </SwiperSlide>
+              {/* Render testimonials from database if available */}
+              {clientTestimonials.length > 0 ? (
+                clientTestimonials.map((testimonial) => (
+                  <SwiperSlide key={testimonial._id}>
+                    <div className="text-center px-4 md:px-20">
+                      <div className="flex justify-center mb-4 md:mb-6">
+                        <FaQuoteLeft className="text-[#c0a483] text-4xl md:text-7xl" />
+                      </div>
+                      <div className="flex justify-center mb-4 md:mb-6">
+                        {[...Array(testimonial.rating)].map((_, i) => (
+                          <StarIcon key={i} className="h-4 w-4 md:h-5 md:w-5 text-[#ffc107]" />
+                        ))}
+                      </div>
+                      <p className="text-black text-lg sm:text-2xl md:text-[30px] leading-[28px] sm:leading-[32px] md:leading-[35px] mb-6 md:mb-8 font-serif font-normal">
+                        {testimonial.quote}
+                      </p>
+                      <div className="flex flex-col items-center">
+                        <img
+                          src={testimonial.image}
+                          alt={testimonial.name}
+                          className="w-12 h-12 md:w-16 md:h-16 rounded-full mb-2 md:mb-3 border-2 border-[#c0a483]"
+                        />
+                        <h4 className="font-serif text-gray-800 uppercase font-bold text-sm md:text-base">{testimonial.name}</h4>
+                      </div>
+                    </div>
+                  </SwiperSlide>
+                ))
+              ) : (
+                <>
+                  {/* Fallback testimonials if no data from API */}
+                  <SwiperSlide>
+                    <div className="text-center px-4 md:px-20">
+                      <div className="flex justify-center mb-4 md:mb-6">
+                        <FaQuoteLeft className="text-[#c0a483] text-4xl md:text-7xl" />
+                      </div>
+                      <div className="flex justify-center mb-4 md:mb-6">
+                        {[...Array(4)].map((_, i) => (
+                          <StarIcon key={i} className="h-4 w-4 md:h-5 md:w-5 text-[#ffc107]" />
+                        ))}
+                      </div>
+                      <p className="text-black text-lg sm:text-2xl md:text-[30px] leading-[28px] sm:leading-[32px] md:leading-[35px] mb-6 md:mb-8 font-serif font-normal">
+                        Liquor Online updated our full database and products to perfectly sync with LiquorConnect, BDL, and all other major distributors. They saved us months or work!
+                      </p>
+                      <div className="flex flex-col items-center">
+                        <img
+                          src={testimonyDF}
+                          alt="Darrell Forbes"
+                          className="w-12 h-12 md:w-16 md:h-16 rounded-full mb-2 md:mb-3 border-2 border-[#c0a483]"
+                        />
+                        <h4 className="font-serif text-gray-800 uppercase font-bold text-sm md:text-base">Darrell Forbes</h4>
+                      </div>
+                    </div>
+                  </SwiperSlide>
 
-              <SwiperSlide>
-                <div className="text-center px-4 md:px-20">
-                  <div className="flex justify-center mb-4 md:mb-6">
-                    <FaQuoteLeft className="text-[#c0a483] text-4xl md:text-7xl" />
-                  </div>
-                  <div className="flex justify-center mb-4 md:mb-6">
-                    {[...Array(4)].map((_, i) => (
-                      <StarIcon key={i} className="h-4 w-4 md:h-5 md:w-5 text-[#ffc107]" />
-                  ))}
-                </div>
-                  <p className="text-black text-lg sm:text-2xl md:text-[30px] leading-[28px] sm:leading-[32px] md:leading-[35px] mb-6 md:mb-8 font-serif font-normal">
-                    Liquor Online has saved us thousands of dollars by keeping our store inventory and POS systems all up to date with real-time data every week .. highly recommended !!
-              </p>
-                  <div className="flex flex-col items-center">
-                    <img
-                      src={testimonyLK}
-                      alt="Lyndsey Kletchco"
-                      className="w-12 h-12 md:w-16 md:h-16 rounded-full mb-2 md:mb-3 border-2 border-[#c0a483]"
-                    />
-                    <h4 className="font-serif text-gray-800 uppercase font-bold text-sm md:text-base">Lyndsey Kletchco</h4>
-                  </div>
-                </div>
-              </SwiperSlide>
+                  <SwiperSlide>
+                    <div className="text-center px-4 md:px-20">
+                      <div className="flex justify-center mb-4 md:mb-6">
+                        <FaQuoteLeft className="text-[#c0a483] text-4xl md:text-7xl" />
+                      </div>
+                      <div className="flex justify-center mb-4 md:mb-6">
+                        {[...Array(4)].map((_, i) => (
+                          <StarIcon key={i} className="h-4 w-4 md:h-5 md:w-5 text-[#ffc107]" />
+                        ))}
+                      </div>
+                      <p className="text-black text-lg sm:text-2xl md:text-[30px] leading-[28px] sm:leading-[32px] md:leading-[35px] mb-6 md:mb-8 font-serif font-normal">
+                        Liquor Online has saved us thousands of dollars by keeping our store inventory and POS systems all up to date with real-time data every week .. highly recommended !!
+                      </p>
+                      <div className="flex flex-col items-center">
+                        <img
+                          src={testimonyLK}
+                          alt="Lyndsey Kletchco"
+                          className="w-12 h-12 md:w-16 md:h-16 rounded-full mb-2 md:mb-3 border-2 border-[#c0a483]"
+                        />
+                        <h4 className="font-serif text-gray-800 uppercase font-bold text-sm md:text-base">Lyndsey Kletchco</h4>
+                      </div>
+                    </div>
+                  </SwiperSlide>
 
-              <SwiperSlide>
-                <div className="text-center px-4 md:px-20">
-                  <div className="flex justify-center mb-4 md:mb-6">
-                    <FaQuoteLeft className="text-[#c0a483] text-4xl md:text-7xl" />
-                  </div>
-                  <div className="flex justify-center mb-4 md:mb-6">
-                    {[...Array(4)].map((_, i) => (
-                      <StarIcon key={i} className="h-4 w-4 md:h-5 md:w-5 text-[#ffc107]" />
-                    ))}
-        </div>
-                  <p className="text-black text-lg sm:text-2xl md:text-[30px] leading-[28px] sm:leading-[32px] md:leading-[35px] mb-6 md:mb-8 font-serif font-normal">
-                    We were never able to have our order desk, warehouse, shipping and product SKU's, names and labels to all match until Liquor Online came to the rescue .. now we can update all LTO's, discontinued, new items and new products automatically in minutes.
-              </p>
-                  <div className="flex flex-col items-center">
-                    <img
-                      src={testimonyFS}
-                      alt="Frank Sommers"
-                      className="w-12 h-12 md:w-16 md:h-16 rounded-full mb-2 md:mb-3 border-2 border-[#c0a483]"
-                    />
-                    <h4 className="font-serif text-gray-800 uppercase font-bold text-sm md:text-base">Frank Sommers</h4>
-                </div>
-              </div>
-              </SwiperSlide>
+                  <SwiperSlide>
+                    <div className="text-center px-4 md:px-20">
+                      <div className="flex justify-center mb-4 md:mb-6">
+                        <FaQuoteLeft className="text-[#c0a483] text-4xl md:text-7xl" />
+                      </div>
+                      <div className="flex justify-center mb-4 md:mb-6">
+                        {[...Array(4)].map((_, i) => (
+                          <StarIcon key={i} className="h-4 w-4 md:h-5 md:w-5 text-[#ffc107]" />
+                        ))}
+                      </div>
+                      <p className="text-black text-lg sm:text-2xl md:text-[30px] leading-[28px] sm:leading-[32px] md:leading-[35px] mb-6 md:mb-8 font-serif font-normal">
+                        We were never able to have our order desk, warehouse, shipping and product SKU's, names and labels to all match until Liquor Online came to the rescue .. now we can update all LTO's, discontinued, new items and new products automatically in minutes.
+                      </p>
+                      <div className="flex flex-col items-center">
+                        <img
+                          src={testimonyFS}
+                          alt="Frank Sommers"
+                          className="w-12 h-12 md:w-16 md:h-16 rounded-full mb-2 md:mb-3 border-2 border-[#c0a483]"
+                        />
+                        <h4 className="font-serif text-gray-800 uppercase font-bold text-sm md:text-base">Frank Sommers</h4>
+                      </div>
+                    </div>
+                  </SwiperSlide>
 
-              <SwiperSlide>
-                <div className="text-center px-4 md:px-20">
-                  <div className="flex justify-center mb-4 md:mb-6">
-                    <FaQuoteLeft className="text-[#c0a483] text-4xl md:text-7xl" />
-          </div>
-                  <div className="flex justify-center mb-4 md:mb-6">
-                    {[...Array(4)].map((_, i) => (
-                      <StarIcon key={i} className="h-4 w-4 md:h-5 md:w-5 text-[#ffc107]" />
-                    ))}
-        </div>
-                  <p className="text-black text-lg sm:text-2xl md:text-[30px] leading-[28px] sm:leading-[32px] md:leading-[35px] mb-6 md:mb-8 font-serif font-normal">
-                    The best online liquor store in Alberta! I've been using them for years and they never disappoint.
-                  </p>
-                  <div className="flex flex-col items-center">
-                    <img
-                      src={testimonyTH}
-                      alt="ted houston"
-                      className="w-12 h-12 md:w-16 md:h-16 rounded-full mb-2 md:mb-3 border-2 border-[#c0a483]"
-                    />
-                    <h4 className="font-serif text-gray-800 uppercase font-bold text-sm md:text-base">ted houston</h4>
-        </div>
-                </div>
-              </SwiperSlide>
+                  <SwiperSlide>
+                    <div className="text-center px-4 md:px-20">
+                      <div className="flex justify-center mb-4 md:mb-6">
+                        <FaQuoteLeft className="text-[#c0a483] text-4xl md:text-7xl" />
+                      </div>
+                      <div className="flex justify-center mb-4 md:mb-6">
+                        {[...Array(4)].map((_, i) => (
+                          <StarIcon key={i} className="h-4 w-4 md:h-5 md:w-5 text-[#ffc107]" />
+                        ))}
+                      </div>
+                      <p className="text-black text-lg sm:text-2xl md:text-[30px] leading-[28px] sm:leading-[32px] md:leading-[35px] mb-6 md:mb-8 font-serif font-normal">
+                        The best online liquor store in Alberta! I've been using them for years and they never disappoint.
+                      </p>
+                      <div className="flex flex-col items-center">
+                        <img
+                          src={testimonyTH}
+                          alt="ted houston"
+                          className="w-12 h-12 md:w-16 md:h-16 rounded-full mb-2 md:mb-3 border-2 border-[#c0a483]"
+                        />
+                        <h4 className="font-serif text-gray-800 uppercase font-bold text-sm md:text-base">ted houston</h4>
+                      </div>
+                    </div>
+                  </SwiperSlide>
+                </>
+              )}
             </Swiper>
 
             <div className="testimonial-pagination flex justify-center gap-2 mt-6 md:mt-10"></div>
@@ -830,144 +1229,21 @@ const HomePage = () => {
         </div>
       </section>
 
-      {/* Brands Carousel */}
-      <section className="py-8 md:py-16 bg-white">
-        <div className="container mx-auto px-4 w-[90%] sm:w-[85%] md:w-[80%]">
-          <div className="text-center mb-6 md:mb-10">
-            <h2 className="text-2xl md:text-3xl font-serif mb-2 md:mb-4 relative uppercase">
-              TOP BRANDS
-            </h2>
-            <img src={imgTitle} alt="Decorative ornament" className="h-6 md:h-8 w-auto mx-auto" />
-          </div>
-
-          <div className="relative">
-            <Swiper
-              modules={[Navigation, Pagination, Autoplay]}
-              spaceBetween={30}
-              slidesPerView={5}
-              navigation={{
-                prevEl: '.brands-button-prev',
-                nextEl: '.brands-button-next',
-              }}
-              pagination={{
-                clickable: true,
-                el: '.brands-pagination',
-              }}
-              autoplay={{
-                delay: 3000,
-                disableOnInteraction: false,
-              }}
-              loop={true}
-              className="brands-swiper"
-              breakpoints={{
-                320: {
-                  slidesPerView: 2,
-                  spaceBetween: 20,
-                },
-                640: {
-                  slidesPerView: 3,
-                  spaceBetween: 20,
-                },
-                768: {
-                  slidesPerView: 4,
-                  spaceBetween: 30,
-                },
-                1024: {
-                  slidesPerView: 5,
-                  spaceBetween: 30,
-                },
-              }}
-            >
-              <SwiperSlide>
-                <div className="flex items-center justify-center h-20">
-                  <img src={krakenLogo} alt="Kraken" className="max-h-16 object-contain" />
+      {/* BrandShowcase Component */}
+      {!brandsLoading && brands.length > 0 && (
+        <section className="py-8 md:py-16 bg-white">
+          <div className="container mx-auto px-4">
+            <div className="text-center mb-6 md:mb-10">
+              <h2 className="text-2xl md:text-3xl font-serif mb-2 md:mb-4 relative uppercase">
+                TOP BRANDS
+              </h2>
+              <img src={imgTitle} alt="Decorative ornament" className="h-6 md:h-8 w-auto mx-auto" />
             </div>
-              </SwiperSlide>
-              <SwiperSlide>
-                <div className="flex items-center justify-center h-20">
-                  <img src={crownRoyalLogo} alt="Crown Royal" className="max-h-16 object-contain" />
-        </div>
-              </SwiperSlide>
-              <SwiperSlide>
-                <div className="flex items-center justify-center h-20">
-                  <img src={bushmillsLogo} alt="Bushmills" className="max-h-16 object-contain" />
-                </div>
-              </SwiperSlide>
-              <SwiperSlide>
-                <div className="flex items-center justify-center h-20">
-                  <img src={glenfiddichLogo} alt="Glenfiddich" className="max-h-16 object-contain" />
-                </div>
-              </SwiperSlide>
-              <SwiperSlide>
-                <div className="flex items-center justify-center h-20">
-                  <img src={budweiserLogo} alt="Budweiser" className="max-h-16 object-contain" />
-                </div>
-              </SwiperSlide>
-              <SwiperSlide>
-                <div className="flex items-center justify-center h-20">
-                  <img src={stellaLogo} alt="Stella Artois" className="max-h-16 object-contain" />
-              </div>
-              </SwiperSlide>
-              <SwiperSlide>
-                <div className="flex items-center justify-center h-20">
-                  <img src={jackDanielsLogo} alt="Jack Daniels" className="max-h-16 object-contain" />
-                  </div>
-              </SwiperSlide>
-              <SwiperSlide>
-                <div className="flex items-center justify-center h-20">
-                  <img src={macallanLogo} alt="Macallan" className="max-h-16 object-contain" />
-                  </div>
-              </SwiperSlide>
-              <SwiperSlide>
-                <div className="flex items-center justify-center h-20">
-                  <img src={coronaLogo} alt="Corona" className="max-h-16 object-contain" />
-                </div>
-              </SwiperSlide>
-              <SwiperSlide>
-                <div className="flex items-center justify-center h-20">
-                  <img src={bacardiLogo} alt="Bacardi" className="max-h-16 object-contain" />
-                  </div>
-              </SwiperSlide>
-              <SwiperSlide>
-                <div className="flex items-center justify-center h-20">
-                  <img src={hennesyLogo} alt="Heineken" className="max-h-16 object-contain" />
-                  </div>
-              </SwiperSlide>
-            </Swiper>
-
-            {/* Custom Navigation Buttons - keeping the gold circular styling only here */}
-            <div className="brands-button-prev absolute -left-3 sm:-left-6 md:-left-10 top-1/2 transform -translate-y-1/2 z-10 w-8 h-8 md:w-10 md:h-10 bg-[#c0a483] hover:bg-black rounded-full flex items-center justify-center text-white cursor-pointer transition-colors duration-300">
-              <FaChevronLeft className="text-xs md:text-base" />
-                </div>
-            <div className="brands-button-next absolute -right-3 sm:-right-6 md:-right-10 top-1/2 transform -translate-y-1/2 z-10 w-8 h-8 md:w-10 md:h-10 bg-[#c0a483] hover:bg-black rounded-full flex items-center justify-center text-white cursor-pointer transition-colors duration-300">
-              <FaChevronRight className="text-xs md:text-base" />
-              </div>
-
-            {/* Pagination Dots */}
-            <div className="brands-pagination flex justify-center gap-1 mt-8"></div>
+            
+            <BrandShowcase brands={brands} />
           </div>
-
-          <style jsx="true">{`
-            .brands-button-prev::after,
-            .brands-button-next::after {
-              display: none;
-            }
-            
-            .brands-pagination .swiper-pagination-bullet {
-              width: 8px;
-              height: 8px;
-              background: #e0e0e0;
-              opacity: 1;
-            }
-            
-            .brands-pagination .swiper-pagination-bullet-active {
-              background: #000;
-            }
-          `}</style>
-        </div>
-      </section>
-
-      
+        </section>
+      )}
 
       {/* Add CSS keyframes for animations */}
       <style jsx="true">{`
