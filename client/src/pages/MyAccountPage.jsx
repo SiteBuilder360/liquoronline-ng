@@ -57,7 +57,7 @@ const MyAccountPage = () => {
     document.title = 'My Account - Liquor Online';
     
     // Redirect to home if already authenticated
-    // Redirect only when fully initialized to avoid navigation loop
+    // We now handle registration confirmation directly in handleRegisterSubmit
     if (isAuthenticated && isInitialized) {
       console.log('User authenticated, redirecting to home');
       navigate('/');
@@ -368,6 +368,11 @@ const MyAccountPage = () => {
     }
     
     try {
+      console.log('Attempting registration with:', {
+        username: registerForm.username,
+        email: registerForm.email
+      });
+      
       const success = await register({
         username: registerForm.username,
         email: registerForm.email,
@@ -375,8 +380,29 @@ const MyAccountPage = () => {
       });
       
       if (success) {
-        console.log('Registration successful');
-        // Navigation will happen via useEffect that checks isAuthenticated
+        console.log('Registration successful, setting timestamp and navigating');
+        
+        // Set timestamp to indicate this is a fresh registration
+        const timestamp = Date.now().toString();
+        
+        // First remove any existing timestamps to avoid conflicts
+        sessionStorage.removeItem('registrationTimestamp');
+        localStorage.removeItem('lastRegistrationTimestamp');
+        
+        // Set fresh timestamps
+        sessionStorage.setItem('registrationTimestamp', timestamp);
+        localStorage.setItem('lastRegistrationTimestamp', timestamp);
+        
+        console.log('Set registration timestamps:', {
+          sessionStorage: sessionStorage.getItem('registrationTimestamp'),
+          localStorage: localStorage.getItem('lastRegistrationTimestamp')
+        });
+        
+        // Navigate directly to the confirmation page 
+        // Use a slight delay to ensure storage is set
+        setTimeout(() => {
+          navigate('/register-confirmation');
+        }, 100);
       } else {
         console.log('Registration failed');
         // Error handling will happen via the error useEffect
