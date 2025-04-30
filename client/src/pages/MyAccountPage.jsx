@@ -495,6 +495,7 @@ const MyAccountPage = () => {
                   onBlur={() => handleBlur('login', 'username')}
                   className={`w-full p-3 border ${formErrors.login.username && touched.login.username ? 'border-red-500' : 'border-gray-300'} focus:border-[#c0a483] focus:outline-none`}
                   required
+                  autocomplete="username"
                 />
                 {formErrors.login.username && touched.login.username && (
                   <p className="text-red-500 text-sm mt-1">{formErrors.login.username}</p>
@@ -513,6 +514,7 @@ const MyAccountPage = () => {
                   onBlur={() => handleBlur('login', 'password')}
                   className={`w-full p-3 border ${formErrors.login.password && touched.login.password ? 'border-red-500' : 'border-gray-300'} focus:border-[#c0a483] focus:outline-none`}
                   required
+                  autocomplete="current-password"
                 />
                 {formErrors.login.password && touched.login.password && (
                   <p className="text-red-500 text-sm mt-1">{formErrors.login.password}</p>
@@ -597,6 +599,7 @@ const MyAccountPage = () => {
                   onBlur={() => handleBlur('register', 'username')}
                   className={`w-full p-3 border ${formErrors.register.username && touched.register.username ? 'border-red-500' : 'border-gray-300'} focus:border-[#c0a483] focus:outline-none`}
                   required
+                  autocomplete="username"
                 />
                 {formErrors.register.username && touched.register.username && (
                   <p className="text-red-500 text-sm mt-1">{formErrors.register.username}</p>
@@ -615,6 +618,7 @@ const MyAccountPage = () => {
                   onBlur={() => handleBlur('register', 'email')}
                   className={`w-full p-3 border ${formErrors.register.email && touched.register.email ? 'border-red-500' : 'border-gray-300'} focus:border-[#c0a483] focus:outline-none`}
                   required
+                  autocomplete="email"
                 />
                 {formErrors.register.email && touched.register.email && (
                   <p className="text-red-500 text-sm mt-1">{formErrors.register.email}</p>
@@ -633,6 +637,7 @@ const MyAccountPage = () => {
                   onBlur={() => handleBlur('register', 'password')}
                   className={`w-full p-3 border ${formErrors.register.password && touched.register.password ? 'border-red-500' : 'border-gray-300'} focus:border-[#c0a483] focus:outline-none`}
                   required
+                  autocomplete="new-password"
                 />
                 {registerForm.password && (
                   <div className="mt-2">
@@ -678,6 +683,7 @@ const MyAccountPage = () => {
                   onBlur={() => handleBlur('register', 'confirmPassword')}
                   className={`w-full p-3 border ${formErrors.register.confirmPassword && touched.register.confirmPassword ? 'border-red-500' : 'border-gray-300'} focus:border-[#c0a483] focus:outline-none`}
                   required
+                  autocomplete="new-password"
                 />
                 {formErrors.register.confirmPassword && touched.register.confirmPassword && (
                   <p className="text-red-500 text-sm mt-1">{formErrors.register.confirmPassword}</p>

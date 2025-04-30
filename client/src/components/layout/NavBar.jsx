@@ -863,6 +863,7 @@ const NavBar = () => {
                             placeholder="Your username or email"
                             className="w-full p-3 border border-gray-300 focus:border-[#c0a483] focus:outline-none"
                             required
+                            autocomplete="username"
                           />
                         </div>
                         
@@ -878,6 +879,7 @@ const NavBar = () => {
                             placeholder="Password"
                             className="w-full p-3 border border-gray-300 focus:border-[#c0a483] focus:outline-none"
                             required
+                            autocomplete="current-password"
                           />
                         </div>
                         
