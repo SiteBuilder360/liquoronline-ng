@@ -7,94 +7,44 @@ const API_URL = import.meta.env.VITE_API_BASE_URL + '/api';
  * @returns {Promise} - Promise that resolves to error data
  */
 const handleApiError = async (response) => {
-  const contentType = response.headers.get('content-type');
-  if (contentType && contentType.includes('application/json')) {
+  try {
     const errorData = await response.json();
     
-    // Handle validation errors from express-validator or custom server errors
+    // Check if there are field-specific validation errors
     if (errorData.errors && Array.isArray(errorData.errors)) {
-      // Format validation errors to be more user-friendly
-      const errorMap = {};
-      let primaryErrorMessage = errorData.message || 'Validation failed';
+      // Create validation object with field names as keys
+      const validation = {};
       
+      // Process each error
       errorData.errors.forEach(err => {
-        errorMap[err.field] = err.message;
+        // Set validation error message
+        validation[err.field] = err.message;
         
-        // Set better primary error message based on field
-        if (err.field === 'username' && err.message.includes('does not exist')) {
-          primaryErrorMessage = 'Account not found. Please check your username/email or register for a new account.';
-        } else if (err.field === 'password' && err.message.includes('incorrect')) {
-          primaryErrorMessage = 'Incorrect password. Please try again or reset your password.';
-        } else if (err.field === 'username' && err.message.includes('already exists')) {
-          primaryErrorMessage = `Username "${err.message.split('"')[1]}" is already taken. Please choose another.`;
-        } else if (err.field === 'email' && err.message.includes('already exists')) {
-          primaryErrorMessage = `Email "${err.message.split('"')[1]}" is already registered. Please use a different email or login to your account.`;
+        // Create more helpful error messages for common issues
+        if (err.field === 'email' && err.message.includes('already exists')) {
+          errorData.message = `The email address is already registered. Please login or use a different email.`;
         }
       });
       
-      // Create error with additional field-specific error information
-      const error = new Error(primaryErrorMessage);
-      error.validation = errorMap;
-      error.validationErrors = errorData.errors;
-      throw error;
+      throw {
+        message: errorData.message || 'Request failed',
+        status: response.status,
+        validation
+      };
     }
     
-    // Handle specific authentication errors
-    if (response.status === 401) {
-      // Extract field from error if possible for more specific message
-      let errorMessage = 'Invalid credentials. Please check your username/email and password.';
-      let errorField = '';
-      
-      if (errorData.message) {
-        if (errorData.message.includes('User not found')) {
-          errorMessage = 'Account not found. Please check your username/email or register for a new account.';
-          errorField = 'username';
-        } else if (errorData.message.includes('Incorrect password')) {
-          errorMessage = 'Incorrect password. Please try again or reset your password.';
-          errorField = 'password';
-        }
-      }
-      
-      const error = new Error(errorMessage);
-      if (errorData.errors) {
-        const errorMap = {};
-        // Convert any error format to our validation map
-        if (Array.isArray(errorData.errors)) {
-          errorData.errors.forEach(err => {
-            errorMap[err.field] = err.message;
-            if (err.field === 'username' || err.field === 'password') {
-              errorField = err.field;
-            }
-          });
-        } else if (typeof errorData.errors === 'object') {
-          Object.keys(errorData.errors).forEach(key => {
-            errorMap[key] = errorData.errors[key];
-            if (key === 'username' || key === 'password') {
-              errorField = key;
-            }
-          });
-        }
-        error.validation = errorMap;
-      } else if (errorField) {
-        // If we determined a field but don't have validation data
-        error.validation = { [errorField]: errorMessage };
-      }
-      throw error;
+    // Generic error with message
+    throw {
+      message: errorData.message || 'Request failed',
+      status: response.status
+    };
+  } catch (error) {
+    // If the response couldn't be parsed as JSON
+    if (!error.message) {
+      error.message = `Request failed with status: ${response.status}`;
     }
-    
-    throw new Error(errorData.message || `Error: ${response.status}`);
+    throw error;
   }
-  
-  // For non-JSON responses or network errors
-  if (response.status === 401) {
-    throw new Error('Invalid username or password. Please check your credentials and try again.');
-  } else if (response.status === 400) {
-    throw new Error('Please check your input and try again.');
-  } else if (response.status === 500) {
-    throw new Error('Server error. Please try again later.');
-  }
-  
-  throw new Error(`Request failed with status ${response.status}`);
 };
 
 /**

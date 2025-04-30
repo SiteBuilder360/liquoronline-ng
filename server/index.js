@@ -1605,21 +1605,17 @@ app.post('/api/users/register', validateRegistration, async (req, res) => {
   try {
     const { username, email, password } = req.body;
     
-    // Check if user already exists
-    const existingUser = await User.findOne({ 
-      $or: [{ username }, { email }] 
-    });
+    // Check if user already exists - only check for email now
+    const existingUser = await User.findOne({ email });
     
     if (existingUser) {
-      const fieldName = existingUser.username === username ? 'username' : 'email';
-      const existingValue = fieldName === 'username' ? username : email;
-      const errorMessage = `This ${fieldName} "${existingValue}" already exists. Please choose another ${fieldName}.`;
+      const errorMessage = `This email "${email}" already exists. Please choose another email.`;
       
       return res.status(400).json({ 
         success: false, 
         message: 'Registration failed - duplicate account information',
         errors: [
-          { field: fieldName, message: errorMessage }
+          { field: 'email', message: errorMessage }
         ]
       });
     }
@@ -1676,15 +1672,10 @@ app.post('/api/users/register', validateRegistration, async (req, res) => {
 // Login User
 app.post('/api/users/login', validateLogin, async (req, res) => {
   try {
-    const { username, email, password } = req.body;
+    const { username, password } = req.body;
     
-    // Find user by username or email
-    const user = await User.findOne({
-      $or: [
-        { username: username || '' },
-        { email: email || username || '' } // If username is provided but no email, try it as email too
-      ]
-    });
+    // Find user by email (username field contains the email now)
+    const user = await User.findOne({ email: username || '' });
     
     // Check if user exists
     if (!user) {
@@ -1692,7 +1683,7 @@ app.post('/api/users/login', validateLogin, async (req, res) => {
         success: false, 
         message: 'Authentication failed: User not found',
         errors: [
-          { field: 'username', message: 'This username or email does not exist in our records. Please check your credentials or register for a new account.' }
+          { field: 'username', message: 'This email does not exist in our records. Please check your credentials or register for a new account.' }
         ]
       });
     }

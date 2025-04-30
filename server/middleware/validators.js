@@ -18,13 +18,12 @@ const formatValidationErrors = (req, res, next) => {
 
 // Validation middleware for registration
 const validateRegistration = [
-  // Username validations
+  // Full Name validations
   body('username')
     .trim()
-    .not().isEmpty().withMessage('Username is required')
-    .isLength({ min: 3 }).withMessage('Username must be at least 3 characters')
-    .isLength({ max: 30 }).withMessage('Username cannot exceed 30 characters')
-    .matches(/^[a-zA-Z0-9_-]+$/).withMessage('Username can only contain letters, numbers, underscores and hyphens'),
+    .not().isEmpty().withMessage('Full name is required')
+    .isLength({ min: 3 }).withMessage('Full name must be at least 3 characters')
+    .isLength({ max: 50 }).withMessage('Full name cannot exceed 50 characters'),
   
   // Email validations
   body('email')
@@ -47,10 +46,11 @@ const validateRegistration = [
 
 // Validation middleware for login
 const validateLogin = [
-  // Username/Email validation
+  // Email validation
   body('username')
     .trim()
-    .not().isEmpty().withMessage('Username or email is required'),
+    .not().isEmpty().withMessage('Email is required')
+    .isEmail().withMessage('Please enter a valid email address'),
   
   // Password validation
   body('password')

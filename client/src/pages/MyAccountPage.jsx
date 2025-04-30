@@ -157,7 +157,9 @@ const MyAccountPage = () => {
     const errors = {};
     
     if (!loginForm.username.trim()) {
-      errors.username = 'Username or email is required';
+      errors.username = 'Email address is required';
+    } else if (!/\S+@\S+\.\S+/.test(loginForm.username)) {
+      errors.username = 'Please enter a valid email address';
     }
     
     if (!loginForm.password) {
@@ -172,15 +174,13 @@ const MyAccountPage = () => {
   const validateRegisterForm = () => {
     const errors = {};
     
-    // Username validation
+    // Full Name validation
     if (!registerForm.username.trim()) {
-      errors.username = 'Username is required';
+      errors.username = 'Full name is required';
     } else if (registerForm.username.length < 3) {
-      errors.username = 'Username must be at least 3 characters';
-    } else if (registerForm.username.length > 30) {
-      errors.username = 'Username cannot exceed 30 characters';
-    } else if (!/^[a-zA-Z0-9_-]+$/.test(registerForm.username)) {
-      errors.username = 'Username can only contain letters, numbers, underscores and hyphens';
+      errors.username = 'Full name must be at least 3 characters';
+    } else if (registerForm.username.length > 50) {
+      errors.username = 'Full name cannot exceed 50 characters';
     }
     
     // Email validation
@@ -485,17 +485,17 @@ const MyAccountPage = () => {
             <form onSubmit={handleLoginSubmit}>
               <div className="mb-4">
                 <label className="block text-gray-600 mb-2">
-                  Username or email address <span className="text-red-500">*</span>
+                  Email address <span className="text-red-500">*</span>
                 </label>
                 <input 
-                  type="text" 
+                  type="email" 
                   name="username"
                   value={loginForm.username}
                   onChange={handleLoginChange}
                   onBlur={() => handleBlur('login', 'username')}
                   className={`w-full p-3 border ${formErrors.login.username && touched.login.username ? 'border-red-500' : 'border-gray-300'} focus:border-[#c0a483] focus:outline-none`}
                   required
-                  autocomplete="username"
+                  autoComplete="email"
                 />
                 {formErrors.login.username && touched.login.username && (
                   <p className="text-red-500 text-sm mt-1">{formErrors.login.username}</p>
@@ -514,7 +514,7 @@ const MyAccountPage = () => {
                   onBlur={() => handleBlur('login', 'password')}
                   className={`w-full p-3 border ${formErrors.login.password && touched.login.password ? 'border-red-500' : 'border-gray-300'} focus:border-[#c0a483] focus:outline-none`}
                   required
-                  autocomplete="current-password"
+                  autoComplete="current-password"
                 />
                 {formErrors.login.password && touched.login.password && (
                   <p className="text-red-500 text-sm mt-1">{formErrors.login.password}</p>
@@ -533,9 +533,9 @@ const MyAccountPage = () => {
                   <span className="text-gray-600">Remember me</span>
                 </label>
                 
-                <Link to="/forgot-password" className="text-[#c0a483] hover:underline text-sm">
+                {/* <Link to="/forgot-password" className="text-[#c0a483] hover:underline text-sm">
                   Lost your password?
-                </Link>
+                </Link> */}
               </div>
               
               <button
@@ -589,7 +589,7 @@ const MyAccountPage = () => {
             <form onSubmit={handleRegisterSubmit}>
               <div className="mb-4">
                 <label className="block text-gray-600 mb-2">
-                  Username <span className="text-red-500">*</span>
+                  Full Name <span className="text-red-500">*</span>
                 </label>
                 <input 
                   type="text"
@@ -599,7 +599,7 @@ const MyAccountPage = () => {
                   onBlur={() => handleBlur('register', 'username')}
                   className={`w-full p-3 border ${formErrors.register.username && touched.register.username ? 'border-red-500' : 'border-gray-300'} focus:border-[#c0a483] focus:outline-none`}
                   required
-                  autocomplete="username"
+                  autoComplete="name"
                 />
                 {formErrors.register.username && touched.register.username && (
                   <p className="text-red-500 text-sm mt-1">{formErrors.register.username}</p>
@@ -618,7 +618,7 @@ const MyAccountPage = () => {
                   onBlur={() => handleBlur('register', 'email')}
                   className={`w-full p-3 border ${formErrors.register.email && touched.register.email ? 'border-red-500' : 'border-gray-300'} focus:border-[#c0a483] focus:outline-none`}
                   required
-                  autocomplete="email"
+                  autoComplete="email"
                 />
                 {formErrors.register.email && touched.register.email && (
                   <p className="text-red-500 text-sm mt-1">{formErrors.register.email}</p>
@@ -637,7 +637,7 @@ const MyAccountPage = () => {
                   onBlur={() => handleBlur('register', 'password')}
                   className={`w-full p-3 border ${formErrors.register.password && touched.register.password ? 'border-red-500' : 'border-gray-300'} focus:border-[#c0a483] focus:outline-none`}
                   required
-                  autocomplete="new-password"
+                  autoComplete="new-password"
                 />
                 {registerForm.password && (
                   <div className="mt-2">
@@ -683,7 +683,7 @@ const MyAccountPage = () => {
                   onBlur={() => handleBlur('register', 'confirmPassword')}
                   className={`w-full p-3 border ${formErrors.register.confirmPassword && touched.register.confirmPassword ? 'border-red-500' : 'border-gray-300'} focus:border-[#c0a483] focus:outline-none`}
                   required
-                  autocomplete="new-password"
+                  autoComplete="new-password"
                 />
                 {formErrors.register.confirmPassword && touched.register.confirmPassword && (
                   <p className="text-red-500 text-sm mt-1">{formErrors.register.confirmPassword}</p>
