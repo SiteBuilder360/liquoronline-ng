@@ -23,13 +23,8 @@ const defaultUser = {
 // Create default user
 const createDefaultUser = async () => {
   try {
-    // Check if user already exists
-    const existingUser = await User.findOne({ 
-      $or: [
-        { username: defaultUser.username },
-        { email: defaultUser.email }
-      ]
-    });
+    // Check if user with same email already exists
+    const existingUser = await User.findOne({ email: defaultUser.email });
 
     if (existingUser) {
       console.log('Default user already exists');

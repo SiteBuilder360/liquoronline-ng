@@ -853,17 +853,17 @@ const NavBar = () => {
                       <form onSubmit={handleLoginSubmit} className="space-y-4">
                         <div className="space-y-2">
                           <label className="block text-gray-600">
-                            Username or email <span className="text-red-500">*</span>
+                            Email address <span className="text-red-500">*</span>
                           </label>
                           <input 
                             type="text" 
                             name="username"
                             value={loginForm.username}
                             onChange={handleLoginFormChange}
-                            placeholder="Your username or email"
+                            placeholder="Your email address"
                             className="w-full p-3 border border-gray-300 focus:border-[#c0a483] focus:outline-none"
                             required
-                            autocomplete="username"
+                            autoComplete="email"
                           />
                         </div>
                         
@@ -879,7 +879,7 @@ const NavBar = () => {
                             placeholder="Password"
                             className="w-full p-3 border border-gray-300 focus:border-[#c0a483] focus:outline-none"
                             required
-                            autocomplete="current-password"
+                            autoComplete="current-password"
                           />
                         </div>
                         
@@ -895,9 +895,9 @@ const NavBar = () => {
                             <span className="text-gray-600">Remember me</span>
                           </label>
                           
-                          <Link to="/forgot-password" className="text-[#c0a483] hover:underline text-sm">
+                          {/* <Link to="/forgot-password" className="text-[#c0a483] hover:underline text-sm">
                             Lost your password?
-                          </Link>
+                          </Link> */}
                         </div>
                         
                         <button
@@ -934,7 +934,7 @@ const NavBar = () => {
                     <button 
                       className="flex items-center text-black profile-trigger p-1"
                       onClick={toggleProfileDropdown}
-                      title={`Hello, ${user?.username}`}
+                      title={`Hello, ${user?.fullName || user?.username}`}
                     >
                       <UserIcon className="h-4 w-4 md:h-4 md:w-4 lg:h-5 lg:w-5 flex-shrink-0" />
                     </button>

@@ -113,7 +113,7 @@ export const UserAuthProvider = ({ children }) => {
       
       // Get better error messages for common cases
       if (validationObj.username && validationObj.username.includes('does not exist')) {
-        setError('This account doesn\'t exist. Please check your username/email or create a new account.');
+        setError('This email doesn\'t exist. Please check your email or create a new account.');
       } else if (validationObj.password && validationObj.password.includes('incorrect')) {
         setError('The password you entered is incorrect. Please try again.');
       } else {
@@ -143,7 +143,7 @@ export const UserAuthProvider = ({ children }) => {
       // Basic client-side validation
       if (!userData.username || !userData.email || !userData.password) {
         const missingFields = [];
-        if (!userData.username) missingFields.push('username');
+        if (!userData.username) missingFields.push('full name');
         if (!userData.email) missingFields.push('email');
         if (!userData.password) missingFields.push('password');
         
@@ -153,7 +153,8 @@ export const UserAuthProvider = ({ children }) => {
         // Create validation object
         const validationObj = {};
         missingFields.forEach(field => {
-          validationObj[field] = `${field} is required`;
+          const fieldKey = field === 'full name' ? 'username' : field;
+          validationObj[fieldKey] = `${field} is required`;
         });
         
         setValidationErrors(validationObj);
@@ -190,8 +191,6 @@ export const UserAuthProvider = ({ children }) => {
       // Set specific error messages for common cases
       if (err.message && err.message.includes('already exists')) {
         errorMessage = err.message;
-      } else if (validationObj.username && validationObj.username.includes('already exists')) {
-        errorMessage = `Username "${userData.username}" is already taken. Please choose another username.`;
       } else if (validationObj.email && validationObj.email.includes('already exists')) {
         errorMessage = `Email "${userData.email}" is already registered. Please use a different email or login to your account.`;
       }
