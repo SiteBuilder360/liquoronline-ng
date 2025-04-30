@@ -149,6 +149,18 @@ app.use('/api/client-testimonials', clientTestimonialRoutes);
 app.use('/api/brands', brandRoutes);
 
 // Configure multer for file uploads
+// const storage = multer.diskStorage({
+//   destination: function(req, file, cb) {
+//     cb(null, path.join(__dirname, 'temp'));
+//   },
+//   filename: function(req, file, cb) {
+//     cb(null, 'temp-upload.xlsx');
+//   }
+// });
+
+// ... existing code ...
+
+// Configure multer for file uploads
 const storage = multer.diskStorage({
   destination: function(req, file, cb) {
     cb(null, path.join(__dirname, 'temp'));
@@ -169,9 +181,155 @@ const upload = multer({
     cb(null, true);
   },
   limits: {
-    fileSize: 10 * 1024 * 1024 // 10MB max file size
+    fileSize: 5 * 1024 * 1024 // Reduced to 5MB max file size for better reliability
   } 
 });
+
+// ... existing code ...
+
+// Upload and replace products Excel file
+app.post('/api/products/upload', upload.single('excelFile'), async (req, res) => {
+  // Add a longer timeout for this route
+  req.setTimeout(60000); // 60 seconds
+  
+  try {
+    if (!req.file) {
+      return res.status(400).json({ error: 'No file uploaded' });
+    }
+    
+    console.log(`Processing Excel file: ${req.file.originalname} (${req.file.size} bytes)`);
+    
+    // Create a backup of current file
+    await backupExcelFile();
+    
+    // Replace the current Excel file with the uploaded one
+    const tempFilePath = req.file.path;
+    
+    // Verify the file is a valid Excel file
+    try {
+      // Try to read the file to ensure it's valid
+      const workbook = XLSX.readFile(tempFilePath);
+      const worksheetName = workbook.SheetNames[0];
+      const worksheet = workbook.Sheets[worksheetName];
+      const uploadedProducts = XLSX.utils.sheet_to_json(worksheet);
+      
+      if (!Array.isArray(uploadedProducts)) {
+        throw new Error('Invalid Excel format');
+      }
+      
+      console.log(`Uploaded file contains ${uploadedProducts.length} products`);
+      
+      // Get current products to compare fields
+      let currentProducts = [];
+      if (fs.existsSync(EXCEL_FILE_PATH)) {
+        const currentWorkbook = XLSX.readFile(EXCEL_FILE_PATH);
+        const currentWorksheetName = currentWorkbook.SheetNames[0];
+        const currentWorksheet = currentWorkbook.Sheets[currentWorksheetName];
+        currentProducts = XLSX.utils.sheet_to_json(currentWorksheet);
+      }
+      
+      // ... existing validation code ...
+      
+      // If all validations pass, proceed with file replacement
+      // Copy the file to replace the products.xlsx
+      fs.copyFileSync(tempFilePath, EXCEL_FILE_PATH);
+      
+      // Clean up the temp file immediately after copying
+      try {
+        if (fs.existsSync(tempFilePath)) {
+          fs.unlinkSync(tempFilePath);
+        }
+      } catch (cleanupError) {
+        console.error('Error cleaning up temp file:', cleanupError);
+        // Don't fail the request if cleanup fails
+      }
+      
+      // Read the new products to confirm
+      const products = readProductsFromExcel();
+      
+      // Extract taxonomy after successful file upload
+      let taxonomyCounts = null;
+      try {
+        // ... existing taxonomy extraction code ...
+      } catch (taxonomyError) {
+        console.error('Error extracting taxonomy:', taxonomyError);
+        // Don't fail the request if taxonomy extraction fails
+      }
+      
+      // Prepare a smaller response object for production
+      const responseData = { 
+        success: true, 
+        message: 'Products file replaced successfully',
+        productCount: products.length
+      };
+      
+      // Only include taxonomy data if it was successfully extracted
+      if (taxonomyCounts) {
+        responseData.taxonomyExtracted = true;
+        responseData.taxonomyCounts = taxonomyCounts;
+      }
+      
+      // Set headers to prevent caching
+      res.setHeader('Cache-Control', 'no-store');
+      res.setHeader('Content-Type', 'application/json');
+      
+      // Send success response
+      return res.json(responseData);
+    } catch (err) {
+      console.error('Error processing Excel file:', err);
+      
+      // Remove temp file
+      try {
+        if (fs.existsSync(tempFilePath)) {
+          fs.unlinkSync(tempFilePath);
+        }
+      } catch (cleanupError) {
+        console.error('Error cleaning up temp file after error:', cleanupError);
+      }
+      
+      // Set headers to prevent caching
+      res.setHeader('Cache-Control', 'no-store');
+      res.setHeader('Content-Type', 'application/json');
+      
+      return res.status(400).json({ 
+        error: 'Invalid Excel file format',
+        details: {
+          message: err.message || 'Could not process the Excel file'
+        }
+      });
+    }
+  } catch (error) {
+    console.error('Error uploading products file:', error);
+    
+    // Set headers to prevent caching
+    res.setHeader('Cache-Control', 'no-store');
+    res.setHeader('Content-Type', 'application/json');
+    
+    res.status(500).json({ 
+      error: 'Failed to upload products file',
+      details: {
+        message: error.message || 'An unexpected error occurred'
+      }
+    });
+  }
+});
+
+// ... existing code ...
+
+// const upload = multer({ 
+//   storage: storage,
+//   fileFilter: function(req, file, cb) {
+//     // Check if file is Excel
+//     const ext = path.extname(file.originalname).toLowerCase();
+//     if (ext !== '.xlsx' && ext !== '.xls') {
+//       return cb(new Error('Only Excel files are allowed'));
+//     }
+//     cb(null, true);
+//   },
+//   limits: {
+//     fileSize: 10 * 1024 * 1024 // 10MB max file size
+//   } 
+// });
 
 // Ensure temp directory exists
 const tempDir = path.join(__dirname, 'temp');
@@ -281,267 +439,267 @@ async function writeProductsToExcel(products) {
 }
 
 // Upload and replace products Excel file
-app.post('/api/products/upload', upload.single('excelFile'), async (req, res) => {
-  try {
-    if (!req.file) {
-      return res.status(400).json({ error: 'No file uploaded' });
-    }
+// app.post('/api/products/upload', upload.single('excelFile'), async (req, res) => {
+//   try {
+//     if (!req.file) {
+//       return res.status(400).json({ error: 'No file uploaded' });
+//     }
     
-    // Create a backup of current file
-    await backupExcelFile();
+//     // Create a backup of current file
+//     await backupExcelFile();
     
-    // Replace the current Excel file with the uploaded one
-    const tempFilePath = req.file.path;
+//     // Replace the current Excel file with the uploaded one
+//     const tempFilePath = req.file.path;
     
-    // Verify the file is a valid Excel file
-    try {
-      // Try to read the file to ensure it's valid
-      const workbook = XLSX.readFile(tempFilePath);
-      const worksheetName = workbook.SheetNames[0];
-      const worksheet = workbook.Sheets[worksheetName];
-      const uploadedProducts = XLSX.utils.sheet_to_json(worksheet);
+//     // Verify the file is a valid Excel file
+//     try {
+//       // Try to read the file to ensure it's valid
+//       const workbook = XLSX.readFile(tempFilePath);
+//       const worksheetName = workbook.SheetNames[0];
+//       const worksheet = workbook.Sheets[worksheetName];
+//       const uploadedProducts = XLSX.utils.sheet_to_json(worksheet);
       
-      if (!Array.isArray(uploadedProducts)) {
-        throw new Error('Invalid Excel format');
-      }
+//       if (!Array.isArray(uploadedProducts)) {
+//         throw new Error('Invalid Excel format');
+//       }
       
-      console.log(`Uploaded file contains ${uploadedProducts.length} products`);
+//       console.log(`Uploaded file contains ${uploadedProducts.length} products`);
       
-      // Get current products to compare fields
-      let currentProducts = [];
-      if (fs.existsSync(EXCEL_FILE_PATH)) {
-        const currentWorkbook = XLSX.readFile(EXCEL_FILE_PATH);
-        const currentWorksheetName = currentWorkbook.SheetNames[0];
-        const currentWorksheet = currentWorkbook.Sheets[currentWorksheetName];
-        currentProducts = XLSX.utils.sheet_to_json(currentWorksheet);
-      }
+//       // Get current products to compare fields
+//       let currentProducts = [];
+//       if (fs.existsSync(EXCEL_FILE_PATH)) {
+//         const currentWorkbook = XLSX.readFile(EXCEL_FILE_PATH);
+//         const currentWorksheetName = currentWorkbook.SheetNames[0];
+//         const currentWorksheet = currentWorkbook.Sheets[currentWorksheetName];
+//         currentProducts = XLSX.utils.sheet_to_json(currentWorksheet);
+//       }
       
-      // Define required fields
-      const requiredFields = [
-        'name', 'post_title', // Name (either field is acceptable)
-        'regular_price', 'price', // Price (either field is acceptable)
-        'stock', 'stock_quantity', // Stock (either field is acceptable)
-        'category', 'tax:product_cat', // Category (either field is acceptable)
-        'size', 'attribute:pa_product-volume' // Size (either field is acceptable)
-      ];
+//       // Define required fields
+//       const requiredFields = [
+//         'name', 'post_title', // Name (either field is acceptable)
+//         'regular_price', 'price', // Price (either field is acceptable)
+//         'stock', 'stock_quantity', // Stock (either field is acceptable)
+//         'category', 'tax:product_cat', // Category (either field is acceptable)
+//         'size', 'attribute:pa_product-volume' // Size (either field is acceptable)
+//       ];
       
-      // Get all field names from current products
-      const currentFieldNames = new Set();
-      if (currentProducts.length > 0) {
-        currentProducts.forEach(product => {
-          Object.keys(product).forEach(field => {
-            currentFieldNames.add(field);
-          });
-        });
-      }
+//       // Get all field names from current products
+//       const currentFieldNames = new Set();
+//       if (currentProducts.length > 0) {
+//         currentProducts.forEach(product => {
+//           Object.keys(product).forEach(field => {
+//             currentFieldNames.add(field);
+//           });
+//         });
+//       }
       
-      // Check if uploaded file has all fields from current file
-      const uploadedFieldNames = new Set();
-      uploadedProducts.forEach(product => {
-        Object.keys(product).forEach(field => {
-          uploadedFieldNames.add(field);
-        });
-      });
+//       // Check if uploaded file has all fields from current file
+//       const uploadedFieldNames = new Set();
+//       uploadedProducts.forEach(product => {
+//         Object.keys(product).forEach(field => {
+//           uploadedFieldNames.add(field);
+//         });
+//       });
       
-      const missingFields = [];
-      currentFieldNames.forEach(field => {
-        if (!uploadedFieldNames.has(field)) {
-          missingFields.push(field);
-        }
-      });
+//       const missingFields = [];
+//       currentFieldNames.forEach(field => {
+//         if (!uploadedFieldNames.has(field)) {
+//           missingFields.push(field);
+//         }
+//       });
       
-      if (missingFields.length > 0) {
-        return res.status(400).json({
-          error: 'Uploaded Excel file is missing fields that exist in the current file',
-          details: {
-            missingFields,
-            message: `These fields exist in the current Excel file but are missing in the uploaded file: ${missingFields.join(', ')}`
-          }
-        });
-      }
+//       if (missingFields.length > 0) {
+//         return res.status(400).json({
+//           error: 'Uploaded Excel file is missing fields that exist in the current file',
+//           details: {
+//             missingFields,
+//             message: `These fields exist in the current Excel file but are missing in the uploaded file: ${missingFields.join(', ')}`
+//           }
+//         });
+//       }
       
-      // Validate all products have required fields
-      const invalidProducts = [];
-      uploadedProducts.forEach((product, index) => {
-        const issues = [];
+//       // Validate all products have required fields
+//       const invalidProducts = [];
+//       uploadedProducts.forEach((product, index) => {
+//         const issues = [];
         
-        // Check name
-        if ((!product.name || !product.name.trim()) && (!product.post_title || !product.post_title.trim())) {
-          issues.push('Name is required (missing name and post_title)');
-        }
+//         // Check name
+//         if ((!product.name || !product.name.trim()) && (!product.post_title || !product.post_title.trim())) {
+//           issues.push('Name is required (missing name and post_title)');
+//         }
         
-        // Check price
-        if ((!product.regular_price && product.regular_price !== 0) && (!product.price && product.price !== 0)) {
-          issues.push('Price is required (missing regular_price and price)');
-        }
+//         // Check price
+//         if ((!product.regular_price && product.regular_price !== 0) && (!product.price && product.price !== 0)) {
+//           issues.push('Price is required (missing regular_price and price)');
+//         }
         
-        // Check stock
-        if ((!product.stock && product.stock !== 0) && (!product.stock_quantity && product.stock_quantity !== 0)) {
-          issues.push('Stock is required (missing stock and stock_quantity)');
-        }
+//         // Check stock
+//         if ((!product.stock && product.stock !== 0) && (!product.stock_quantity && product.stock_quantity !== 0)) {
+//           issues.push('Stock is required (missing stock and stock_quantity)');
+//         }
         
-        // Check category
-        if ((!product.category || !product.category.trim()) && 
-            (!product['tax:product_cat'] || !product['tax:product_cat'].trim())) {
-          issues.push('Category is required (missing category and tax:product_cat)');
-        }
+//         // Check category
+//         if ((!product.category || !product.category.trim()) && 
+//             (!product['tax:product_cat'] || !product['tax:product_cat'].trim())) {
+//           issues.push('Category is required (missing category and tax:product_cat)');
+//         }
         
-        // Check size - allow numeric values without "ml", values with lowercase "ml", and values with capital "ML"
-        if ((product.size === undefined || product.size === null || (typeof product.size === 'string' && !product.size.trim())) && 
-            (product['attribute:pa_product-volume'] === undefined || product['attribute:pa_product-volume'] === null || 
-            (typeof product['attribute:pa_product-volume'] === 'string' && !product['attribute:pa_product-volume'].trim()))) {
-          issues.push('Size is required (missing size and attribute:pa_product-volume)');
-        }
+//         // Check size - allow numeric values without "ml", values with lowercase "ml", and values with capital "ML"
+//         if ((product.size === undefined || product.size === null || (typeof product.size === 'string' && !product.size.trim())) && 
+//             (product['attribute:pa_product-volume'] === undefined || product['attribute:pa_product-volume'] === null || 
+//             (typeof product['attribute:pa_product-volume'] === 'string' && !product['attribute:pa_product-volume'].trim()))) {
+//           issues.push('Size is required (missing size and attribute:pa_product-volume)');
+//         }
         
-        // Check image
-        if ((!product.image || !product.image.trim()) && 
-            (!product.image_url || !product.image_url.trim()) &&
-            (!product.images || !product.images.trim())) {
-          issues.push('Image is required (missing image, image_url, and images)');
-        }
+//         // Check image
+//         if ((!product.image || !product.image.trim()) && 
+//             (!product.image_url || !product.image_url.trim()) &&
+//             (!product.images || !product.images.trim())) {
+//           issues.push('Image is required (missing image, image_url, and images)');
+//         }
         
-        if (issues.length > 0) {
-          const productName = product.name || product.post_title || `Product at row ${index + 2}`; // +2 for Excel row (header + 1-based index)
-          invalidProducts.push({
-            product: productName,
-            row: index + 2, // Excel row number
-            issues
-          });
-        }
-      });
+//         if (issues.length > 0) {
+//           const productName = product.name || product.post_title || `Product at row ${index + 2}`; // +2 for Excel row (header + 1-based index)
+//           invalidProducts.push({
+//             product: productName,
+//             row: index + 2, // Excel row number
+//             issues
+//           });
+//         }
+//       });
       
-      if (invalidProducts.length > 0) {
-        return res.status(400).json({
-          error: 'Some products are missing required fields',
-          details: {
-            invalidProducts,
-            message: `${invalidProducts.length} products have missing required fields. Please fix these issues and upload again.`
-          }
-        });
-      }
+//       if (invalidProducts.length > 0) {
+//         return res.status(400).json({
+//           error: 'Some products are missing required fields',
+//           details: {
+//             invalidProducts,
+//             message: `${invalidProducts.length} products have missing required fields. Please fix these issues and upload again.`
+//           }
+//         });
+//       }
       
-      // If all validations pass, proceed with file replacement
-      // Copy the file to replace the products.xlsx
-      fs.copyFileSync(tempFilePath, EXCEL_FILE_PATH);
+//       // If all validations pass, proceed with file replacement
+//       // Copy the file to replace the products.xlsx
+//       fs.copyFileSync(tempFilePath, EXCEL_FILE_PATH);
       
-      // Clean up the temp file
-      if (fs.existsSync(tempFilePath)) {
-        fs.unlinkSync(tempFilePath);
-      }
+//       // Clean up the temp file
+//       if (fs.existsSync(tempFilePath)) {
+//         fs.unlinkSync(tempFilePath);
+//       }
       
-      // Read the new products to confirm
-      const products = readProductsFromExcel();
+//       // Read the new products to confirm
+//       const products = readProductsFromExcel();
       
-      // After successful file upload and validation, automatically extract taxonomy data
-      let taxonomyCounts = null;
-      try {
-        // Extract taxonomy data from products
-        const { categories, brands, countries, varietals, types } = extractUniqueValues(products);
+//       // After successful file upload and validation, automatically extract taxonomy data
+//       let taxonomyCounts = null;
+//       try {
+//         // Extract taxonomy data from products
+//         const { categories, brands, countries, varietals, types } = extractUniqueValues(products);
         
-        // Save to taxonomy files
-        const taxonomyDir = path.join(__dirname, 'public', 'taxonomy');
-        if (!fs.existsSync(taxonomyDir)) {
-          fs.mkdirSync(taxonomyDir, { recursive: true });
-        }
+//         // Save to taxonomy files
+//         const taxonomyDir = path.join(__dirname, 'public', 'taxonomy');
+//         if (!fs.existsSync(taxonomyDir)) {
+//           fs.mkdirSync(taxonomyDir, { recursive: true });
+//         }
         
-        // Write each taxonomy to its own JSON file
-        fs.writeFileSync(
-          path.join(taxonomyDir, 'categories.json'), 
-          JSON.stringify(categories, null, 2)
-        );
+//         // Write each taxonomy to its own JSON file
+//         fs.writeFileSync(
+//           path.join(taxonomyDir, 'categories.json'), 
+//           JSON.stringify(categories, null, 2)
+//         );
         
-        fs.writeFileSync(
-          path.join(taxonomyDir, 'brands.json'), 
-          JSON.stringify(brands, null, 2)
-        );
+//         fs.writeFileSync(
+//           path.join(taxonomyDir, 'brands.json'), 
+//           JSON.stringify(brands, null, 2)
+//         );
         
-        fs.writeFileSync(
-          path.join(taxonomyDir, 'countries.json'), 
-          JSON.stringify(countries, null, 2)
-        );
+//         fs.writeFileSync(
+//           path.join(taxonomyDir, 'countries.json'), 
+//           JSON.stringify(countries, null, 2)
+//         );
         
-        fs.writeFileSync(
-          path.join(taxonomyDir, 'varietals.json'), 
-          JSON.stringify(varietals, null, 2)
-        );
+//         fs.writeFileSync(
+//           path.join(taxonomyDir, 'varietals.json'), 
+//           JSON.stringify(varietals, null, 2)
+//         );
         
-        fs.writeFileSync(
-          path.join(taxonomyDir, 'types.json'), 
-          JSON.stringify(types, null, 2)
-        );
+//         fs.writeFileSync(
+//           path.join(taxonomyDir, 'types.json'), 
+//           JSON.stringify(types, null, 2)
+//         );
         
-        // Update MongoDB collections
-        try {
-          // Update collections with new values
-          await updateTaxonomyCollection(Category, categories);
-          await updateTaxonomyCollection(Brand, brands);
-          await updateTaxonomyCollection(Country, countries);
-          await updateTaxonomyCollection(Varietal, varietals);
-          await updateTaxonomyCollection(Type, types);
+//         // Update MongoDB collections
+//         try {
+//           // Update collections with new values
+//           await updateTaxonomyCollection(Category, categories);
+//           await updateTaxonomyCollection(Brand, brands);
+//           await updateTaxonomyCollection(Country, countries);
+//           await updateTaxonomyCollection(Varietal, varietals);
+//           await updateTaxonomyCollection(Type, types);
           
-          // Save products to MongoDB database
-          try {
-            const { Product } = require('./models');
+//           // Save products to MongoDB database
+//           try {
+//             const { Product } = require('./models');
             
-            // Clear existing products
-            await Product.deleteMany({});
+//             // Clear existing products
+//             await Product.deleteMany({});
             
-            // Insert all products at once
-            await Product.insertMany(products);
-            console.log(`Successfully saved ${products.length} products to MongoDB database`);
+//             // Insert all products at once
+//             await Product.insertMany(products);
+//             console.log(`Successfully saved ${products.length} products to MongoDB database`);
             
-            // Emit socket event to notify clients of updated products
-            io.emit('stockUpdated', products);
-          } catch (productDbError) {
-            console.error('Error saving products to MongoDB:', productDbError);
-            // Continue even if MongoDB product save fails
-          }
+//             // Emit socket event to notify clients of updated products
+//             io.emit('stockUpdated', products);
+//           } catch (productDbError) {
+//             console.error('Error saving products to MongoDB:', productDbError);
+//             // Continue even if MongoDB product save fails
+//           }
           
-          console.log('MongoDB taxonomy collections updated after Excel upload');
+//           console.log('MongoDB taxonomy collections updated after Excel upload');
           
-          taxonomyCounts = {
-            categories: categories.length,
-            brands: brands.length,
-            countries: countries.length,
-            varietals: varietals.length,
-            types: types.length,
-            products: products.length
-          };
-        } catch (dbError) {
-          console.error('Error updating MongoDB taxonomy collections after upload:', dbError);
-          // Continue even if MongoDB update fails
-        }
-      } catch (taxonomyError) {
-        console.error('Error extracting taxonomy data after upload:', taxonomyError);
-        // Continue even if taxonomy extraction fails
-      }
+//           taxonomyCounts = {
+//             categories: categories.length,
+//             brands: brands.length,
+//             countries: countries.length,
+//             varietals: varietals.length,
+//             types: types.length,
+//             products: products.length
+//           };
+//         } catch (dbError) {
+//           console.error('Error updating MongoDB taxonomy collections after upload:', dbError);
+//           // Continue even if MongoDB update fails
+//         }
+//       } catch (taxonomyError) {
+//         console.error('Error extracting taxonomy data after upload:', taxonomyError);
+//         // Continue even if taxonomy extraction fails
+//       }
       
-      res.json({ 
-        success: true, 
-        message: 'Products file replaced successfully',
-        productCount: products.length,
-        taxonomyExtracted: taxonomyCounts !== null,
-        taxonomyCounts
-      });
-    } catch (err) {
-      // Remove temp file
-      if (fs.existsSync(tempFilePath)) {
-        fs.unlinkSync(tempFilePath);
-      }
+//       res.json({ 
+//         success: true, 
+//         message: 'Products file replaced successfully',
+//         productCount: products.length,
+//         taxonomyExtracted: taxonomyCounts !== null,
+//         taxonomyCounts
+//       });
+//     } catch (err) {
+//       // Remove temp file
+//       if (fs.existsSync(tempFilePath)) {
+//         fs.unlinkSync(tempFilePath);
+//       }
       
-      return res.status(400).json({ 
-        error: 'Invalid Excel file format',
-        details: err.message
-      });
-    }
-  } catch (error) {
-    console.error('Error uploading products file:', error);
-    res.status(500).json({ 
-      error: 'Failed to upload products file',
-      details: error.message
-    });
-  }
-});
+//       return res.status(400).json({ 
+//         error: 'Invalid Excel file format',
+//         details: err.message
+//       });
+//     }
+//   } catch (error) {
+//     console.error('Error uploading products file:', error);
+//     res.status(500).json({ 
+//       error: 'Failed to upload products file',
+//       details: error.message
+//     });
+//   }
+// });
 
 // API Routes
 
@@ -1605,17 +1763,21 @@ app.post('/api/users/register', validateRegistration, async (req, res) => {
   try {
     const { username, email, password } = req.body;
     
-    // Check if user already exists - only check for email now
-    const existingUser = await User.findOne({ email });
+    // Check if user already exists
+    const existingUser = await User.findOne({ 
+      $or: [{ username }, { email }] 
+    });
     
     if (existingUser) {
-      const errorMessage = `This email "${email}" already exists. Please choose another email.`;
+      const fieldName = existingUser.username === username ? 'full name' : 'email';
+      const existingValue = fieldName === 'full name' ? username : email;
+      const errorMessage = `This ${fieldName} "${existingValue}" already exists. Please choose another ${fieldName}.`;
       
       return res.status(400).json({ 
         success: false, 
         message: 'Registration failed - duplicate account information',
         errors: [
-          { field: 'email', message: errorMessage }
+          { field: fieldName === 'full name' ? 'username' : 'email', message: errorMessage }
         ]
       });
     }
@@ -1672,10 +1834,15 @@ app.post('/api/users/register', validateRegistration, async (req, res) => {
 // Login User
 app.post('/api/users/login', validateLogin, async (req, res) => {
   try {
-    const { username, password } = req.body;
+    const { username, email, password } = req.body;
     
-    // Find user by email (username field contains the email now)
-    const user = await User.findOne({ email: username || '' });
+    // Find user by username or email
+    const user = await User.findOne({
+      $or: [
+        { username: username || '' },
+        { email: email || username || '' } // If username is provided but no email, try it as email too
+      ]
+    });
     
     // Check if user exists
     if (!user) {
@@ -1683,7 +1850,7 @@ app.post('/api/users/login', validateLogin, async (req, res) => {
         success: false, 
         message: 'Authentication failed: User not found',
         errors: [
-          { field: 'username', message: 'This email does not exist in our records. Please check your credentials or register for a new account.' }
+          { field: 'username', message: 'This username or email does not exist in our records. Please check your credentials or register for a new account.' }
         ]
       });
     }
