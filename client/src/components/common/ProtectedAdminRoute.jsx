@@ -20,7 +20,7 @@ const ProtectedAdminRoute = ({ element }) => {
   }
 
   // If admin is not authenticated or a regular user is authenticated, redirect to login
-  if (!isAdminAuthenticated || isUserAuthenticated) {
+  if (!isAdminAuthenticated) {
     return <Navigate to="/admin" replace />;
   }
 
