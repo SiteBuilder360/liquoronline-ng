@@ -169,7 +169,7 @@ const upload = multer({
     cb(null, true);
   },
   limits: {
-    fileSize: 10 * 1024 * 1024 // 10MB max file size
+    fileSize: 5 * 1024 * 1024 // Reduced to 5MB max file size for better reliability
   } 
 });
 
@@ -282,10 +282,15 @@ async function writeProductsToExcel(products) {
 
 // Upload and replace products Excel file
 app.post('/api/products/upload', upload.single('excelFile'), async (req, res) => {
+  // Add a longer timeout for this route
+  req.setTimeout(60000); // 60 seconds
+  
   try {
     if (!req.file) {
       return res.status(400).json({ error: 'No file uploaded' });
     }
+    
+    console.log(`Processing Excel file: ${req.file.originalname} (${req.file.size} bytes)`);
     
     // Create a backup of current file
     await backupExcelFile();
@@ -424,15 +429,20 @@ app.post('/api/products/upload', upload.single('excelFile'), async (req, res) =>
       // Copy the file to replace the products.xlsx
       fs.copyFileSync(tempFilePath, EXCEL_FILE_PATH);
       
-      // Clean up the temp file
-      if (fs.existsSync(tempFilePath)) {
-        fs.unlinkSync(tempFilePath);
+      // Clean up the temp file immediately after copying
+      try {
+        if (fs.existsSync(tempFilePath)) {
+          fs.unlinkSync(tempFilePath);
+        }
+      } catch (cleanupError) {
+        console.error('Error cleaning up temp file:', cleanupError);
+        // Don't fail the request if cleanup fails
       }
       
       // Read the new products to confirm
       const products = readProductsFromExcel();
       
-      // After successful file upload and validation, automatically extract taxonomy data
+      // Extract taxonomy after successful file upload
       let taxonomyCounts = null;
       try {
         // Extract taxonomy data from products
@@ -512,33 +522,64 @@ app.post('/api/products/upload', upload.single('excelFile'), async (req, res) =>
           // Continue even if MongoDB update fails
         }
       } catch (taxonomyError) {
-        console.error('Error extracting taxonomy data after upload:', taxonomyError);
-        // Continue even if taxonomy extraction fails
+        console.error('Error extracting taxonomy:', taxonomyError);
+        // Don't fail the request if taxonomy extraction fails
       }
       
-      res.json({ 
+      // Prepare a smaller response object for production
+      const responseData = { 
         success: true, 
         message: 'Products file replaced successfully',
-        productCount: products.length,
-        taxonomyExtracted: taxonomyCounts !== null,
-        taxonomyCounts
-      });
-    } catch (err) {
-      // Remove temp file
-      if (fs.existsSync(tempFilePath)) {
-        fs.unlinkSync(tempFilePath);
+        productCount: products.length
+      };
+      
+      // Only include taxonomy data if it was successfully extracted
+      if (taxonomyCounts) {
+        responseData.taxonomyExtracted = true;
+        responseData.taxonomyCounts = taxonomyCounts;
       }
+      
+      // Set headers to prevent caching
+      res.setHeader('Cache-Control', 'no-store');
+      res.setHeader('Content-Type', 'application/json');
+      
+      // Send success response
+      return res.json(responseData);
+    } catch (err) {
+      console.error('Error processing Excel file:', err);
+      
+      // Remove temp file
+      try {
+        if (fs.existsSync(tempFilePath)) {
+          fs.unlinkSync(tempFilePath);
+        }
+      } catch (cleanupError) {
+        console.error('Error cleaning up temp file after error:', cleanupError);
+      }
+      
+      // Set headers to prevent caching
+      res.setHeader('Cache-Control', 'no-store');
+      res.setHeader('Content-Type', 'application/json');
       
       return res.status(400).json({ 
         error: 'Invalid Excel file format',
-        details: err.message
+        details: {
+          message: err.message || 'Could not process the Excel file'
+        }
       });
     }
   } catch (error) {
     console.error('Error uploading products file:', error);
+    
+    // Set headers to prevent caching
+    res.setHeader('Cache-Control', 'no-store');
+    res.setHeader('Content-Type', 'application/json');
+    
     res.status(500).json({ 
       error: 'Failed to upload products file',
-      details: error.message
+      details: {
+        message: error.message || 'An unexpected error occurred'
+      }
     });
   }
 });
