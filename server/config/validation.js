@@ -28,34 +28,43 @@ const validateSMTP = async () => {
     const smtpUser = process.env.EMAIL_SMTP_USER;
     const smtpPass = process.env.EMAIL_SMTP_PASS;
     
-    // Force secure: true when port is 465 (standard secure SMTP port)
-    let secure = smtpPort === '465' ? true : process.env.EMAIL_SMTP_SECURE === 'true';
-    
     if (!smtpHost || !smtpPort) {
       console.error('❌ SMTP configuration is missing. Exiting application.');
       process.exit(1);
     }
 
     // Log SMTP configuration for debugging
-    console.log(`Attempting SMTP connection to ${smtpHost}:${smtpPort} (secure: ${secure})`);
+    console.log(`Attempting SMTP connection to ${smtpHost}:${smtpPort}`);
 
     const transport = nodemailer.createTransport({
       host: smtpHost,
       port: parseInt(smtpPort, 10),
-      secure: secure,
+      secure: smtpPort === '465', // Always use secure=true for port 465
       auth: {
         user: smtpUser,
         pass: smtpPass
-      },
-      connectionTimeout: 10000 // 10 seconds timeout
+      }
     });
 
-    // Verify SMTP connection
-    await transport.verify();
-    console.log('✅ SMTP validation successful');
-    return true;
+    // Use Promise wrapper around callback-style verify
+    return new Promise((resolve, reject) => {
+      transport.verify(function(error, success) {
+        if (error) {
+          console.error('❌ SMTP validation failed:', error.message);
+          if (process.env.NODE_ENV === 'production') {
+            console.warn('Continuing despite SMTP validation failure');
+            resolve(false);
+          } else {
+            process.exit(1);
+          }
+        } else {
+          console.log('✅ SMTP validation successful:', success);
+          resolve(true);
+        }
+      });
+    });
   } catch (error) {
-    console.error('❌ SMTP validation failed:', error.message);
+    console.error('❌ SMTP validation failed (setup error):', error.message);
     if (process.env.NODE_ENV === 'production') {
       console.warn('Continuing despite SMTP validation failure');
       return false;
