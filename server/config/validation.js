@@ -27,24 +27,27 @@ const validateSMTP = async () => {
     const smtpPort = process.env.EMAIL_SMTP_PORT;
     const smtpUser = process.env.EMAIL_SMTP_USER;
     const smtpPass = process.env.EMAIL_SMTP_PASS;
-    const secure = process.env.EMAIL_SMTP_SECURE === 'true';
+    
+    // Force secure: true when port is 465 (standard secure SMTP port)
+    let secure = smtpPort === '465' ? true : process.env.EMAIL_SMTP_SECURE === 'true';
     
     if (!smtpHost || !smtpPort) {
       console.error('❌ SMTP configuration is missing. Exiting application.');
       process.exit(1);
     }
 
+    // Log SMTP configuration for debugging
+    console.log(`Attempting SMTP connection to ${smtpHost}:${smtpPort} (secure: ${secure})`);
+
     const transport = nodemailer.createTransport({
       host: smtpHost,
-      port: smtpPort,
+      port: parseInt(smtpPort, 10),
       secure: secure,
-      auth: smtpUser && smtpPass ? {
+      auth: {
         user: smtpUser,
         pass: smtpPass
-      } : undefined,
-      tls: {
-        rejectUnauthorized: false
-      }
+      },
+      connectionTimeout: 10000 // 10 seconds timeout
     });
 
     // Verify SMTP connection
@@ -53,7 +56,12 @@ const validateSMTP = async () => {
     return true;
   } catch (error) {
     console.error('❌ SMTP validation failed:', error.message);
-    process.exit(1);
+    if (process.env.NODE_ENV === 'production') {
+      console.warn('Continuing despite SMTP validation failure');
+      return false;
+    } else {
+      process.exit(1);
+    }
   }
 };
 
