@@ -288,32 +288,32 @@ const AdminSettings = () => {
   }
 
   return (
-    <div className="admin-content p-6">
-      <div className="mb-6 flex items-center justify-between">
+    <div className="admin-content p-3 sm:p-6">
+      <div className="mb-4 sm:mb-6 flex items-center justify-between">
         <div className="flex items-center">
-          <Cog6ToothIcon className="h-6 w-6 text-[#c0a483] mr-2" />
-          <h1 className="text-2xl font-serif font-semibold">Admin Settings</h1>
+          <Cog6ToothIcon className="h-5 w-5 sm:h-6 sm:w-6 text-[#c0a483] mr-2" />
+          <h1 className="text-xl sm:text-2xl font-serif font-semibold">Admin Settings</h1>
         </div>
       </div>
       
       {message.text && (
-        <div className={`mb-6 p-4 rounded-md ${
+        <div className={`mb-4 sm:mb-6 p-3 sm:p-4 rounded-md text-sm sm:text-base ${
           message.type === 'success' ? 'bg-green-50 text-green-800 border border-green-200' : 'bg-red-50 text-red-800 border border-red-200'
         }`}>
           {message.text}
         </div>
       )}
 
-      <div className="bg-white rounded-lg shadow-md overflow-hidden mb-8">
-        <div className="p-8 border-b border-gray-200">
-          <h2 className="text-xl font-serif mb-4">Account Information</h2>
-          <p className="text-gray-600 mb-6">Update your admin account details and credentials.</p>
+      <div className="bg-white rounded-lg shadow-md overflow-hidden mb-6 sm:mb-8">
+        <div className="p-4 sm:p-8 border-b border-gray-200">
+          <h2 className="text-lg sm:text-xl font-serif mb-3 sm:mb-4">Account Information</h2>
+          <p className="text-sm sm:text-base text-gray-600 mb-4 sm:mb-6">Update your admin account details and credentials.</p>
           
-          <form onSubmit={handleSubmit} className="space-y-8">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+          <form onSubmit={handleSubmit} className="space-y-6 sm:space-y-8">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-8">
               <div>
-                <label htmlFor="username" className="block text-sm font-medium text-gray-700 font-serif mb-2 flex items-center">
-                  <UserIcon className="h-5 w-5 mr-2 text-gray-500" />
+                <label htmlFor="username" className="block text-xs sm:text-sm font-medium text-gray-700 font-serif mb-1 sm:mb-2 flex items-center">
+                  <UserIcon className="h-4 w-4 sm:h-5 sm:w-5 mr-1 sm:mr-2 text-gray-500" />
                   Username
                 </label>
                 <input
@@ -322,14 +322,14 @@ const AdminSettings = () => {
                   name="username"
                   value={formData.username}
                   onChange={handleChange}
-                  className="block w-full rounded-md border-gray-300 shadow-sm focus:border-[#c0a483] focus:ring-[#c0a483] sm:text-sm h-12 px-4"
+                  className="block w-full rounded-md border-gray-300 shadow-sm focus:border-[#c0a483] focus:ring-[#c0a483] text-xs sm:text-sm h-10 sm:h-12 px-3 sm:px-4"
                   required
                 />
               </div>
 
               <div>
-                <label htmlFor="email" className="block text-sm font-medium text-gray-700 font-serif mb-2 flex items-center">
-                  <EnvelopeIcon className="h-5 w-5 mr-2 text-gray-500" />
+                <label htmlFor="email" className="block text-xs sm:text-sm font-medium text-gray-700 font-serif mb-1 sm:mb-2 flex items-center">
+                  <EnvelopeIcon className="h-4 w-4 sm:h-5 sm:w-5 mr-1 sm:mr-2 text-gray-500" />
                   Email
                 </label>
                 <input
@@ -338,22 +338,22 @@ const AdminSettings = () => {
                   name="email"
                   value={formData.email}
                   onChange={handleChange}
-                  className="block w-full rounded-md border-gray-300 shadow-sm focus:border-[#c0a483] focus:ring-[#c0a483] sm:text-sm h-12 px-4"
+                  className="block w-full rounded-md border-gray-300 shadow-sm focus:border-[#c0a483] focus:ring-[#c0a483] text-xs sm:text-sm h-10 sm:h-12 px-3 sm:px-4"
                   required
                 />
               </div>
             </div>
 
-            <div className="border-t border-gray-200 pt-8">
-              <h3 className="text-lg font-serif mb-6 flex items-center">
-                <ShieldCheckIcon className="h-6 w-6 mr-2 text-[#c0a483]" />
+            <div className="border-t border-gray-200 pt-4 sm:pt-8">
+              <h3 className="text-base sm:text-lg font-serif mb-4 sm:mb-6 flex items-center">
+                <ShieldCheckIcon className="h-5 w-5 sm:h-6 sm:w-6 mr-1 sm:mr-2 text-[#c0a483]" />
                 Change Password
               </h3>
               
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-8">
                 <div>
-                  <label htmlFor="currentPassword" className="block text-sm font-medium text-gray-700 font-serif mb-2 flex items-center">
-                    <KeyIcon className="h-5 w-5 mr-2 text-gray-500" />
+                  <label htmlFor="currentPassword" className="block text-xs sm:text-sm font-medium text-gray-700 font-serif mb-1 sm:mb-2 flex items-center">
+                    <KeyIcon className="h-4 w-4 sm:h-5 sm:w-5 mr-1 sm:mr-2 text-gray-500" />
                     Current Password
                   </label>
                   <input
@@ -362,15 +362,15 @@ const AdminSettings = () => {
                     name="currentPassword"
                     value={formData.currentPassword}
                     onChange={handleChange}
-                    className="block w-full rounded-md border-gray-300 shadow-sm focus:border-[#c0a483] focus:ring-[#c0a483] sm:text-sm h-12 px-4"
+                    className="block w-full rounded-md border-gray-300 shadow-sm focus:border-[#c0a483] focus:ring-[#c0a483] text-xs sm:text-sm h-10 sm:h-12 px-3 sm:px-4"
                     required
                   />
                 </div>
 
-                <div className="md:col-span-2 grid grid-cols-1 md:grid-cols-2 gap-8">
+                <div className="md:col-span-2 grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-8">
                   <div>
-                    <label htmlFor="newPassword" className="block text-sm font-medium text-gray-700 font-serif mb-2 flex items-center">
-                      <KeyIcon className="h-5 w-5 mr-2 text-gray-500" />
+                    <label htmlFor="newPassword" className="block text-xs sm:text-sm font-medium text-gray-700 font-serif mb-1 sm:mb-2 flex items-center">
+                      <KeyIcon className="h-4 w-4 sm:h-5 sm:w-5 mr-1 sm:mr-2 text-gray-500" />
                       New Password
                     </label>
                     <input
@@ -379,14 +379,14 @@ const AdminSettings = () => {
                       name="newPassword"
                       value={formData.newPassword}
                       onChange={handleChange}
-                      className="block w-full rounded-md border-gray-300 shadow-sm focus:border-[#c0a483] focus:ring-[#c0a483] sm:text-sm h-12 px-4"
+                      className="block w-full rounded-md border-gray-300 shadow-sm focus:border-[#c0a483] focus:ring-[#c0a483] text-xs sm:text-sm h-10 sm:h-12 px-3 sm:px-4"
                       placeholder="Leave blank to keep current password"
                     />
                   </div>
 
                   <div>
-                    <label htmlFor="confirmPassword" className="block text-sm font-medium text-gray-700 font-serif mb-2 flex items-center">
-                      <KeyIcon className="h-5 w-5 mr-2 text-gray-500" />
+                    <label htmlFor="confirmPassword" className="block text-xs sm:text-sm font-medium text-gray-700 font-serif mb-1 sm:mb-2 flex items-center">
+                      <KeyIcon className="h-4 w-4 sm:h-5 sm:w-5 mr-1 sm:mr-2 text-gray-500" />
                       Confirm New Password
                     </label>
                     <input
@@ -395,18 +395,18 @@ const AdminSettings = () => {
                       name="confirmPassword"
                       value={formData.confirmPassword}
                       onChange={handleChange}
-                      className="block w-full rounded-md border-gray-300 shadow-sm focus:border-[#c0a483] focus:ring-[#c0a483] sm:text-sm h-12 px-4"
+                      className="block w-full rounded-md border-gray-300 shadow-sm focus:border-[#c0a483] focus:ring-[#c0a483] text-xs sm:text-sm h-10 sm:h-12 px-3 sm:px-4"
                     />
                   </div>
                 </div>
               </div>
             </div>
 
-            <div className="flex justify-end pt-8">
+            <div className="flex justify-end pt-4 sm:pt-8">
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="px-8 py-3 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-black hover:bg-[#c0a483] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#c0a483] transition-all duration-300 disabled:bg-gray-400 disabled:cursor-not-allowed"
+                className="px-4 sm:px-8 py-2 sm:py-3 border border-transparent rounded-md shadow-sm text-xs sm:text-sm font-medium text-white bg-black hover:bg-[#c0a483] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#c0a483] transition-all duration-300 disabled:bg-gray-400 disabled:cursor-not-allowed"
               >
                 {isSubmitting ? 'Saving...' : 'Save Changes'}
               </button>
@@ -417,17 +417,17 @@ const AdminSettings = () => {
       
       {/* Two-Factor Authentication Section */}
       <div className="bg-white rounded-lg shadow-md overflow-hidden">
-        <div className="p-8">
-          <h2 className="text-xl font-serif mb-4 flex items-center">
-            <FingerPrintIcon className="h-6 w-6 mr-2 text-[#c0a483]" />
+        <div className="p-4 sm:p-8">
+          <h2 className="text-lg sm:text-xl font-serif mb-3 sm:mb-4 flex items-center">
+            <FingerPrintIcon className="h-5 w-5 sm:h-6 sm:w-6 mr-1 sm:mr-2 text-[#c0a483]" />
             Two-Factor Authentication
           </h2>
-          <p className="text-gray-600 mb-6">
+          <p className="text-xs sm:text-sm text-gray-600 mb-4 sm:mb-6">
             Enhance your account security by requiring a verification code sent via email during login.
           </p>
           
           {twoFactorMessage.text && (
-            <div className={`mb-6 p-4 rounded-md ${
+            <div className={`mb-4 sm:mb-6 p-3 sm:p-4 rounded-md text-xs sm:text-sm ${
               twoFactorMessage.type === 'success' ? 'bg-green-50 text-green-800 border border-green-200' 
               : twoFactorMessage.type === 'error' ? 'bg-red-50 text-red-800 border border-red-200'
               : 'bg-blue-50 text-blue-800 border border-blue-200'
@@ -438,14 +438,14 @@ const AdminSettings = () => {
           
           {twoFactorSetupMode ? (
             // 2FA Setup Mode - Verify code
-            <form onSubmit={handleVerifyTwoFactor} className="mb-6 border p-6 rounded-lg bg-gray-50">
-              <h3 className="text-lg font-serif mb-4">Verify Your Email</h3>
-              <p className="text-gray-600 mb-4">
+            <form onSubmit={handleVerifyTwoFactor} className="mb-4 sm:mb-6 border p-3 sm:p-6 rounded-lg bg-gray-50">
+              <h3 className="text-base sm:text-lg font-serif mb-2 sm:mb-4">Verify Your Email</h3>
+              <p className="text-xs sm:text-sm text-gray-600 mb-3 sm:mb-4">
                 A verification code has been sent to your email. Enter the 6-digit code below to enable 2FA.
               </p>
               
               <div className="mb-4">
-                <label htmlFor="verificationCode" className="block text-sm font-medium text-gray-700 font-serif mb-2">
+                <label htmlFor="verificationCode" className="block text-xs sm:text-sm font-medium text-gray-700 font-serif mb-1 sm:mb-2">
                   Verification Code
                 </label>
                 <input
@@ -454,25 +454,25 @@ const AdminSettings = () => {
                   value={verificationCode}
                   onChange={(e) => setVerificationCode(e.target.value)}
                   maxLength={6}
-                  className="block w-full rounded-md border-gray-300 shadow-sm focus:border-[#c0a483] focus:ring-[#c0a483] sm:text-sm h-12 px-4 text-center font-mono text-lg tracking-widest"
+                  className="block w-full rounded-md border-gray-300 shadow-sm focus:border-[#c0a483] focus:ring-[#c0a483] text-xs sm:text-sm h-10 sm:h-12 px-3 sm:px-4 text-center font-mono text-base sm:text-lg tracking-widest"
                   placeholder="000000"
                   required
                 />
               </div>
               
-              <div className="flex space-x-4">
+              <div className="flex flex-col sm:flex-row space-y-2 sm:space-y-0 sm:space-x-4">
                 <button
                   type="button"
                   onClick={() => setTwoFactorSetupMode(false)}
                   disabled={isSubmitting}
-                  className="px-5 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#c0a483] transition-all duration-300 disabled:bg-gray-200 disabled:cursor-not-allowed"
+                  className="px-4 sm:px-5 py-1.5 sm:py-2 border border-gray-300 rounded-md shadow-sm text-xs sm:text-sm font-medium text-gray-700 bg-white hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#c0a483] transition-all duration-300 disabled:bg-gray-200 disabled:cursor-not-allowed"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={isSubmitting || !verificationCode}
-                  className="px-5 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-black hover:bg-[#c0a483] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#c0a483] transition-all duration-300 disabled:bg-gray-400 disabled:cursor-not-allowed"
+                  className="px-4 sm:px-5 py-1.5 sm:py-2 border border-transparent rounded-md shadow-sm text-xs sm:text-sm font-medium text-white bg-black hover:bg-[#c0a483] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#c0a483] transition-all duration-300 disabled:bg-gray-400 disabled:cursor-not-allowed"
                 >
                   {isSubmitting ? 'Verifying...' : 'Verify & Enable 2FA'}
                 </button>
@@ -480,25 +480,25 @@ const AdminSettings = () => {
             </form>
           ) : authenticatorSetupMode ? (
             // Authenticator App Setup Mode
-            <form onSubmit={handleVerifyAuthenticator} className="mb-6 border p-6 rounded-lg bg-gray-50">
-              <h3 className="text-lg font-serif mb-4">Set Up Authenticator App</h3>
-              <p className="text-gray-600 mb-4">
+            <form onSubmit={handleVerifyAuthenticator} className="mb-4 sm:mb-6 border p-3 sm:p-6 rounded-lg bg-gray-50">
+              <h3 className="text-base sm:text-lg font-serif mb-2 sm:mb-4">Set Up Authenticator App</h3>
+              <p className="text-xs sm:text-sm text-gray-600 mb-3 sm:mb-4">
                 Scan the QR code below with your authenticator app (like Google Authenticator, Authy, or Microsoft Authenticator).
               </p>
               
               {authenticatorData?.qrCode && (
-                <div className="mb-6 flex flex-col items-center">
-                  <div className="bg-white p-4 rounded-lg shadow-sm mb-4">
+                <div className="mb-4 sm:mb-6 flex flex-col items-center">
+                  <div className="bg-white p-3 sm:p-4 rounded-lg shadow-sm mb-3 sm:mb-4">
                     <img 
                       src={authenticatorData.qrCode} 
                       alt="QR Code for authenticator app" 
-                      className="w-48 h-48"
+                      className="w-36 h-36 sm:w-48 sm:h-48"
                     />
                   </div>
                   
-                  <div className="text-sm text-gray-600 mb-4">
+                  <div className="text-xs sm:text-sm text-gray-600 mb-3 sm:mb-4">
                     <p className="font-medium mb-1">Manual setup code:</p>
-                    <p className="font-mono bg-gray-100 p-2 rounded select-all">
+                    <p className="font-mono bg-gray-100 p-2 rounded text-xs sm:text-sm select-all">
                       {authenticatorData.secret}
                     </p>
                   </div>
@@ -506,7 +506,7 @@ const AdminSettings = () => {
               )}
               
               <div className="mb-4">
-                <label htmlFor="authenticatorCode" className="block text-sm font-medium text-gray-700 font-serif mb-2">
+                <label htmlFor="authenticatorCode" className="block text-xs sm:text-sm font-medium text-gray-700 font-serif mb-1 sm:mb-2">
                   Enter the 6-digit code from your authenticator app
                 </label>
                 <input
@@ -515,25 +515,25 @@ const AdminSettings = () => {
                   value={authenticatorCode}
                   onChange={(e) => setAuthenticatorCode(e.target.value)}
                   maxLength={6}
-                  className="block w-full rounded-md border-gray-300 shadow-sm focus:border-[#c0a483] focus:ring-[#c0a483] sm:text-sm h-12 px-4 text-center font-mono text-lg tracking-widest"
+                  className="block w-full rounded-md border-gray-300 shadow-sm focus:border-[#c0a483] focus:ring-[#c0a483] text-xs sm:text-sm h-10 sm:h-12 px-3 sm:px-4 text-center font-mono text-base sm:text-lg tracking-widest"
                   placeholder="000000"
                   required
                 />
               </div>
               
-              <div className="flex space-x-4">
+              <div className="flex flex-col sm:flex-row space-y-2 sm:space-y-0 sm:space-x-4">
                 <button
                   type="button"
                   onClick={() => setAuthenticatorSetupMode(false)}
                   disabled={isSubmitting}
-                  className="px-5 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#c0a483] transition-all duration-300 disabled:bg-gray-200 disabled:cursor-not-allowed"
+                  className="px-4 sm:px-5 py-1.5 sm:py-2 border border-gray-300 rounded-md shadow-sm text-xs sm:text-sm font-medium text-gray-700 bg-white hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#c0a483] transition-all duration-300 disabled:bg-gray-200 disabled:cursor-not-allowed"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={isSubmitting || !authenticatorCode}
-                  className="px-5 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-black hover:bg-[#c0a483] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#c0a483] transition-all duration-300 disabled:bg-gray-400 disabled:cursor-not-allowed"
+                  className="px-4 sm:px-5 py-1.5 sm:py-2 border border-transparent rounded-md shadow-sm text-xs sm:text-sm font-medium text-white bg-black hover:bg-[#c0a483] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#c0a483] transition-all duration-300 disabled:bg-gray-400 disabled:cursor-not-allowed"
                 >
                   {isSubmitting ? 'Verifying...' : 'Verify & Enable 2FA'}
                 </button>
@@ -541,15 +541,15 @@ const AdminSettings = () => {
             </form>
           ) : twoFactorEnabled ? (
             // 2FA Enabled - Disable option
-            <div className="mb-6 border p-6 rounded-lg bg-green-50">
-              <div className="flex items-center justify-between mb-4">
+            <div className="mb-4 sm:mb-6 border p-3 sm:p-6 rounded-lg bg-green-50">
+              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-4 gap-3 sm:gap-0">
                 <div className="flex items-center">
                   <div className="h-8 w-8 rounded-full bg-green-500 flex items-center justify-center mr-3">
-                    <ShieldCheckIcon className="h-5 w-5 text-white" />
+                    <ShieldCheckIcon className="h-4 w-4 sm:h-5 sm:w-5 text-white" />
                   </div>
                   <div>
-                    <h3 className="text-lg font-serif">Two-Factor Authentication is Enabled</h3>
-                    <p className="text-sm text-gray-600">
+                    <h3 className="text-base sm:text-lg font-serif">Two-Factor Authentication is Enabled</h3>
+                    <p className="text-xs sm:text-sm text-gray-600">
                       Your account is protected with 2FA via {authMethod === 'email' ? 'email' : 'authenticator app'}.
                     </p>
                   </div>
@@ -557,36 +557,36 @@ const AdminSettings = () => {
                 <button
                   type="button"
                   onClick={() => document.getElementById('disable2faForm').classList.toggle('hidden')}
-                  className="px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#c0a483] transition-all duration-300"
+                  className="mt-2 sm:mt-0 px-3 sm:px-4 py-1.5 sm:py-2 border border-gray-300 rounded-md shadow-sm text-xs sm:text-sm font-medium text-gray-700 bg-white hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#c0a483] transition-all duration-300"
                 >
                   Disable 2FA
                 </button>
               </div>
               
-              <div className="mb-4 p-4 border border-green-200 rounded-md bg-white">
+              <div className="mb-4 p-3 sm:p-4 border border-green-200 rounded-md bg-white">
                 <div className="flex items-center mb-2">
                   {authMethod === 'email' ? (
-                    <EnvelopeIcon className="h-5 w-5 text-green-600 mr-2" />
+                    <EnvelopeIcon className="h-4 w-4 sm:h-5 sm:w-5 text-green-600 mr-2" />
                   ) : (
-                    <QrCodeIcon className="h-5 w-5 text-green-600 mr-2" />
+                    <QrCodeIcon className="h-4 w-4 sm:h-5 sm:w-5 text-green-600 mr-2" />
                   )}
-                  <h4 className="font-medium text-green-600">
+                  <h4 className="font-medium text-green-600 text-sm sm:text-base">
                     {authMethod === 'email' ? 'Email Authentication' : 'Authenticator App'} Active
                   </h4>
                 </div>
-                <p className="text-sm text-gray-600">
+                <p className="text-xs sm:text-sm text-gray-600">
                   {authMethod === 'email' 
                     ? 'You will receive a verification code via email when logging in.' 
                     : 'You will need to enter a code from your authenticator app when logging in.'}
                 </p>
               </div>
               
-              <form id="disable2faForm" onSubmit={handleDisableTwoFactor} className="mt-6 border-t pt-6 hidden">
-                <p className="text-sm text-gray-600 mb-4">
+              <form id="disable2faForm" onSubmit={handleDisableTwoFactor} className="mt-4 sm:mt-6 border-t pt-4 sm:pt-6 hidden">
+                <p className="text-xs sm:text-sm text-gray-600 mb-3 sm:mb-4">
                   To disable two-factor authentication, please confirm your password:
                 </p>
                 <div className="mb-4">
-                  <label htmlFor="disablePassword" className="block text-sm font-medium text-gray-700 font-serif mb-2">
+                  <label htmlFor="disablePassword" className="block text-xs sm:text-sm font-medium text-gray-700 font-serif mb-1 sm:mb-2">
                     Current Password
                   </label>
                   <input
@@ -594,14 +594,14 @@ const AdminSettings = () => {
                     id="disablePassword"
                     value={disablePassword}
                     onChange={(e) => setDisablePassword(e.target.value)}
-                    className="block w-full rounded-md border-gray-300 shadow-sm focus:border-[#c0a483] focus:ring-[#c0a483] sm:text-sm h-12 px-4"
+                    className="block w-full rounded-md border-gray-300 shadow-sm focus:border-[#c0a483] focus:ring-[#c0a483] text-xs sm:text-sm h-10 sm:h-12 px-3 sm:px-4"
                     required
                   />
                 </div>
                 <button
                   type="submit"
                   disabled={isSubmitting || !disablePassword}
-                  className="px-5 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-red-600 hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 transition-all duration-300 disabled:bg-gray-400 disabled:cursor-not-allowed"
+                  className="px-4 sm:px-5 py-1.5 sm:py-2 border border-transparent rounded-md shadow-sm text-xs sm:text-sm font-medium text-white bg-red-600 hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 transition-all duration-300 disabled:bg-gray-400 disabled:cursor-not-allowed"
                 >
                   {isSubmitting ? 'Processing...' : 'Confirm & Disable 2FA'}
                 </button>
@@ -609,58 +609,58 @@ const AdminSettings = () => {
             </div>
           ) : (
             // 2FA Disabled - Enable option
-            <div className="mb-6 border p-6 rounded-lg bg-gray-50">
-              <div className="flex items-center justify-between mb-6">
+            <div className="mb-4 sm:mb-6 border p-3 sm:p-6 rounded-lg bg-gray-50">
+              <div className="flex items-center justify-between mb-4 sm:mb-6">
                 <div className="flex items-center">
                   <div className="h-8 w-8 rounded-full bg-gray-400 flex items-center justify-center mr-3">
-                    <FingerPrintIcon className="h-5 w-5 text-white" />
+                    <FingerPrintIcon className="h-4 w-4 sm:h-5 sm:w-5 text-white" />
                   </div>
                   <div>
-                    <h3 className="text-lg font-serif">Two-Factor Authentication is Disabled</h3>
-                    <p className="text-sm text-gray-600">Add an extra layer of security to your account.</p>
+                    <h3 className="text-base sm:text-lg font-serif">Two-Factor Authentication is Disabled</h3>
+                    <p className="text-xs sm:text-sm text-gray-600">Add an extra layer of security to your account.</p>
                   </div>
                 </div>
               </div>
               
-              <div className="mb-6">
-                <h3 className="text-md font-medium mb-3">Choose Authentication Method:</h3>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="mb-4 sm:mb-6">
+                <h3 className="text-sm sm:text-md font-medium mb-2 sm:mb-3">Choose Authentication Method:</h3>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4">
                   {/* Email authentication option */}
                   <div 
-                    className={`border rounded-lg p-4 cursor-pointer transition-all ${authMethod === 'email' ? 'border-[#c0a483] bg-[#f8f5f0] shadow-sm' : 'border-gray-200 hover:border-gray-300'}`}
+                    className={`border rounded-lg p-3 sm:p-4 cursor-pointer transition-all ${authMethod === 'email' ? 'border-[#c0a483] bg-[#f8f5f0] shadow-sm' : 'border-gray-200 hover:border-gray-300'}`}
                     onClick={() => switchAuthMethod('email')}
                   >
-                    <div className="flex items-center mb-3">
-                      <EnvelopeIcon className="h-6 w-6 text-[#c0a483] mr-2" />
-                      <h4 className="font-medium">Email Authentication</h4>
+                    <div className="flex items-center mb-2 sm:mb-3">
+                      <EnvelopeIcon className="h-5 w-5 sm:h-6 sm:w-6 text-[#c0a483] mr-2" />
+                      <h4 className="font-medium text-sm sm:text-base">Email Authentication</h4>
                     </div>
-                    <p className="text-sm text-gray-600">
+                    <p className="text-xs sm:text-sm text-gray-600">
                       Receive a verification code via email during login.
                     </p>
                   </div>
                   
                   {/* Authenticator app option */}
                   <div 
-                    className={`border rounded-lg p-4 cursor-pointer transition-all ${authMethod === 'authenticator' ? 'border-[#c0a483] bg-[#f8f5f0] shadow-sm' : 'border-gray-200 hover:border-gray-300'}`}
+                    className={`border rounded-lg p-3 sm:p-4 cursor-pointer transition-all ${authMethod === 'authenticator' ? 'border-[#c0a483] bg-[#f8f5f0] shadow-sm' : 'border-gray-200 hover:border-gray-300'}`}
                     onClick={() => switchAuthMethod('authenticator')}
                   >
-                    <div className="flex items-center mb-3">
-                      <QrCodeIcon className="h-6 w-6 text-[#c0a483] mr-2" />
-                      <h4 className="font-medium">Authenticator App</h4>
+                    <div className="flex items-center mb-2 sm:mb-3">
+                      <QrCodeIcon className="h-5 w-5 sm:h-6 sm:w-6 text-[#c0a483] mr-2" />
+                      <h4 className="font-medium text-sm sm:text-base">Authenticator App</h4>
                     </div>
-                    <p className="text-sm text-gray-600">
+                    <p className="text-xs sm:text-sm text-gray-600">
                       Use an authenticator app like Google Authenticator or Authy.
                     </p>
                   </div>
                 </div>
               </div>
               
-              <div className="flex justify-end">
+              <div className="flex justify-center sm:justify-end">
                 <button
                   type="button"
                   onClick={authMethod === 'email' ? handleEnableTwoFactor : handleSetupAuthenticator}
                   disabled={isSubmitting}
-                  className="px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-black hover:bg-[#c0a483] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#c0a483] transition-all duration-300 disabled:bg-gray-400 disabled:cursor-not-allowed"
+                  className="px-3 sm:px-4 py-1.5 sm:py-2 border border-transparent rounded-md shadow-sm text-xs sm:text-sm font-medium text-white bg-black hover:bg-[#c0a483] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#c0a483] transition-all duration-300 disabled:bg-gray-400 disabled:cursor-not-allowed w-full sm:w-auto"
                 >
                   {isSubmitting ? 'Processing...' : `Set Up ${authMethod === 'email' ? 'Email' : 'Authenticator'} 2FA`}
                 </button>
@@ -668,9 +668,9 @@ const AdminSettings = () => {
             </div>
           )}
           
-          <div className="border-t border-gray-200 pt-6">
-            <h3 className="text-sm font-medium text-gray-700 font-serif mb-3">About Two-Factor Authentication</h3>
-            <ul className="list-disc pl-5 text-sm text-gray-600 space-y-2">
+          <div className="border-t border-gray-200 pt-4 sm:pt-6">
+            <h3 className="text-xs sm:text-sm font-medium text-gray-700 font-serif mb-2 sm:mb-3">About Two-Factor Authentication</h3>
+            <ul className="list-disc pl-4 sm:pl-5 text-xs sm:text-sm text-gray-600 space-y-1 sm:space-y-2">
               <li>When 2FA is enabled, you'll need an additional verification step when logging in.</li>
               <li>Email verification: A code will be sent to your email address and expires after 10 minutes.</li>
               <li>Authenticator app: Use apps like Google Authenticator, Authy, or Microsoft Authenticator to generate time-based codes.</li>

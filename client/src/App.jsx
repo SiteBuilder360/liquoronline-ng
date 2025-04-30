@@ -28,6 +28,7 @@ import PageWrapper from './components/common/PageWrapper';
 import ProtectedCustomerRoute from './components/common/ProtectedCustomerRoute';
 import ProtectedAdminRoute from './components/common/ProtectedAdminRoute';
 import ProtectedRegistrationRoute from './components/common/ProtectedRegistrationRoute';
+import ProtectedUserRoute from './components/common/ProtectedUserRoute';
 
 // Pages
 const HomePage = lazy(() => import('./pages/HomePage'));
@@ -205,8 +206,8 @@ function App() {
                                   <Route path="/about" element={<AnimatedAboutPage />} />
                                   <Route path="/contact" element={<AnimatedContactPage />} />
                                   <Route path="/shop" element={<AnimatedShopPage />} />
-                                  <Route path="/login" element={<AnimatedLoginPage />} />
-                                  <Route path="/register" element={<AnimatedRegisterPage />} />
+                                  {/* <Route path="/login" element={<AnimatedLoginPage />} /> */}
+                                  <Route path="/create-account" element={<AnimatedRegisterPage />} />
                                   <Route 
                                     path="/register-confirmation" 
                                     element={<ProtectedRegistrationRoute element={<AnimatedRegisterConfirmationPage />} />}
@@ -219,11 +220,14 @@ function App() {
                                   <Route path="/favorites" element={<AnimatedFavoritesPage />} />
                                   <Route path="/profile" element={<AnimatedProfilePage />} />
                                   <Route path="/excel-demo" element={<AnimatedExcelDemoPage />} />
-                                  <Route path="/search" element={<AnimatedSearchResultsPage />} />
                                   <Route path="/contact-faq" element={<AnimatedContactFaqPage />} />
                                   <Route path="/track-order" element={<AnimatedTrackOrderPage />} />
-                                  <Route path="/notifications" element={<AnimatedNotificationsPage />} />
-                                  <Route path="/notifications/:id" element={<AnimatedNotificationDetailPage />} />
+                                  <Route path="/notifications" element={
+                                    <ProtectedUserRoute element={<AnimatedNotificationsPage />} />
+                                  } />
+                                  <Route path="/notifications/:id" element={
+                                    <ProtectedUserRoute element={<AnimatedNotificationDetailPage />} />
+                                  } />
                                   <Route path="/returns-refunds" element={<AnimatedReturnsRefundsPage />} />
                                   <Route path="/shipping-delivery" element={<AnimatedShippingDeliveryPage />} />
                                   <Route path="/finance" element={<AnimatedFinancePage />} />

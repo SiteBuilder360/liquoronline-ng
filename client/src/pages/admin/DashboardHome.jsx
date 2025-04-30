@@ -274,11 +274,11 @@ const DashboardHome = () => {
   };
   
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 px-2 sm:px-4 md:px-6">
       {/* Page Header */}
-      <div className="bg-white p-6 rounded-lg shadow-sm border border-gray-200 transition-all duration-300 hover:shadow-md">
-        <h1 className="text-2xl font-bold text-gray-800 font-serif">Dashboard Overview</h1>
-        <p className="text-gray-600 mt-1 font-serif">
+      <div className="bg-white p-4 sm:p-6 rounded-lg shadow-sm border border-gray-200 transition-all duration-300 hover:shadow-md">
+        <h1 className="text-xl sm:text-2xl font-bold text-gray-800 font-serif">Dashboard Overview</h1>
+        <p className="text-sm sm:text-base text-gray-600 mt-1 font-serif">
           View and manage your store's inventory, orders, and notifications.
         </p>
       </div>
@@ -298,11 +298,11 @@ const DashboardHome = () => {
       )}
 
       {/* Stats Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
         {statsData.map((stat, index) => (
-          <div key={index} className="stats-card bg-white p-6 rounded-lg shadow-sm border border-gray-200 transition-all duration-300">
+          <div key={index} className="stats-card bg-white p-4 sm:p-6 rounded-lg shadow-sm border border-gray-200 transition-all duration-300">
             <div className="flex items-center justify-between mb-4">
-              <div className="bg-black/5 p-3 rounded-lg">
+              <div className="bg-black/5 p-2 sm:p-3 rounded-lg">
                 {stat.icon}
               </div>
               <div className="text-right">
@@ -311,18 +311,18 @@ const DashboardHome = () => {
                 </Link>
               </div>
             </div>
-            <div className="text-2xl font-bold text-gray-800">{stat.value}</div>
-            <div className="mt-2 text-sm text-gray-600 font-serif">{stat.title}</div>
+            <div className="text-xl sm:text-2xl font-bold text-gray-800">{stat.value}</div>
+            <div className="mt-2 text-xs sm:text-sm text-gray-600 font-serif">{stat.title}</div>
           </div>
         ))}
       </div>
 
       {/* Content Sections - 3 columns on larger screens */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6">
         {/* Left Column - Low Stock Products */}
         <div className="lg:col-span-2">
-          <div className="bg-white p-6 rounded-lg shadow-sm border border-gray-200 h-full transition-all duration-300 hover:shadow-md">
-            <h2 className="text-lg font-semibold text-gray-800 mb-4 font-serif flex items-center">
+          <div className="bg-white p-4 sm:p-6 rounded-lg shadow-sm border border-gray-200 h-full transition-all duration-300 hover:shadow-md">
+            <h2 className="text-base sm:text-lg font-semibold text-gray-800 mb-4 font-serif flex items-center">
               <ExclamationCircleIcon className="h-5 w-5 text-yellow-500 mr-2" />
               Low Stock Products
             </h2>
@@ -335,87 +335,89 @@ const DashboardHome = () => {
                 </p>
               </div>
             ) : (
-              <div className="overflow-x-auto responsive-table">
-                <table className="min-w-full divide-y divide-gray-200">
-                  <thead>
-                    <tr>
-                      <th>Product</th>
-                      <th>Stock</th>
-                      <th>Action</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-gray-200">
-                    {/* Out of stock products first */}
-                    {products.filter(p => p.stock_status === 'outofstock' || parseInt(p.stock || p.stock_quantity || 0) === 0).map((product, index) => (
-                      <tr key={`out-${product._id || index}`} className="hover:bg-gray-50 transition-colors duration-150">
-                        <td className="px-4 py-3 whitespace-nowrap">
-                          <div className="flex items-center">
-                            <div className="w-10 h-10 flex-shrink-0 mr-3">
-                              <img 
-                                src={product.image_url} 
-                                alt={product.name}
-                                className="w-10 h-10 object-cover rounded-md border border-gray-200" 
-                              />
-                            </div>
-                            <div>
-                              <p className="font-medium text-gray-800">{product.name}</p>
-                              <p className="text-xs text-gray-500">{product.brand}</p>
-                            </div>
-                          </div>
-                        </td>
-                        <td className="px-4 py-3 whitespace-nowrap">
-                          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800">
-                            Out of Stock
-                          </span>
-                        </td>
-                        <td className="px-4 py-3 whitespace-nowrap">
-                          <Link
-                            to="/admin/dashboard/products"
-                            className="inline-flex items-center px-3 py-1 border border-transparent text-xs leading-4 font-medium rounded-md text-[#c0a483] bg-[#f8f5f0] hover:bg-[#f0e9df] transition-colors duration-150"
-                          >
-                            Edit
-                          </Link>
-                        </td>
+              <div className="overflow-x-auto -mx-4 sm:mx-0">
+                <div className="inline-block min-w-full align-middle">
+                  <table className="min-w-full divide-y divide-gray-200">
+                    <thead>
+                      <tr>
+                        <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Product</th>
+                        <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Stock</th>
+                        <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Action</th>
                       </tr>
-                    ))}
-                    
-                    {/* Low stock products next */}
-                    {lowStockProductsArray
-                      .filter(p => p.stock_status !== 'outofstock' && parseInt(p.stock || p.stock_quantity || 0) > 0)
-                      .map((product, index) => (
-                      <tr key={`low-${product._id || index}`} className="hover:bg-gray-50 transition-colors duration-150">
-                        <td className="px-4 py-3 whitespace-nowrap">
-                          <div className="flex items-center">
-                            <div className="w-10 h-10 flex-shrink-0 mr-3">
-                              <img 
-                                src={product.image_url} 
-                                alt={product.name}
-                                className="w-10 h-10 object-cover rounded-md border border-gray-200" 
-                              />
+                    </thead>
+                    <tbody className="divide-y divide-gray-200">
+                      {/* Out of stock products first */}
+                      {products.filter(p => p.stock_status === 'outofstock' || parseInt(p.stock || p.stock_quantity || 0) === 0).map((product, index) => (
+                        <tr key={`out-${product._id || index}`} className="hover:bg-gray-50 transition-colors duration-150">
+                          <td className="px-4 py-3 whitespace-nowrap">
+                            <div className="flex items-center">
+                              <div className="w-8 h-8 sm:w-10 sm:h-10 flex-shrink-0 mr-3">
+                                <img 
+                                  src={product.image_url} 
+                                  alt={product.name}
+                                  className="w-8 h-8 sm:w-10 sm:h-10 object-cover rounded-md border border-gray-200" 
+                                />
+                              </div>
+                              <div>
+                                <p className="font-medium text-gray-800 text-xs sm:text-sm">{product.name}</p>
+                                <p className="text-xs text-gray-500 hidden sm:block">{product.brand}</p>
+                              </div>
                             </div>
-                            <div>
-                              <p className="font-medium text-gray-800">{product.name}</p>
-                              <p className="text-xs text-gray-500">{product.brand}</p>
+                          </td>
+                          <td className="px-4 py-3 whitespace-nowrap">
+                            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800">
+                              Out of Stock
+                            </span>
+                          </td>
+                          <td className="px-4 py-3 whitespace-nowrap">
+                            <Link
+                              to="/admin/dashboard/products"
+                              className="inline-flex items-center px-2 sm:px-3 py-1 border border-transparent text-xs leading-4 font-medium rounded-md text-[#c0a483] bg-[#f8f5f0] hover:bg-[#f0e9df] transition-colors duration-150"
+                            >
+                              Edit
+                            </Link>
+                          </td>
+                        </tr>
+                      ))}
+                      
+                      {/* Low stock products next */}
+                      {lowStockProductsArray
+                        .filter(p => p.stock_status !== 'outofstock' && parseInt(p.stock || p.stock_quantity || 0) > 0)
+                        .map((product, index) => (
+                        <tr key={`low-${product._id || index}`} className="hover:bg-gray-50 transition-colors duration-150">
+                          <td className="px-4 py-3 whitespace-nowrap">
+                            <div className="flex items-center">
+                              <div className="w-8 h-8 sm:w-10 sm:h-10 flex-shrink-0 mr-3">
+                                <img 
+                                  src={product.image_url} 
+                                  alt={product.name}
+                                  className="w-8 h-8 sm:w-10 sm:h-10 object-cover rounded-md border border-gray-200" 
+                                />
+                              </div>
+                              <div>
+                                <p className="font-medium text-gray-800 text-xs sm:text-sm">{product.name}</p>
+                                <p className="text-xs text-gray-500 hidden sm:block">{product.brand}</p>
+                              </div>
                             </div>
-                          </div>
-                        </td>
-                        <td className="px-4 py-3 whitespace-nowrap">
-                          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800">
-                            {product.stock || product.stock_quantity || 0} left
-                          </span>
-                        </td>
-                        <td className="px-4 py-3 whitespace-nowrap">
-                          <Link
-                            to="/admin/dashboard/products"
-                            className="inline-flex items-center px-3 py-1 border border-transparent text-xs leading-4 font-medium rounded-md text-[#c0a483] bg-[#f8f5f0] hover:bg-[#f0e9df] transition-colors duration-150"
-                          >
-                            Edit
-                          </Link>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
+                          </td>
+                          <td className="px-4 py-3 whitespace-nowrap">
+                            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800">
+                              {product.stock || product.stock_quantity || 0} left
+                            </span>
+                          </td>
+                          <td className="px-4 py-3 whitespace-nowrap">
+                            <Link
+                              to="/admin/dashboard/products"
+                              className="inline-flex items-center px-2 sm:px-3 py-1 border border-transparent text-xs leading-4 font-medium rounded-md text-[#c0a483] bg-[#f8f5f0] hover:bg-[#f0e9df] transition-colors duration-150"
+                            >
+                              Edit
+                            </Link>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
               </div>
             )}
           </div>
@@ -423,8 +425,8 @@ const DashboardHome = () => {
         
         {/* Right Column - Recent Notifications */}
         <div className="lg:col-span-1">
-          <div className="bg-white p-6 rounded-lg shadow-sm border border-gray-200 h-full transition-all duration-300 hover:shadow-md">
-            <h2 className="text-lg font-semibold text-gray-800 mb-4 font-serif flex items-center">
+          <div className="bg-white p-4 sm:p-6 rounded-lg shadow-sm border border-gray-200 h-full transition-all duration-300 hover:shadow-md">
+            <h2 className="text-base sm:text-lg font-semibold text-gray-800 mb-4 font-serif flex items-center">
               <BellIcon className="h-5 w-5 text-[#c0a483] mr-2" />
               Recent Notifications
             </h2>
@@ -432,13 +434,13 @@ const DashboardHome = () => {
             <div className="space-y-3">
               {notifications.length === 0 ? (
                 <div className="bg-blue-50 p-4 rounded-md text-blue-700 font-serif">
-                  <p>No new notifications.</p>
+                  <p className="text-sm">No new notifications.</p>
                 </div>
               ) : (
                 notifications.slice(0, 5).map((notification) => (
                   <div 
                     key={notification._id}
-                    className={`notification-item p-3 rounded-md transition-all duration-200 ${
+                    className={`notification-item p-2 sm:p-3 rounded-md transition-all duration-200 ${
                       !notification.isRead ? 'notification-unread' : ''
                     }`}
                   >
@@ -447,7 +449,7 @@ const DashboardHome = () => {
                         {getNotificationIcon(notification.type)}
                 </div>
                       <div className="ml-3 flex-1">
-                        <p className="text-sm font-medium text-gray-800">{notification.title}</p>
+                        <p className="text-xs sm:text-sm font-medium text-gray-800">{notification.title}</p>
                         <p className="text-xs text-gray-500">{formatTimeAgo(notification.createdAt)}</p>
           </div>
         </div>
@@ -458,7 +460,7 @@ const DashboardHome = () => {
               <div className="mt-4 pt-3 border-t border-gray-200">
                 <Link
                   to="/admin/dashboard/notifications"
-                  className="text-sm text-[#c0a483] hover:text-black flex items-center font-serif animated-link"
+                  className="text-xs sm:text-sm text-[#c0a483] hover:text-black flex items-center font-serif animated-link"
                 >
                   <span>View all notifications</span>
                   <svg className="ml-1 h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -472,82 +474,82 @@ const DashboardHome = () => {
           </div>
           
       {/* Bottom Sections - 2 columns on larger screens */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
         {/* Quick Actions */}
-        <div className="bg-white p-6 rounded-lg shadow-sm border border-gray-200 transition-all duration-300 hover:shadow-md">
-          <h2 className="text-lg font-semibold text-gray-800 mb-4 font-serif">Quick Actions</h2>
+        <div className="bg-white p-4 sm:p-6 rounded-lg shadow-sm border border-gray-200 transition-all duration-300 hover:shadow-md">
+          <h2 className="text-base sm:text-lg font-semibold text-gray-800 mb-4 font-serif">Quick Actions</h2>
           
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-2 gap-3 sm:gap-4">
             <Link
               to="/admin/dashboard/products"
-              className="flex flex-col items-center justify-center p-4 border border-gray-200 rounded-lg hover:bg-gray-50 transition-all duration-200 hover:-translate-y-1 hover:shadow-sm"
+              className="flex flex-col items-center justify-center p-3 sm:p-4 border border-gray-200 rounded-lg hover:bg-gray-50 transition-all duration-200 hover:-translate-y-1 hover:shadow-sm"
             >
-              <ShoppingBagIcon className="h-8 w-8 text-[#c0a483] mb-2" />
-              <span className="text-sm font-medium text-gray-700 font-serif">Add Product</span>
+              <ShoppingBagIcon className="h-6 w-6 sm:h-8 sm:w-8 text-[#c0a483] mb-2" />
+              <span className="text-xs sm:text-sm font-medium text-gray-700 font-serif text-center">Add Product</span>
             </Link>
             
             <Link
               to="/admin/dashboard/orders"
-              className="flex flex-col items-center justify-center p-4 border border-gray-200 rounded-lg hover:bg-gray-50 transition-all duration-200 hover:-translate-y-1 hover:shadow-sm"
+              className="flex flex-col items-center justify-center p-3 sm:p-4 border border-gray-200 rounded-lg hover:bg-gray-50 transition-all duration-200 hover:-translate-y-1 hover:shadow-sm"
             >
-              <ShoppingBagIcon className="h-8 w-8 text-[#c0a483] mb-2" />
-              <span className="text-sm font-medium text-gray-700 font-serif">View Orders</span>
+              <ShoppingBagIcon className="h-6 w-6 sm:h-8 sm:w-8 text-[#c0a483] mb-2" />
+              <span className="text-xs sm:text-sm font-medium text-gray-700 font-serif text-center">View Orders</span>
             </Link>
             
             <Link
               to="/admin/dashboard/discount-codes"
-              className="flex flex-col items-center justify-center p-4 border border-gray-200 rounded-lg hover:bg-gray-50 transition-all duration-200 hover:-translate-y-1 hover:shadow-sm"
+              className="flex flex-col items-center justify-center p-3 sm:p-4 border border-gray-200 rounded-lg hover:bg-gray-50 transition-all duration-200 hover:-translate-y-1 hover:shadow-sm"
             >
-              <TicketIcon className="h-8 w-8 text-[#c0a483] mb-2" />
-              <span className="text-sm font-medium text-gray-700 font-serif">Discount Codes</span>
+              <TicketIcon className="h-6 w-6 sm:h-8 sm:w-8 text-[#c0a483] mb-2" />
+              <span className="text-xs sm:text-sm font-medium text-gray-700 font-serif text-center">Discount Codes</span>
             </Link>
             
             <Link
               to="/admin/dashboard/excel"
-              className="flex flex-col items-center justify-center p-4 border border-gray-200 rounded-lg hover:bg-gray-50 transition-all duration-200 hover:-translate-y-1 hover:shadow-sm"
+              className="flex flex-col items-center justify-center p-3 sm:p-4 border border-gray-200 rounded-lg hover:bg-gray-50 transition-all duration-200 hover:-translate-y-1 hover:shadow-sm"
             >
-              <CurrencyDollarIcon className="h-8 w-8 text-[#c0a483] mb-2" />
-              <span className="text-sm font-medium text-gray-700 font-serif">Excel Manager</span>
+              <CurrencyDollarIcon className="h-6 w-6 sm:h-8 sm:w-8 text-[#c0a483] mb-2" />
+              <span className="text-xs sm:text-sm font-medium text-gray-700 font-serif text-center">Excel Manager</span>
             </Link>
           </div>
         </div>
         
         {/* System Status */}
-        <div className="bg-white p-6 rounded-lg shadow-sm border border-gray-200 transition-all duration-300 hover:shadow-md">
-          <h2 className="text-lg font-semibold text-gray-800 mb-4 font-serif">System Status</h2>
+        <div className="bg-white p-4 sm:p-6 rounded-lg shadow-sm border border-gray-200 transition-all duration-300 hover:shadow-md">
+          <h2 className="text-base sm:text-lg font-semibold text-gray-800 mb-4 font-serif">System Status</h2>
           
-          <div className="space-y-4">
+          <div className="space-y-3 sm:space-y-4">
             <div className="flex items-center justify-between">
-              <div className="text-sm text-gray-600 font-serif">Products Database</div>
-              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800 font-serif">
+              <div className="text-xs sm:text-sm text-gray-600 font-serif">Products Database</div>
+              <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800 font-serif">
                 Active
               </span>
           </div>
           
             <div className="flex items-center justify-between">
-              <div className="text-sm text-gray-600 font-serif">Orders System</div>
-              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800 font-serif">
+              <div className="text-xs sm:text-sm text-gray-600 font-serif">Orders System</div>
+              <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800 font-serif">
                 Active
               </span>
             </div>
             
             <div className="flex items-center justify-between">
-              <div className="text-sm text-gray-600 font-serif">Stock Monitoring</div>
-              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800 font-serif">
+              <div className="text-xs sm:text-sm text-gray-600 font-serif">Stock Monitoring</div>
+              <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800 font-serif">
                 Active
               </span>
         </div>
         
             <div className="flex items-center justify-between">
-              <div className="text-sm text-gray-600 font-serif">Notification System</div>
-              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800 font-serif">
+              <div className="text-xs sm:text-sm text-gray-600 font-serif">Notification System</div>
+              <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800 font-serif">
                 Active
               </span>
             </div>
             
             <div className="flex items-center justify-between">
-              <div className="text-sm text-gray-600 font-serif">Excel Integration</div>
-              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800 font-serif">
+              <div className="text-xs sm:text-sm text-gray-600 font-serif">Excel Integration</div>
+              <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800 font-serif">
                 Active
               </span>
                 </div>

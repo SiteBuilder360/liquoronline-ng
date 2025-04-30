@@ -177,54 +177,54 @@ const EmailTemplateEdit = ({ isNew }) => {
   }, [previewMode]);
   
   return (
-    <div className="admin-content p-6">
-      <div className="mb-6 flex items-center justify-between">
+    <div className="admin-content p-3 sm:p-6">
+      <div className="mb-4 sm:mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-0">
         <div className="flex items-center">
-          <EnvelopeIcon className="h-6 w-6 text-[#c0a483] mr-2" />
-          <h1 className="text-2xl font-serif font-semibold">
+          <EnvelopeIcon className="h-5 w-5 sm:h-6 sm:w-6 text-[#c0a483] mr-2" />
+          <h1 className="text-xl sm:text-2xl font-serif font-semibold">
             {isNew ? 'Create Email Template' : 'Edit Email Template'}
           </h1>
         </div>
         
         <button 
           onClick={() => navigate('/admin/dashboard/email-templates')}
-          className="flex items-center px-4 py-2 border border-gray-300 rounded-md hover:bg-gray-50 transition-colors"
+          className="flex items-center px-3 sm:px-4 py-1.5 sm:py-2 border border-gray-300 rounded-md text-sm sm:text-base hover:bg-gray-50 transition-colors"
         >
-          <ArrowLeftIcon className="h-5 w-5 mr-1" />
+          <ArrowLeftIcon className="h-4 w-4 sm:h-5 sm:w-5 mr-1" />
           <span>Back to Templates</span>
         </button>
       </div>
       
       {error && (
-        <div className="mb-6 bg-red-50 border-l-4 border-red-500 p-4 rounded-md">
+        <div className="mb-4 sm:mb-6 bg-red-50 border-l-4 border-red-500 p-3 sm:p-4 rounded-md">
           <div className="flex">
-            <ExclamationCircleIcon className="h-5 w-5 text-red-500 mr-2" />
-            <span className="text-red-700">{error}</span>
+            <ExclamationCircleIcon className="h-4 w-4 sm:h-5 sm:w-5 text-red-500 mr-2" />
+            <span className="text-sm sm:text-base text-red-700">{error}</span>
           </div>
         </div>
       )}
       
       {success && (
-        <div className="mb-6 bg-green-50 border-l-4 border-green-500 p-4 rounded-md">
+        <div className="mb-4 sm:mb-6 bg-green-50 border-l-4 border-green-500 p-3 sm:p-4 rounded-md">
           <div className="flex">
-            <CheckCircleIcon className="h-5 w-5 text-green-500 mr-2" />
-            <span className="text-green-700">{success}</span>
+            <CheckCircleIcon className="h-4 w-4 sm:h-5 sm:w-5 text-green-500 mr-2" />
+            <span className="text-sm sm:text-base text-green-700">{success}</span>
           </div>
         </div>
       )}
       
       {loading && !isNew ? (
-        <div className="text-center py-12">
-          <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-[#c0a483] mx-auto"></div>
-          <p className="mt-3 text-gray-600 font-serif">Loading template...</p>
+        <div className="text-center py-8 sm:py-12">
+          <div className="animate-spin rounded-full h-8 w-8 sm:h-12 sm:w-12 border-t-2 border-b-2 border-[#c0a483] mx-auto"></div>
+          <p className="mt-3 text-sm sm:text-base text-gray-600 font-serif">Loading template...</p>
         </div>
       ) : (
         <div className="bg-white shadow-sm rounded-lg overflow-hidden">
           <form onSubmit={handleSubmit}>
-            <div className="p-6 space-y-6">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="p-3 sm:p-6 space-y-4 sm:space-y-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-6">
                 <div>
-                  <label htmlFor="name" className="block text-sm font-medium text-gray-700 mb-1">
+                  <label htmlFor="name" className="block text-xs sm:text-sm font-medium text-gray-700 mb-1">
                     Template Name
                   </label>
                   <input
@@ -233,13 +233,13 @@ const EmailTemplateEdit = ({ isNew }) => {
                     name="name"
                     value={formData.name}
                     onChange={handleChange}
-                    className="block w-full rounded-md border-gray-300 shadow-sm focus:border-[#c0a483] focus:ring-[#c0a483] sm:text-sm"
+                    className="block w-full rounded-md border-gray-300 shadow-sm focus:border-[#c0a483] focus:ring-[#c0a483] text-xs sm:text-sm"
                     required
                   />
                 </div>
                 
                 <div>
-                  <label htmlFor="subject" className="block text-sm font-medium text-gray-700 mb-1">
+                  <label htmlFor="subject" className="block text-xs sm:text-sm font-medium text-gray-700 mb-1">
                     Email Subject
                   </label>
                   <input
@@ -248,14 +248,14 @@ const EmailTemplateEdit = ({ isNew }) => {
                     name="subject"
                     value={formData.subject}
                     onChange={handleChange}
-                    className="block w-full rounded-md border-gray-300 shadow-sm focus:border-[#c0a483] focus:ring-[#c0a483] sm:text-sm"
+                    className="block w-full rounded-md border-gray-300 shadow-sm focus:border-[#c0a483] focus:ring-[#c0a483] text-xs sm:text-sm"
                     required
                   />
                 </div>
               </div>
               
               <div>
-                <label htmlFor="description" className="block text-sm font-medium text-gray-700 mb-1">
+                <label htmlFor="description" className="block text-xs sm:text-sm font-medium text-gray-700 mb-1">
                   Description
                 </label>
                 <input
@@ -264,14 +264,14 @@ const EmailTemplateEdit = ({ isNew }) => {
                   name="description"
                   value={formData.description}
                   onChange={handleChange}
-                  className="block w-full rounded-md border-gray-300 shadow-sm focus:border-[#c0a483] focus:ring-[#c0a483] sm:text-sm"
+                  className="block w-full rounded-md border-gray-300 shadow-sm focus:border-[#c0a483] focus:ring-[#c0a483] text-xs sm:text-sm"
                   required
                 />
               </div>
               
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-6">
                 <div>
-                  <label htmlFor="type" className="block text-sm font-medium text-gray-700 mb-1">
+                  <label htmlFor="type" className="block text-xs sm:text-sm font-medium text-gray-700 mb-1">
                     Template Type
                   </label>
                   <select
@@ -279,7 +279,7 @@ const EmailTemplateEdit = ({ isNew }) => {
                     name="type"
                     value={formData.type}
                     onChange={handleChange}
-                    className="block w-full rounded-md border-gray-300 shadow-sm focus:border-[#c0a483] focus:ring-[#c0a483] sm:text-sm"
+                    className="block w-full rounded-md border-gray-300 shadow-sm focus:border-[#c0a483] focus:ring-[#c0a483] text-xs sm:text-sm"
                     required
                   >
                     <option value="admin">Admin</option>
@@ -294,17 +294,17 @@ const EmailTemplateEdit = ({ isNew }) => {
                     name="active"
                     checked={formData.active}
                     onChange={handleChange}
-                    className="h-5 w-5 text-[#c0a483] focus:ring-[#c0a483] border-gray-300 rounded"
+                    className="h-4 w-4 sm:h-5 sm:w-5 text-[#c0a483] focus:ring-[#c0a483] border-gray-300 rounded"
                   />
-                  <label htmlFor="active" className="ml-2 block text-sm text-gray-700">
+                  <label htmlFor="active" className="ml-2 block text-xs sm:text-sm text-gray-700">
                     Active
                   </label>
                 </div>
               </div>
               
-              <div className="border-t border-gray-200 pt-5">
-                <h3 className="text-lg font-medium text-gray-900 mb-3">Template Variables</h3>
-                <p className="text-sm text-gray-500 mb-4">
+              <div className="border-t border-gray-200 pt-4 sm:pt-5">
+                <h3 className="text-base sm:text-lg font-medium text-gray-900 mb-2 sm:mb-3">Template Variables</h3>
+                <p className="text-xs sm:text-sm text-gray-500 mb-3 sm:mb-4">
                   Add variables that can be used in the template (e.g., "userName", "orderNumber", etc.)
                 </p>
                 
@@ -314,62 +314,62 @@ const EmailTemplateEdit = ({ isNew }) => {
                     value={newVariable}
                     onChange={(e) => setNewVariable(e.target.value)}
                     placeholder="Enter variable name"
-                    className="block w-full rounded-l-md border-gray-300 shadow-sm focus:border-[#c0a483] focus:ring-[#c0a483] sm:text-sm"
+                    className="block w-full rounded-l-md border-gray-300 shadow-sm focus:border-[#c0a483] focus:ring-[#c0a483] text-xs sm:text-sm"
                   />
                   <button
                     type="button"
                     onClick={addVariable}
-                    className="inline-flex items-center px-4 py-2 border border-transparent rounded-r-md shadow-sm text-sm font-medium text-white bg-black hover:bg-[#c0a483] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#c0a483]"
+                    className="inline-flex items-center px-3 sm:px-4 py-1.5 sm:py-2 border border-transparent rounded-r-md shadow-sm text-xs sm:text-sm font-medium text-white bg-black hover:bg-[#c0a483] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#c0a483]"
                   >
-                    <PlusIcon className="h-5 w-5 mr-1" />
+                    <PlusIcon className="h-4 w-4 sm:h-5 sm:w-5 mr-1" />
                     Add
                   </button>
                 </div>
                 
                 <div className="flex flex-wrap gap-2 mt-3">
                   {formData.variables.map((variable, index) => (
-                    <div key={index} className="inline-flex items-center bg-gray-100 rounded-full px-3 py-1">
-                      <span className="text-sm text-gray-700 mr-1">{`{{${variable}}}`}</span>
+                    <div key={index} className="inline-flex items-center bg-gray-100 rounded-full px-2 sm:px-3 py-0.5 sm:py-1">
+                      <span className="text-xs sm:text-sm text-gray-700 mr-1">{`{{${variable}}}`}</span>
                       <button
                         type="button"
                         onClick={() => removeVariable(variable)}
                         className="text-gray-500 hover:text-gray-700"
                       >
-                        <XMarkIcon className="h-4 w-4" />
+                        <XMarkIcon className="h-3 w-3 sm:h-4 sm:w-4" />
                       </button>
                     </div>
                   ))}
                   {formData.variables.length === 0 && (
-                    <p className="text-sm text-gray-500">No variables added yet.</p>
+                    <p className="text-xs sm:text-sm text-gray-500">No variables added yet.</p>
                   )}
                 </div>
               </div>
               
-              <div className="border-t border-gray-200 pt-5">
-                <div className="flex justify-between items-center mb-3">
-                  <h3 className="text-lg font-medium text-gray-900">HTML Template</h3>
+              <div className="border-t border-gray-200 pt-4 sm:pt-5">
+                <div className="flex flex-col sm:flex-row justify-between sm:items-center mb-2 sm:mb-3 gap-2 sm:gap-0">
+                  <h3 className="text-base sm:text-lg font-medium text-gray-900">HTML Template</h3>
                   <div className="flex space-x-2">
                     <button
                       type="button"
                       onClick={() => setPreviewMode(false)}
-                      className={`inline-flex items-center px-3 py-2 border ${!previewMode ? 'border-[#c0a483] bg-[#f8f5f0] text-[#c0a483]' : 'border-gray-300 text-gray-700'} rounded-md text-sm font-medium focus:outline-none`}
+                      className={`inline-flex items-center px-2 sm:px-3 py-1 sm:py-2 border ${!previewMode ? 'border-[#c0a483] bg-[#f8f5f0] text-[#c0a483]' : 'border-gray-300 text-gray-700'} rounded-md text-xs sm:text-sm font-medium focus:outline-none`}
                     >
-                      <CodeBracketIcon className="h-5 w-5 mr-1" />
+                      <CodeBracketIcon className="h-4 w-4 sm:h-5 sm:w-5 mr-1" />
                       Edit
                     </button>
                     <button
                       type="button"
                       onClick={() => setPreviewMode(true)}
-                      className={`inline-flex items-center px-3 py-2 border ${previewMode ? 'border-[#c0a483] bg-[#f8f5f0] text-[#c0a483]' : 'border-gray-300 text-gray-700'} rounded-md text-sm font-medium focus:outline-none`}
+                      className={`inline-flex items-center px-2 sm:px-3 py-1 sm:py-2 border ${previewMode ? 'border-[#c0a483] bg-[#f8f5f0] text-[#c0a483]' : 'border-gray-300 text-gray-700'} rounded-md text-xs sm:text-sm font-medium focus:outline-none`}
                     >
-                      <EyeIcon className="h-5 w-5 mr-1" />
+                      <EyeIcon className="h-4 w-4 sm:h-5 sm:w-5 mr-1" />
                       Preview
                     </button>
                   </div>
                 </div>
                 
                 {previewMode ? (
-                  <div className="border border-gray-300 rounded-md h-96 overflow-hidden bg-white">
+                  <div className="border border-gray-300 rounded-md h-64 sm:h-96 overflow-hidden bg-white">
                     {formData.template ? (
                       <iframe
                         src={getPreviewUrl()}
@@ -380,7 +380,7 @@ const EmailTemplateEdit = ({ isNew }) => {
                         sandbox="allow-scripts"
                       ></iframe>
                     ) : (
-                      <p className="text-gray-500 text-center py-10">No template content to preview.</p>
+                      <p className="text-gray-500 text-center py-10 text-xs sm:text-sm">No template content to preview.</p>
                     )}
                   </div>
                 ) : (
@@ -391,7 +391,7 @@ const EmailTemplateEdit = ({ isNew }) => {
                     value={formData.template}
                     onChange={handleTemplateChange}
                     width="100%"
-                    height="400px"
+                    height="300px"
                     fontSize={14}
                     showPrintMargin={false}
                     showGutter={true}
@@ -403,21 +403,21 @@ const EmailTemplateEdit = ({ isNew }) => {
                       showLineNumbers: true,
                       tabSize: 2,
                     }}
-                    className="border border-gray-300 rounded-md"
+                    className="border border-gray-300 rounded-md sm:h-[400px]"
                   />
                 )}
               </div>
             </div>
             
-            <div className="px-6 py-4 bg-gray-50 text-right">
+            <div className="px-3 sm:px-6 py-3 sm:py-4 bg-gray-50 text-right">
               <button
                 type="submit"
                 disabled={loading}
-                className="inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-black hover:bg-[#c0a483] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#c0a483] disabled:bg-gray-400 disabled:cursor-not-allowed"
+                className="inline-flex items-center px-3 sm:px-4 py-1.5 sm:py-2 border border-transparent rounded-md shadow-sm text-xs sm:text-sm font-medium text-white bg-black hover:bg-[#c0a483] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#c0a483] disabled:bg-gray-400 disabled:cursor-not-allowed"
               >
                 {loading ? (
                   <>
-                    <span className="animate-spin inline-block h-4 w-4 border-t-2 border-b-2 border-white rounded-full mr-2"></span>
+                    <span className="animate-spin inline-block h-3 w-3 sm:h-4 sm:w-4 border-t-2 border-b-2 border-white rounded-full mr-2"></span>
                     {isNew ? 'Creating...' : 'Saving...'}
                   </>
                 ) : (

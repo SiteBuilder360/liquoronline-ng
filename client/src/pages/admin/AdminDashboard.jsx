@@ -21,7 +21,9 @@ import {
   BeakerIcon,
   BellIcon,
   EnvelopeIcon,
-  UserGroupIcon
+  UserGroupIcon,
+  Bars3Icon,
+  XMarkIcon
 } from '@heroicons/react/24/outline';
 import { useAdminAuth } from '../../contexts/AdminAuthContext';
 import AdminNotificationBell from '../../components/admin/AdminNotificationBell';
@@ -33,6 +35,7 @@ const AdminDashboard = () => {
   const location = useLocation();
   const { admin, isAuthenticated, loading, logout } = useAdminAuth();
   const [activeMenu, setActiveMenu] = useState('dashboard');
+  const [sidebarOpen, setSidebarOpen] = useState(false);
 
   useEffect(() => {
     document.title = 'Admin Dashboard - Liquor Online';
@@ -57,9 +60,55 @@ const AdminDashboard = () => {
     return () => clearTimeout(timer);
   }, [location.pathname]);
 
+  // Close sidebar when clicking outside on mobile
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      const sidebar = document.getElementById('admin-sidebar');
+      const toggleButton = document.getElementById('sidebar-toggle');
+      
+      if (sidebarOpen && 
+          sidebar && 
+          !sidebar.contains(event.target) && 
+          toggleButton && 
+          !toggleButton.contains(event.target)) {
+        setSidebarOpen(false);
+      }
+    };
+
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, [sidebarOpen]);
+
+  // Close sidebar when route changes on mobile
+  useEffect(() => {
+    if (window.innerWidth < 768) {
+      setSidebarOpen(false);
+    }
+  }, [location.pathname]);
+
+  // Handle body overflow when sidebar is open on mobile
+  useEffect(() => {
+    if (sidebarOpen) {
+      document.body.classList.add('sidebar-open');
+    } else {
+      document.body.classList.remove('sidebar-open');
+    }
+    
+    return () => {
+      document.body.classList.remove('sidebar-open');
+    };
+  }, [sidebarOpen]);
+
   // Handle logout
   const handleLogout = async () => {
     await logout();
+  };
+
+  // Toggle sidebar for mobile
+  const toggleSidebar = () => {
+    setSidebarOpen(!sidebarOpen);
   };
 
   // Show loading if authentication is being checked
@@ -93,14 +142,33 @@ const AdminDashboard = () => {
   }
 
   return (
-    <div className="admin-page flex h-screen bg-white overflow-hidden border-t-4 border-[#c0a483] ">
+    <div className="admin-page flex h-screen bg-white overflow-hidden border-t-4 border-[#c0a483]">
+      {/* Mobile Sidebar Backdrop */}
+      {sidebarOpen && (
+        <div 
+          className="fixed inset-0 bg-black bg-opacity-50 z-20 md:hidden" 
+          onClick={() => setSidebarOpen(false)}
+        ></div>
+      )}
+      
       {/* Sidebar */}
-      <div className="w-64 bg-black text-white flex flex-col sidebar overflow-y-auto">
+      <div 
+        id="admin-sidebar"
+        className={`fixed inset-y-0 left-0 md:static w-64 bg-black text-white flex flex-col sidebar overflow-y-auto z-30 h-screen transition-transform duration-300 ease-in-out ${
+          sidebarOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'
+        }`}
+      >
         {/* Logo */}
-        <div className="p-5 border-b border-gray-800">
+        <div className="p-5 border-b border-gray-800 flex justify-between items-center">
           <Link to="/admin/dashboard" className="flex items-center space-x-2">
             <span className="font-bold text-xl text-[#c0a483] font-serif">🥃 Liquor Online</span>
           </Link>
+          <button 
+            className="md:hidden text-white hover:text-[#c0a483]" 
+            onClick={() => setSidebarOpen(false)}
+          >
+            <XMarkIcon className="h-6 w-6" />
+          </button>
         </div>
         
         {/* Menu Categories */}
@@ -134,7 +202,7 @@ const AdminDashboard = () => {
           </div>
           
           <div className="py-4">
-            <p className="sidebar-heading px-5 text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2 font-serif">TAXONOMY</p>
+            <p className="sidebar-heading px-5 text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2 font-serif">INVENTORY</p>
             <NavItem 
               to="/admin/dashboard/categories" 
               icon={<TagIcon className="h-5 w-5" />} 
@@ -168,30 +236,12 @@ const AdminDashboard = () => {
           </div>
           
           <div className="py-4">
-            <p className="sidebar-heading px-5 text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2 font-serif">INVENTORY</p>
-            <NavItem 
-              to="/admin/dashboard/category" 
-              icon={<TagIcon className="h-5 w-5" />} 
-              label="Category" 
-              active={activeMenu === 'category'} 
-            />
-            <NavItem 
-              to="/admin/dashboard/inventory" 
-              icon={<CircleStackIcon className="h-5 w-5" />} 
-              label="Inventory" 
-              active={activeMenu === 'inventory'} 
-            />
+            <p className="sidebar-heading px-5 text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2 font-serif">ORDERS</p>
             <NavItem 
               to="/admin/dashboard/orders" 
               icon={<ClipboardDocumentListIcon className="h-5 w-5" />} 
               label="Orders" 
               active={activeMenu === 'orders'} 
-            />
-            <NavItem 
-              to="/admin/dashboard/purchases" 
-              icon={<ShoppingCartIcon className="h-5 w-5" />} 
-              label="Purchases" 
-              active={activeMenu === 'purchases'} 
             />
           </div>
           
@@ -249,12 +299,7 @@ const AdminDashboard = () => {
               label="Discount Codes" 
               active={activeMenu === 'discount-codes'} 
             />
-            <NavItem 
-              to="/admin/dashboard/settings" 
-              icon={<Cog6ToothIcon className="h-5 w-5" />} 
-              label="Settings" 
-              active={activeMenu === 'settings'} 
-            />
+           
           </div>
           
           <div className="py-4">
@@ -265,11 +310,17 @@ const AdminDashboard = () => {
               label="Email Templates" 
               active={activeMenu === 'email-templates'} 
             />
+             <NavItem 
+              to="/admin/dashboard/settings" 
+              icon={<Cog6ToothIcon className="h-5 w-5" />} 
+              label="Settings" 
+              active={activeMenu === 'settings'} 
+            />
           </div>
         </div>
         
         {/* Logout */}
-        <div className=" bottom-0 left-0 right-0 p-4 border-t border-gray-800">
+        <div className="p-4 border-t border-gray-800">
           <button 
             onClick={handleLogout}
             className="flex items-center justify-center w-full py-2 px-4 bg-[#c0a483] hover:bg-[#a88a69] text-white rounded transition-all duration-300 font-serif"
@@ -281,12 +332,24 @@ const AdminDashboard = () => {
       </div>
       
       {/* Main Content */}
-      <div className="flex-1 flex flex-col overflow-hidden">
+      <div className="flex-1 flex flex-col overflow-hidden w-full">
         {/* Top Header */}
         <header className="bg-white shadow-sm z-10 border-b border-gray-200">
-          <div className="px-6 py-4 flex items-center justify-between">
-            <h1 className="text-2xl font-serif text-gray-800">Welcome, {admin?.username || 'Admin'}!</h1>
-            <div className="flex items-center space-x-4">
+          <div className="px-4 md:px-6 py-4 flex items-center justify-between">
+            {/* Mobile menu button */}
+            <button 
+              id="sidebar-toggle"
+              className="md:hidden flex items-center justify-center h-10 w-10 rounded-md text-gray-500 hover:text-gray-900 focus:outline-none"
+              onClick={toggleSidebar}
+            >
+              <Bars3Icon className="h-6 w-6" />
+            </button>
+            
+            <h1 className="text-xl md:text-2xl font-serif text-gray-800 truncate">
+              Welcome, <span className="hidden sm:inline">{admin?.username || 'Admin'}!</span>
+            </h1>
+            
+            <div className="flex items-center space-x-3 md:space-x-4">
               <AdminNotificationBell />
               <div className="h-8 w-8 rounded-full bg-[#c0a483] flex items-center justify-center text-white font-semibold shadow-sm">
                 {admin?.username?.charAt(0).toUpperCase() || 'A'}
@@ -296,12 +359,54 @@ const AdminDashboard = () => {
         </header>
         
         {/* Content */}
-        <main className="flex-1 overflow-y-auto bg-gray-50 p-6 content-area">
+        <main className="flex-1 overflow-y-auto bg-gray-50 p-4 md:p-6 content-area">
           <div className="container mx-auto">
             <Outlet />
           </div>
         </main>
       </div>
+      
+      {/* CSS for responsive tables and other mobile adjustments */}
+      <style jsx="true">{`
+        @media (max-width: 640px) {
+          .admin-table {
+            display: block;
+            overflow-x: auto;
+            white-space: nowrap;
+          }
+          
+          .content-area {
+            padding: 1rem;
+          }
+          
+          .content-area h1 {
+            font-size: 1.5rem;
+          }
+          
+          .content-area .container {
+            padding: 0;
+          }
+        }
+        
+        /* Fix for mobile sidebar */
+        @media (max-width: 768px) {
+          body.sidebar-open {
+            overflow: hidden;
+          }
+          
+          #admin-sidebar {
+            position: fixed;
+            top: 0;
+            bottom: 0;
+            left: 0;
+            height: 100%;
+            width: 256px;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            z-index: 50;
+          }
+        }
+      `}</style>
     </div>
   );
 };
@@ -318,7 +423,7 @@ const NavItem = ({ to, icon, label, active }) => {
       }`}
     >
       {icon}
-      <span>{label}</span>
+      <span className="whitespace-nowrap overflow-hidden text-ellipsis">{label}</span>
     </Link>
   );
 };

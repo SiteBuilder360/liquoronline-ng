@@ -282,59 +282,59 @@ const ProductsManagement = () => {
   }
   
   return (
-    <div className="p-6 bg-gray-50 min-h-screen">
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
-        <h1 className="text-2xl font-bold text-gray-900">Products Management</h1>
+    <div className="p-3 sm:p-4 md:p-6 bg-gray-50 min-h-screen">
+      <div className="mb-4 sm:mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <h1 className="text-xl sm:text-2xl font-bold text-gray-900">Products Management</h1>
         
-        <div className="flex items-center">
+        <div className="flex flex-wrap items-center gap-2 sm:gap-4">
           {stockUpdated && (
-            <div className="mr-4 px-3 py-1 bg-green-100 text-green-800 rounded-full animate-pulse flex items-center">
+            <div className="px-2 sm:px-3 py-1 bg-green-100 text-green-800 rounded-full animate-pulse flex items-center text-xs sm:text-sm">
               <span className="h-2 w-2 bg-green-500 rounded-full mr-2"></span>
-              Stock updated in real-time
+              Stock updated
             </div>
           )}
           
           {connected ? (
-            <div className="mr-4 px-3 py-1 bg-green-100 text-green-800 rounded-full flex items-center">
+            <div className="px-2 sm:px-3 py-1 bg-green-100 text-green-800 rounded-full flex items-center text-xs sm:text-sm">
               <span className="h-2 w-2 bg-green-500 rounded-full mr-2"></span>
-              Real-time connected
+              Connected
             </div>
           ) : (
-            <div className="mr-4 px-3 py-1 bg-gray-100 text-gray-800 rounded-full flex items-center">
+            <div className="px-2 sm:px-3 py-1 bg-gray-100 text-gray-800 rounded-full flex items-center text-xs sm:text-sm">
               <span className="h-2 w-2 bg-gray-500 rounded-full mr-2"></span>
-              Real-time disconnected
+              Disconnected
             </div>
           )}
           
           <button
             onClick={handleAddNew}
-            className="bg-blue-600 text-white px-4 py-2 rounded-md flex items-center hover:bg-blue-700 transition-colors"
+            className="bg-blue-600 text-white px-3 sm:px-4 py-2 rounded-md flex items-center hover:bg-blue-700 transition-colors text-xs sm:text-sm"
           >
-            <PlusIcon className="h-5 w-5 mr-2" />
-            Add New Product
+            <PlusIcon className="h-4 w-4 sm:h-5 sm:w-5 mr-1 sm:mr-2" />
+            Add Product
           </button>
         </div>
       </div>
       
-      <div className="mb-6">
-        <div className="flex gap-4">
+      <div className="mb-4 sm:mb-6">
+        <div className="flex flex-col sm:flex-row gap-2 sm:gap-4">
           <div className="relative flex-grow">
             <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-              <MagnifyingGlassIcon className="h-5 w-5 text-gray-400" />
+              <MagnifyingGlassIcon className="h-4 w-4 sm:h-5 sm:w-5 text-gray-400" />
             </div>
             <input
               type="text"
-              placeholder="Search products by name, ID, or category..."
-              className="block w-full pl-10 pr-3 py-2 border border-gray-300 rounded-md leading-5 bg-white shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+              placeholder="Search products..."
+              className="block w-full pl-9 sm:pl-10 pr-3 py-2 border border-gray-300 rounded-md leading-5 bg-white shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 text-sm"
               value={searchTerm}
               onChange={handleSearchChange}
             />
           </div>
           <button 
             onClick={() => refreshProducts(true)}
-            className="px-4 py-2 bg-white border border-gray-300 rounded-md text-gray-700 hover:bg-gray-50 transition-colors flex items-center"
+            className="px-3 sm:px-4 py-2 bg-white border border-gray-300 rounded-md text-gray-700 hover:bg-gray-50 transition-colors flex items-center justify-center text-xs sm:text-sm"
           >
-            <ArrowDownTrayIcon className="h-5 w-5 mr-2" />
+            <ArrowDownTrayIcon className="h-4 w-4 sm:h-5 sm:w-5 mr-1 sm:mr-2" />
             Refresh
           </button>
         </div>
@@ -364,7 +364,7 @@ const ProductsManagement = () => {
               <tr>
                 <th 
                   scope="col" 
-                  className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer"
+                  className="px-3 sm:px-6 py-2 sm:py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer"
                   onClick={() => requestSort('id')}
                 >
                   <div className="flex items-center">
@@ -373,16 +373,16 @@ const ProductsManagement = () => {
                 </th>
                 <th 
                   scope="col" 
-                  className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer"
+                  className="px-3 sm:px-6 py-2 sm:py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer"
                   onClick={() => requestSort('name')}
                 >
                   <div className="flex items-center">
-                    Product Name {renderSortIcon('name')}
+                    Name {renderSortIcon('name')}
                   </div>
                 </th>
                 <th 
                   scope="col" 
-                  className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer"
+                  className="px-3 sm:px-6 py-2 sm:py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer hidden sm:table-cell"
                   onClick={() => requestSort('category')}
                 >
                   <div className="flex items-center">
@@ -391,7 +391,7 @@ const ProductsManagement = () => {
                 </th>
                 <th 
                   scope="col" 
-                  className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer"
+                  className="px-3 sm:px-6 py-2 sm:py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer"
                   onClick={() => requestSort('price')}
                 >
                   <div className="flex items-center">
@@ -400,14 +400,14 @@ const ProductsManagement = () => {
                 </th>
                 <th 
                   scope="col" 
-                  className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer"
+                  className="px-3 sm:px-6 py-2 sm:py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer"
                   onClick={() => requestSort('stock')}
                 >
                   <div className="flex items-center">
                     Stock {renderSortIcon('stock')}
                   </div>
                 </th>
-                <th scope="col" className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th scope="col" className="px-3 sm:px-6 py-2 sm:py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
                   Actions
                 </th>
               </tr>
@@ -416,36 +416,38 @@ const ProductsManagement = () => {
               {paginatedProducts.length > 0 ? (
                 paginatedProducts.map((product, index) => (
                   <tr key={index} className="hover:bg-gray-50">
-                    <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
+                    <td className="px-3 sm:px-6 py-3 sm:py-4 whitespace-nowrap text-xs sm:text-sm font-medium text-gray-900">
                       {product.id || product.ID || index + 1}
                     </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                    <td className="px-3 sm:px-6 py-3 sm:py-4 whitespace-nowrap text-xs sm:text-sm text-gray-500 max-w-[140px] sm:max-w-none truncate">
                       {product.name || product.post_title || 'Unnamed Product'}
                     </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                    <td className="px-3 sm:px-6 py-3 sm:py-4 whitespace-nowrap text-xs sm:text-sm text-gray-500 hidden sm:table-cell">
                       {product.category || product['tax:product_cat'] || 'Uncategorized'}
                     </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                    <td className="px-3 sm:px-6 py-3 sm:py-4 whitespace-nowrap text-xs sm:text-sm text-gray-500">
                       ${product.price || product.regular_price || '0.00'}
                     </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                    <td className="px-3 sm:px-6 py-3 sm:py-4 whitespace-nowrap text-xs sm:text-sm text-gray-500">
                       {(product.stock_quantity === 0 || product.stock === 0) ? 
                         <span className="text-red-600 font-medium">Out of Stock</span> : 
                         (product.stock_quantity || product.stock || '0')}
                     </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                      <div className="flex items-center justify-end space-x-3">
+                    <td className="px-3 sm:px-6 py-3 sm:py-4 whitespace-nowrap text-right text-xs sm:text-sm font-medium">
+                      <div className="flex items-center justify-end space-x-2 sm:space-x-3">
                         <button 
                           onClick={() => handleEdit(product.id || product.ID || index + 1)}
                           className="text-indigo-600 hover:text-indigo-900"
+                          aria-label="Edit product"
                         >
-                          <PencilIcon className="h-5 w-5" />
+                          <PencilIcon className="h-4 w-4 sm:h-5 sm:w-5" />
                         </button>
                         <button 
                           onClick={() => handleDelete(product.id || product.ID || index + 1)}
                           className="text-red-600 hover:text-red-900"
+                          aria-label="Delete product"
                         >
-                          <TrashIcon className="h-5 w-5" />
+                          <TrashIcon className="h-4 w-4 sm:h-5 sm:w-5" />
                         </button>
                       </div>
                     </td>
@@ -453,7 +455,7 @@ const ProductsManagement = () => {
                 ))
               ) : (
                 <tr>
-                  <td colSpan="6" className="px-6 py-4 text-center text-sm text-gray-500">
+                  <td colSpan="6" className="px-3 sm:px-6 py-3 sm:py-4 text-center text-xs sm:text-sm text-gray-500">
                     No products found
                   </td>
                 </tr>
@@ -463,19 +465,22 @@ const ProductsManagement = () => {
         </div>
         
         {/* Pagination */}
-        <div className="px-6 py-3 flex items-center justify-between border-t border-gray-200">
+        <div className="px-3 sm:px-6 py-2 sm:py-3 flex items-center justify-between border-t border-gray-200">
           <div className="flex-1 flex justify-between sm:hidden">
             <button
               onClick={() => setCurrentPage(Math.max(1, currentPage - 1))}
               disabled={currentPage === 1}
-              className="relative inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
+              className="relative inline-flex items-center px-3 py-1 border border-gray-300 text-xs font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
             >
               Previous
             </button>
+            <span className="text-xs text-gray-700">
+              Page {currentPage} of {totalPages || 1}
+            </span>
             <button
               onClick={() => setCurrentPage(Math.min(totalPages, currentPage + 1))}
-              disabled={currentPage === totalPages}
-              className="ml-3 relative inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
+              disabled={currentPage === totalPages || totalPages === 0}
+              className="relative inline-flex items-center px-3 py-1 border border-gray-300 text-xs font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
             >
               Next
             </button>
@@ -483,7 +488,7 @@ const ProductsManagement = () => {
           <div className="hidden sm:flex-1 sm:flex sm:items-center sm:justify-between">
             <div>
               <p className="text-sm text-gray-700">
-                Showing <span className="font-medium">{(currentPage - 1) * itemsPerPage + 1}</span> to{' '}
+                Showing <span className="font-medium">{totalPages === 0 ? 0 : (currentPage - 1) * itemsPerPage + 1}</span> to{' '}
                 <span className="font-medium">
                   {Math.min(currentPage * itemsPerPage, sortedAndFilteredProducts().length)}
                 </span>{' '}
@@ -500,19 +505,46 @@ const ProductsManagement = () => {
                   <span className="sr-only">Previous</span>
                   <ChevronLeftIcon className="h-5 w-5" aria-hidden="true" />
                 </button>
-                {[...Array(totalPages).keys()].map(page => (
-                  <button
-                    key={page}
-                    onClick={() => setCurrentPage(page + 1)}
-                    className={`relative inline-flex items-center px-4 py-2 border text-sm font-medium ${
-                      currentPage === page + 1
-                        ? 'z-10 bg-blue-50 border-blue-500 text-blue-600'
-                        : 'bg-white border-gray-300 text-gray-500 hover:bg-gray-50'
-                    }`}
-                  >
-                    {page + 1}
-                  </button>
-                ))}
+                {[...Array(totalPages).keys()].map(page => {
+                  // Show first page, last page, current page, and pages around current
+                  const pageNum = page + 1;
+                  if (
+                    pageNum === 1 || 
+                    pageNum === totalPages || 
+                    (pageNum >= currentPage - 1 && pageNum <= currentPage + 1)
+                  ) {
+                    return (
+                      <button
+                        key={page}
+                        onClick={() => setCurrentPage(pageNum)}
+                        className={`relative inline-flex items-center px-4 py-2 border text-sm font-medium ${
+                          currentPage === pageNum
+                            ? 'z-10 bg-blue-50 border-blue-500 text-blue-600'
+                            : 'bg-white border-gray-300 text-gray-500 hover:bg-gray-50'
+                        }`}
+                      >
+                        {pageNum}
+                      </button>
+                    );
+                  }
+                  
+                  // Show ellipsis for breaks in sequence
+                  if (
+                    (pageNum === 2 && currentPage > 3) || 
+                    (pageNum === totalPages - 1 && currentPage < totalPages - 2)
+                  ) {
+                    return (
+                      <span
+                        key={page}
+                        className="relative inline-flex items-center px-4 py-2 border border-gray-300 bg-white text-sm font-medium text-gray-700"
+                      >
+                        ...
+                      </span>
+                    );
+                  }
+                  
+                  return null;
+                })}
                 <button
                   onClick={() => setCurrentPage(Math.min(totalPages, currentPage + 1))}
                   disabled={currentPage === totalPages || totalPages === 0}
