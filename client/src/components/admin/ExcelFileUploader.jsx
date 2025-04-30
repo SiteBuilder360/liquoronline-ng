@@ -55,7 +55,25 @@ function ExcelFileUploader() {
         body: formData,
       });
 
-      const result = await response.json();
+      // Log response headers and status for debugging
+      console.log('Response status:', response.status);
+      console.log('Response headers:', [...response.headers.entries()]);
+
+      let result;
+      try {
+        result = await response.json();
+      } catch (jsonError) {
+        console.error('JSON parsing error:', jsonError);
+        // Handle the specific JSON parsing error
+        if (jsonError instanceof SyntaxError && jsonError.message.includes('Unexpected end of JSON input')) {
+          throw new Error(
+            'Server response was incomplete. This might be due to the file size being too large or a server timeout. ' +
+            'Try uploading a smaller file or contact support.'
+          );
+        }
+        // Re-throw other JSON parsing errors
+        throw jsonError;
+      }
 
       if (!response.ok) {
         // Check if this is a validation error with details
@@ -247,10 +265,11 @@ function ExcelFileUploader() {
           <li>All required fields must be filled for each product</li>
           <li>Required fields: name, price, stock, category, size, image</li>
           <li>A backup of the current file will be created automatically</li>
+          {/* <li>Max file size: 10MB (in production, smaller files recommended)</li> */}
         </ul>
       </div>
     </div>
   );
 }
 
-export default ExcelFileUploader; 
+export default ExcelFileUploader;
