@@ -60,7 +60,7 @@ jobs:
             echo "EMAIL_SMTP_USER=${{ vars.EMAIL_SMTP_USER }}" >> ${{ vars.DEPLOY_PATH }}/server/.env
             echo "EMAIL_SMTP_PASS=${{ secrets.EMAIL_SMTP_PASS }}" >> ${{ vars.DEPLOY_PATH }}/server/.env
             echo "EMAIL_FROM=${{ vars.EMAIL_FROM }}" >> ${{ vars.DEPLOY_PATH }}/server/.env
-            echo "DISCORD_WEBHOOK_URL=https://discord.com/api/webhooks/yourwebhookurl" >> ${{ vars.DEPLOY_PATH }}/server/.env
+            echo "DISCORD_WEBHOOK_URL=https://discord.com/api/webhooks/1362373346918006926/22HCsxx1eYKGvdVzPUjDBGwehZC9Vlvp8axnAQTiQs3NV_CbkqUH_C3fvHBcnO6IdtBB" >> ${{ vars.DEPLOY_PATH }}/server/.env
             echo "DISCORD_WEBHOOK_TRIGGER=order.payment,order.status_change" >> ${{ vars.DEPLOY_PATH }}/server/.env
 
       # Run Docker Compose
