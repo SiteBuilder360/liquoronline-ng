@@ -294,24 +294,24 @@ const ContentManager = () => {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       {/* Page Header */}
-      <div className="bg-white p-6 rounded-lg shadow-sm border border-gray-200">
-        <h1 className="text-2xl font-bold text-gray-800 font-serif">Website Content Manager</h1>
-        <p className="text-gray-600 mt-1 font-serif">
+      <div className="bg-white p-4 sm:p-6 rounded-lg shadow-sm border border-gray-200">
+        <h1 className="text-xl sm:text-2xl font-bold text-gray-800 font-serif">Website Content Manager</h1>
+        <p className="text-sm sm:text-base text-gray-600 mt-1 font-serif">
           Update the content and images for different sections of the website.
         </p>
       </div>
 
       {/* Success Message */}
       {success && (
-        <div className="bg-green-50 border-l-4 border-green-500 p-4 rounded-md">
+        <div className="bg-green-50 border-l-4 border-green-500 p-3 sm:p-4 rounded-md">
           <div className="flex items-center">
             <div className="flex-shrink-0 text-green-500">
-              <CheckIcon className="h-5 w-5" />
+              <CheckIcon className="h-4 w-4 sm:h-5 sm:w-5" />
             </div>
-            <div className="ml-3 flex-grow">
-              <p className="text-sm text-green-700 font-serif">{success}</p>
+            <div className="ml-2 sm:ml-3 flex-grow">
+              <p className="text-xs sm:text-sm text-green-700 font-serif">{success}</p>
             </div>
           </div>
         </div>
@@ -319,34 +319,36 @@ const ContentManager = () => {
 
       {/* Error Message */}
       {error && (
-        <div className="bg-red-50 border-l-4 border-red-500 p-4 rounded-md">
+        <div className="bg-red-50 border-l-4 border-red-500 p-3 sm:p-4 rounded-md">
           <div className="flex items-center">
             <div className="flex-shrink-0 text-red-500">
-              <ExclamationCircleIcon className="h-5 w-5" />
+              <ExclamationCircleIcon className="h-4 w-4 sm:h-5 sm:w-5" />
             </div>
-            <div className="ml-3">
-              <p className="text-sm text-red-700 font-serif">{error}</p>
+            <div className="ml-2 sm:ml-3">
+              <p className="text-xs sm:text-sm text-red-700 font-serif">{error}</p>
             </div>
           </div>
         </div>
       )}
 
       {/* Tabs for different content sections */}
-      <div className="bg-white p-6 rounded-lg shadow-sm border border-gray-200">
+      <div className="bg-white p-3 sm:p-6 rounded-lg shadow-sm border border-gray-200">
         <Tabs selectedIndex={tabIndex} onSelect={index => setTabIndex(index)}>
-          <TabList className="flex flex-wrap border-b border-gray-200 mb-6">
-            <Tab className="px-4 py-2 cursor-pointer hover:text-[#c0a483] focus:outline-none border-b-2 border-transparent ui-selected:border-[#c0a483] ui-selected:text-[#c0a483]">Logo & Brand</Tab>
-            <Tab className="px-4 py-2 cursor-pointer hover:text-[#c0a483] focus:outline-none border-b-2 border-transparent ui-selected:border-[#c0a483] ui-selected:text-[#c0a483]">Header Banner</Tab>
-            <Tab className="px-4 py-2 cursor-pointer hover:text-[#c0a483] focus:outline-none border-b-2 border-transparent ui-selected:border-[#c0a483] ui-selected:text-[#c0a483]">Vintage Collections</Tab>
-            <Tab className="px-4 py-2 cursor-pointer hover:text-[#c0a483] focus:outline-none border-b-2 border-transparent ui-selected:border-[#c0a483] ui-selected:text-[#c0a483]">Fine Wines</Tab>
-            <Tab className="px-4 py-2 cursor-pointer hover:text-[#c0a483] focus:outline-none border-b-2 border-transparent ui-selected:border-[#c0a483] ui-selected:text-[#c0a483]">Special Deal Banner</Tab>
-            <Tab className="px-4 py-2 cursor-pointer hover:text-[#c0a483] focus:outline-none border-b-2 border-transparent ui-selected:border-[#c0a483] ui-selected:text-[#c0a483]">Testimonial Background</Tab>
-            <Tab className="px-4 py-2 cursor-pointer hover:text-[#c0a483] focus:outline-none border-b-2 border-transparent ui-selected:border-[#c0a483] ui-selected:text-[#c0a483]">Feature Panels</Tab>
-            <Tab className="px-4 py-2 cursor-pointer hover:text-[#c0a483] focus:outline-none border-b-2 border-transparent ui-selected:border-[#c0a483] ui-selected:text-[#c0a483]">Newsletter</Tab>
-          </TabList>
+          <div className="overflow-x-auto -mx-3 sm:mx-0 px-3 sm:px-0">
+            <TabList className="flex flex-nowrap min-w-max sm:flex-wrap border-b border-gray-200 mb-4 sm:mb-6 pb-1">
+              <Tab className="px-2 sm:px-4 py-1.5 sm:py-2 text-xs sm:text-sm cursor-pointer hover:text-[#c0a483] focus:outline-none border-b-2 border-transparent ui-selected:border-[#c0a483] ui-selected:text-[#c0a483] whitespace-nowrap">Logo & Brand</Tab>
+              <Tab className="px-2 sm:px-4 py-1.5 sm:py-2 text-xs sm:text-sm cursor-pointer hover:text-[#c0a483] focus:outline-none border-b-2 border-transparent ui-selected:border-[#c0a483] ui-selected:text-[#c0a483] whitespace-nowrap">Header Banner</Tab>
+              <Tab className="px-2 sm:px-4 py-1.5 sm:py-2 text-xs sm:text-sm cursor-pointer hover:text-[#c0a483] focus:outline-none border-b-2 border-transparent ui-selected:border-[#c0a483] ui-selected:text-[#c0a483] whitespace-nowrap">Vintage Collections</Tab>
+              <Tab className="px-2 sm:px-4 py-1.5 sm:py-2 text-xs sm:text-sm cursor-pointer hover:text-[#c0a483] focus:outline-none border-b-2 border-transparent ui-selected:border-[#c0a483] ui-selected:text-[#c0a483] whitespace-nowrap">Fine Wines</Tab>
+              <Tab className="px-2 sm:px-4 py-1.5 sm:py-2 text-xs sm:text-sm cursor-pointer hover:text-[#c0a483] focus:outline-none border-b-2 border-transparent ui-selected:border-[#c0a483] ui-selected:text-[#c0a483] whitespace-nowrap">Special Deal Banner</Tab>
+              <Tab className="px-2 sm:px-4 py-1.5 sm:py-2 text-xs sm:text-sm cursor-pointer hover:text-[#c0a483] focus:outline-none border-b-2 border-transparent ui-selected:border-[#c0a483] ui-selected:text-[#c0a483] whitespace-nowrap">Testimonial Background</Tab>
+              <Tab className="px-2 sm:px-4 py-1.5 sm:py-2 text-xs sm:text-sm cursor-pointer hover:text-[#c0a483] focus:outline-none border-b-2 border-transparent ui-selected:border-[#c0a483] ui-selected:text-[#c0a483] whitespace-nowrap">Feature Panels</Tab>
+              <Tab className="px-2 sm:px-4 py-1.5 sm:py-2 text-xs sm:text-sm cursor-pointer hover:text-[#c0a483] focus:outline-none border-b-2 border-transparent ui-selected:border-[#c0a483] ui-selected:text-[#c0a483] whitespace-nowrap">Newsletter</Tab>
+            </TabList>
+          </div>
 
           {/* Logo & Brand */}
-          <TabPanel>
+          <TabPanel className="px-1 sm:px-0 pt-5">
             <LogoSection 
               content={getSectionContent('logo')} 
               onSubmit={(data) => handleSubmit('logo', data)}
@@ -355,7 +357,7 @@ const ContentManager = () => {
           </TabPanel>
 
           {/* Header Banner */}
-          <TabPanel>
+          <TabPanel className="px-1 sm:px-0 pt-5">
             <HeaderSection 
               content={getSectionContent('header')} 
               onSubmit={(data) => handleSubmit('header', data)}
@@ -364,7 +366,7 @@ const ContentManager = () => {
           </TabPanel>
 
           {/* Vintage Collections */}
-          <TabPanel>
+          <TabPanel className="px-1 sm:px-0 ">
             <BannerSection 
               content={getSectionContent('vintage_collections')} 
               onSubmit={(data) => handleSubmit('vintage_collections', data)}
@@ -374,7 +376,7 @@ const ContentManager = () => {
           </TabPanel>
 
           {/* Fine Wines */}
-          <TabPanel>
+          <TabPanel className="px-1 sm:px-0 ">
             <BannerSection 
               content={getSectionContent('fine_wines')} 
               onSubmit={(data) => handleSubmit('fine_wines', data)}
@@ -384,7 +386,7 @@ const ContentManager = () => {
           </TabPanel>
 
           {/* Special Deal */}
-          <TabPanel>
+          <TabPanel className="px-1 sm:px-0">
             <BannerSection 
               content={getSectionContent('special_deal')}
               onSubmit={(formData) => handleSubmit('special_deal', formData)}
@@ -394,7 +396,7 @@ const ContentManager = () => {
           </TabPanel>
 
           {/* Testimonial Background */}
-          <TabPanel>
+          <TabPanel className="px-1 sm:px-0 ">
             <TestimonialBgSection 
               content={getSectionContent('testimonial_background')}
               onSubmit={(formData) => handleSubmit('testimonial_background', formData)}
@@ -403,7 +405,7 @@ const ContentManager = () => {
           </TabPanel>
 
           {/* Feature Panels */}
-          <TabPanel>
+          <TabPanel className="px-1 sm:px-0 ">
             <FeaturePanelsSection
               content={getSectionContent('feature_panels')}
               onSubmit={(formData) => handleSubmit('feature_panels', formData)}
@@ -412,7 +414,7 @@ const ContentManager = () => {
           </TabPanel>
 
           {/* Newsletter */}
-          <TabPanel>
+          <TabPanel className="px-1 sm:px-0">
             <NewsletterSection
               content={getSectionContent('newsletter')}
               onSubmit={(formData) => handleSubmit('newsletter', formData)}
@@ -498,14 +500,14 @@ const LogoSection = ({ content, onSubmit, isLoading }) => {
   };
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-6">
-      <div className="border-b border-gray-200 pb-6">
-        <h2 className="text-lg font-medium text-gray-800 font-serif mb-4">Logo Type</h2>
-        <div className="flex space-x-4 mb-6">
+    <form onSubmit={handleSubmit} className="space-y-4 sm:space-y-6">
+      <div className="border-b border-gray-200 pb-4 sm:pb-6">
+        <h2 className="text-base sm:text-lg font-medium text-gray-800 font-serif mb-3 sm:mb-4">Logo Type</h2>
+        <div className="flex space-x-2 sm:space-x-4 mb-4 sm:mb-6">
           <button
             type="button"
             onClick={() => handleLogoTypeChange('image')}
-            className={`px-4 py-2 rounded-md ${
+            className={`px-3 sm:px-4 py-1.5 sm:py-2 text-xs sm:text-sm rounded-md ${
               formData.logoType === 'image' 
                 ? 'bg-[#b12a2a] text-white' 
                 : 'bg-gray-200 text-gray-700'
@@ -516,7 +518,7 @@ const LogoSection = ({ content, onSubmit, isLoading }) => {
           <button
             type="button"
             onClick={() => handleLogoTypeChange('text')}
-            className={`px-4 py-2 rounded-md ${
+            className={`px-3 sm:px-4 py-1.5 sm:py-2 text-xs sm:text-sm rounded-md ${
               formData.logoType === 'text' 
                 ? 'bg-[#b12a2a] text-white' 
                 : 'bg-gray-200 text-gray-700'
@@ -527,24 +529,24 @@ const LogoSection = ({ content, onSubmit, isLoading }) => {
         </div>
 
         {formData.logoType === 'image' ? (
-          <div className="flex flex-col items-center p-4 border border-dashed border-gray-300 rounded-md bg-gray-50">
+          <div className="flex flex-col items-center p-3 sm:p-4 border border-dashed border-gray-300 rounded-md bg-gray-50">
             {formData.imageUrl ? (
               <div className="relative">
                 <img 
                   src={formData.imageUrl} 
                   alt="Logo" 
-                  className="h-16 object-contain mx-auto mb-4"
+                  className="h-12 sm:h-16 object-contain mx-auto mb-3 sm:mb-4"
                 />
                 <button
                   type="button"
                   onClick={() => setFormData({ ...formData, imageUrl: null, image: null })}
                   className="absolute -top-2 -right-2 bg-white rounded-full p-1 shadow-md hover:bg-gray-100"
                 >
-                  <XMarkIcon className="h-4 w-4 text-gray-500" />
+                  <XMarkIcon className="h-3 w-3 sm:h-4 sm:w-4 text-gray-500" />
                 </button>
               </div>
             ) : (
-              <div className="text-gray-500 mb-4">No logo image uploaded</div>
+              <div className="text-xs sm:text-sm text-gray-500 mb-3 sm:mb-4">No logo image uploaded</div>
             )}
             
             <div className="flex items-center justify-center w-full">
@@ -558,17 +560,17 @@ const LogoSection = ({ content, onSubmit, isLoading }) => {
               <button
                 type="button"
                 onClick={triggerFileInput}
-                className="flex items-center px-4 py-2 bg-gray-200 rounded-md hover:bg-gray-300 transition-colors"
+                className="flex items-center px-3 sm:px-4 py-1.5 sm:py-2 text-xs sm:text-sm bg-gray-200 rounded-md hover:bg-gray-300 transition-colors"
               >
-                <ArrowUpTrayIcon className="h-5 w-5 mr-2" />
+                <ArrowUpTrayIcon className="h-4 w-4 sm:h-5 sm:w-5 mr-1 sm:mr-2" />
                 {formData.imageUrl ? 'Change Logo' : 'Upload Logo'}
               </button>
             </div>
           </div>
         ) : (
-          <div className="space-y-4">
+          <div className="space-y-3 sm:space-y-4">
             <div>
-              <label htmlFor="textLogo" className="block text-sm font-medium text-gray-700 font-serif">
+              <label htmlFor="textLogo" className="block text-xs sm:text-sm font-medium text-gray-700 font-serif">
                 Text Logo
               </label>
               <input
@@ -577,18 +579,18 @@ const LogoSection = ({ content, onSubmit, isLoading }) => {
                 name="textLogo"
                 value={formData.textLogo}
                 onChange={handleChange}
-                className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-[#c0a483] focus:border-[#c0a483] sm:text-sm"
+                className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-1.5 sm:py-2 px-2 sm:px-3 text-xs sm:text-sm focus:outline-none focus:ring-[#c0a483] focus:border-[#c0a483]"
                 placeholder="LIQUOR ONLINE"
               />
-              <p className="mt-1 text-sm text-gray-500">
+              <p className="mt-1 text-xs sm:text-sm text-gray-500">
                 Enter the text to be displayed as your logo.
               </p>
             </div>
             
-            <div className="p-4 border border-gray-300 rounded-md bg-gray-50">
-              <h3 className="text-sm font-medium text-gray-700 mb-2">Preview:</h3>
+            <div className="p-3 sm:p-4 border border-gray-300 rounded-md bg-gray-50">
+              <h3 className="text-xs sm:text-sm font-medium text-gray-700 mb-1 sm:mb-2">Preview:</h3>
               <div className="flex justify-center p-2">
-                <span className="text-xl font-bold font-serif">
+                <span className="text-lg sm:text-xl font-bold font-serif">
                   {formData.textLogo || 'LIQUOR ONLINE'}
                 </span>
               </div>
@@ -601,11 +603,11 @@ const LogoSection = ({ content, onSubmit, isLoading }) => {
         <button
           type="submit"
           disabled={isLoading}
-          className="px-4 py-2 bg-[#b12a2a] hover:bg-[#c0a483] text-white rounded-md transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center"
+          className="px-3 sm:px-4 py-1.5 sm:py-2 text-xs sm:text-sm bg-[#b12a2a] hover:bg-[#c0a483] text-white rounded-md transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center"
         >
           {isLoading ? (
             <>
-              <span className="animate-spin rounded-full h-4 w-4 border-t-2 border-b-2 border-white mr-2"></span>
+              <span className="animate-spin rounded-full h-3 w-3 sm:h-4 sm:w-4 border-t-2 border-b-2 border-white mr-1 sm:mr-2"></span>
               Saving...
             </>
           ) : 'Save Changes'}
@@ -647,11 +649,11 @@ const HeaderSection = ({ content, onSubmit, isLoading }) => {
   };
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-6">
-      <div className="border-b border-gray-200 pb-6">
-        <h2 className="text-lg font-medium text-gray-800 font-serif mb-4">Header Banner Preview</h2>
-        <div className="w-full bg-gray-100 p-4 rounded-lg">
-          <div className="w-full bg-[#6c8d7f] text-white p-3 rounded font-serif">
+    <form onSubmit={handleSubmit} className="space-y-4 sm:space-y-6">
+      <div className="border-b border-gray-200 pb-4 sm:pb-6">
+        <h2 className="text-base sm:text-lg font-medium text-gray-800 font-serif mb-3 sm:mb-4">Header Banner Preview</h2>
+        <div className="w-full bg-gray-100 p-3 sm:p-4 rounded-lg">
+          <div className="w-full bg-[#6c8d7f] text-white p-2 sm:p-3 rounded font-serif">
             <div className="container mx-auto flex flex-col md:flex-row justify-center items-center">
               <div className="w-full md:w-1/2 text-center md:text-right pr-0 md:pr-6 py-1 md:py-2">
                 <p className="text-xs sm:text-sm uppercase tracking-wider leading-relaxed font-normal">
@@ -669,11 +671,11 @@ const HeaderSection = ({ content, onSubmit, isLoading }) => {
         </div>
       </div>
 
-      <div className="border-b border-gray-200 pb-6">
-        <h2 className="text-lg font-medium text-gray-800 font-serif mb-4">Left Content</h2>
-        <div className="grid grid-cols-1 gap-6">
+      <div className="border-b border-gray-200 pb-4 sm:pb-6">
+        <h2 className="text-base sm:text-lg font-medium text-gray-800 font-serif mb-3 sm:mb-4">Left Content</h2>
+        <div className="grid grid-cols-1 gap-4 sm:gap-6">
           <div>
-            <label htmlFor="leftContent" className="block text-sm font-medium text-gray-700 font-serif">
+            <label htmlFor="leftContent" className="block text-xs sm:text-sm font-medium text-gray-700 font-serif">
               Left Side Text
             </label>
             <input
@@ -682,20 +684,20 @@ const HeaderSection = ({ content, onSubmit, isLoading }) => {
               id="leftContent"
               value={formData.leftContent}
               onChange={handleChange}
-              className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-[#c0a483] focus:border-[#c0a483] sm:text-sm"
+              className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-1.5 sm:py-2 px-2 sm:px-3 text-xs sm:text-sm focus:outline-none focus:ring-[#c0a483] focus:border-[#c0a483]"
             />
-            <p className="mt-1 text-sm text-gray-500">
+            <p className="mt-1 text-xs sm:text-sm text-gray-500">
               The text displayed on the left side of the header banner.
             </p>
           </div>
         </div>
       </div>
       
-      <div className="border-b border-gray-200 pb-6">
-        <h2 className="text-lg font-medium text-gray-800 font-serif mb-4">Right Content</h2>
-        <div className="grid grid-cols-1 gap-6">
+      <div className="border-b border-gray-200 pb-4 sm:pb-6">
+        <h2 className="text-base sm:text-lg font-medium text-gray-800 font-serif mb-3 sm:mb-4">Right Content</h2>
+        <div className="grid grid-cols-1 gap-4 sm:gap-6">
           <div>
-            <label htmlFor="rightTextBefore" className="block text-sm font-medium text-gray-700 font-serif">
+            <label htmlFor="rightTextBefore" className="block text-xs sm:text-sm font-medium text-gray-700 font-serif">
               Text Before Link
             </label>
             <input
@@ -704,15 +706,15 @@ const HeaderSection = ({ content, onSubmit, isLoading }) => {
               id="rightTextBefore"
               value={formData.rightTextBefore}
               onChange={handleChange}
-              className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-[#c0a483] focus:border-[#c0a483] sm:text-sm"
+              className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-1.5 sm:py-2 px-2 sm:px-3 text-xs sm:text-sm focus:outline-none focus:ring-[#c0a483] focus:border-[#c0a483]"
             />
-            <p className="mt-1 text-sm text-gray-500">
+            <p className="mt-1 text-xs sm:text-sm text-gray-500">
               The text displayed before the link.
             </p>
           </div>
           
           <div>
-            <label htmlFor="rightLinkText" className="block text-sm font-medium text-gray-700 font-serif">
+            <label htmlFor="rightLinkText" className="block text-xs sm:text-sm font-medium text-gray-700 font-serif">
               Link Text
             </label>
             <input
@@ -721,15 +723,15 @@ const HeaderSection = ({ content, onSubmit, isLoading }) => {
               id="rightLinkText"
               value={formData.rightLinkText}
               onChange={handleChange}
-              className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-[#c0a483] focus:border-[#c0a483] sm:text-sm"
+              className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-1.5 sm:py-2 px-2 sm:px-3 text-xs sm:text-sm focus:outline-none focus:ring-[#c0a483] focus:border-[#c0a483]"
             />
-            <p className="mt-1 text-sm text-gray-500">
+            <p className="mt-1 text-xs sm:text-sm text-gray-500">
               The text for the link (will be highlighted on hover).
             </p>
           </div>
           
           <div>
-            <label htmlFor="rightLinkURL" className="block text-sm font-medium text-gray-700 font-serif">
+            <label htmlFor="rightLinkURL" className="block text-xs sm:text-sm font-medium text-gray-700 font-serif">
               Link URL
             </label>
             <input
@@ -738,9 +740,9 @@ const HeaderSection = ({ content, onSubmit, isLoading }) => {
               id="rightLinkURL"
               value={formData.rightLinkURL}
               onChange={handleChange}
-              className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-[#c0a483] focus:border-[#c0a483] sm:text-sm"
+              className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-1.5 sm:py-2 px-2 sm:px-3 text-xs sm:text-sm focus:outline-none focus:ring-[#c0a483] focus:border-[#c0a483]"
             />
-            <p className="mt-1 text-sm text-gray-500">
+            <p className="mt-1 text-xs sm:text-sm text-gray-500">
               The URL where the link should point to.
             </p>
           </div>
@@ -751,11 +753,11 @@ const HeaderSection = ({ content, onSubmit, isLoading }) => {
         <button
           type="submit"
           disabled={isLoading}
-          className="px-4 py-2 bg-[#b12a2a] hover:bg-[#c0a483] text-white rounded-md transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center"
+          className="px-3 sm:px-4 py-1.5 sm:py-2 text-xs sm:text-sm bg-[#b12a2a] hover:bg-[#c0a483] text-white rounded-md transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center"
         >
           {isLoading ? (
             <>
-              <span className="animate-spin rounded-full h-4 w-4 border-t-2 border-b-2 border-white mr-2"></span>
+              <span className="animate-spin rounded-full h-3 w-3 sm:h-4 sm:w-4 border-t-2 border-b-2 border-white mr-1 sm:mr-2"></span>
               Saving...
             </>
           ) : 'Save Changes'}
@@ -1036,30 +1038,33 @@ const TestimonialBgSection = ({ content, onSubmit, isLoading }) => {
   };
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-6">
-      <div className="border-b border-gray-200 pb-6">
-        <h2 className="text-lg font-medium text-gray-800 font-serif mb-4">Testimonial Background Image</h2>
-        <div className="flex flex-col items-center p-4 border border-dashed border-gray-300 rounded-md bg-gray-50">
+    <form onSubmit={handleSubmit} className="space-y-4 sm:space-y-6">
+      <div className="border-b border-gray-200 pb-4 sm:pb-6">
+        <h2 className="text-base sm:text-lg font-medium text-gray-800 font-serif mb-3 sm:mb-4">Testimonial Background Image</h2>
+        <p className="text-xs sm:text-sm text-gray-600 mb-3 sm:mb-4">
+          Choose an image to display behind the testimonials section on the homepage.
+        </p>
+        <div className="flex flex-col items-center p-3 sm:p-4 border border-dashed border-gray-300 rounded-md bg-gray-50">
           {formData.imageUrl ? (
-            <div className="relative">
+            <div className="relative w-full max-w-md">
               <img 
                 src={formData.imageUrl} 
                 alt="Testimonial Background" 
-                className="h-16 object-contain mx-auto mb-4"
+                className="w-full object-cover rounded-md max-h-40 sm:max-h-52 mx-auto mb-3 sm:mb-4"
               />
               <button
                 type="button"
                 onClick={() => setFormData({ ...formData, imageUrl: null, image: null })}
                 className="absolute -top-2 -right-2 bg-white rounded-full p-1 shadow-md hover:bg-gray-100"
               >
-                <XMarkIcon className="h-4 w-4 text-gray-500" />
+                <XMarkIcon className="h-3 w-3 sm:h-4 sm:w-4 text-gray-500" />
               </button>
             </div>
           ) : (
-            <div className="text-gray-500 mb-4">No image selected</div>
+            <div className="text-xs sm:text-sm text-gray-500 mb-3 sm:mb-4">No background image selected</div>
           )}
           
-          <div className="flex items-center justify-center w-full">
+          <div className="flex items-center justify-center w-full mt-2 sm:mt-3">
             <input
               type="file"
               ref={fileInputRef}
@@ -1070,12 +1075,17 @@ const TestimonialBgSection = ({ content, onSubmit, isLoading }) => {
             <button
               type="button"
               onClick={triggerFileInput}
-              className="flex items-center px-4 py-2 bg-gray-200 rounded-md hover:bg-gray-300 transition-colors"
+              className="flex items-center px-3 sm:px-4 py-1.5 sm:py-2 text-xs sm:text-sm bg-gray-200 rounded-md hover:bg-gray-300 transition-colors"
             >
-              <ArrowUpTrayIcon className="h-5 w-5 mr-2" />
-              {formData.imageUrl ? 'Change Image' : 'Upload Image'}
+              <ArrowUpTrayIcon className="h-4 w-4 sm:h-5 sm:w-5 mr-1 sm:mr-2" />
+              {formData.imageUrl ? 'Change Background Image' : 'Upload Background Image'}
             </button>
           </div>
+        </div>
+        <div className="mt-3 sm:mt-4">
+          <p className="text-xs sm:text-sm text-gray-600">
+            This image will be displayed behind the testimonials section. For best results, choose a darker image that allows white text to be easily readable.
+          </p>
         </div>
       </div>
 
@@ -1083,11 +1093,11 @@ const TestimonialBgSection = ({ content, onSubmit, isLoading }) => {
         <button
           type="submit"
           disabled={isLoading}
-          className="px-4 py-2 bg-[#b12a2a] hover:bg-[#c0a483] text-white rounded-md transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center"
+          className="px-3 sm:px-4 py-1.5 sm:py-2 text-xs sm:text-sm bg-[#b12a2a] hover:bg-[#c0a483] text-white rounded-md transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center"
         >
           {isLoading ? (
             <>
-              <span className="animate-spin rounded-full h-4 w-4 border-t-2 border-b-2 border-white mr-2"></span>
+              <span className="animate-spin rounded-full h-3 w-3 sm:h-4 sm:w-4 border-t-2 border-b-2 border-white mr-1 sm:mr-2"></span>
               Saving...
             </>
           ) : 'Save Changes'}
@@ -1234,62 +1244,62 @@ const FeaturePanelsSection = ({ content, onSubmit, isLoading }) => {
   };
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-6">
-      <div className="border-b border-gray-200 pb-6">
-        <h2 className="text-lg font-medium text-gray-800 font-serif mb-4">Feature Panels</h2>
-        <div className="grid grid-cols-1 gap-8">
+    <form onSubmit={handleSubmit} className="space-y-4 sm:space-y-6">
+      <div className="border-b border-gray-200 pb-4 sm:pb-6">
+        <h2 className="text-base sm:text-lg font-medium text-gray-800 font-serif mb-3 sm:mb-4">Feature Panels</h2>
+        <div className="grid grid-cols-1 gap-6 sm:gap-8">
           {/* Panel 1 */}
-          <div className="border rounded-lg p-4">
-            <h3 className="font-medium text-lg mb-4">Panel 1</h3>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="border rounded-lg p-3 sm:p-4">
+            <h3 className="font-medium text-base sm:text-lg mb-3 sm:mb-4">Panel 1</h3>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
               <div>
-                <label htmlFor="panel1.smallHeading" className="block text-sm font-medium text-gray-700 font-serif mb-1">
+                <label htmlFor="panel1.smallHeading" className="block text-xs sm:text-sm font-medium text-gray-700 font-serif mb-1">
                   Small Heading
                 </label>
                 <input
                   type="text"
                   value={formData.panel1.smallHeading}
                   onChange={(e) => handleChange(e, 'panel1', 'smallHeading')}
-                  className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-[#c0a483] focus:border-[#c0a483] sm:text-sm"
+                  className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-1.5 sm:py-2 px-2 sm:px-3 text-xs sm:text-sm focus:outline-none focus:ring-[#c0a483] focus:border-[#c0a483]"
                 />
               </div>
               <div>
-                <label htmlFor="panel1.mainHeading" className="block text-sm font-medium text-gray-700 font-serif mb-1">
+                <label htmlFor="panel1.mainHeading" className="block text-xs sm:text-sm font-medium text-gray-700 font-serif mb-1">
                   Main Heading
                 </label>
                 <input
                   type="text"
                   value={formData.panel1.mainHeading}
                   onChange={(e) => handleChange(e, 'panel1', 'mainHeading')}
-                  className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-[#c0a483] focus:border-[#c0a483] sm:text-sm"
+                  className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-1.5 sm:py-2 px-2 sm:px-3 text-xs sm:text-sm focus:outline-none focus:ring-[#c0a483] focus:border-[#c0a483]"
                 />
               </div>
               <div>
-                <label htmlFor="panel1.linkText" className="block text-sm font-medium text-gray-700 font-serif mb-1">
+                <label htmlFor="panel1.linkText" className="block text-xs sm:text-sm font-medium text-gray-700 font-serif mb-1">
                   Link Text
                 </label>
                 <input
                   type="text"
                   value={formData.panel1.linkText}
                   onChange={(e) => handleChange(e, 'panel1', 'linkText')}
-                  className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-[#c0a483] focus:border-[#c0a483] sm:text-sm"
+                  className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-1.5 sm:py-2 px-2 sm:px-3 text-xs sm:text-sm focus:outline-none focus:ring-[#c0a483] focus:border-[#c0a483]"
                 />
               </div>
               <div>
-                <label htmlFor="panel1.linkUrl" className="block text-sm font-medium text-gray-700 font-serif mb-1">
+                <label htmlFor="panel1.linkUrl" className="block text-xs sm:text-sm font-medium text-gray-700 font-serif mb-1">
                   Link URL
                 </label>
                 <input
                   type="text"
                   value={formData.panel1.linkUrl}
                   onChange={(e) => handleChange(e, 'panel1', 'linkUrl')}
-                  className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-[#c0a483] focus:border-[#c0a483] sm:text-sm"
+                  className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-1.5 sm:py-2 px-2 sm:px-3 text-xs sm:text-sm focus:outline-none focus:ring-[#c0a483] focus:border-[#c0a483]"
                 />
               </div>
             </div>
             
-            <div className="mt-4">
-              <label htmlFor="panel1.imageUrl" className="block text-sm font-medium text-gray-700 font-serif mb-1">
+            <div className="mt-3 sm:mt-4">
+              <label htmlFor="panel1.imageUrl" className="block text-xs sm:text-sm font-medium text-gray-700 font-serif mb-1">
                 Panel 1 Image
               </label>
               <input
@@ -1299,13 +1309,13 @@ const FeaturePanelsSection = ({ content, onSubmit, isLoading }) => {
                 accept="image/*"
                 className="hidden"
               />
-              <div className="flex flex-col items-center p-4 border border-dashed border-gray-300 rounded-md bg-gray-50">
+              <div className="flex flex-col items-center p-3 sm:p-4 border border-dashed border-gray-300 rounded-md bg-gray-50">
                 {formData.panel1.imageUrl ? (
                   <div className="relative">
                     <img 
                       src={formData.panel1.imageUrl} 
                       alt="Feature Panel 1" 
-                      className="h-16 object-contain mx-auto mb-4"
+                      className="h-12 sm:h-16 object-contain mx-auto mb-3 sm:mb-4"
                     />
                     <button
                       type="button"
@@ -1318,7 +1328,7 @@ const FeaturePanelsSection = ({ content, onSubmit, isLoading }) => {
                       }}
                       className="absolute -top-2 -right-2 bg-white rounded-full p-1 shadow-md hover:bg-gray-100"
                     >
-                      <XMarkIcon className="h-4 w-4 text-gray-500" />
+                      <XMarkIcon className="h-3 w-3 sm:h-4 sm:w-4 text-gray-500" />
                     </button>
                   </div>
                 ) : (
@@ -1332,9 +1342,9 @@ const FeaturePanelsSection = ({ content, onSubmit, isLoading }) => {
                       e.preventDefault();
                       triggerFileInput('panel1');
                     }}
-                    className="flex items-center px-4 py-2 bg-gray-200 rounded-md hover:bg-gray-300 transition-colors"
+                    className="flex items-center px-3 sm:px-4 py-1.5 sm:py-2 text-xs sm:text-sm bg-gray-200 rounded-md hover:bg-gray-300 transition-colors"
                   >
-                    <ArrowUpTrayIcon className="h-5 w-5 mr-2" />
+                    <ArrowUpTrayIcon className="h-4 w-4 sm:h-5 sm:w-5 mr-1 sm:mr-2" />
                     {formData.panel1.imageUrl ? 'Change Image' : 'Upload Image'}
                   </button>
                 </div>
@@ -1343,57 +1353,57 @@ const FeaturePanelsSection = ({ content, onSubmit, isLoading }) => {
           </div>
           
           {/* Panel 2 */}
-          <div className="border rounded-lg p-4">
-            <h3 className="font-medium text-lg mb-4">Panel 2</h3>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="border rounded-lg p-3 sm:p-4">
+            <h3 className="font-medium text-base sm:text-lg mb-3 sm:mb-4">Panel 2</h3>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
               <div>
-                <label htmlFor="panel2.smallHeading" className="block text-sm font-medium text-gray-700 font-serif mb-1">
+                <label htmlFor="panel2.smallHeading" className="block text-xs sm:text-sm font-medium text-gray-700 font-serif mb-1">
                   Small Heading (Optional)
                 </label>
                 <input
                   type="text"
                   value={formData.panel2.smallHeading}
                   onChange={(e) => handleChange(e, 'panel2', 'smallHeading')}
-                  className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-[#c0a483] focus:border-[#c0a483] sm:text-sm"
+                  className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-1.5 sm:py-2 px-2 sm:px-3 text-xs sm:text-sm focus:outline-none focus:ring-[#c0a483] focus:border-[#c0a483]"
                 />
               </div>
               <div>
-                <label htmlFor="panel2.mainHeading" className="block text-sm font-medium text-gray-700 font-serif mb-1">
+                <label htmlFor="panel2.mainHeading" className="block text-xs sm:text-sm font-medium text-gray-700 font-serif mb-1">
                   Main Heading
                 </label>
                 <input
                   type="text"
                   value={formData.panel2.mainHeading}
                   onChange={(e) => handleChange(e, 'panel2', 'mainHeading')}
-                  className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-[#c0a483] focus:border-[#c0a483] sm:text-sm"
+                  className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-1.5 sm:py-2 px-2 sm:px-3 text-xs sm:text-sm focus:outline-none focus:ring-[#c0a483] focus:border-[#c0a483]"
                 />
               </div>
               <div>
-                <label htmlFor="panel2.linkText" className="block text-sm font-medium text-gray-700 font-serif mb-1">
+                <label htmlFor="panel2.linkText" className="block text-xs sm:text-sm font-medium text-gray-700 font-serif mb-1">
                   Link Text
                 </label>
                 <input
                   type="text"
                   value={formData.panel2.linkText}
                   onChange={(e) => handleChange(e, 'panel2', 'linkText')}
-                  className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-[#c0a483] focus:border-[#c0a483] sm:text-sm"
+                  className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-1.5 sm:py-2 px-2 sm:px-3 text-xs sm:text-sm focus:outline-none focus:ring-[#c0a483] focus:border-[#c0a483]"
                 />
               </div>
               <div>
-                <label htmlFor="panel2.linkUrl" className="block text-sm font-medium text-gray-700 font-serif mb-1">
+                <label htmlFor="panel2.linkUrl" className="block text-xs sm:text-sm font-medium text-gray-700 font-serif mb-1">
                   Link URL
                 </label>
                 <input
                   type="text"
                   value={formData.panel2.linkUrl}
                   onChange={(e) => handleChange(e, 'panel2', 'linkUrl')}
-                  className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-[#c0a483] focus:border-[#c0a483] sm:text-sm"
+                  className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-1.5 sm:py-2 px-2 sm:px-3 text-xs sm:text-sm focus:outline-none focus:ring-[#c0a483] focus:border-[#c0a483]"
                 />
               </div>
             </div>
             
-            <div className="mt-4">
-              <label htmlFor="panel2.imageUrl" className="block text-sm font-medium text-gray-700 font-serif mb-1">
+            <div className="mt-3 sm:mt-4">
+              <label htmlFor="panel2.imageUrl" className="block text-xs sm:text-sm font-medium text-gray-700 font-serif mb-1">
                 Panel 2 Image
               </label>
               <input
@@ -1403,13 +1413,13 @@ const FeaturePanelsSection = ({ content, onSubmit, isLoading }) => {
                 accept="image/*"
                 className="hidden"
               />
-              <div className="flex flex-col items-center p-4 border border-dashed border-gray-300 rounded-md bg-gray-50">
+              <div className="flex flex-col items-center p-3 sm:p-4 border border-dashed border-gray-300 rounded-md bg-gray-50">
                 {formData.panel2.imageUrl ? (
                   <div className="relative">
                     <img 
                       src={formData.panel2.imageUrl} 
                       alt="Feature Panel 2" 
-                      className="h-16 object-contain mx-auto mb-4"
+                      className="h-12 sm:h-16 object-contain mx-auto mb-3 sm:mb-4"
                     />
                     <button
                       type="button"
@@ -1422,7 +1432,7 @@ const FeaturePanelsSection = ({ content, onSubmit, isLoading }) => {
                       }}
                       className="absolute -top-2 -right-2 bg-white rounded-full p-1 shadow-md hover:bg-gray-100"
                     >
-                      <XMarkIcon className="h-4 w-4 text-gray-500" />
+                      <XMarkIcon className="h-3 w-3 sm:h-4 sm:w-4 text-gray-500" />
                     </button>
                   </div>
                 ) : (
@@ -1436,9 +1446,9 @@ const FeaturePanelsSection = ({ content, onSubmit, isLoading }) => {
                       e.preventDefault();
                       triggerFileInput('panel2');
                     }}
-                    className="flex items-center px-4 py-2 bg-gray-200 rounded-md hover:bg-gray-300 transition-colors"
+                    className="flex items-center px-3 sm:px-4 py-1.5 sm:py-2 text-xs sm:text-sm bg-gray-200 rounded-md hover:bg-gray-300 transition-colors"
                   >
-                    <ArrowUpTrayIcon className="h-5 w-5 mr-2" />
+                    <ArrowUpTrayIcon className="h-4 w-4 sm:h-5 sm:w-5 mr-1 sm:mr-2" />
                     {formData.panel2.imageUrl ? 'Change Image' : 'Upload Image'}
                   </button>
                 </div>
@@ -1447,57 +1457,57 @@ const FeaturePanelsSection = ({ content, onSubmit, isLoading }) => {
           </div>
           
           {/* Panel 3 */}
-          <div className="border rounded-lg p-4">
-            <h3 className="font-medium text-lg mb-4">Panel 3</h3>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="border rounded-lg p-3 sm:p-4">
+            <h3 className="font-medium text-base sm:text-lg mb-3 sm:mb-4">Panel 3</h3>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
               <div>
-                <label htmlFor="panel3.smallHeading" className="block text-sm font-medium text-gray-700 font-serif mb-1">
+                <label htmlFor="panel3.smallHeading" className="block text-xs sm:text-sm font-medium text-gray-700 font-serif mb-1">
                   Small Heading
                 </label>
                 <input
                   type="text"
                   value={formData.panel3.smallHeading}
                   onChange={(e) => handleChange(e, 'panel3', 'smallHeading')}
-                  className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-[#c0a483] focus:border-[#c0a483] sm:text-sm"
+                  className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-1.5 sm:py-2 px-2 sm:px-3 text-xs sm:text-sm focus:outline-none focus:ring-[#c0a483] focus:border-[#c0a483]"
                 />
               </div>
               <div>
-                <label htmlFor="panel3.mainHeading" className="block text-sm font-medium text-gray-700 font-serif mb-1">
+                <label htmlFor="panel3.mainHeading" className="block text-xs sm:text-sm font-medium text-gray-700 font-serif mb-1">
                   Main Heading
                 </label>
                 <input
                   type="text"
                   value={formData.panel3.mainHeading}
                   onChange={(e) => handleChange(e, 'panel3', 'mainHeading')}
-                  className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-[#c0a483] focus:border-[#c0a483] sm:text-sm"
+                  className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-1.5 sm:py-2 px-2 sm:px-3 text-xs sm:text-sm focus:outline-none focus:ring-[#c0a483] focus:border-[#c0a483]"
                 />
               </div>
               <div>
-                <label htmlFor="panel3.linkText" className="block text-sm font-medium text-gray-700 font-serif mb-1">
+                <label htmlFor="panel3.linkText" className="block text-xs sm:text-sm font-medium text-gray-700 font-serif mb-1">
                   Link Text
                 </label>
                 <input
                   type="text"
                   value={formData.panel3.linkText}
                   onChange={(e) => handleChange(e, 'panel3', 'linkText')}
-                  className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-[#c0a483] focus:border-[#c0a483] sm:text-sm"
+                  className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-1.5 sm:py-2 px-2 sm:px-3 text-xs sm:text-sm focus:outline-none focus:ring-[#c0a483] focus:border-[#c0a483]"
                 />
               </div>
               <div>
-                <label htmlFor="panel3.linkUrl" className="block text-sm font-medium text-gray-700 font-serif mb-1">
+                <label htmlFor="panel3.linkUrl" className="block text-xs sm:text-sm font-medium text-gray-700 font-serif mb-1">
                   Link URL
                 </label>
                 <input
                   type="text"
                   value={formData.panel3.linkUrl}
                   onChange={(e) => handleChange(e, 'panel3', 'linkUrl')}
-                  className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-[#c0a483] focus:border-[#c0a483] sm:text-sm"
+                  className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-1.5 sm:py-2 px-2 sm:px-3 text-xs sm:text-sm focus:outline-none focus:ring-[#c0a483] focus:border-[#c0a483]"
                 />
               </div>
             </div>
             
-            <div className="mt-4">
-              <label htmlFor="panel3.imageUrl" className="block text-sm font-medium text-gray-700 font-serif mb-1">
+            <div className="mt-3 sm:mt-4">
+              <label htmlFor="panel3.imageUrl" className="block text-xs sm:text-sm font-medium text-gray-700 font-serif mb-1">
                 Panel 3 Image
               </label>
               <input
@@ -1507,13 +1517,13 @@ const FeaturePanelsSection = ({ content, onSubmit, isLoading }) => {
                 accept="image/*"
                 className="hidden"
               />
-              <div className="flex flex-col items-center p-4 border border-dashed border-gray-300 rounded-md bg-gray-50">
+              <div className="flex flex-col items-center p-3 sm:p-4 border border-dashed border-gray-300 rounded-md bg-gray-50">
                 {formData.panel3.imageUrl ? (
                   <div className="relative">
                     <img 
                       src={formData.panel3.imageUrl} 
                       alt="Feature Panel 3" 
-                      className="h-16 object-contain mx-auto mb-4"
+                      className="h-12 sm:h-16 object-contain mx-auto mb-3 sm:mb-4"
                     />
                     <button
                       type="button"
@@ -1526,7 +1536,7 @@ const FeaturePanelsSection = ({ content, onSubmit, isLoading }) => {
                       }}
                       className="absolute -top-2 -right-2 bg-white rounded-full p-1 shadow-md hover:bg-gray-100"
                     >
-                      <XMarkIcon className="h-4 w-4 text-gray-500" />
+                      <XMarkIcon className="h-3 w-3 sm:h-4 sm:w-4 text-gray-500" />
                     </button>
                   </div>
                 ) : (
@@ -1540,9 +1550,9 @@ const FeaturePanelsSection = ({ content, onSubmit, isLoading }) => {
                       e.preventDefault();
                       triggerFileInput('panel3');
                     }}
-                    className="flex items-center px-4 py-2 bg-gray-200 rounded-md hover:bg-gray-300 transition-colors"
+                    className="flex items-center px-3 sm:px-4 py-1.5 sm:py-2 text-xs sm:text-sm bg-gray-200 rounded-md hover:bg-gray-300 transition-colors"
                   >
-                    <ArrowUpTrayIcon className="h-5 w-5 mr-2" />
+                    <ArrowUpTrayIcon className="h-4 w-4 sm:h-5 sm:w-5 mr-1 sm:mr-2" />
                     {formData.panel3.imageUrl ? 'Change Image' : 'Upload Image'}
                   </button>
                 </div>
@@ -1556,11 +1566,11 @@ const FeaturePanelsSection = ({ content, onSubmit, isLoading }) => {
         <button
           type="submit"
           disabled={isLoading}
-          className="px-4 py-2 bg-[#b12a2a] hover:bg-[#c0a483] text-white rounded-md transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center"
+          className="px-3 sm:px-4 py-1.5 sm:py-2 text-xs sm:text-sm bg-[#b12a2a] hover:bg-[#c0a483] text-white rounded-md transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center"
         >
           {isLoading ? (
             <>
-              <span className="animate-spin rounded-full h-4 w-4 border-t-2 border-b-2 border-white mr-2"></span>
+              <span className="animate-spin rounded-full h-3 w-3 sm:h-4 sm:w-4 border-t-2 border-b-2 border-white mr-1 sm:mr-2"></span>
               Saving...
             </>
           ) : 'Save Changes'}

@@ -87,25 +87,25 @@ const AdminNotificationsPage = () => {
   };
 
   return (
-    <div className="px-4 py-6 sm:px-0">
+    <div className="px-3 sm:px-4 py-4 sm:py-6 sm:px-0">
       <div className="bg-white shadow overflow-hidden sm:rounded-lg">
-        <div className="px-4 py-5 sm:px-6 flex justify-between items-center">
+        <div className="px-3 sm:px-4 py-4 sm:py-5 sm:px-6 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 sm:gap-0">
           <div>
             <h3 className="text-lg leading-6 font-medium text-gray-900">Notifications</h3>
-            <p className="mt-1 max-w-2xl text-sm text-gray-500">
+            <p className="mt-1 max-w-2xl text-xs sm:text-sm text-gray-500">
               All system and order notifications
             </p>
           </div>
-          <div className="flex space-x-2">
+          <div className="flex space-x-2 w-full sm:w-auto">
             <button
               onClick={handleRefresh}
-              className="inline-flex items-center px-3 py-1.5 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+              className="inline-flex items-center px-2 sm:px-3 py-1 sm:py-1.5 border border-gray-300 shadow-sm text-xs sm:text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
             >
               Refresh
             </button>
             <button
               onClick={handleMarkAllAsRead}
-              className="inline-flex items-center px-3 py-1.5 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+              className="inline-flex items-center px-2 sm:px-3 py-1 sm:py-1.5 border border-transparent shadow-sm text-xs sm:text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 flex-grow sm:flex-grow-0"
               disabled={!notifications.some(n => !n.read)}
             >
               Mark All as Read
@@ -114,10 +114,10 @@ const AdminNotificationsPage = () => {
         </div>
         
         <div className="border-t border-gray-200">
-          <div className="px-4 py-3 sm:px-6 border-b border-gray-200">
-            <div className="flex space-x-8">
+          <div className="px-3 sm:px-4 py-2 sm:py-3 sm:px-6 border-b border-gray-200">
+            <div className="flex space-x-4 sm:space-x-8">
               <button
-                className={`pb-2 px-1 ${
+                className={`pb-1 sm:pb-2 px-1 text-xs sm:text-sm ${
                   activeTab === 'all'
                     ? 'text-indigo-600 border-b-2 border-indigo-600 font-medium'
                     : 'text-gray-500 hover:text-gray-700 hover:border-gray-300'
@@ -127,7 +127,7 @@ const AdminNotificationsPage = () => {
                 All
               </button>
               <button
-                className={`pb-2 px-1 ${
+                className={`pb-1 sm:pb-2 px-1 text-xs sm:text-sm ${
                   activeTab === 'unread'
                     ? 'text-indigo-600 border-b-2 border-indigo-600 font-medium'
                     : 'text-gray-500 hover:text-gray-700 hover:border-gray-300'
@@ -137,7 +137,7 @@ const AdminNotificationsPage = () => {
                 Unread
               </button>
               <button
-                className={`pb-2 px-1 ${
+                className={`pb-1 sm:pb-2 px-1 text-xs sm:text-sm ${
                   activeTab === 'read'
                     ? 'text-indigo-600 border-b-2 border-indigo-600 font-medium'
                     : 'text-gray-500 hover:text-gray-700 hover:border-gray-300'
@@ -150,24 +150,24 @@ const AdminNotificationsPage = () => {
           </div>
           
           {loading ? (
-            <div className="px-4 py-8 sm:px-6 text-center">
-              <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-indigo-600 mx-auto"></div>
-              <p className="mt-2 text-sm text-gray-500">Loading notifications...</p>
+            <div className="px-3 sm:px-4 py-6 sm:py-8 sm:px-6 text-center">
+              <div className="animate-spin rounded-full h-8 w-8 sm:h-10 sm:w-10 border-b-2 border-indigo-600 mx-auto"></div>
+              <p className="mt-2 text-xs sm:text-sm text-gray-500">Loading notifications...</p>
             </div>
           ) : error ? (
-            <div className="px-4 py-8 sm:px-6 text-center text-red-500">
+            <div className="px-3 sm:px-4 py-6 sm:py-8 sm:px-6 text-center text-red-500 text-xs sm:text-sm">
               <p>{error}</p>
               <button 
                 onClick={handleRefresh}
-                className="mt-2 inline-flex items-center px-3 py-1.5 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                className="mt-2 inline-flex items-center px-3 py-1.5 border border-transparent shadow-sm text-xs sm:text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
               >
                 Try Again
               </button>
             </div>
           ) : filteredNotifications.length === 0 ? (
-            <div className="px-4 py-8 sm:px-6 text-center text-gray-500">
-              <BellIcon className="h-10 w-10 text-gray-300 mx-auto" />
-              <p className="mt-2 text-sm">No notifications found</p>
+            <div className="px-3 sm:px-4 py-6 sm:py-8 sm:px-6 text-center text-gray-500">
+              <BellIcon className="h-8 w-8 sm:h-10 sm:w-10 text-gray-300 mx-auto" />
+              <p className="mt-2 text-xs sm:text-sm">No notifications found</p>
               {activeTab !== 'all' && (
                 <p className="mt-1 text-xs">
                   Try switching to the "All" tab to see all notifications
@@ -187,26 +187,26 @@ const AdminNotificationsPage = () => {
                     }
                   }}
                 >
-                  <div className="px-4 py-4 sm:px-6">
+                  <div className="px-3 sm:px-4 py-3 sm:py-4 sm:px-6">
                     <div className="flex items-start">
                       <div className="flex-shrink-0 mt-0.5">
                         {getNotificationIcon(notification)}
                       </div>
                       <div className="ml-3 flex-1">
-                        <div className="flex justify-between">
-                          <p className={`text-sm font-medium ${!notification.read ? 'text-gray-900' : 'text-gray-700'}`}>
+                        <div className="flex justify-between items-center flex-wrap gap-1">
+                          <p className={`text-xs sm:text-sm font-medium ${!notification.read ? 'text-gray-900' : 'text-gray-700'}`}>
                             {notification.title}
                           </p>
                           {!notification.read && (
-                            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
+                            <span className="inline-flex items-center px-1.5 sm:px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
                               New
                             </span>
                           )}
                         </div>
-                        <p className="mt-1 text-sm text-gray-600">
+                        <p className="mt-1 text-xs sm:text-sm text-gray-600">
                           {notification.message}
                         </p>
-                        <div className="mt-2 flex justify-between">
+                        <div className="mt-2 flex justify-between flex-wrap gap-1">
                           <p className="text-xs text-gray-500">
                             {formatTimestamp(notification.createdAt)}
                           </p>

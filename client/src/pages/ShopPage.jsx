@@ -365,6 +365,19 @@ const ShopPage = () => {
     });
   };
 
+  // Lock scroll when filter panel is open
+  useEffect(() => {
+    if (showFilters) {
+      document.body.classList.add('filters-open');
+    } else {
+      document.body.classList.remove('filters-open');
+    }
+    
+    return () => {
+      document.body.classList.remove('filters-open');
+    };
+  }, [showFilters]);
+
   return (
     <div className="bg-white">
       {/* Banner Section */}
@@ -657,10 +670,223 @@ const ShopPage = () => {
             </button>
           </div>
 
+          {/* Mobile Filter Panel */}
+          {showFilters && (
+            <div className="fixed inset-0 z-50 lg:hidden overflow-hidden">
+              <div className="absolute inset-0 bg-black bg-opacity-50" onClick={toggleFilters}></div>
+              <div 
+                className="fixed top-0 right-0 bottom-0 bg-white w-full md:w-4/5 max-w-sm flex flex-col shadow-xl"
+                style={{ height: '100%', maxHeight: '100vh' }}
+              >
+                <div className="sticky top-0 z-10 flex items-center justify-between p-4 border-b bg-white">
+                  <h2 className="text-lg font-medium">Filter Products</h2>
+                  <button 
+                    onClick={toggleFilters}
+                    className="text-gray-500 hover:text-black"
+                  >
+                    <XMarkIcon className="h-5 w-5" />
+                  </button>
+                </div>
+                
+                <div className="overflow-y-auto flex-grow p-4 pb-20">
+                  {/* Search */}
+                  {/* <div className="mb-6">
+                    <h3 className="text-primary font-medium mb-2">Search</h3>
+                    <input
+                      type="text"
+                      placeholder="Search products..."
+                      className="w-full border border-gray-300 px-4 py-2 rounded-sm text-sm"
+                    />
+                  </div> */}
+                  
+                  {/* Categories */}
+                  <div className="mb-6">
+                    <h3 className="text-primary font-medium mb-3">Categories</h3>
+                    <div className="space-y-2">
+                      {categories.map(category => (
+                        <div key={category} className="flex items-center">
+                          <input
+                            type="checkbox"
+                            id={`mobile-cat-${category.toLowerCase()}`}
+                            className="mr-2 accent-primary w-4 h-4"
+                            checked={isFilterActive('categories', category)}
+                            onChange={() => toggleFilter('categories', category)}
+                          />
+                          <label htmlFor={`mobile-cat-${category.toLowerCase()}`} className="cursor-pointer text-gray-700 text-sm">
+                            {category.charAt(0).toUpperCase() + category.slice(1).toLowerCase()} ({categoryCount[category] || 0})
+                          </label>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                  
+                  {/* Color */}
+                  <div className="mb-6 border-t border-gray-100 pt-4">
+                    <h3
+                      className="text-primary font-medium flex items-center justify-between cursor-pointer"
+                      onClick={() => toggleSection('color')}
+                    >
+                      Color
+                      <ChevronDownIcon className={`h-5 w-5 transition-transform text-gray-500 ${openSections.color ? 'rotate-180' : ''}`} />
+                    </h3>
+                    {openSections.color && (
+                      <div className="space-y-2 mt-3">
+                        {colorOptions.length > 0 ? (
+                          colorOptions.map((option) => (
+                            <div key={option.name} className="flex items-center">
+                              <input
+                                type="checkbox"
+                                id={`mobile-color-${option.name.toLowerCase()}`}
+                                className="mr-2 accent-primary w-4 h-4"
+                                checked={isFilterActive('colors', option.name)}
+                                onChange={() => toggleFilter('colors', option.name)}
+                              />
+                              <label
+                                htmlFor={`mobile-color-${option.name.toLowerCase()}`}
+                                className="cursor-pointer flex items-center text-gray-700 text-sm"
+                              >
+                                <span
+                                  className="inline-block w-4 h-4 rounded-full mr-2"
+                                  style={{
+                                    backgroundColor: option.name.toLowerCase() === 'red' ? '#8B0000' :
+                                      option.name.toLowerCase() === 'white' ? '#F5F5DC' :
+                                        option.name.toLowerCase() === 'rosé' ? '#FFB6C1' :
+                                          option.name.toLowerCase() === 'orange' ? '#FFA500' : '#E5E7EB'
+                                  }}
+                                ></span>
+                                {option.name} ({option.count})
+                              </label>
+                            </div>
+                          ))
+                        ) : (
+                          <div className="text-gray-500 text-sm">No color data available</div>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                  
+                  {/* Brands */}
+                  <div className="mb-6 border-t border-gray-100 pt-4">
+                    <h3
+                      className="text-primary font-medium flex items-center justify-between cursor-pointer"
+                      onClick={() => toggleSection('brands')}
+                    >
+                      Brands
+                      <ChevronDownIcon className={`h-5 w-5 transition-transform text-gray-500 ${openSections.brands ? 'rotate-180' : ''}`} />
+                    </h3>
+                    {openSections.brands && (
+                      <div className="space-y-2 mt-3 max-h-40 overflow-y-auto">
+                        {brandOptions.map((brand) => (
+                          <div key={brand.name} className="flex items-center">
+                            <input
+                              type="checkbox"
+                              id={`mobile-brand-${brand.name.toLowerCase().replace(/\s+/g, '-')}`}
+                              className="mr-2 accent-primary w-4 h-4"
+                              checked={isFilterActive('brands', brand.name)}
+                              onChange={() => toggleFilter('brands', brand.name)}
+                            />
+                            <label
+                              htmlFor={`mobile-brand-${brand.name.toLowerCase().replace(/\s+/g, '-')}`}
+                              className="cursor-pointer text-gray-700 text-sm"
+                            >
+                              {brand.name} ({brand.count})
+                            </label>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                  
+                  {/* Type */}
+                  <div className="mb-6 border-t border-gray-100 pt-4">
+                    <h3
+                      className="text-primary font-medium flex items-center justify-between cursor-pointer"
+                      onClick={() => toggleSection('type')}
+                    >
+                      Type
+                      <ChevronDownIcon className={`h-5 w-5 transition-transform text-gray-500 ${openSections.type ? 'rotate-180' : ''}`} />
+                    </h3>
+                    {openSections.type && (
+                      <div className="space-y-2 mt-3">
+                        {typeOptions.map((option) => (
+                          <div key={option.name} className="flex items-center">
+                            <input
+                              type="checkbox"
+                              id={`mobile-type-${option.name.toLowerCase()}`}
+                              className="mr-2 accent-primary w-4 h-4"
+                              checked={isFilterActive('types', option.name)}
+                              onChange={() => toggleFilter('types', option.name)}
+                            />
+                            <label
+                              htmlFor={`mobile-type-${option.name.toLowerCase()}`}
+                              className="cursor-pointer text-gray-700 text-sm"
+                            >
+                              {option.name} ({option.count})
+                            </label>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                  
+                  {/* Country */}
+                  <div className="mb-6 border-t border-gray-100 pt-4">
+                    <h3
+                      className="text-primary font-medium flex items-center justify-between cursor-pointer"
+                      onClick={() => toggleSection('country')}
+                    >
+                      Country
+                      <ChevronDownIcon className={`h-5 w-5 transition-transform text-gray-500 ${openSections.country ? 'rotate-180' : ''}`} />
+                    </h3>
+                    {openSections.country && (
+                      <div className="space-y-2 mt-3">
+                        {countryOptions.map((country) => (
+                          <div key={country.name} className="flex items-center">
+                            <input
+                              type="checkbox"
+                              id={`mobile-country-${country.name.toLowerCase().replace(/\s+/g, '-')}`}
+                              className="mr-2 accent-primary w-4 h-4"
+                              checked={isFilterActive('countries', country.name)}
+                              onChange={() => toggleFilter('countries', country.name)}
+                            />
+                            <label
+                              htmlFor={`mobile-country-${country.name.toLowerCase().replace(/\s+/g, '-')}`}
+                              className="cursor-pointer text-gray-700 text-sm"
+                            >
+                              {country.name} ({country.count})
+                            </label>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </div>
+                
+                {/* Apply & Clear Buttons */}
+                <div className="absolute bottom-0 left-0 right-0 p-4 border-t border-gray-200 bg-white">
+                  <div className="flex gap-3">
+                    <button 
+                      onClick={resetAllFilters} 
+                      className="flex-1 py-2 border border-gray-300 text-gray-700 rounded-md text-sm"
+                    >
+                      Clear All
+                    </button>
+                    <button 
+                      onClick={toggleFilters} 
+                      className="flex-1 py-2 bg-[#c0a483] text-white rounded-md text-sm"
+                    >
+                      Apply Filters
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
           {/* Main Content */}
           <div className="flex-1">
             {/* Sort and View Controls */}
-            <div className="flex justify-between items-center mb-8">
+            <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
               <div>
 
                 <p className="text-gray-600 text-sm">
@@ -752,7 +978,7 @@ const ShopPage = () => {
                 </p>
               </div>
 
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 w-full md:w-auto justify-end">
                 {/* Grid View Options */}
                 <div className="flex border border-gray-300">
                   <button 
@@ -841,15 +1067,15 @@ const ShopPage = () => {
               grid gap-6
               ${viewMode === 'grid-2' ? 'grid-cols-1 sm:grid-cols-2' : 
                 viewMode === 'grid-3' ? 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3' :
-                viewMode === 'grid-4' ? 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-4' :
+                viewMode === 'grid-4' ? 'grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4' :
                 'grid-cols-1'}
               ${viewMode === 'list' ? 'list-view' : ''}
             `}>
               {currentProducts.length > 0 ? (
                 currentProducts.map((product) => (
-                  <div key={product.id || product.sku} className={`group overflow-hidden ${viewMode === 'list' ? 'flex' : ''}`}>
-                    <Link to={`/product/${product.id || product.sku}`} className={`block ${viewMode === 'list' ? 'flex w-full' : ''}`}>
-                      <div className={`relative bg-white border border-gray-200 flex items-center justify-center ${viewMode === 'list' ? 'w-1/3 h-[150px]' : 'p-4 h-[300px]'}`}>
+                  <div key={product.id || product.sku} className={`group overflow-hidden ${viewMode === 'list' ? 'flex flex-col sm:flex-row' : ''}`}>
+                    <Link to={`/product/${product.id || product.sku}`} className={`block ${viewMode === 'list' ? 'flex flex-col sm:flex-row w-full' : ''}`}>
+                      <div className={`relative bg-white border border-gray-200 flex items-center justify-center ${viewMode === 'list' ? 'w-full sm:w-1/3 h-[200px] sm:h-[150px]' : 'p-4 h-[250px] md:h-[300px]'}`}>
                         {/* Watermark background */}
                         <div className="absolute inset-0 z-0 flex flex-col justify-center overflow-hidden opacity-5 w-full h-full">
                           {[...Array(10)].map((_, row) => (
@@ -890,7 +1116,7 @@ const ShopPage = () => {
                           </div>
                         )}
                       </div>
-                      <div className={`${viewMode === 'list' ? 'p-4 w-2/3 text-left' : 'p-4 text-center'}`}>
+                      <div className={`${viewMode === 'list' ? 'p-4 w-full sm:w-2/3 text-center sm:text-left' : 'p-4 text-center'}`}>
                         <h3 className="uppercase text-black text-[12px] text-sm md:text-base mb-2 font-medium tracking-wide">
                           {product.name || product.post_title}
                         </h3>
@@ -962,10 +1188,8 @@ const ShopPage = () => {
         }
         
         @media (max-width: 640px) {
-          .list-view .group {
-            flex-direction: column;
-          }
           .list-view .group a {
+            display: flex;
             flex-direction: column;
           }
           .list-view .group a > div:first-child {
@@ -975,6 +1199,16 @@ const ShopPage = () => {
           .list-view .group a > div:last-child {
             width: 100%;
             text-align: center;
+          }
+        }
+
+        /* Mobile filter panel styles */
+        @media (max-width: 767px) {
+          body.filters-open {
+            overflow: hidden;
+            position: fixed;
+            width: 100%;
+            height: 100%;
           }
         }
       `}</style>

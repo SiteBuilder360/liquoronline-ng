@@ -11,7 +11,10 @@ import {
   PhoneIcon,
   MapPinIcon,
   EnvelopeIcon,
-  ExclamationCircleIcon
+  ExclamationCircleIcon,
+  ChevronDownIcon,
+  ChevronUpIcon,
+  BellIcon
 } from '@heroicons/react/24/outline';
 import { useCart } from '../../context/CartContext';
 import { useWishlist } from '../../context/WishlistContext';
@@ -34,6 +37,7 @@ const NavBar = () => {
   const [cartOpen, setCartOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
+  const [searchResults, setSearchResults] = useState([]);
   const [loginFormOpen, setLoginFormOpen] = useState(false);
   const [profileDropdownOpen, setProfileDropdownOpen] = useState(false);
   const navigate = useNavigate();
@@ -84,16 +88,20 @@ const NavBar = () => {
     setFilters({ categories, brands });
   }, []);
 
-  // Add responsive meta tag to ensure proper scaling on mobile
-  useEffect(() => {
-    const meta = document.createElement('meta');
-    meta.name = 'viewport';
-    meta.content = 'width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no';
-    document.getElementsByTagName('head')[0].appendChild(meta);
-  }, []);
-
   // Mobile menu state enhancement
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  
+  // State to track which mobile menu section is currently open
+  const [openSection, setOpenSection] = useState(null);
+
+  // Function to toggle a section open/closed
+  const toggleSection = (section) => {
+    if (openSection === section) {
+      setOpenSection(null);
+    } else {
+      setOpenSection(section);
+    }
+  };
 
   // Close mobile menu when clicking outside
   useEffect(() => {
@@ -116,6 +124,31 @@ const NavBar = () => {
       document.removeEventListener('mousedown', handleClickOutside);
     };
   }, [mobileMenuOpen, loginFormOpen, profileDropdownOpen]);
+
+  // Improve the viewport meta tag for better responsiveness
+  useEffect(() => {
+    let meta = document.querySelector('meta[name="viewport"]');
+    if (!meta) {
+      meta = document.createElement('meta');
+      meta.name = 'viewport';
+      document.getElementsByTagName('head')[0].appendChild(meta);
+    }
+    meta.content = 'width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no';
+  }, []);
+
+  // Make sure header stays responsive when window resizes
+  useEffect(() => {
+    const handleResize = () => {
+      if (window.innerWidth >= 768 && mobileMenuOpen) {
+        setMobileMenuOpen(false);
+      }
+    };
+
+    window.addEventListener('resize', handleResize);
+    return () => {
+      window.removeEventListener('resize', handleResize);
+    };
+  }, [mobileMenuOpen]);
 
   // Lock body scroll when mobile menu is open
   useEffect(() => {
@@ -202,6 +235,10 @@ const NavBar = () => {
 
   const toggleSearch = () => {
     setSearchOpen(!searchOpen);
+    if (searchOpen) {
+      setSearchTerm('');
+      setSearchResults([]);
+    }
   };
   
   const toggleLoginForm = () => {
@@ -218,6 +255,32 @@ const NavBar = () => {
       navigate(`/search?q=${encodeURIComponent(searchTerm.trim())}`);
       setSearchOpen(false);
       setSearchTerm('');
+      setSearchResults([]);
+    }
+  };
+
+  // Add function to handle search input changes
+  const handleSearchChange = (e) => {
+    const value = e.target.value;
+    setSearchTerm(value);
+    
+    // If search term is empty, clear results
+    if (!value.trim()) {
+      setSearchResults([]);
+      return;
+    }
+    
+    // Filter products based on search term
+    if (products && products.length > 0) {
+      const filtered = products
+        .filter(product => 
+          product.name.toLowerCase().includes(value.toLowerCase()) ||
+          (product.description && product.description.toLowerCase().includes(value.toLowerCase())) ||
+          (product.brand && product.brand.toLowerCase().includes(value.toLowerCase())) ||
+          (product.type && product.type.toLowerCase().includes(value.toLowerCase()))
+        )
+        .slice(0, 5); // Limit to 5 results for performance
+      setSearchResults(filtered);
     }
   };
 
@@ -448,19 +511,19 @@ const NavBar = () => {
   return (
     <header className="bg-white z-50 top-0 shadow-lg ">
       {/* Main Navigation */}
-      <div className="container-fluid mx-auto px-4 md:px-6 py-2">
-        <div className="flex justify-between items-center py-4">
+      <div className="container-fluid mx-auto px-2 sm:px-2 md:px-3 lg:px-6 py-1 md:py-1 lg:py-2">
+        <div className="flex justify-between items-center py-2 md:py-2 lg:py-3">
           {/* Logo */}
-          <div className="flex-shrink-0">
+          <div className="flex-shrink-0 max-w-[160px] sm:max-w-[120px] md:max-w-[120px] lg:max-w-none">
             <Link to="/" className="block">
               {logoContent.logoType === 'image' ? (
                 <img 
                   src={logoContent.imageUrl || logoGif} 
                   alt="Liquor Online" 
-                  className="h-8 w-48 md:w-full md:h-10 lg:h-12 object-contain" 
+                  className="h-7 w-auto sm:h-6 md:h-6 lg:h-10 object-contain" 
                 />
               ) : (
-                <span className="text-xl md:text-2xl lg:text-3xl font-bold font-serif">
+                <span className="text-lg sm:text-sm md:text-md lg:text-2xl font-bold font-serif">
                   {logoContent.textLogo || 'LIQUOR ONLINE'}
                 </span>
               )}
@@ -468,17 +531,17 @@ const NavBar = () => {
           </div>
 
           {/* Navigation - Desktop */}
-          <nav className="hidden md:flex items-center space-x-8">
-            <ul className="flex space-x-8">
+          <nav className="hidden md:flex items-center">
+            <ul className="flex md:space-x-1.5 lg:space-x-8">
               <li>
-                <Link to="/" className="nav-item font-serif uppercase text-black hover:text-[#c0a483] transition-colors">
+                <Link to="/" className="nav-item font-serif uppercase text-black hover:text-[#c0a483] transition-colors text-xs md:text-xs lg:text-base">
                   HOME
                 </Link>
               </li>
               <li className="relative group dropdown">
-                <Link to="/shop?category=wine" className="nav-item font-serif uppercase text-black hover:text-[#c0a483] transition-colors flex items-center">
-                  <span className=" border-[#c0a483]">WINES</span>
-                  <svg className="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <Link to="/shop?category=wine" className="nav-item font-serif uppercase text-black hover:text-[#c0a483] transition-colors flex items-center text-xs md:text-xs lg:text-base">
+                  <span className="border-[#c0a483]">WINES</span>
+                  <svg className="w-3 h-3 md:w-3 md:h-3 lg:w-4 lg:h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7"></path>
                   </svg>
                 </Link>
@@ -601,9 +664,9 @@ const NavBar = () => {
                 </div>
               </li>
               <li className="relative group dropdown">
-                <Link to="/shop?category=spirits" className="nav-item font-serif uppercase text-black hover:text-[#c0a483] transition-colors flex items-center">
+                <Link to="/shop?category=spirits" className="nav-item font-serif uppercase text-black hover:text-[#c0a483] transition-colors flex items-center text-xs md:text-xs lg:text-base">
                   SPIRITS
-                  <svg className="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                  <svg className="w-3 h-3 md:w-3 md:h-3 lg:w-4 lg:h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7"></path>
                   </svg>
                 </Link>
@@ -666,9 +729,9 @@ const NavBar = () => {
                 </div>
               </li>
               <li className="relative group dropdown">
-                <Link to="/shop?category=beer" className="nav-item font-serif uppercase text-black hover:text-[#c0a483] transition-colors flex items-center">
-                  BEER & MORE
-                  <svg className="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <Link to="/shop?category=beer" className="nav-item font-serif uppercase text-black hover:text-[#c0a483] transition-colors flex items-center text-xs md:text-xs lg:text-base">
+                  BEER
+                  <svg className="w-3 h-3 md:w-3 md:h-3 lg:w-4 lg:h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7"></path>
                   </svg>
                 </Link>
@@ -729,48 +792,42 @@ const NavBar = () => {
                 </div>
               </li>
               <li className="relative group dropdown">
-                <Link to="/special-products" className="nav-item font-serif uppercase text-black hover:text-[#c0a483] transition-colors flex items-center">
-                  SPECIAL PRODUCTS
-                  <svg className="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <Link to="/shop?special=limited-edition" className="nav-item font-serif uppercase text-black hover:text-[#c0a483] transition-colors flex items-center text-xs md:text-xs lg:text-base">
+                  SPECIAL
+                  <svg className="w-3 h-3 md:w-3 md:h-3 lg:w-4 lg:h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7"></path>
                   </svg>
                 </Link>
                 <div className="mega-menu">
                   <div className="container shadow-lg">
                     <div>
-                      <h3>SPECIAL COLLECTIONS</h3>
+                      <h3>SPECIAL PRODUCTS</h3>
                       <ul>
                         <li><Link to="/shop?special=limited-edition">Limited Edition</Link></li>
                         <li><Link to="/shop?special=rare-find">rare finds</Link></li>
-                        <li><Link to="/shop?special=exclusive">exclusive products</Link></li>
-                        <li><Link to="/shop?special=gift-sets">gift sets</Link></li>
                         <li><Link to="/special-orders">special orders</Link></li>
                         <li><Link to="/private-commercial">private & commercial</Link></li>
                         <li><Link to="/free-draw">vip golf weekend</Link></li>
-                        <li><Link to="/special-products">view all</Link></li>
+                        <li><Link to="/shop?special=limited-edition">view all</Link></li>
                       </ul>
                     </div>
                   </div>
                 </div>
               </li>
-              {/* <li>
-                <Link to="/excel-demo" className="font-serif uppercase text-black hover:text-primary transition-colors flex items-center ml-6">
-                  Excel Demo
-                </Link>
-              </li> */}
             </ul>
           </nav>
 
           {/* Search & Icons */}
-          <div className="flex items-center space-x-4">
+          <div className="flex items-center space-x-1 md:space-x-1 lg:space-x-4">
             {/* Account Icon - only show if neither admin nor user is authenticated */}
             {!isAdminAuthenticated && !isUserAuthenticated && (
               <div className="hidden md:block relative">
                 <button 
                   onClick={toggleLoginForm}
-                  className="login-trigger text-black p-2 hover:text-primary focus:outline-none"
+                  className="login-trigger text-black p-1 hover:text-primary focus:outline-none"
                 >
-                  <span className="text-black font-medium uppercase hover:text-[#c0a483]">Login/Register</span>
+                  <span className="hidden md:hidden lg:inline text-black font-medium uppercase hover:text-[#c0a483] text-xs">Login/Signup</span>
+                  <UserIcon className="h-4 w-4 md:inline lg:hidden" />
                 </button>
                 
                 {/* Login Form Popup */}
@@ -849,27 +906,6 @@ const NavBar = () => {
                           {userAuthLoading ? 'LOGGING IN...' : 'LOGIN'}
                         </button>
                       </form>
-
-                      {/* OR divider - Temporarily hidden along with Google login
-                      <div className="my-4 relative flex items-center justify-center">
-                        <div className="border-t border-gray-300 absolute w-full"></div>
-                        <span className="bg-white px-4 relative text-gray-500 text-sm">OR</span>
-                      </div>
-                      */}
-                      
-                      {/* Google Login - Temporarily disabled as per client request
-                      <div className="flex justify-center">
-                        <GoogleLogin
-                          onSuccess={handleGoogleLoginSuccess}
-                          onError={handleGoogleLoginError}
-                          useOneTap
-                          theme="outline"
-                          shape="rectangular"
-                          text="signin_with"
-                          width="280"
-                        />
-                      </div>
-                      */}
                     </div>
                   </div>
                 )}
@@ -881,9 +917,9 @@ const NavBar = () => {
               <div className="hidden md:block">
                 <Link 
                   to="/admin/dashboard"
-                  className="text-black font-medium uppercase hover:text-[#c0a483]"
+                  className="text-black p-1"
                 >
-                  Admin Dashboard
+                  <UserIcon className="h-4 w-4 md:h-4 md:w-4 lg:h-5 lg:w-5" />
                 </Link>
               </div>
             )}
@@ -891,28 +927,25 @@ const NavBar = () => {
             {/* User account section if user is logged in */}
             {isUserAuthenticated && !isAdminAuthenticated && (
               <div className="hidden md:block relative">
-                <div className="flex items-center space-x-2">
-                  <span className="text-black font-medium">Hello, {user?.username}</span>
+                <div className="flex items-center">
                   <div className="relative profile-dropdown">
                     <button 
-                      className="flex items-center space-x-1 text-black profile-trigger"
+                      className="flex items-center text-black profile-trigger p-1"
                       onClick={toggleProfileDropdown}
+                      title={`Hello, ${user?.username}`}
                     >
-                      <UserIcon className="h-5 w-5" />
-                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7"></path>
-                      </svg>
+                      <UserIcon className="h-4 w-4 md:h-4 md:w-4 lg:h-5 lg:w-5 flex-shrink-0" />
                     </button>
                     
                     {profileDropdownOpen && (
                       <div className="absolute right-0 top-full mt-2 w-48 bg-white shadow-lg z-[100] border border-gray-200 rounded-md">
                         <div className="py-2">
+                          <div className="px-4 py-2 border-b border-gray-100 mb-1">
+                            <span className="block text-sm font-medium text-gray-900 truncate">Hello, {user?.username}</span>
+                          </div>
                           <Link to="/notifications" className="block px-4 py-2 text-gray-800 hover:bg-gray-100">
                             My Notifications
                           </Link>
-                          {/* <Link to="/my-orders" className="block px-4 py-2 text-gray-800 hover:bg-gray-100">
-                            My Orders
-                          </Link> */}
                           <button 
                             onClick={handleLogout}
                             className="block w-full text-left px-4 py-2 text-gray-800 hover:bg-gray-100"
@@ -927,19 +960,21 @@ const NavBar = () => {
               </div>
             )}
             
-            {/* Notification Bell - only show for logged in users */}
+            {/* Notification Bell - only show for logged in users on desktop */}
             {isUserAuthenticated && !isAdminAuthenticated && (
-              <div className="hidden md:block">
-                <NotificationBell />
+              <div className="md:block">
+                <Link to="/notifications" className="block text-black p-1 hover:text-[#c0a483] focus:outline-none relative">
+                  <BellIcon className="h-4 w-4 md:h-4 md:w-4 lg:h-5 lg:w-5" />
+                </Link>
               </div>
             )}
             
             {/* Wishlist Icon - hide for admin users */}
             {!isAdminAuthenticated && (
-              <Link to="/wishlist" className="hidden md:block text-black p-2 hover:hover:text-[#c0a483] focus:outline-none relative">
-                <HeartIcon className="h-6 w-6" />
+              <Link to="/wishlist" className="md:block text-black p-1 hover:hover:text-[#c0a483] focus:outline-none relative">
+                <HeartIcon className="h-4 w-4 md:h-4 md:w-4 lg:h-5 lg:w-5" />
                 {wishlistCount > 0 && (
-                  <span className="absolute -top-1 -right-1 bg-[#c0a483] text-white text-xs rounded-full h-5 w-5 flex items-center justify-center">
+                  <span className="absolute -top-1 -right-1 bg-[#c0a483] text-white text-[10px] rounded-full h-3 w-3 md:h-4 md:w-4 lg:h-5 lg:w-5 flex items-center justify-center">
                     {wishlistCount}
                   </span>
                 )}
@@ -948,10 +983,10 @@ const NavBar = () => {
             
             {/* Cart Icon - hide for admin users */}
             {!isAdminAuthenticated && (
-              <button onClick={toggleCart} className="text-black p-2 hover:hover:text-[#c0a483] focus:outline-none relative">
-                <ShoppingCartIcon className="h-6 w-6" />
+              <button onClick={toggleCart} className="text-black p-1 hover:hover:text-[#c0a483] focus:outline-none relative">
+                <ShoppingCartIcon className="h-4 w-4 md:h-4 md:w-4 lg:h-5 lg:w-5" />
                 {cartCount > 0 && (
-                  <span className="absolute -top-1 -right-1 bg-[#c0a483] text-white text-xs rounded-full h-5 w-5 flex items-center justify-center">
+                  <span className="absolute -top-1 -right-1 bg-[#c0a483] text-white text-[10px] rounded-full h-3 w-3 md:h-4 md:w-4 lg:h-5 lg:w-5 flex items-center justify-center">
                     {cartCount}
                   </span>
                 )}
@@ -959,15 +994,16 @@ const NavBar = () => {
             )}
 
             {/* Search Icon */}
-            <button onClick={toggleSearch} className="text-black p-2 hover:hover:text-[#c0a483] focus:outline-none">
-              <MagnifyingGlassIcon className="h-6 w-6" />
+            <button onClick={toggleSearch} className="text-black p-1 hover:hover:text-[#c0a483] focus:outline-none">
+              <MagnifyingGlassIcon className="h-4 w-4 md:h-4 md:w-4 lg:h-5 lg:w-5" />
             </button>
 
-            {/* Navigation - Mobile */}
+            {/* Mobile Menu Button */}
             <div className="md:hidden">
               <button 
-                className="mobile-menu-button p-2 rounded-md text-gray-600 hover:text-gray-900 focus:outline-none"
+                className="mobile-menu-button p-2 rounded-md text-gray-600 hover:text-gray-900 focus:outline-none flex items-center justify-center"
                 onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+                aria-label="Toggle menu"
               >
                 {mobileMenuOpen ? (
                   <XMarkIcon className="h-6 w-6" />
@@ -983,14 +1019,14 @@ const NavBar = () => {
       {/* Green Section Below Navbar */}
       <div className="w-full bg-[#6c8d7f] text-white font-serif">
         <div className="container mx-auto flex flex-col md:flex-row justify-center items-center">
-          <div className="w-full md:w-1/2 text-center md:text-right pr-0 md:pr-6 py-1 md:py-2">
-            <p className="text-xs sm:text-sm uppercase tracking-wider leading-relaxed font-normal">
+          <div className="w-full md:w-1/2 text-center md:text-right pr-0 md:pr-4 py-1 md:py-2">
+            <p className="text-[10px] sm:text-xs md:text-xs lg:text-sm uppercase tracking-wider leading-relaxed font-normal">
               {headerContent.leftContent}
             </p>
           </div>
           <div className="hidden md:block h-12 w-px bg-white/30"></div>
-          <div className="w-full md:w-1/2 text-center md:text-left pl-0 md:pl-6 py-1 md:py-2">
-            <p className="text-xs sm:text-sm uppercase tracking-wider leading-relaxed font-normal">
+          <div className="w-full md:w-1/2 text-center md:text-left pl-0 md:pl-4 py-1 md:py-2">
+            <p className="text-[10px] sm:text-xs md:text-xs lg:text-sm uppercase tracking-wider leading-relaxed font-normal">
               <span className="header-right-text">{headerContent.rightTextBefore}</span>{' '}
               <a 
                 target="_blank" 
@@ -1017,6 +1053,112 @@ const NavBar = () => {
             </button>
           </div>
           <div className="py-4 space-y-6">
+            {/* Wishlist and Notification links at the top for mobile */}
+            {isUserAuthenticated && !isAdminAuthenticated && (
+              <div className="flex items-center justify-center space-x-8 mb-4 pb-4 border-b border-gray-200">
+                <Link 
+                  to="/notifications" 
+                  className="flex flex-col items-center text-gray-700 hover:text-[#c0a483]"
+                  onClick={() => setMobileMenuOpen(false)}
+                >
+                  <div className="relative">
+                    <BellIcon className="h-6 w-6 text-[#c0a483]" />
+                  </div>
+                  <span className="mt-1 text-sm">Notifications</span>
+                </Link>
+                <Link 
+                  to="/wishlist" 
+                  className="flex flex-col items-center text-gray-700 hover:text-[#c0a483]"
+                  onClick={() => setMobileMenuOpen(false)}
+                >
+                  <div className="relative">
+                    <HeartIcon className="h-6 w-6 text-[#c0a483]" />
+                    {wishlistCount > 0 && (
+                      <span className="absolute -top-1 -right-1 bg-[#c0a483] text-white text-[10px] rounded-full h-4 w-4 flex items-center justify-center">
+                        {wishlistCount}
+                      </span>
+                    )}
+                  </div>
+                  <span className="mt-1 text-sm">Wishlist</span>
+                </Link>
+              </div>
+            )}
+            
+            {/* Account section */}
+            <div className="mb-6 pb-6 border-b border-gray-200">
+              <div 
+                className="flex items-center justify-between cursor-pointer"
+                onClick={() => toggleSection('account')}
+              >
+                <div className="flex items-center space-x-2">
+                  <UserIcon className="h-6 w-6 text-[#c0a483]" />
+                  <span className="font-medium font-serif uppercase">Account</span>
+                </div>
+                {openSection === 'account' ? (
+                  <ChevronUpIcon className="h-5 w-5 text-gray-500" />
+                ) : (
+                  <ChevronDownIcon className="h-5 w-5 text-gray-500" />
+                )}
+              </div>
+              {openSection === 'account' && !isAdminAuthenticated && !isUserAuthenticated ? (
+                <div className="space-y-3 pl-8 mt-4">
+                  <Link 
+                    to="/my-account" 
+                    className="block py-1 text-gray-700 hover:text-[#c0a483]"
+                    onClick={() => setMobileMenuOpen(false)}
+                  >
+                    Login
+                  </Link>
+                  <Link 
+                    to="/register" 
+                    className="block py-1 text-gray-700 hover:text-[#c0a483]"
+                    onClick={() => setMobileMenuOpen(false)}
+                  >
+                    Sign Up
+                  </Link>
+                </div>
+              ) 
+              : openSection === 'account' && isAdminAuthenticated ? (
+                <div className="space-y-3 pl-8 mt-4">
+                  <Link 
+                    to="/admin" 
+                    className="block py-1 text-gray-700 hover:text-[#c0a483]"
+                    onClick={() => setMobileMenuOpen(false)}
+                  >
+                    Admin Dashboard
+                  </Link>
+                </div>
+              ) 
+              : openSection === 'account' && isUserAuthenticated ? (
+                <div className="space-y-3 pl-8 mt-4">
+                  <Link 
+                    to="/notifications" 
+                    className="block py-1 text-gray-700 hover:text-[#c0a483]"
+                    onClick={() => setMobileMenuOpen(false)}
+                  >
+                    My Notifications
+                  </Link>
+                  <Link 
+                    to="/wishlist" 
+                    className="block py-1 text-gray-700 hover:text-[#c0a483]"
+                    onClick={() => setMobileMenuOpen(false)}
+                  >
+                    My Wishlist
+                  </Link>
+                  <button 
+                    onClick={() => {
+                      handleLogout();
+                      setMobileMenuOpen(false);
+                    }}
+                    className="block py-1 text-gray-700 hover:text-[#c0a483]"
+                  >
+                    Logout
+                  </button>
+                </div>
+              ) : null}
+            </div>
+            
+            {/* Main navigation links */}
             <ul className="space-y-4">
               <li>
                 <Link 
@@ -1027,43 +1169,202 @@ const NavBar = () => {
                   HOME
                 </Link>
               </li>
-              <li>
-                <Link 
-                  to="/shop?category=wine" 
-                  className="block py-2 font-serif text-black uppercase hover:text-[#c0a483] transition-colors"
-                  onClick={() => setMobileMenuOpen(false)}
+              <li className="border-b border-gray-200 pb-4">
+                <div 
+                  className="flex items-center justify-between cursor-pointer py-2"
+                  onClick={() => toggleSection('wines')}
                 >
-                  WINES
-                </Link>
+                  <span className="font-serif text-black uppercase hover:text-[#c0a483] transition-colors">WINES</span>
+                  {openSection === 'wines' ? (
+                    <ChevronUpIcon className="h-5 w-5 text-gray-500" />
+                  ) : (
+                    <ChevronDownIcon className="h-5 w-5 text-gray-500" />
+                  )}
+                </div>
+                {openSection === 'wines' && (
+                  <div className="pl-4 mt-2 space-y-2">
+                    {wineTypes && wineTypes.length > 0 ? (
+                      wineTypes
+                        .sort((a, b) => a.toLowerCase().localeCompare(b.toLowerCase()))
+                        .slice(0, 7)
+                        .map((type, index) => (
+                          <Link 
+                            key={index}
+                            to={`/shop?category=wine&type=${encodeURIComponent(type.toLowerCase())}`}
+                            className="block py-1 text-black hover:text-[#c0a483] transition-colors text-sm"
+                            onClick={() => setMobileMenuOpen(false)}
+                          >
+                            {type.toLowerCase()}
+                          </Link>
+                        ))
+                    ) : (
+                      <>
+                        <Link 
+                          to="/shop?category=wine&type=red"
+                          className="block py-1 text-black hover:text-[#c0a483] transition-colors text-sm"
+                          onClick={() => setMobileMenuOpen(false)}
+                        >
+                          Red Wines
+                        </Link>
+                        <Link 
+                          to="/shop?category=wine&type=white"
+                          className="block py-1 text-black hover:text-[#c0a483] transition-colors text-sm"
+                          onClick={() => setMobileMenuOpen(false)}
+                        >
+                          White Wines
+                        </Link>
+                      </>
+                    )}
+                    <Link 
+                      to="/shop?category=wine"
+                      className="block py-1 font-medium text-black hover:text-[#c0a483] transition-colors text-sm"
+                      onClick={() => setMobileMenuOpen(false)}
+                    >
+                      Shop All Wines
+                    </Link>
+                  </div>
+                )}
               </li>
-              <li>
-                <Link 
-                  to="/shop?category=spirits" 
-                  className="block py-2 font-serif text-black uppercase hover:text-[#c0a483] transition-colors"
-                  onClick={() => setMobileMenuOpen(false)}
+              <li className="border-b border-gray-200 pb-4">
+                <div 
+                  className="flex items-center justify-between cursor-pointer py-2"
+                  onClick={() => toggleSection('spirits')}
                 >
-                  SPIRITS
-                </Link>
+                  <span className="font-serif text-black uppercase hover:text-[#c0a483] transition-colors">SPIRITS</span>
+                  {openSection === 'spirits' ? (
+                    <ChevronUpIcon className="h-5 w-5 text-gray-500" />
+                  ) : (
+                    <ChevronDownIcon className="h-5 w-5 text-gray-500" />
+                  )}
+                </div>
+                {openSection === 'spirits' && (
+                  <div className="pl-4 mt-2 space-y-2">
+                    {spiritTypes && spiritTypes.length > 0 ? (
+                      spiritTypes
+                        .sort((a, b) => a.toLowerCase().localeCompare(b.toLowerCase()))
+                        .slice(0, 7)
+                        .map((type, index) => (
+                          <Link 
+                            key={index}
+                            to={`/shop?category=spirits&type=${encodeURIComponent(type.toLowerCase())}`}
+                            className="block py-1 text-black hover:text-[#c0a483] transition-colors text-sm"
+                            onClick={() => setMobileMenuOpen(false)}
+                          >
+                            {type.toLowerCase()}
+                          </Link>
+                        ))
+                    ) : (
+                      <>
+                        <Link 
+                          to="/shop?category=spirits&type=whiskey"
+                          className="block py-1 text-black hover:text-[#c0a483] transition-colors text-sm"
+                          onClick={() => setMobileMenuOpen(false)}
+                        >
+                          Whiskey
+                        </Link>
+                        <Link 
+                          to="/shop?category=spirits&type=vodka"
+                          className="block py-1 text-black hover:text-[#c0a483] transition-colors text-sm"
+                          onClick={() => setMobileMenuOpen(false)}
+                        >
+                          Vodka
+                        </Link>
+                      </>
+                    )}
+                    <Link 
+                      to="/shop?category=spirits"
+                      className="block py-1 font-medium text-black hover:text-[#c0a483] transition-colors text-sm"
+                      onClick={() => setMobileMenuOpen(false)}
+                    >
+                      Shop All Spirits
+                    </Link>
+                  </div>
+                )}
               </li>
-              <li>
-                <Link 
-                  to="/shop?category=beer" 
-                  className="block py-2 font-serif text-black uppercase hover:text-[#c0a483] transition-colors"
-                  onClick={() => setMobileMenuOpen(false)}
+              <li className="border-b border-gray-200 pb-4">
+                <div 
+                  className="flex items-center justify-between cursor-pointer py-2"
+                  onClick={() => toggleSection('beer')}
                 >
-                  BEER & MORE
-                </Link>
+                  <span className="font-serif text-black uppercase hover:text-[#c0a483] transition-colors">BEER</span>
+                  {openSection === 'beer' ? (
+                    <ChevronUpIcon className="h-5 w-5 text-gray-500" />
+                  ) : (
+                    <ChevronDownIcon className="h-5 w-5 text-gray-500" />
+                  )}
+                </div>
+                {openSection === 'beer' && (
+                  <div className="pl-4 mt-2 space-y-2">
+                    {beerTypes && beerTypes.length > 0 ? (
+                      beerTypes
+                        .sort((a, b) => a.toLowerCase().localeCompare(b.toLowerCase()))
+                        .slice(0, 7)
+                        .map((type, index) => (
+                          <Link 
+                            key={index}
+                            to={`/shop?category=beer&type=${encodeURIComponent(type.toLowerCase())}`}
+                            className="block py-1 text-black hover:text-[#c0a483] transition-colors text-sm"
+                            onClick={() => setMobileMenuOpen(false)}
+                          >
+                            {type.toLowerCase()}
+                          </Link>
+                        ))
+                    ) : (
+                      <>
+                        <Link 
+                          to="/shop?category=beer&type=lager"
+                          className="block py-1 text-black hover:text-[#c0a483] transition-colors text-sm"
+                          onClick={() => setMobileMenuOpen(false)}
+                        >
+                          Lager
+                        </Link>
+                        <Link 
+                          to="/shop?category=beer&type=ale"
+                          className="block py-1 text-black hover:text-[#c0a483] transition-colors text-sm"
+                          onClick={() => setMobileMenuOpen(false)}
+                        >
+                          Ale
+                        </Link>
+                      </>
+                    )}
+                    <Link 
+                      to="/shop?category=beer"
+                      className="block py-1 font-medium text-black hover:text-[#c0a483] transition-colors text-sm"
+                      onClick={() => setMobileMenuOpen(false)}
+                    >
+                      Shop All Beer
+                    </Link>
+                  </div>
+                )}
               </li>
-              <li>
-                <Link 
-                  to="/special-products" 
-                  className="block py-2 font-serif text-black uppercase hover:text-[#c0a483] transition-colors"
-                  onClick={() => setMobileMenuOpen(false)}
+              <li className="border-b border-gray-200 pb-4">
+                <div 
+                  className="flex items-center justify-between cursor-pointer py-2"
+                  onClick={() => toggleSection('special')}
                 >
-                  SPECIAL PRODUCTS
-                </Link>
-                <ul className="pl-4 space-y-2 pt-2">
-                  <li>
+                  <span className="font-serif text-black uppercase hover:text-[#c0a483] transition-colors">SPECIAL</span>
+                  {openSection === 'special' ? (
+                    <ChevronUpIcon className="h-5 w-5 text-gray-500" />
+                  ) : (
+                    <ChevronDownIcon className="h-5 w-5 text-gray-500" />
+                  )}
+                </div>
+                {openSection === 'special' && (
+                  <div className="pl-4 mt-2 space-y-2">
+                    <Link 
+                      to="/shop?special=limited-edition"
+                      className="block py-1 text-black hover:text-[#c0a483] transition-colors text-sm"
+                      onClick={() => setMobileMenuOpen(false)}
+                    >
+                      Limited Edition
+                    </Link>
+                    <Link 
+                      to="/shop?special=rare-find"
+                      className="block py-1 text-black hover:text-[#c0a483] transition-colors text-sm"
+                      onClick={() => setMobileMenuOpen(false)}
+                    >
+                      Rare Finds
+                    </Link>
                     <Link 
                       to="/special-orders"
                       className="block py-1 text-black hover:text-[#c0a483] transition-colors text-sm"
@@ -1071,8 +1372,6 @@ const NavBar = () => {
                     >
                       Special Orders
                     </Link>
-                  </li>
-                  <li>
                     <Link 
                       to="/private-commercial"
                       className="block py-1 text-black hover:text-[#c0a483] transition-colors text-sm"
@@ -1080,8 +1379,6 @@ const NavBar = () => {
                     >
                       Private & Commercial
                     </Link>
-                  </li>
-                  <li>
                     <Link 
                       to="/free-draw"
                       className="block py-1 text-black hover:text-[#c0a483] transition-colors text-sm"
@@ -1089,8 +1386,15 @@ const NavBar = () => {
                     >
                       VIP Golf Weekend
                     </Link>
-                  </li>
-                </ul>
+                    <Link 
+                      to="/shop?special=limited-edition"
+                      className="block py-1 font-medium text-black hover:text-[#c0a483] transition-colors text-sm"
+                      onClick={() => setMobileMenuOpen(false)}
+                    >
+                      View All Special Products
+                    </Link>
+                  </div>
+                )}
               </li>
             </ul>
           </div>
@@ -1099,30 +1403,67 @@ const NavBar = () => {
 
       {/* Search Overlay */}
       {searchOpen && (
-        <div className="absolute top-full left-0 w-full bg-white shadow-lg">
-          <div className="container mx-auto py-4 px-4">
-            <form onSubmit={handleSearch} className="flex items-center">
-              <input
-                type="text"
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                placeholder="Search products..."
-                className="flex-grow py-2 px-4 border-b border-gray-200 focus:outline-none focus:border-primary"
-              />
-              <button 
-                type="submit" 
-                className="ml-2 p-2 text-black hover:text-primary focus:outline-none"
-              >
-                <MagnifyingGlassIcon className="h-6 w-6" />
-              </button>
-              <button 
-                type="button" 
-                onClick={toggleSearch} 
-                className="ml-2 p-2 text-black hover:text-primary focus:outline-none"
-              >
-                <XMarkIcon className="h-6 w-6" />
-              </button>
-            </form>
+        <div className="fixed inset-0 bg-black bg-opacity-50 z-[60]" onClick={toggleSearch}>
+          <div className="absolute top-0 left-0 w-full bg-white shadow-lg z-[61]" onClick={e => e.stopPropagation()}>
+            <div className="container mx-auto py-4 px-4">
+              <form onSubmit={handleSearch} className="flex items-center relative">
+                <input
+                  type="text"
+                  value={searchTerm}
+                  onChange={handleSearchChange}
+                  placeholder="Search products..."
+                  className="flex-grow py-2 px-4 border-b border-gray-200 focus:outline-none focus:border-primary"
+                  autoFocus
+                />
+                <button 
+                  type="submit" 
+                  className="ml-2 p-2 text-black hover:text-[#c0a483] focus:outline-none"
+                >
+                  <MagnifyingGlassIcon className="h-6 w-6" />
+                </button>
+                <button 
+                  type="button" 
+                  onClick={toggleSearch} 
+                  className="ml-2 p-2 text-black hover:text-[#c0a483] focus:outline-none"
+                >
+                  <XMarkIcon className="h-6 w-6" />
+                </button>
+                
+                {/* Search Results */}
+                {searchResults.length > 0 && (
+                  <div className="absolute top-full left-0 right-0 bg-white shadow-lg rounded-b-lg z-50 mt-1 max-h-96 overflow-y-auto">
+                    <div className="p-2">
+                      <h3 className="text-sm font-medium text-gray-500 mb-2 px-2">Products</h3>
+                      <ul className="divide-y divide-gray-100">
+                        {searchResults.map(product => (
+                          <li key={product.id}>
+                            <Link 
+                              to={`/product/${product.id}`}
+                              className="flex items-center p-2 hover:bg-gray-50"
+                              onClick={toggleSearch}
+                            >
+                              <div className="w-12 h-12 flex-shrink-0">
+                                <img 
+                                  src={product.image} 
+                                  alt={product.name}
+                                  className="w-full h-full object-contain"
+                                />
+                              </div>
+                              <div className="ml-3 flex-1">
+                                <p className="text-sm font-medium text-gray-900">{product.name}</p>
+                                <p className="text-sm text-gray-500">${(product.salePrice || product.price).toFixed(2)}</p>
+                              </div>
+                            </Link>
+                          </li>
+                        ))}
+                      </ul>
+                      <div className="mt-2 pt-2 border-t border-gray-100 px-2">
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </form>
+            </div>
           </div>
         </div>
       )}
