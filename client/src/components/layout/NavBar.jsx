@@ -30,7 +30,7 @@ import { useProducts } from '../../context/ProductContext';
 import '../../styles/navbar.css';
 
 // Import logo
-import logoGif from '../../assets/images/Gif-Logo.gif';
+import logoGif from '../../assets/images/Logo.png';
 
 const NavBar = () => {
   const [isOpen, setIsOpen] = useState(false);

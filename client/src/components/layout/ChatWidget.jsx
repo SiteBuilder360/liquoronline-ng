@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { XMarkIcon, PaperAirplaneIcon, ChevronDownIcon } from '@heroicons/react/24/outline';
 // Import the bottle image for chat icon
-import bottleIcon from '../../assets/images/Gif-Logo.gif';
+import bottleIcon from '../../assets/images/Logo.png';
 import chatbottle from '../../assets/images/1738267065367-pixelcut-export.png';
 import chatIcon from '../../assets/images/message.png';
 
