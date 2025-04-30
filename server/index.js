@@ -169,7 +169,7 @@ const upload = multer({
     cb(null, true);
   },
   limits: {
-    fileSize: 5 * 1024 * 1024 // Reduced to 5MB max file size for better reliability
+    fileSize: 10 * 1024 * 1024 // 10MB max file size
   } 
 });
 
@@ -282,15 +282,10 @@ async function writeProductsToExcel(products) {
 
 // Upload and replace products Excel file
 app.post('/api/products/upload', upload.single('excelFile'), async (req, res) => {
-  // Add a longer timeout for this route
-  req.setTimeout(60000); // 60 seconds
-  
   try {
     if (!req.file) {
       return res.status(400).json({ error: 'No file uploaded' });
     }
-    
-    console.log(`Processing Excel file: ${req.file.originalname} (${req.file.size} bytes)`);
     
     // Create a backup of current file
     await backupExcelFile();
@@ -429,20 +424,15 @@ app.post('/api/products/upload', upload.single('excelFile'), async (req, res) =>
       // Copy the file to replace the products.xlsx
       fs.copyFileSync(tempFilePath, EXCEL_FILE_PATH);
       
-      // Clean up the temp file immediately after copying
-      try {
-        if (fs.existsSync(tempFilePath)) {
-          fs.unlinkSync(tempFilePath);
-        }
-      } catch (cleanupError) {
-        console.error('Error cleaning up temp file:', cleanupError);
-        // Don't fail the request if cleanup fails
+      // Clean up the temp file
+      if (fs.existsSync(tempFilePath)) {
+        fs.unlinkSync(tempFilePath);
       }
       
       // Read the new products to confirm
       const products = readProductsFromExcel();
       
-      // Extract taxonomy after successful file upload
+      // After successful file upload and validation, automatically extract taxonomy data
       let taxonomyCounts = null;
       try {
         // Extract taxonomy data from products
@@ -522,64 +512,33 @@ app.post('/api/products/upload', upload.single('excelFile'), async (req, res) =>
           // Continue even if MongoDB update fails
         }
       } catch (taxonomyError) {
-        console.error('Error extracting taxonomy:', taxonomyError);
-        // Don't fail the request if taxonomy extraction fails
+        console.error('Error extracting taxonomy data after upload:', taxonomyError);
+        // Continue even if taxonomy extraction fails
       }
       
-      // Prepare a smaller response object for production
-      const responseData = { 
+      res.json({ 
         success: true, 
         message: 'Products file replaced successfully',
-        productCount: products.length
-      };
-      
-      // Only include taxonomy data if it was successfully extracted
-      if (taxonomyCounts) {
-        responseData.taxonomyExtracted = true;
-        responseData.taxonomyCounts = taxonomyCounts;
-      }
-      
-      // Set headers to prevent caching
-      res.setHeader('Cache-Control', 'no-store');
-      res.setHeader('Content-Type', 'application/json');
-      
-      // Send success response
-      return res.json(responseData);
+        productCount: products.length,
+        taxonomyExtracted: taxonomyCounts !== null,
+        taxonomyCounts
+      });
     } catch (err) {
-      console.error('Error processing Excel file:', err);
-      
       // Remove temp file
-      try {
-        if (fs.existsSync(tempFilePath)) {
-          fs.unlinkSync(tempFilePath);
-        }
-      } catch (cleanupError) {
-        console.error('Error cleaning up temp file after error:', cleanupError);
+      if (fs.existsSync(tempFilePath)) {
+        fs.unlinkSync(tempFilePath);
       }
-      
-      // Set headers to prevent caching
-      res.setHeader('Cache-Control', 'no-store');
-      res.setHeader('Content-Type', 'application/json');
       
       return res.status(400).json({ 
         error: 'Invalid Excel file format',
-        details: {
-          message: err.message || 'Could not process the Excel file'
-        }
+        details: err.message
       });
     }
   } catch (error) {
     console.error('Error uploading products file:', error);
-    
-    // Set headers to prevent caching
-    res.setHeader('Cache-Control', 'no-store');
-    res.setHeader('Content-Type', 'application/json');
-    
     res.status(500).json({ 
       error: 'Failed to upload products file',
-      details: {
-        message: error.message || 'An unexpected error occurred'
-      }
+      details: error.message
     });
   }
 });
@@ -1646,17 +1605,21 @@ app.post('/api/users/register', validateRegistration, async (req, res) => {
   try {
     const { username, email, password } = req.body;
     
-    // Check if user already exists - only check for email now
-    const existingUser = await User.findOne({ email });
+    // Check if user already exists
+    const existingUser = await User.findOne({ 
+      $or: [{ username }, { email }] 
+    });
     
     if (existingUser) {
-      const errorMessage = `This email "${email}" already exists. Please choose another email.`;
+      const fieldName = existingUser.username === username ? 'full name' : 'email';
+      const existingValue = fieldName === 'full name' ? username : email;
+      const errorMessage = `This ${fieldName} "${existingValue}" already exists. Please choose another ${fieldName}.`;
       
       return res.status(400).json({ 
         success: false, 
         message: 'Registration failed - duplicate account information',
         errors: [
-          { field: 'email', message: errorMessage }
+          { field: fieldName === 'full name' ? 'username' : 'email', message: errorMessage }
         ]
       });
     }
@@ -1713,10 +1676,15 @@ app.post('/api/users/register', validateRegistration, async (req, res) => {
 // Login User
 app.post('/api/users/login', validateLogin, async (req, res) => {
   try {
-    const { username, password } = req.body;
+    const { username, email, password } = req.body;
     
-    // Find user by email (username field contains the email now)
-    const user = await User.findOne({ email: username || '' });
+    // Find user by username or email
+    const user = await User.findOne({
+      $or: [
+        { username: username || '' },
+        { email: email || username || '' } // If username is provided but no email, try it as email too
+      ]
+    });
     
     // Check if user exists
     if (!user) {
@@ -1724,7 +1692,7 @@ app.post('/api/users/login', validateLogin, async (req, res) => {
         success: false, 
         message: 'Authentication failed: User not found',
         errors: [
-          { field: 'username', message: 'This email does not exist in our records. Please check your credentials or register for a new account.' }
+          { field: 'username', message: 'This username or email does not exist in our records. Please check your credentials or register for a new account.' }
         ]
       });
     }
