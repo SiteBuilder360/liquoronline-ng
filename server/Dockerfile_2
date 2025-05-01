@@ -7,5 +7,5 @@ WORKDIR /app
 # Copy application code
 COPY . .
 
-# Start the client (Vite development server)
+# Start the client
 CMD ["npm", "run", "dev"]
