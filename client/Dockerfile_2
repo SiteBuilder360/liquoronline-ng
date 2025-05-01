@@ -7,8 +7,5 @@ WORKDIR /app
 # Copy application code
 COPY . .
 
-# Install Vite globally
-RUN npm install -g vite
-
 # Start the client (Vite development server)
 CMD ["npm", "run", "dev"]
