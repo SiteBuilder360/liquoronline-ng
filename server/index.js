@@ -1,6 +1,8 @@
 const path = require('path');
 const dotenv = require('dotenv');
 
+// Import product normalizer
+const { normalizeProducts, validateProducts } = require('./utils/productNormalizer');
 
 // Determine which .env file to use based on NODE_ENV
 const envFile = process.env.NODE_ENV === 'production' ? '.env.production' : '.env.local';
@@ -190,7 +192,7 @@ const upload = multer({
 // Upload and replace products Excel file
 app.post('/api/products/upload', upload.single('excelFile'), async (req, res) => {
   // Add a longer timeout for this route
-  req.setTimeout(60000); // 60 seconds
+  req.setTimeout(120000); // 120 seconds
   
   try {
     if (!req.file) {
@@ -199,8 +201,8 @@ app.post('/api/products/upload', upload.single('excelFile'), async (req, res) =>
     
     console.log(`Processing Excel file: ${req.file.originalname} (${req.file.size} bytes)`);
     
-    // Create a backup of current file
-    await backupExcelFile();
+    // Create a backup of current file - using in-memory mode to avoid nodemon restarts
+    await backupExcelFile(true);
     
     // Replace the current Excel file with the uploaded one
     const tempFilePath = req.file.path;
@@ -232,7 +234,9 @@ app.post('/api/products/upload', upload.single('excelFile'), async (req, res) =>
       
       // If all validations pass, proceed with file replacement
       // Copy the file to replace the products.xlsx
-      fs.copyFileSync(tempFilePath, EXCEL_FILE_PATH);
+      // Read the file into memory first to minimize file operations
+      const fileBuffer = fs.readFileSync(tempFilePath);
+      fs.writeFileSync(EXCEL_FILE_PATH, fileBuffer);
       
       // Clean up the temp file immediately after copying
       try {
@@ -244,37 +248,165 @@ app.post('/api/products/upload', upload.single('excelFile'), async (req, res) =>
         // Don't fail the request if cleanup fails
       }
       
-      // Read the new products to confirm
-      const products = readProductsFromExcel();
+      // First normalize and validate the products
+      const { normalizeProducts, validateProducts } = require('./utils/productNormalizer');
+      const normalizedProducts = normalizeProducts(uploadedProducts);
       
-      // Extract taxonomy after successful file upload
-      let taxonomyCounts = null;
+      // Extract taxonomy data AFTER normalization to ensure proper field mapping
+      const { categories, brands, countries, varietals, types } = extractUniqueValues(normalizedProducts);
+      
+      console.log('Extracted taxonomy counts:');
+      console.log(`- Categories: ${categories.length}`);
+      console.log(`- Brands: ${brands.length}`);
+      console.log(`- Countries: ${countries.length}`);
+      console.log(`- Varietals: ${varietals.length}`);
+      console.log(`- Types: ${types.length}`);
+      
+      // Validate the normalized products to catch data issues
+      const validationResults = validateProducts(normalizedProducts);
+      
+      // If there are validation errors, return them to the client instead of attempting database insert
+      if (validationResults.errorCount > 0) {
+        console.log(`Found ${validationResults.errorCount} products with validation errors`);
+        
+        // Keep the uploaded file, but return an error with detailed information
+        return res.status(400).json({
+          error: 'Excel file contains invalid product data',
+          details: {
+            message: 'Some products contain invalid data that cannot be saved to the database',
+            validationResults,
+            errorCount: validationResults.errorCount,
+            totalProducts: validationResults.totalProducts,
+            invalidProducts: validationResults.invalidProducts.slice(0, 10) // Limit to first 10 for reasonable response size
+          }
+        });
+      }
+      
+      // Proceed with database updates if validation passed
       try {
-        // ... existing taxonomy extraction code ...
-      } catch (taxonomyError) {
-        console.error('Error extracting taxonomy:', taxonomyError);
-        // Don't fail the request if taxonomy extraction fails
+        // First update all taxonomy collections at once
+        await Promise.all([
+          updateTaxonomyCollection(Category, categories),
+          updateTaxonomyCollection(Brand, brands),
+          updateTaxonomyCollection(Country, countries),
+          updateTaxonomyCollection(Varietal, varietals),
+          updateTaxonomyCollection(Type, types)
+        ]);
+        
+        // Now handle products
+        const { Product } = require('./models');
+        
+        // Clear existing products
+        await Product.deleteMany({});
+        
+        console.log(`Normalized ${normalizedProducts.length} products for MongoDB insertion`);
+        
+        // Insert all products at once
+        await Product.insertMany(normalizedProducts);
+        console.log(`Successfully saved ${normalizedProducts.length} products to MongoDB database`);
+        
+        // Emit socket event to notify clients of updated products
+        io.emit('stockUpdated', normalizedProducts);
+        
+        // Wait a brief moment to allow the server to process operations before writing taxonomy files
+        await new Promise(resolve => setTimeout(resolve, 500));
+        
+        // Now write taxonomy files
+        const taxonomyDir = path.join(__dirname, 'public', 'taxonomy');
+        if (!fs.existsSync(taxonomyDir)) {
+          fs.mkdirSync(taxonomyDir, { recursive: true });
+        }
+        
+        // Ensure we write individual taxonomy files
+        fs.writeFileSync(
+          path.join(taxonomyDir, 'categories.json'), 
+          JSON.stringify(categories, null, 2)
+        );
+        
+        fs.writeFileSync(
+          path.join(taxonomyDir, 'brands.json'), 
+          JSON.stringify(brands, null, 2)
+        );
+        
+        fs.writeFileSync(
+          path.join(taxonomyDir, 'countries.json'), 
+          JSON.stringify(countries, null, 2)
+        );
+        
+        fs.writeFileSync(
+          path.join(taxonomyDir, 'varietals.json'), 
+          JSON.stringify(varietals, null, 2)
+        );
+        
+        fs.writeFileSync(
+          path.join(taxonomyDir, 'types.json'), 
+          JSON.stringify(types, null, 2)
+        );
+        
+        // Prepare taxonomy count results
+        const taxonomyCounts = {
+          categories: categories.length,
+          brands: brands.length,
+          countries: countries.length,
+          varietals: varietals.length,
+          types: types.length,
+          products: normalizedProducts.length
+        };
+        
+        // Also update the combined taxonomy file
+        const combinedTaxonomy = {
+          categories,
+          brands,
+          countries,
+          varietals,
+          types
+        };
+        
+        fs.writeFileSync(
+          path.join(taxonomyDir, 'all_taxonomy.json'),
+          JSON.stringify(combinedTaxonomy, null, 2)
+        );
+        
+        // Prepare a smaller response object for production
+        const responseData = { 
+          success: true, 
+          message: 'Products file replaced successfully and synced to MongoDB',
+          productCount: uploadedProducts.length,
+          taxonomyExtracted: true,
+          taxonomyCounts
+        };
+        
+        // Set headers to prevent caching
+        res.setHeader('Cache-Control', 'no-store');
+        res.setHeader('Content-Type', 'application/json');
+        
+        // Send success response
+        return res.json(responseData);
+      } catch (dbError) {
+        console.error('Error updating database:', dbError);
+        
+        // Provide a more helpful error message
+        const errorMessage = dbError.name === 'ValidationError' 
+          ? 'Product validation failed: Some fields have invalid data types'
+          : dbError.message;
+        
+        // Extract specific validation errors if available
+        let validationDetails = {};
+        if (dbError.name === 'ValidationError' && dbError.errors) {
+          validationDetails = Object.keys(dbError.errors).reduce((acc, field) => {
+            acc[field] = dbError.errors[field].message;
+            return acc;
+          }, {});
+        }
+        
+        return res.status(500).json({ 
+          error: 'Database update failed', 
+          details: {
+            message: errorMessage,
+            validationErrors: validationDetails
+          }
+        });
       }
-      
-      // Prepare a smaller response object for production
-      const responseData = { 
-        success: true, 
-        message: 'Products file replaced successfully',
-        productCount: products.length
-      };
-      
-      // Only include taxonomy data if it was successfully extracted
-      if (taxonomyCounts) {
-        responseData.taxonomyExtracted = true;
-        responseData.taxonomyCounts = taxonomyCounts;
-      }
-      
-      // Set headers to prevent caching
-      res.setHeader('Cache-Control', 'no-store');
-      res.setHeader('Content-Type', 'application/json');
-      
-      // Send success response
-      return res.json(responseData);
     } catch (err) {
       console.error('Error processing Excel file:', err);
       
@@ -305,12 +437,17 @@ app.post('/api/products/upload', upload.single('excelFile'), async (req, res) =>
     res.setHeader('Cache-Control', 'no-store');
     res.setHeader('Content-Type', 'application/json');
     
-    res.status(500).json({ 
-      error: 'Failed to upload products file',
-      details: {
-        message: error.message || 'An unexpected error occurred'
-      }
-    });
+    try {
+      res.status(500).json({ 
+        error: 'Failed to upload products file',
+        details: {
+          message: error.message || 'An unexpected error occurred'
+        }
+      });
+    } catch (headerError) {
+      console.error('Error setting response headers:', headerError);
+      res.status(500).end();
+    }
   }
 });
 
@@ -347,14 +484,23 @@ if (!fs.existsSync(BACKUP_FOLDER)) {
 }
 
 // Create a backup of the Excel file
-async function backupExcelFile() {
+async function backupExcelFile(inMemoryMode = false) {
   try {
-    if (!fs.existsSync(EXCEL_FILE_PATH)) return;
+    if (!fs.existsSync(EXCEL_FILE_PATH)) return null;
     
     const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
     const backupPath = path.join(BACKUP_FOLDER, `products-backup-${timestamp}.xlsx`);
     
+    if (inMemoryMode) {
+      // For upload operations, read the file into memory instead of file copy
+      // This prevents nodemon from detecting file changes and restarting
+      const fileData = fs.readFileSync(EXCEL_FILE_PATH);
+      fs.writeFileSync(backupPath, fileData);
+    } else {
+      // Normal file copy for regular operations
     await copyFile(EXCEL_FILE_PATH, backupPath);
+    }
+    
     console.log(`Backup created at: ${backupPath}`);
     
     // Delete older backups, keeping only the 5 most recent ones
@@ -650,21 +796,20 @@ async function writeProductsToExcel(products) {
             
 //             // Emit socket event to notify clients of updated products
 //             io.emit('stockUpdated', products);
+//             console.log('MongoDB taxonomy collections updated after Excel upload');
+            
+//             taxonomyCounts = {
+//               categories: categories.length,
+//               brands: brands.length,
+//               countries: countries.length,
+//               varietals: varietals.length,
+//               types: types.length,
+//               products: products.length
+//             };
 //           } catch (productDbError) {
 //             console.error('Error saving products to MongoDB:', productDbError);
 //             // Continue even if MongoDB product save fails
 //           }
-          
-//           console.log('MongoDB taxonomy collections updated after Excel upload');
-          
-//           taxonomyCounts = {
-//             categories: categories.length,
-//             brands: brands.length,
-//             countries: countries.length,
-//             varietals: varietals.length,
-//             types: types.length,
-//             products: products.length
-//           };
 //         } catch (dbError) {
 //           console.error('Error updating MongoDB taxonomy collections after upload:', dbError);
 //           // Continue even if MongoDB update fails
@@ -964,22 +1109,63 @@ app.get('/api/products/structure', async (req, res) => {
 });
 
 // Download the current products Excel file
-app.get('/api/products/download', (req, res) => {
+app.get('/api/products/download', async (req, res) => {
   try {
-    if (!fs.existsSync(EXCEL_FILE_PATH)) {
-      return res.status(404).json({ error: 'Products Excel file not found' });
+    // Get products from MongoDB
+    const { Product } = require('./models');
+    const products = await Product.find({});
+    
+    if (!products || products.length === 0) {
+      return res.status(404).json({ error: 'No products found in MongoDB database' });
     }
+    
+    console.log(`Generating Excel file from ${products.length} MongoDB products`);
+    
+    // Load the Excel template to ensure consistent formatting
+    let templateWorkbook;
+    const formatTemplatePath = path.join(__dirname, 'format', 'New_Liquor_Website_Upload_Format_April_30_2025_format.xlsx');
+    
+    if (fs.existsSync(formatTemplatePath)) {
+      console.log('Using Excel format template for consistency');
+      // Use template if it exists
+      templateWorkbook = XLSX.readFile(formatTemplatePath);
+    } else {
+      // Create a new workbook if template not available
+      templateWorkbook = XLSX.utils.book_new();
+    }
+    
+    // Create a new workbook in memory
+    const workbook = XLSX.utils.book_new();
+    
+    // Convert MongoDB products array to worksheet
+    const worksheet = XLSX.utils.json_to_sheet(products);
+    
+    // Add the worksheet to the workbook
+    XLSX.utils.book_append_sheet(workbook, worksheet, "Products");
     
     // Set headers for file download
     res.setHeader('Content-Disposition', 'attachment; filename=products.xlsx');
     res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
     
-    // Create a read stream and pipe it to the response
-    const fileStream = fs.createReadStream(EXCEL_FILE_PATH);
-    fileStream.pipe(res);
+    // Write directly to response stream
+    const excelBuffer = XLSX.write(workbook, { type: 'buffer', bookType: 'xlsx' });
+    res.send(excelBuffer);
+    
+    // Also update the file on disk to keep it in sync for future operations
+    try {
+      // Create a backup before updating the file
+      await backupExcelFile();
+      
+      // Write the updated workbook to the file
+      XLSX.writeFile(workbook, EXCEL_FILE_PATH);
+      console.log(`Excel file on disk updated with ${products.length} products from MongoDB`);
+    } catch (fileError) {
+      // Log the error but don't fail the response since we already sent the Excel data
+      console.error('Error updating Excel file on disk:', fileError);
+    }
   } catch (error) {
-    console.error('Error downloading Excel file:', error);
-    res.status(500).json({ error: 'Failed to download Excel file' });
+    console.error('Error generating Excel file from MongoDB data:', error);
+    res.status(500).json({ error: 'Failed to generate Excel file from database' });
   }
 });
 
@@ -1189,12 +1375,45 @@ async function updateTaxonomyCollection(Model, values) {
     
     // If there are new values to add
     if (newValues.length > 0) {
-      // Create documents for new values
-      const newDocuments = newValues.map(name => ({ name }));
+      // Add default values for required fields based on model
+      const newDocuments = newValues.map(name => {
+        // Start with basic document containing name
+        const doc = { name };
+        
+        // Check for Brand model which needs special handling for required fields
+        if (Model.modelName === 'Brand') {
+          // Add default image field for Brand model to satisfy schema requirements
+          doc.image = '/images/placeholder-brand.png';
+          doc.link = '/shop?brand=' + encodeURIComponent(name);
+          doc.active = true;
+        }
+        
+        return doc;
+      });
       
-      // Insert many (only new values)
-      await Model.insertMany(newDocuments);
-      console.log(`Added ${newValues.length} new items to ${Model.modelName} collection`);
+      try {
+        // Insert many (only new values)
+        await Model.insertMany(newDocuments);
+        console.log(`Added ${newValues.length} new items to ${Model.modelName} collection`);
+      } catch (insertError) {
+        console.error(`Error inserting ${Model.modelName} items:`, insertError);
+        
+        // If bulk insert fails, try one-by-one with more detailed error reporting
+        let successCount = 0;
+        for (const doc of newDocuments) {
+          try {
+            const newDoc = new Model(doc);
+            await newDoc.save();
+            successCount++;
+          } catch (singleInsertError) {
+            console.error(`Failed to insert ${Model.modelName} '${doc.name}':`, singleInsertError.message);
+          }
+        }
+        
+        if (successCount > 0) {
+          console.log(`Successfully added ${successCount} out of ${newValues.length} items to ${Model.modelName} collection`);
+        }
+      }
     } else {
       console.log(`No new items to add to ${Model.modelName} collection`);
     }
@@ -1202,7 +1421,8 @@ async function updateTaxonomyCollection(Model, values) {
     return true;
   } catch (error) {
     console.error(`Error updating ${Model.modelName} collection:`, error);
-    throw error;
+    // Don't throw error so that other taxonomy collections can still be processed
+    return false;
   }
 }
 

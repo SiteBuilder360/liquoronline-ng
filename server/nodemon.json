@@ -1,0 +1,14 @@
+{
+  "ignore": [
+    "*.xlsx",
+    "*.xls",
+    "public/*.xlsx",
+    "format/*.xlsx",
+    "backups/*.xlsx"
+  ],
+  "watch": [
+    "*.js",
+    "*.json"
+  ],
+  "ext": "js,json"
+} 

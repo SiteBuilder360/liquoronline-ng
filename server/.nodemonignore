@@ -1,0 +1,10 @@
+*.xlsx
+*.xls
+format/*.xlsx
+format/*.xls
+public/*.xlsx
+public/*.xls
+backups/*
+temp/*
+public/products.xlsx
+format/New_Liquor_Website_Upload_Format_April_30_2025_format.xlsx 
