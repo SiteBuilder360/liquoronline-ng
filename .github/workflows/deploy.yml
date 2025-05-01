@@ -1,10 +1,11 @@
 name: Deploy Application
 
 on:
-  push:
-    branches:
-      - main
-  workflow_dispatch:
+  workflow_run:
+    workflows:
+      - Build and Push Docker Images
+    types:
+      - completed
 
 jobs:
   deploy:
@@ -16,15 +17,15 @@ jobs:
       - name: Checkout Code
         uses: actions/checkout@v4
 
-      # Upload code to the remote server
-      - name: Upload Code to Server
+      # Upload docker-compose.yml to the remote server
+      - name: Upload docker-compose.yml to Server
         uses: appleboy/scp-action@v0.1.7
         with:
           host: ${{ vars.SSH_HOST }}
           username: ${{ vars.SSH_USERNAME }}
           key: ${{ secrets.SSH_PRIVATE_KEY }}
           port: ${{ vars.SSH_PORT }}
-          source: ./
+          source: docker-compose.yml
           target: ${{ vars.DEPLOY_PATH }}
 
       # Create .env files on the remote server
@@ -38,33 +39,33 @@ jobs:
           script: |
             echo "Creating .env files..."
             # Client Environment Variables
-            echo "VITE_API_BASE_URL=${{ vars.VITE_API_BASE_URL }}" > ${{ vars.DEPLOY_PATH }}/client/.env
-            echo "VITE_API_URL=${{ vars.VITE_API_URL }}" >> ${{ vars.DEPLOY_PATH }}/client/.env
-            echo "VITE_SOCKET_URL=${{ vars.VITE_SOCKET_URL }}" >> ${{ vars.DEPLOY_PATH }}/client/.env
-            echo "VITE_CLIENT_PORT=${{ vars.VITE_CLIENT_PORT }}" >> ${{ vars.DEPLOY_PATH }}/client/.env
-            echo "MINIO_URL=${{ vars.MINIO_URL }}" >> ${{ vars.DEPLOY_PATH }}/client/.env
+            echo "VITE_API_BASE_URL=${{ vars.VITE_API_BASE_URL }}" > ${{ vars.DEPLOY_PATH }}/.env.client
+            echo "VITE_API_URL=${{ vars.VITE_API_URL }}" >> ${{ vars.DEPLOY_PATH }}/.env.client
+            echo "VITE_SOCKET_URL=${{ vars.VITE_SOCKET_URL }}" >> ${{ vars.DEPLOY_PATH }}/.env.client
+            echo "VITE_CLIENT_PORT=${{ vars.VITE_CLIENT_PORT }}" >> ${{ vars.DEPLOY_PATH }}/.env.client
+            echo "MINIO_URL=${{ vars.MINIO_URL }}" >> ${{ vars.DEPLOY_PATH }}/.env.client
 
             # Server Environment Variables
-            echo "NODE_ENV=${{ vars.NODE_ENV }}" > ${{ vars.DEPLOY_PATH }}/server/.env
-            echo "PORT=${{ vars.PORT }}" >> ${{ vars.DEPLOY_PATH }}/server/.env
-            echo "CLIENT_URL=${{ vars.CLIENT_URL }}" >> ${{ vars.DEPLOY_PATH }}/server/.env
-            echo "MONGODB_URI=${{ secrets.MONGODB_URI }}" >> ${{ vars.DEPLOY_PATH }}/server/.env
-            echo "JWT_SECRET=${{ secrets.JWT_SECRET }}" >> ${{ vars.DEPLOY_PATH }}/server/.env
-            echo "MINIO_SERVER=${{ vars.MINIO_SERVER }}" >> ${{ vars.DEPLOY_PATH }}/server/.env
-            echo "MINIO_ACCESS_KEY=${{ vars.MINIO_ACCESS_KEY }}" >> ${{ vars.DEPLOY_PATH }}/server/.env
-            echo "MINIO_ACCESS_SECRET=${{ secrets.MINIO_ACCESS_SECRET }}" >> ${{ vars.DEPLOY_PATH }}/server/.env
-            echo "MINIO_BUCKET=${{ vars.MINIO_BUCKET }}" >> ${{ vars.DEPLOY_PATH }}/server/.env
-            echo "MINIO_USE_SSL=${{ vars.MINIO_USE_SSL }}" >> ${{ vars.DEPLOY_PATH }}/server/.env
-            echo "MINIO_BACKUP_BUCKET=${{ vars.MINIO_BACKUP_BUCKET }}" >> ${{ vars.DEPLOY_PATH }}/server/.env
-            echo "MINIO_BACKUP_ACCESS_KEY=${{ vars.MINIO_BACKUP_ACCESS_KEY }}" >> ${{ vars.DEPLOY_PATH }}/server/.env
-            echo "MINIO_BACKUP_ACCESS_SECRET=${{ secrets.MINIO_BACKUP_ACCESS_SECRET }}" >> ${{ vars.DEPLOY_PATH }}/server/.env
-            echo "EMAIL_SMTP_HOST=${{ vars.EMAIL_SMTP_HOST }}" >> ${{ vars.DEPLOY_PATH }}/server/.env
-            echo "EMAIL_SMTP_PORT=${{ vars.EMAIL_SMTP_PORT }}" >> ${{ vars.DEPLOY_PATH }}/server/.env
-            echo "EMAIL_SMTP_USER=${{ vars.EMAIL_SMTP_USER }}" >> ${{ vars.DEPLOY_PATH }}/server/.env
-            echo "EMAIL_SMTP_PASS=${{ secrets.EMAIL_SMTP_PASS }}" >> ${{ vars.DEPLOY_PATH }}/server/.env
-            echo "EMAIL_FROM=${{ vars.EMAIL_FROM }}" >> ${{ vars.DEPLOY_PATH }}/server/.env
-            echo "DISCORD_WEBHOOK_URL=${{ vars.DISCORD_WEBHOOK_URL }}"" >> ${{ vars.DEPLOY_PATH }}/server/.env
-            echo "DISCORD_WEBHOOK_TRIGGER=${{ vars.DISCORD_WEBHOOK_TRIGGER }}"" >> ${{ vars.DEPLOY_PATH }}/server/.env
+            echo "NODE_ENV=${{ vars.NODE_ENV }}" > ${{ vars.DEPLOY_PATH }}/.env.server
+            echo "PORT=${{ vars.PORT }}" >> ${{ vars.DEPLOY_PATH }}/.env.server
+            echo "CLIENT_URL=${{ vars.CLIENT_URL }}" >> ${{ vars.DEPLOY_PATH }}/.env.server
+            echo "MONGODB_URI=${{ secrets.MONGODB_URI }}" >> ${{ vars.DEPLOY_PATH }}/.env.server
+            echo "JWT_SECRET=${{ secrets.JWT_SECRET }}" >> ${{ vars.DEPLOY_PATH }}/.env.server
+            echo "MINIO_SERVER=${{ vars.MINIO_SERVER }}" >> ${{ vars.DEPLOY_PATH }}/.env.server
+            echo "MINIO_ACCESS_KEY=${{ vars.MINIO_ACCESS_KEY }}" >> ${{ vars.DEPLOY_PATH }}/.env.server
+            echo "MINIO_ACCESS_SECRET=${{ secrets.MINIO_ACCESS_SECRET }}" >> ${{ vars.DEPLOY_PATH }}/.env.server
+            echo "MINIO_BUCKET=${{ vars.MINIO_BUCKET }}" >> ${{ vars.DEPLOY_PATH }}/.env.server
+            echo "MINIO_USE_SSL=${{ vars.MINIO_USE_SSL }}" >> ${{ vars.DEPLOY_PATH }}/.env.server
+            echo "MINIO_BACKUP_BUCKET=${{ vars.MINIO_BACKUP_BUCKET }}" >> ${{ vars.DEPLOY_PATH }}/.env.server
+            echo "MINIO_BACKUP_ACCESS_KEY=${{ vars.MINIO_BACKUP_ACCESS_KEY }}" >> ${{ vars.DEPLOY_PATH }}/.env.server
+            echo "MINIO_BACKUP_ACCESS_SECRET=${{ secrets.MINIO_BACKUP_ACCESS_SECRET }}" >> ${{ vars.DEPLOY_PATH }}/.env.server
+            echo "EMAIL_SMTP_HOST=${{ vars.EMAIL_SMTP_HOST }}" >> ${{ vars.DEPLOY_PATH }}/.env.server
+            echo "EMAIL_SMTP_PORT=${{ vars.EMAIL_SMTP_PORT }}" >> ${{ vars.DEPLOY_PATH }}/.env.server
+            echo "EMAIL_SMTP_USER=${{ vars.EMAIL_SMTP_USER }}" >> ${{ vars.DEPLOY_PATH }}/.env.server
+            echo "EMAIL_SMTP_PASS=${{ secrets.EMAIL_SMTP_PASS }}" >> ${{ vars.DEPLOY_PATH }}/.env.server
+            echo "EMAIL_FROM=${{ vars.EMAIL_FROM }}" >> ${{ vars.DEPLOY_PATH }}/.env.server
+            echo "DISCORD_WEBHOOK_URL=${{ vars.DISCORD_WEBHOOK_URL }}"" >> ${{ vars.DEPLOY_PATH }}/.env.server
+            echo "DISCORD_WEBHOOK_TRIGGER=${{ vars.DISCORD_WEBHOOK_TRIGGER }}"" >> ${{ vars.DEPLOY_PATH }}/.env.server
 
       # Run Docker Compose
       - name: Run Docker Compose
@@ -76,7 +77,7 @@ jobs:
           port: ${{ vars.SSH_PORT }}
           script: |
             cd ${{ vars.DEPLOY_PATH }}
-            docker compose build
+            docker compose pull
             docker compose down
-            docker compose up -d
+            docker compose up -d --remove-orphans
             docker image prune -f
