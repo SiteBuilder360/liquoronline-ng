@@ -52,7 +52,7 @@ jobs:
           file: ./client/Dockerfile
           platforms: linux/arm64
           push: true
-          tags: ghcr.io/SiteBuilder360/liquoronline-client:latest
+          tags: ghcr.io/sitebuilder360/liquoronline-client:latest
 
       - name: Build and Push Server Image
         uses: docker/build-push-action@v4
@@ -61,4 +61,4 @@ jobs:
           file: ./server/Dockerfile
           platforms: linux/arm64
           push: true
-          tags: ghcr.io/SiteBuilder360/liquoronline-server:latest
+          tags: ghcr.io/sitebuilder360/liquoronline-server:latest
