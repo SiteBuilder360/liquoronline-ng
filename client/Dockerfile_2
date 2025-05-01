@@ -7,5 +7,8 @@ WORKDIR /app
 # Copy application code
 COPY . .
 
+# run npm install --verbose to get more detailed output
+RUN npm install --verbose
+
 # Start the client (Vite development server)
 CMD ["npm", "run", "dev"]

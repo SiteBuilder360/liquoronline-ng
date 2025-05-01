@@ -16,11 +16,6 @@ jobs:
       - name: Checkout Code
         uses: actions/checkout@v4
 
-      # Install dependencies for the client using Node.js 22 Docker image, include dev dependencies
-      - name: Install Client Dependencies
-        run: |
-          docker run --rm -v ${{ github.workspace }}/client:/app -w /app --user $(id -u):$(id -g) node:22 npm install
-
       # Install dependencies for the server using Node.js 22 Docker image
       - name: Install Server Dependencies
         run: |
