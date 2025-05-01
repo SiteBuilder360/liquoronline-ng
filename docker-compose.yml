@@ -1,28 +1,18 @@
 services:
   server:
-    build:
-      context: ./server
-      dockerfile: Dockerfile
+    image: ghcr.io/sitebuilder360/liquoronline-server:latest
     ports:
-      - "8081:8081"
+      - "8082:8082"
     volumes:
-      - ./server:/app
-      - node_modules_server:/app/node_modules
+      - ./.env.server:/app/.env
     restart: unless-stopped
 
   client:
-    build:
-      context: ./client
-      dockerfile: Dockerfile
+    image: ghcr.io/sitebuilder360/liquoronline-client:latest
     ports:
-      - "${VITE_CLIENT_PORT:-8080}:${VITE_CLIENT_PORT:-8080}"
+      - "8083:8083"
     volumes:
-      - ./client:/app
-      - node_modules_client:/app/node_modules
+      - ./.env.client:/app/.env
     depends_on:
       - server
     restart: unless-stopped
-
-volumes:
-  node_modules_client: {}
-  node_modules_server: {}
