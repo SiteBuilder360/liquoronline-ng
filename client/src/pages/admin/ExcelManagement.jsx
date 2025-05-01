@@ -76,7 +76,7 @@ function ExcelManagement() {
               className="bg-blue-600 hover:bg-blue-700 text-white font-bold py-1.5 sm:py-2 px-3 sm:px-4 rounded flex items-center space-x-1 sm:space-x-2 text-sm sm:text-base disabled:opacity-50 disabled:cursor-not-allowed"
             >
               <ArrowDownTrayIcon className="h-4 w-4 sm:h-5 sm:w-5" />
-              <span>{downloading ? 'Downloading...' : 'Download Current Excel File'}</span>
+              <span>{downloading ? 'Downloading...' : 'Download Current Products Excel file'}</span>
             </button>
             
             <button
@@ -102,6 +102,9 @@ function ExcelManagement() {
               </div>
               <p className="text-xs text-gray-600 mt-1">
                 Taxonomy data is automatically updated when you upload a new Excel file.
+              </p>
+              <p className="text-xs text-blue-600 mt-1 font-medium">
+                Downloaded Excel files are generated directly from the MongoDB database with the latest product data.
               </p>
             </div>
           )}
@@ -134,6 +137,11 @@ function ExcelManagement() {
               <span className="font-medium">Taxonomy is automatic:</span> When you upload a new Excel file, the system automatically
               extracts taxonomy data (categories, brands, countries, varietals) and updates the database.
             </p>
+            <p className="bg-blue-50 p-2 rounded border border-blue-200 text-blue-800">
+              <span className="font-medium">MongoDB database sync:</span> When you upload an Excel file, all products are synced to the MongoDB database.
+              This means your website will immediately display the products from your Excel file after upload.
+              Similarly, when you download the Excel file, it will contain the current products from the MongoDB database.
+            </p>
           </div>
         </div>
         
@@ -157,9 +165,15 @@ function ExcelManagement() {
                   Required Excel Structure
                 </h3>
                 <p className="mb-3">
-                  The uploaded Excel file must maintain compatibility with the current system. 
-                  It should have a similar structure to the existing product database.
+                  The uploaded Excel file must match the reference format in <code className="px-1 py-0.5 bg-gray-100 rounded text-xs">server/format/New_Liquor_Website_Upload_Format_April_30_2025_format.xlsx</code>. 
+                  This ensures compatibility with both the file storage and MongoDB database.
                 </p>
+                <div className="p-3 bg-yellow-50 border border-yellow-200 text-yellow-800 rounded mb-4">
+                  <p className="font-medium">Important Format Note:</p>
+                  <p>Your Excel file should match the exact format of the reference template to ensure successful upload to MongoDB. 
+                  The system will automatically normalize some fields (like generating missing IDs or SKUs), but 
+                  following the template format is highly recommended to avoid data issues.</p>
+                </div>
                 
                 <div className="bg-gray-50 p-3 sm:p-4 rounded-md">
                   <h4 className="font-medium mb-2">Required Fields</h4>
@@ -190,6 +204,10 @@ function ExcelManagement() {
                     <li>
                       <span className="font-medium">Image:</span> 
                       <span className="text-gray-600"> Either 'image', 'image_url', or 'images'</span>
+                    </li>
+                    <li>
+                      <span className="font-medium">ID/SKU:</span> 
+                      <span className="text-gray-600"> Either 'id', 'ID', or 'SKU' (at least one should be present for identification)</span>
                     </li>
                   </ul>
                 </div>

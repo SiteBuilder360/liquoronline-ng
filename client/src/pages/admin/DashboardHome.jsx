@@ -424,7 +424,7 @@ const DashboardHome = () => {
         </div>
         
         {/* Right Column - Recent Notifications */}
-        <div className="lg:col-span-1">
+        <div className="lg:col-span-1 h-fit">
           <div className="bg-white p-4 sm:p-6 rounded-lg shadow-sm border border-gray-200 h-full transition-all duration-300 hover:shadow-md">
             <h2 className="text-base sm:text-lg font-semibold text-gray-800 mb-4 font-serif flex items-center">
               <BellIcon className="h-5 w-5 text-[#c0a483] mr-2" />
