@@ -85,8 +85,24 @@ function ExcelFileUploader() {
               message: result.details.message,
               fields: result.details.missingFields
             });
+          } else if (result.details.validationResults && result.details.invalidProducts) {
+            // Handle new product validation results from our normalizer
+            setValidationErrors({
+              type: 'dataValidation',
+              message: result.details.message || 'Some products contain invalid data that cannot be saved to MongoDB',
+              errorCount: result.details.errorCount || 0,
+              totalProducts: result.details.totalProducts || 0,
+              invalidProducts: result.details.invalidProducts || []
+            });
+          } else if (result.details.validationErrors) {
+            // Handle MongoDB validation errors
+            setValidationErrors({
+              type: 'mongoValidation',
+              message: result.details.message || 'Database validation failed',
+              errors: result.details.validationErrors
+            });
           } else if (result.details.invalidProducts) {
-            // Handle invalid products error
+            // Handle old-style invalid products error
             setValidationErrors({
               type: 'invalidProducts',
               message: result.details.message,
@@ -130,7 +146,7 @@ function ExcelFileUploader() {
     <div className="bg-white p-6 rounded-lg shadow-md">
       <h2 className="text-xl font-bold mb-4">Replace Products Excel File</h2>
       <p className="text-gray-600 mb-6">
-        Upload a new Excel file to replace the current product database. This action will affect the entire store.
+        Upload a new Excel file to replace the current product database. This action will update both the Excel file and MongoDB database.
       </p>
 
       <div className="mb-4">
@@ -178,6 +194,55 @@ function ExcelFileUploader() {
             </div>
           )}
           
+          {validationErrors.type === 'dataValidation' && validationErrors.invalidProducts && (
+            <div className="mt-2">
+              <h4 className="font-medium text-sm mb-1">
+                Found {validationErrors.errorCount} products with data issues 
+                (out of {validationErrors.totalProducts} total products)
+              </h4>
+              <div className="my-2 text-sm">
+                <p>Please fix these issues in your Excel file before uploading again. Common solutions:</p>
+                <ul className="list-disc pl-5 mt-1 text-xs text-amber-700">
+                  <li>Make sure price and cost fields contain only numbers (no text)</li>
+                  <li>Make sure stock quantities are numeric values</li>
+                  <li>If a field should be numeric, remove any text from those cells</li>
+                  <li>Use the reference Excel format as a guide</li>
+                </ul>
+              </div>
+              <div className="max-h-60 overflow-y-auto border border-amber-200 rounded-md mt-2">
+                {validationErrors.invalidProducts.map((issue, index) => (
+                  <div key={index} className="p-3 border-b border-amber-200 last:border-b-0 text-sm">
+                    <p className="font-medium">
+                      Row {issue.index}: {issue.name} (ID: {issue.id})
+                    </p>
+                    <ul className="list-disc pl-5 mt-1 text-xs text-amber-700">
+                      {issue.errors.map((error, i) => (
+                        <li key={i}>{error}</li>
+                      ))}
+                    </ul>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+          
+          {validationErrors.type === 'mongoValidation' && validationErrors.errors && (
+            <div className="mt-2">
+              <h4 className="font-medium text-sm mb-1">MongoDB Validation Errors:</h4>
+              <div className="max-h-60 overflow-y-auto border border-amber-200 rounded-md mt-2">
+                {Object.entries(validationErrors.errors).map(([field, message], index) => (
+                  <div key={index} className="p-3 border-b border-amber-200 last:border-b-0 text-sm">
+                    <p className="font-medium">Field: {field}</p>
+                    <p className="text-xs text-amber-700">{message}</p>
+                  </div>
+                ))}
+              </div>
+              <div className="mt-2 p-2 bg-blue-50 text-blue-700 text-xs rounded">
+                <p>Tip: These errors are usually caused by data type issues in your Excel file. Make sure numeric fields contain only numbers and text fields contain valid text.</p>
+              </div>
+            </div>
+          )}
+          
           {validationErrors.type === 'invalidProducts' && validationErrors.products && (
             <div className="mt-2">
               <h4 className="font-medium text-sm mb-1">Products with Issues:</h4>
@@ -195,6 +260,12 @@ function ExcelFileUploader() {
               </div>
             </div>
           )}
+          
+          <div className="mt-4 p-3 bg-blue-50 border border-blue-200 text-blue-800 rounded-md text-sm">
+            <h4 className="font-medium mb-1">Required Excel Format</h4>
+            <p>Your Excel file must follow the reference format in <code className="bg-blue-100 px-1 py-0.5 rounded text-xs">server/format/New_Liquor_Website_Upload_Format_April_30_2025_format.xlsx</code></p>
+            <p className="mt-1">Please correct the issues and try uploading again.</p>
+          </div>
         </div>
       )}
 
@@ -203,7 +274,7 @@ function ExcelFileUploader() {
           <div className="flex items-center">
             <CheckCircleIcon className="h-5 w-5 mr-2" />
             <span>
-              Excel file uploaded successfully! {productCount} products loaded.
+              Excel file uploaded successfully! {productCount} products loaded and synced to MongoDB.
             </span>
           </div>
           
@@ -260,12 +331,13 @@ function ExcelFileUploader() {
       <div className="mt-4 text-sm text-gray-500">
         <p className="font-semibold">Important Notes:</p>
         <ul className="list-disc pl-5 mt-1">
-          <li>This will completely replace the current product database</li>
+          <li>This will completely replace the current product database in both Excel and MongoDB</li>
           <li>Make sure your Excel file follows the correct format</li>
           <li>All required fields must be filled for each product</li>
           <li>Required fields: name, price, stock, category, size, image</li>
           <li>A backup of the current file will be created automatically</li>
-          {/* <li>Max file size: 10MB (in production, smaller files recommended)</li> */}
+          <li>Max file size: 5MB (in production, smaller files recommended)</li>
+          <li>Products will be immediately visible on the website after upload</li>
         </ul>
       </div>
     </div>

@@ -484,9 +484,9 @@ const ShopPage = () => {
         {/* </div> */}
         {/* )} */}
 
-        <div className="flex flex-col lg:flex-row gap-8">
+        <div className="flex flex-col lg:flex-row gap-4 lg:gap-8">
           {/* Sidebar Filters - Desktop */}
-          <div className="hidden lg:block w-72 flex-shrink-0">
+          <div className="hidden lg:block w-64 xl:w-72 flex-shrink-0">
             <h2 className="text-lg font-medium mb-4">Search...</h2>
             <div className="mb-8">
               <input
@@ -499,7 +499,7 @@ const ShopPage = () => {
             {/* Dynamic Categories */}
             <div className="mb-8">
               <h3 className="text-lg font-medium border-b border-gray-300 pb-2 mb-4">Categories</h3>
-              <div className="space-y-2">
+              <div className="space-y-2 max-h-60 overflow-y-auto pr-2">
                 {categories.map(category => (
                   <div key={category} className="flex items-center">
                       <input
@@ -509,7 +509,7 @@ const ShopPage = () => {
                         checked={isFilterActive('categories', category)}
                         onChange={() => toggleFilter('categories', category)}
                     />
-                    <label htmlFor={`cat-${category.toLowerCase()}`} className="cursor-pointer text-[#868686]">
+                    <label htmlFor={`cat-${category.toLowerCase()}`} className="cursor-pointer text-[#868686] text-sm xl:text-base truncate">
                       {category.charAt(0).toUpperCase() + category.slice(1).toLowerCase()} ({categoryCount[category] || 0})
                       </label>
                     </div>
@@ -884,11 +884,10 @@ const ShopPage = () => {
           )}
 
           {/* Main Content */}
-          <div className="flex-1">
+          <div className="flex-1 min-w-0">
             {/* Sort and View Controls */}
             <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
-              <div>
-
+              <div className="w-full md:w-auto">
                 <p className="text-gray-600 text-sm">
                   {totalActiveFilters > 0 && (
                     <div className="mb-6">
@@ -978,7 +977,7 @@ const ShopPage = () => {
                 </p>
               </div>
 
-              <div className="flex items-center gap-2 w-full md:w-auto justify-end">
+              <div className="flex items-center gap-2 w-full md:w-auto justify-end flex-shrink-0">
                 {/* Grid View Options */}
                 <div className="flex border border-gray-300">
                   <button 
@@ -1064,10 +1063,10 @@ const ShopPage = () => {
 
             {/* Products Grid */}
             <div className={`
-              grid gap-6
+              grid gap-4 sm:gap-6
               ${viewMode === 'grid-2' ? 'grid-cols-1 sm:grid-cols-2' : 
-                viewMode === 'grid-3' ? 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3' :
-                viewMode === 'grid-4' ? 'grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4' :
+                viewMode === 'grid-3' ? 'grid-cols-1 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-3' :
+                viewMode === 'grid-4' ? 'grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-3 xl:grid-cols-4' :
                 'grid-cols-1'}
               ${viewMode === 'list' ? 'list-view' : ''}
             `}>
@@ -1075,7 +1074,7 @@ const ShopPage = () => {
                 currentProducts.map((product) => (
                   <div key={product.id || product.sku} className={`group overflow-hidden ${viewMode === 'list' ? 'flex flex-col sm:flex-row' : ''}`}>
                     <Link to={`/product/${product.id || product.sku}`} className={`block ${viewMode === 'list' ? 'flex flex-col sm:flex-row w-full' : ''}`}>
-                      <div className={`relative bg-white border border-gray-200 flex items-center justify-center ${viewMode === 'list' ? 'w-full sm:w-1/3 h-[200px] sm:h-[150px]' : 'p-4 h-[250px] md:h-[300px]'}`}>
+                      <div className={`relative bg-white border border-gray-200 flex items-center justify-center ${viewMode === 'list' ? 'w-full sm:w-1/3 h-[200px] sm:h-[150px]' : 'p-4 h-[200px] sm:h-[220px] md:h-[250px] lg:h-[280px]'}`}>
                         {/* Watermark background */}
                         <div className="absolute inset-0 z-0 flex flex-col justify-center overflow-hidden opacity-5 w-full h-full">
                           {[...Array(10)].map((_, row) => (
@@ -1117,7 +1116,7 @@ const ShopPage = () => {
                         )}
                       </div>
                       <div className={`${viewMode === 'list' ? 'p-4 w-full sm:w-2/3 text-center sm:text-left' : 'p-4 text-center'}`}>
-                        <h3 className="uppercase text-black text-[12px] text-sm md:text-base mb-2 font-medium tracking-wide">
+                        <h3 className="uppercase text-black text-[12px] text-sm md:text-base mb-2 font-medium tracking-wide line-clamp-2">
                           {product.name || product.post_title}
                         </h3>
                         <p className="text-[#a37e37] font-medium">
@@ -1181,7 +1180,7 @@ const ShopPage = () => {
         </div>
       </div>
 
-      {/* Add styles for list view */}
+      {/* Add styles for list view and responsive fixes */}
       <style jsx="true">{`
         .list-view .group:hover img {
           transform: scale(1.05);
@@ -1199,6 +1198,19 @@ const ShopPage = () => {
           .list-view .group a > div:last-child {
             width: 100%;
             text-align: center;
+          }
+        }
+
+        /* Improved responsive styles */
+        @media (min-width: 1024px) and (max-width: 1279px) {
+          .lg\:grid-cols-3 {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+          }
+        }
+        
+        @media (min-width: 1280px) {
+          .lg\:grid-cols-3 {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
           }
         }
 
