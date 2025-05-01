@@ -11,7 +11,7 @@ COPY . .
 RUN rm -rf node_modules package-lock.json
 
 # run npm install
-RUN npm ci --verbose
+RUN npm install --verbose
 
 # Start the client (Vite development server)
 CMD ["npm", "run", "dev"]
