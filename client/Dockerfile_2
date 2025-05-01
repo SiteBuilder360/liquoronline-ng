@@ -7,5 +7,10 @@ WORKDIR /app
 # Copy application code
 COPY . .
 
+# install all dependencies (including devDependencies)
+# remove existing node_modules and package-lock.json
+RUN rm -rf node_modules package-lock.json
+RUN npm install
+
 # Start the client (Vite development server)
 CMD ["npm", "run", "dev"]
