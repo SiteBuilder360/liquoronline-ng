@@ -20,7 +20,6 @@ jobs:
       - name: Install Client Dependencies
         run: |
           docker run --rm -v ${{ github.workspace }}/client:/app -w /app --user $(id -u):$(id -g) node:22 npm install
-          docker run --rm -v ${{ github.workspace }}/client:/app -w /app --user $(id -u):$(id -g) node:22 npm install vite
 
       # Install dependencies for the server using Node.js 22 Docker image
       - name: Install Server Dependencies
