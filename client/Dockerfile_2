@@ -7,6 +7,12 @@ WORKDIR /app
 # Copy application code
 COPY . .
 
+# Set registry
+RUN npm config set registry https://registry.npmmirror.com
+
+# Remove existing node_modules and package-lock.json
+RUN rm -rf node_modules package-lock.json
+
 # run npm install
 RUN npm install --verbose
 
