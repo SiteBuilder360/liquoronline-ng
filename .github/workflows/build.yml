@@ -63,6 +63,6 @@ jobs:
           script: |
             echo "Pulling latest images and restarting containers..."
             cd ${{ vars.DEPLOY_PATH }}
-            docker-compose pull
-            docker-compose up -d --remove-orphans
+            docker compose pull
+            docker compose up -d --remove-orphans
             docker system prune -f
