@@ -10,4 +10,4 @@ updates:
     schedule:
       interval: "daily"
     assignees:
-      - Sam12-4
+      - sam12-4
