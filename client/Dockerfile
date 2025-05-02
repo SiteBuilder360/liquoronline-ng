@@ -1,5 +1,5 @@
 # Use an official Node.js runtime as a parent image
-FROM node:23
+FROM node:23-slim
 
 # Set the working directory in the container
 WORKDIR /app
