@@ -62,7 +62,7 @@ jobs:
           key: ${{ secrets.SSH_PRIVATE_KEY }}
           port: ${{ vars.SSH_PORT }}
           script: |
-            echo "Pulling latest images and restarting containers..."
+            echo "Staging: Pulling latest images and restarting containers..."
             cd ${{ vars.DEPLOY_PATH }}
             docker compose pull
             docker compose up -d --remove-orphans
