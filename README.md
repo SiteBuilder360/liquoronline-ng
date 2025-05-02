@@ -17,6 +17,33 @@ Before you begin, ensure you have the following installed:
 
 ## Quick Start
 
+### Docker Compose
+
+Use the provided ``docker-compose.yml``.
+
+In the same directory, create the environment files with the required values.
+
+```
+.env.client
+.env.server
+```
+
+Now you can manage the docker compose stack:
+
+```
+docker compose pull
+
+docker compose down
+
+docker compose up
+
+docker compose up -d
+```
+
+By default it will use the pre-built image from GitHub Container Registry, but you can alter the ``docker-compose.yml`` with the included example to build locally (you will need to clone the repository for that).
+
+### Node
+
 Follow these steps to get the project up and running:
 
 ```bash
