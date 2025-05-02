@@ -52,3 +52,17 @@ jobs:
           platforms: linux/amd64,linux/arm64
           push: true
           tags: ghcr.io/sitebuilder360/liquoronline-server:latest
+
+      - name: Deploy to Staging Server
+        uses: appleboy/ssh-action@v0.1.7
+        with:
+          host: ${{ vars.SSH_HOST }}
+          username: ${{ vars.SSH_USERNAME }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          port: ${{ vars.SSH_PORT }}
+          script: |
+            echo "Pulling latest images and restarting containers..."
+            cd ${{ vars.DEPLOY_PATH }}
+            docker-compose pull
+            docker-compose up -d --remove-orphans
+            docker system prune -f
