@@ -34,24 +34,24 @@ jobs:
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v2
 
-      # Build and push Docker images for ARM
+      # Build and push Docker images
       - name: Build and Push Client Image
         uses: docker/build-push-action@v4
         with:
           context: ./client
-          file: ./client/Dockerfile_2
-          platforms: linux/amd64,linux/arm64
+          file: ./client/Dockerfile
+          platforms: linux/amd64
           push: true
-          tags: ghcr.io/sitebuilder360/liquoronline-client:latest
+          tags: ghcr.io/sitebuilder360/liquoronline-client:dev
 
       - name: Build and Push Server Image
         uses: docker/build-push-action@v4
         with:
           context: ./server
-          file: ./server/Dockerfile_2
-          platforms: linux/amd64,linux/arm64
+          file: ./server/Dockerfile
+          platforms: linux/amd64
           push: true
-          tags: ghcr.io/sitebuilder360/liquoronline-server:latest
+          tags: ghcr.io/sitebuilder360/liquoronline-server:dev
 
       - name: Deploy to Staging Server
         uses: appleboy/ssh-action@v0.1.7

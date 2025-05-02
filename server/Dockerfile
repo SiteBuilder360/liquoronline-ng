@@ -1,5 +1,5 @@
 # Use an official Node.js runtime as a parent image
-FROM node:22-alpine
+FROM node:23
 
 # Set the working directory in the container
 WORKDIR /app
@@ -7,14 +7,11 @@ WORKDIR /app
 # Copy application code
 COPY . .
 
-# remove existing node_modules and package-lock.json
+# Remove existing node_modules and package-lock.json
 RUN rm -rf node_modules package-lock.json
 
-# Install all dependencies (including devDependencies) and nodemon globally
-RUN npm install && npm install -g nodemon
+# run npm install
+RUN npm install --verbose
 
-# Build the client for production
-# RUN npm run build
-
-# Start the client (Vite development server)
+# Start the client
 CMD ["npm", "run", "dev"]
