@@ -10,6 +10,10 @@ services:
     volumes:
       - ./.env.server:/app/.env
     restart: unless-stopped
+    depends_on:
+      - mongodb
+    labels:
+      - "com.centurylinklabs.watchtower.enable=true"
 
   client:
     image: ghcr.io/sitebuilder360/liquoronline-client:dev
@@ -24,3 +28,34 @@ services:
     depends_on:
       - server
     restart: unless-stopped
+    labels:
+      - "com.centurylinklabs.watchtower.enable=true"
+
+  mongodb:
+    image: mongo:latest
+    restart: always
+    environment:
+      - MONGO_INITDB_ROOT_USERNAME=admin
+      - MONGO_INITDB_ROOT_PASSWORD=securepassword
+      - MONGO_INITDB_DATABASE=admin
+    ports:
+      - "27017:27017"
+    volumes:
+      - ./mongodb:/data/db
+    labels:
+      - "com.centurylinklabs.watchtower.enable=true"
+
+  watchtower:
+    image: containrrr/watchtower
+    container_name: watchtower
+    restart: unless-stopped
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    environment:
+      - WATCHTOWER_CLEANUP=true
+      - WATCHTOWER_POLL_INTERVAL=10
+      - WATCHTOWER_INCLUDE_RESTARTING=true
+      - WATCHTOWER_TRACE=true
+      - WATCHTOWER_LABEL_ENABLE=true
+    depends_on:
+      - client
