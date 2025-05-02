@@ -1,16 +1,24 @@
 services:
   server:
-    image: ghcr.io/sitebuilder360/liquoronline-server:latest
+    image: ghcr.io/sitebuilder360/liquoronline-server:dev
+    # to build the image locally, use the following line instead
+    # build:
+    #   context: ./server
+    #   dockerfile: Dockerfile
     ports:
-      - "8082:8082"
+      - "8081:8081"
     volumes:
       - ./.env.server:/app/.env
     restart: unless-stopped
 
   client:
-    image: ghcr.io/sitebuilder360/liquoronline-client:latest
+    image: ghcr.io/sitebuilder360/liquoronline-client:dev
+    # to build the image locally, use the following line instead
+    # build:
+    #   context: ./client
+    #   dockerfile: Dockerfile
     ports:
-      - "8083:8083"
+      - "8080:8080"
     volumes:
       - ./.env.client:/app/.env
     depends_on:
