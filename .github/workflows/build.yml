@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - docker-registry
+      - main
   workflow_dispatch:
 
 jobs:
