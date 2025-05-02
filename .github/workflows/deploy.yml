@@ -1,11 +1,6 @@
 name: Deploy Application
 
-on:
-  workflow_run:
-    workflows:
-      - Build and Push Docker Images
-    types:
-      - completed
+on: {}
 
 jobs:
   deploy:
