@@ -202,7 +202,7 @@ function normalizeProduct(product) {
   }
   
   // Ensure boolean fields are actually booleans
-  ['isHot', 'isSpecial', 'isLimitedEdition', 'isRecommended'].forEach(field => {
+  ['isHot', 'isSpecial', 'isLimitedEdition', 'isRecommended', 'isTrending'].forEach(field => {
     if (normalizedProduct[field] !== undefined) {
       // Convert string 'true'/'false' to boolean if needed
       if (typeof normalizedProduct[field] === 'string') {
