@@ -874,13 +874,27 @@ app.post('/api/products', async (req, res) => {
     
     const { Product } = require('./models');
     
-    // Improved method to find the highest product ID in MongoDB
-    // Use aggregation to ensure we get the numeric highest ID
+    // Generate a new product ID safely
+    let productId;
+    
+    try {
+      // Try the aggregation approach first, but with better error handling
     const highestProducts = await Product.aggregate([
-      // Convert string IDs to numbers where possible
+        // Use a $project with $regexMatch to only consider numeric IDs
+        { $project: {
+            id: 1,
+            isNumeric: { 
+              $regexMatch: { 
+                input: { $ifNull: ["$id", ""] }, 
+                regex: /^\d+$/ 
+              }
+            }
+          }
+        },
+        // Only match documents with numeric IDs
+        { $match: { isNumeric: true } },
+        // Now safely convert to numbers
       { $addFields: { numericId: { $toInt: "$id" } } },
-      // Filter out any that couldn't be converted (will be null)
-      { $match: { numericId: { $ne: null } } },
       // Sort by the numeric ID in descending order
       { $sort: { numericId: -1 } },
       // Take just the first one (highest)
@@ -889,18 +903,46 @@ app.post('/api/products', async (req, res) => {
     
     // Extract the highest ID
     let maxId = highestProducts.length > 0 ? highestProducts[0].numericId : 0;
-    if (isNaN(maxId)) maxId = 0;
+      if (isNaN(maxId) || maxId === null) maxId = 0;
     
     // Add 100 to ensure we're well clear of any existing IDs
-    const productId = maxId + 100;
+      productId = maxId + 100;
+    } catch (aggregateError) {
+      console.error('Error finding highest product ID with aggregation:', aggregateError);
+      
+      // Fallback method: use a simple find and manual parsing
+      try {
+        const allProducts = await Product.find({}, 'id');
+        
+        // Manually find the highest numeric ID
+        let maxId = 0;
+        allProducts.forEach(product => {
+          if (product.id && /^\d+$/.test(product.id)) {
+            const numId = parseInt(product.id);
+            if (!isNaN(numId) && numId > maxId) {
+              maxId = numId;
+            }
+          }
+        });
+        
+        // Add 100 to ensure we're well clear of any existing IDs
+        productId = maxId + 100;
+      } catch (fallbackError) {
+        console.error('Error with fallback ID generation:', fallbackError);
+        // Ultimate fallback: use current timestamp
+        productId = Date.now();
+      }
+    }
+    
     const now = new Date();
     const dateStr = now.toISOString();
+    const productIdStr = productId.toString();
     
     // Create product with auto-generated fields
     const product = {
-      id: productId.toString(),
-      ID: productId.toString(),
-      sku: `SKU-${productId}-${Math.floor(Math.random() * 1000)}`,
+      id: productIdStr,
+      ID: productIdStr,
+      sku: `SKU-${productIdStr}-${Math.floor(Math.random() * 1000)}`,
       date_created: dateStr,
       date_modified: dateStr,
       ...newProductData
@@ -910,7 +952,7 @@ app.post('/api/products', async (req, res) => {
     try {
       const newProduct = new Product(product);
       await newProduct.save();
-      console.log(`New product saved to MongoDB with ID ${productId}`);
+      console.log(`New product saved to MongoDB with ID ${productIdStr}`);
       
       // Emit socket event to notify clients of product update
       io.emit('productUpdated', newProduct);
@@ -924,6 +966,7 @@ app.post('/api/products', async (req, res) => {
     } catch (saveError) {
       // Check if it's a duplicate key error
       if (saveError.code === 11000) {
+        console.log('Duplicate key error, using timestamp fallback ID');
         // Generate a completely random ID as fallback
         const fallbackId = Date.now().toString();
         
@@ -953,7 +996,10 @@ app.post('/api/products', async (req, res) => {
     }
   } catch (error) {
     console.error('Error adding product to MongoDB:', error);
-    res.status(500).json({ error: 'Failed to add product' });
+    res.status(500).json({ 
+      error: 'Failed to add product', 
+      details: error.message 
+    });
   }
 });
 
@@ -1123,25 +1169,147 @@ app.get('/api/products/download', async (req, res) => {
     
     // Load the Excel template to ensure consistent formatting
     let templateWorkbook;
-    const formatTemplatePath = path.join(__dirname, 'format', 'New_Liquor_Website_Upload_Format_April_30_2025_format.xlsx');
+    const formatTemplatePath = path.join(__dirname, 'format', 'B Test Website Prod Import May 3 2025.xlsx');
     
     if (fs.existsSync(formatTemplatePath)) {
       console.log('Using Excel format template for consistency');
       // Use template if it exists
       templateWorkbook = XLSX.readFile(formatTemplatePath);
-    } else {
-      // Create a new workbook if template not available
-      templateWorkbook = XLSX.utils.book_new();
-    }
+      
+      // Get the template headers to ensure exact column matching
+      const worksheetName = templateWorkbook.SheetNames[0];
+      const templateWorksheet = templateWorkbook.Sheets[worksheetName];
+      const templateData = XLSX.utils.sheet_to_json(templateWorksheet, { header: 1 });
+      const templateHeaders = templateData.length > 0 ? templateData[0] : [];
+      
+      console.log('Template has', templateHeaders.length, 'columns');
+      
+      // Format products to exactly match the template columns
+      const formattedProducts = products.map(product => {
+        // Convert Mongoose object to plain object
+        const p = product.toObject ? product.toObject() : product;
+        
+        // Create object with only the columns from the template, in the same order
+        const result = {};
+        
+        // Set each column from the template, with appropriate defaults
+        templateHeaders.forEach(header => {
+          switch(header) {
+            case 'SKU':
+              result[header] = p.sku || p.id || '';
+              break;
+            case 'post_title':
+              result[header] = p.post_title || p.name || '';
+              break;
+            case 'post_excerpt':
+              result[header] = p.post_excerpt || p.description || '';
+              break;
+            case 'tax:Country':
+              result[header] = p['tax:Country'] || (p.country ? p.country.toUpperCase() : '');
+              break;
+            case 'tax:product_cat':
+              result[header] = p['tax:product_cat'] || (p.category ? p.category.toUpperCase() : '');
+              break;
+            case 'tax:type':
+              result[header] = p['tax:type'] || (p.type ? p.type.toUpperCase() : '');
+              break;
+            case 'ADD tax:wine_varietal':
+              result[header] = p['tax:wine_varietal'] || (p.varietal ? p.varietal.toUpperCase() : '');
+              break;
+            case 'TAX:PRODUCT_BRAND':
+              result[header] = p['tax:product_brand'] || (p.brand ? p.brand.toUpperCase() : '');
+              break;
+            case 'attribute:pa_color':
+              result[header] = p['attribute:pa_color'] || '';
+              break;
+            case 'cost_price':
+              result[header] = p.cost_price || (p.price ? parseFloat((p.price * 0.8).toFixed(2)) : 0);
+              break;
+            case 'regular_price':
+              result[header] = p.regular_price || p.price || 0;
+              break;
+            case 'stock':
+              result[header] = p.stock || p.stock_quantity || 0;
+              break;
+            case 'weight':
+              result[header] = p.weight || '3 LB';
+              break;
+            case 'tax:product_tag':
+              result[header] = p['tax:product_tag'] || '';
+              break;
+            case 'attribute:pa_product-count':
+              result[header] = p['attribute:pa_product-count'] || '';
+              break;
+            case 'images':
+              result[header] = p.images || p.image || '';
+              break;
+            case 'attribute:pa_product-volume':
+              result[header] = p['attribute:pa_product-volume'] || (p.size ? p.size.toUpperCase().replace('ml', ' ML') : '750 ML');
+              break;
+            case 'tax:product_visibility':
+              result[header] = p['tax:product_visibility'] || 'visible';
+              break;
+            case 'tax:product_type':
+              result[header] = p['tax:product_type'] || 'simple';
+              break;
+            case 'purchase_note':
+              result[header] = p.purchase_note || 'yes';
+              break;
+            case 'tax_status':
+              result[header] = p.tax_status || 'taxable';
+              break;
+            case 'sold_individually':
+              result[header] = p.sold_individually || 'no';
+              break;
+            case 'backorders':
+              result[header] = p.backorders || 'no';
+              break;
+            case 'stock_status':
+              result[header] = p.stock_status || 'instock';
+              break;
+            case 'visibility':
+              result[header] = p.visibility || 'visible';
+              break;
+            case 'post_status':
+              result[header] = p.post_status || 'publish';
+              break;
+            case 'comment_status':
+              result[header] = p.comment_status || 'open';
+              break;
+            default:
+              // For any unknown columns in the template, set empty string
+              result[header] = '';
+          }
+        });
+        
+        // Add status fields for filtering, ONLY if they're in the template
+        if (templateHeaders.includes('isHot')) {
+          result['isHot'] = p.isHot || false;
+        }
+        if (templateHeaders.includes('isLimitedEdition')) {
+          result['isLimitedEdition'] = p.isLimitedEdition || false;
+        }
+        if (templateHeaders.includes('isRecommended')) {
+          result['isRecommended'] = p.isRecommended || false;
+        }
+        if (templateHeaders.includes('isSpecial')) {
+          result['isSpecial'] = p.isSpecial || false;
+        }
+        if (templateHeaders.includes('isTrending')) {
+          result['isTrending'] = p.isTrending || false;
+        }
+        
+        return result;
+      });
     
     // Create a new workbook in memory
     const workbook = XLSX.utils.book_new();
     
-    // Convert MongoDB products array to worksheet
-    const worksheet = XLSX.utils.json_to_sheet(products);
+      // Convert formatted products array to worksheet
+      const outputWorksheet = XLSX.utils.json_to_sheet(formattedProducts);
     
     // Add the worksheet to the workbook
-    XLSX.utils.book_append_sheet(workbook, worksheet, "Products");
+      XLSX.utils.book_append_sheet(workbook, outputWorksheet, "Products");
     
     // Set headers for file download
     res.setHeader('Content-Disposition', 'attachment; filename=products.xlsx');
@@ -1162,6 +1330,77 @@ app.get('/api/products/download', async (req, res) => {
     } catch (fileError) {
       // Log the error but don't fail the response since we already sent the Excel data
       console.error('Error updating Excel file on disk:', fileError);
+      }
+    } else {
+      // Template not found - fall back to hardcoded columns
+      console.log('Template file not found, using hardcoded columns');
+      
+      // Format products to match the expected columns (based on the template headers we retrieved)
+      const formattedProducts = products.map(product => {
+        // Convert Mongoose object to plain object
+        const p = product.toObject ? product.toObject() : product;
+        
+        // Create a new object with only the desired fields in the desired order
+        return {
+          'SKU': p.sku || p.id,
+          'post_title': p.post_title || p.name,
+          'post_excerpt': p.post_excerpt || p.description,
+          'tax:Country': p['tax:Country'] || (p.country ? p.country.toUpperCase() : ''),
+          'tax:product_cat': p['tax:product_cat'] || (p.category ? p.category.toUpperCase() : ''),
+          'tax:type': p['tax:type'] || (p.type ? p.type.toUpperCase() : ''),
+          'ADD tax:wine_varietal': p['tax:wine_varietal'] || (p.varietal ? p.varietal.toUpperCase() : ''),
+          'TAX:PRODUCT_BRAND': p['tax:product_brand'] || (p.brand ? p.brand.toUpperCase() : ''),
+          'attribute:pa_color': p['attribute:pa_color'] || '',
+          'cost_price': p.cost_price || (p.price ? parseFloat((p.price * 0.8).toFixed(2)) : 0),
+          'regular_price': p.regular_price || p.price || 0,
+          'stock': p.stock || p.stock_quantity || 0,
+          'weight': p.weight || '3 LB',
+          'tax:product_tag': p['tax:product_tag'] || '',
+          'attribute:pa_product-count': p['attribute:pa_product-count'] || '',
+          'images': p.images || p.image || '',
+          'attribute:pa_product-volume': p['attribute:pa_product-volume'] || (p.size ? p.size.toUpperCase().replace('ml', ' ML') : '750 ML'),
+          'tax:product_visibility': p['tax:product_visibility'] || 'visible',
+          'tax:product_type': p['tax:product_type'] || 'simple',
+          'purchase_note': p.purchase_note || 'yes',
+          'tax_status': p.tax_status || 'taxable',
+          'sold_individually': p.sold_individually || 'no',
+          'backorders': p.backorders || 'no',
+          'stock_status': p.stock_status || 'instock',
+          'visibility': p.visibility || 'visible',
+          'post_status': p.post_status || 'publish',
+          'comment_status': p.comment_status || 'open'
+        };
+      });
+      
+      // Create a new workbook in memory
+      const workbook = XLSX.utils.book_new();
+      
+      // Convert formatted products array to worksheet
+      const outputWorksheet = XLSX.utils.json_to_sheet(formattedProducts);
+      
+      // Add the worksheet to the workbook
+      XLSX.utils.book_append_sheet(workbook, outputWorksheet, "Products");
+      
+      // Set headers for file download
+      res.setHeader('Content-Disposition', 'attachment; filename=products.xlsx');
+      res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+      
+      // Write directly to response stream
+      const excelBuffer = XLSX.write(workbook, { type: 'buffer', bookType: 'xlsx' });
+      res.send(excelBuffer);
+      
+      // Also update the file on disk to keep it in sync for future operations
+      try {
+        // Create a backup before updating the file
+        await backupExcelFile();
+        
+        // Write the updated workbook to the file
+        XLSX.writeFile(workbook, EXCEL_FILE_PATH);
+        console.log(`Excel file on disk updated with ${products.length} products from MongoDB`);
+      } catch (fileError) {
+        // Log the error but don't fail the response since we already sent the Excel data
+        console.error('Error updating Excel file on disk:', fileError);
+      }
     }
   } catch (error) {
     console.error('Error generating Excel file from MongoDB data:', error);

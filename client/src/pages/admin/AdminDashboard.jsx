@@ -36,6 +36,8 @@ const AdminDashboard = () => {
   const { admin, isAuthenticated, loading, logout } = useAdminAuth();
   const [activeMenu, setActiveMenu] = useState('dashboard');
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  // State to force sidebar refresh
+  const [refreshKey, setRefreshKey] = useState(0);
 
   useEffect(() => {
     document.title = 'Admin Dashboard - Liquor Online';
@@ -49,6 +51,24 @@ const AdminDashboard = () => {
       navigate('/admin');
     }
   }, [location, navigate, loading, isAuthenticated]);
+
+  // Add event listener for Excel upload completion to refresh the sidebar
+  useEffect(() => {
+    // Function to handle taxonomy updates from Excel uploads
+    const handleExcelUploadComplete = () => {
+      console.log('Excel upload complete event received in AdminDashboard - refreshing sidebar');
+      // Force sidebar re-render with a new key
+      setRefreshKey(prevKey => prevKey + 1);
+    };
+
+    // Add event listener
+    window.addEventListener('excelUploadComplete', handleExcelUploadComplete);
+    
+    // Clean up
+    return () => {
+      window.removeEventListener('excelUploadComplete', handleExcelUploadComplete);
+    };
+  }, []);
 
   // Initialize table scroll indicators when component mounts
   useEffect(() => {
@@ -154,6 +174,7 @@ const AdminDashboard = () => {
       {/* Sidebar */}
       <div 
         id="admin-sidebar"
+        key={`admin-sidebar-${refreshKey}`}
         className={`fixed inset-y-0 left-0 md:static w-64 bg-black text-white flex flex-col sidebar overflow-y-auto z-30 h-screen transition-transform duration-300 ease-in-out ${
           sidebarOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'
         }`}

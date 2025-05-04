@@ -604,7 +604,7 @@ const ShopPage = () => {
                 <ChevronDownIcon className={`h-5 w-5 transition-transform ${openSections.type ? 'rotate-180' : ''}`} />
               </h3>
               {openSections.type && (
-                <div className="space-y-2">
+                <div className="space-y-2  max-h-40 overflow-y-auto">
                   {typeOptions.map((option) => (
                     <div key={option.name} className="flex items-center">
                       <input
@@ -636,7 +636,7 @@ const ShopPage = () => {
                 <ChevronDownIcon className={`h-5 w-5 transition-transform ${openSections.country ? 'rotate-180' : ''}`} />
               </h3>
               {openSections.country && (
-                <div className="space-y-2">
+                <div className="space-y-2  max-h-40 overflow-y-auto">
                   {countryOptions.map((country) => (
                     <div key={country.name} className="flex items-center">
                       <input
@@ -1141,7 +1141,7 @@ const ShopPage = () => {
             {/* Pagination */}
             {totalPages > 1 && (
               <div className="flex justify-center mt-8">
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   <button
                     onClick={() => handlePageChange(Math.max(currentPage - 1, 1))}
                     disabled={currentPage === 1}
@@ -1151,19 +1151,64 @@ const ShopPage = () => {
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
                     </svg>
                   </button>
-                  {[...Array(totalPages)].map((_, i) => (
-                    <button
-                      key={i}
-                      onClick={() => handlePageChange(i + 1)}
-                      className={`w-10 h-10 flex items-center justify-center border ${
-                        currentPage === i + 1 
-                          ? 'border-[#c0a483] bg-[#c0a483] text-white' 
-                          : 'border-gray-300 hover:border-[#c0a483] hover:text-[#c0a483]'
-                      }`}
-                    >
-                      {i + 1}
-                    </button>
-                  ))}
+                  
+                  {/* Show first page */}
+                  {totalPages > 5 && currentPage > 3 && (
+                    <>
+                      <button
+                        onClick={() => handlePageChange(1)}
+                        className="w-10 h-10 flex items-center justify-center border border-gray-300 hover:border-[#c0a483] hover:text-[#c0a483]"
+                      >
+                        1
+                      </button>
+                      {currentPage > 4 && (
+                        <span className="px-2">...</span>
+                      )}
+                    </>
+                  )}
+                  
+                  {/* Calculate visible page numbers */}
+                  {[...Array(totalPages)].map((_, i) => {
+                    const pageNumber = i + 1;
+                    // Only render page numbers within range of current page
+                    if (
+                      (totalPages <= 5) || 
+                      (pageNumber >= currentPage - 1 && pageNumber <= currentPage + 1) ||
+                      (currentPage <= 3 && pageNumber <= 5) ||
+                      (currentPage >= totalPages - 2 && pageNumber >= totalPages - 4)
+                    ) {
+                      return (
+                        <button
+                          key={i}
+                          onClick={() => handlePageChange(pageNumber)}
+                          className={`w-10 h-10 flex items-center justify-center border ${
+                            currentPage === pageNumber 
+                              ? 'border-[#c0a483] bg-[#c0a483] text-white' 
+                              : 'border-gray-300 hover:border-[#c0a483] hover:text-[#c0a483]'
+                          }`}
+                        >
+                          {pageNumber}
+                        </button>
+                      );
+                    }
+                    return null;
+                  })}
+                  
+                  {/* Show last page */}
+                  {totalPages > 5 && currentPage < totalPages - 2 && (
+                    <>
+                      {currentPage < totalPages - 3 && (
+                        <span className="px-2">...</span>
+                      )}
+                      <button
+                        onClick={() => handlePageChange(totalPages)}
+                        className="w-10 h-10 flex items-center justify-center border border-gray-300 hover:border-[#c0a483] hover:text-[#c0a483]"
+                      >
+                        {totalPages}
+                      </button>
+                    </>
+                  )}
+                  
                   <button
                     onClick={() => handlePageChange(Math.min(currentPage + 1, totalPages))}
                     disabled={currentPage === totalPages}
@@ -1221,6 +1266,24 @@ const ShopPage = () => {
             position: fixed;
             width: 100%;
             height: 100%;
+          }
+        }
+        
+        /* Responsive pagination styles */
+        @media (max-width: 480px) {
+          /* Make pagination buttons slightly smaller on mobile */
+          button.w-10.h-10 {
+            width: 35px;
+            height: 35px;
+            font-size: 0.875rem;
+          }
+          
+          /* Ensure pagination wraps properly */
+          .flex.flex-wrap.items-center.gap-2 {
+            justify-content: center;
+            gap: 0.375rem;
+            max-width: 100%;
+            padding: 0 1rem;
           }
         }
       `}</style>
