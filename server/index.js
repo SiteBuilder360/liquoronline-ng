@@ -874,13 +874,27 @@ app.post('/api/products', async (req, res) => {
     
     const { Product } = require('./models');
     
-    // Improved method to find the highest product ID in MongoDB
-    // Use aggregation to ensure we get the numeric highest ID
+    // Generate a new product ID safely
+    let productId;
+    
+    try {
+      // Try the aggregation approach first, but with better error handling
     const highestProducts = await Product.aggregate([
-      // Convert string IDs to numbers where possible
+        // Use a $project with $regexMatch to only consider numeric IDs
+        { $project: {
+            id: 1,
+            isNumeric: { 
+              $regexMatch: { 
+                input: { $ifNull: ["$id", ""] }, 
+                regex: /^\d+$/ 
+              }
+            }
+          }
+        },
+        // Only match documents with numeric IDs
+        { $match: { isNumeric: true } },
+        // Now safely convert to numbers
       { $addFields: { numericId: { $toInt: "$id" } } },
-      // Filter out any that couldn't be converted (will be null)
-      { $match: { numericId: { $ne: null } } },
       // Sort by the numeric ID in descending order
       { $sort: { numericId: -1 } },
       // Take just the first one (highest)
@@ -889,18 +903,46 @@ app.post('/api/products', async (req, res) => {
     
     // Extract the highest ID
     let maxId = highestProducts.length > 0 ? highestProducts[0].numericId : 0;
-    if (isNaN(maxId)) maxId = 0;
+      if (isNaN(maxId) || maxId === null) maxId = 0;
     
     // Add 100 to ensure we're well clear of any existing IDs
-    const productId = maxId + 100;
+      productId = maxId + 100;
+    } catch (aggregateError) {
+      console.error('Error finding highest product ID with aggregation:', aggregateError);
+      
+      // Fallback method: use a simple find and manual parsing
+      try {
+        const allProducts = await Product.find({}, 'id');
+        
+        // Manually find the highest numeric ID
+        let maxId = 0;
+        allProducts.forEach(product => {
+          if (product.id && /^\d+$/.test(product.id)) {
+            const numId = parseInt(product.id);
+            if (!isNaN(numId) && numId > maxId) {
+              maxId = numId;
+            }
+          }
+        });
+        
+        // Add 100 to ensure we're well clear of any existing IDs
+        productId = maxId + 100;
+      } catch (fallbackError) {
+        console.error('Error with fallback ID generation:', fallbackError);
+        // Ultimate fallback: use current timestamp
+        productId = Date.now();
+      }
+    }
+    
     const now = new Date();
     const dateStr = now.toISOString();
+    const productIdStr = productId.toString();
     
     // Create product with auto-generated fields
     const product = {
-      id: productId.toString(),
-      ID: productId.toString(),
-      sku: `SKU-${productId}-${Math.floor(Math.random() * 1000)}`,
+      id: productIdStr,
+      ID: productIdStr,
+      sku: `SKU-${productIdStr}-${Math.floor(Math.random() * 1000)}`,
       date_created: dateStr,
       date_modified: dateStr,
       ...newProductData
@@ -910,7 +952,7 @@ app.post('/api/products', async (req, res) => {
     try {
       const newProduct = new Product(product);
       await newProduct.save();
-      console.log(`New product saved to MongoDB with ID ${productId}`);
+      console.log(`New product saved to MongoDB with ID ${productIdStr}`);
       
       // Emit socket event to notify clients of product update
       io.emit('productUpdated', newProduct);
@@ -924,6 +966,7 @@ app.post('/api/products', async (req, res) => {
     } catch (saveError) {
       // Check if it's a duplicate key error
       if (saveError.code === 11000) {
+        console.log('Duplicate key error, using timestamp fallback ID');
         // Generate a completely random ID as fallback
         const fallbackId = Date.now().toString();
         
@@ -953,7 +996,10 @@ app.post('/api/products', async (req, res) => {
     }
   } catch (error) {
     console.error('Error adding product to MongoDB:', error);
-    res.status(500).json({ error: 'Failed to add product' });
+    res.status(500).json({ 
+      error: 'Failed to add product', 
+      details: error.message 
+    });
   }
 });
 
@@ -1255,35 +1301,35 @@ app.get('/api/products/download', async (req, res) => {
         
         return result;
       });
-      
-      // Create a new workbook in memory
-      const workbook = XLSX.utils.book_new();
-      
+    
+    // Create a new workbook in memory
+    const workbook = XLSX.utils.book_new();
+    
       // Convert formatted products array to worksheet
       const outputWorksheet = XLSX.utils.json_to_sheet(formattedProducts);
-      
-      // Add the worksheet to the workbook
+    
+    // Add the worksheet to the workbook
       XLSX.utils.book_append_sheet(workbook, outputWorksheet, "Products");
+    
+    // Set headers for file download
+    res.setHeader('Content-Disposition', 'attachment; filename=products.xlsx');
+    res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+    
+    // Write directly to response stream
+    const excelBuffer = XLSX.write(workbook, { type: 'buffer', bookType: 'xlsx' });
+    res.send(excelBuffer);
+    
+    // Also update the file on disk to keep it in sync for future operations
+    try {
+      // Create a backup before updating the file
+      await backupExcelFile();
       
-      // Set headers for file download
-      res.setHeader('Content-Disposition', 'attachment; filename=products.xlsx');
-      res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-      
-      // Write directly to response stream
-      const excelBuffer = XLSX.write(workbook, { type: 'buffer', bookType: 'xlsx' });
-      res.send(excelBuffer);
-      
-      // Also update the file on disk to keep it in sync for future operations
-      try {
-        // Create a backup before updating the file
-        await backupExcelFile();
-        
-        // Write the updated workbook to the file
-        XLSX.writeFile(workbook, EXCEL_FILE_PATH);
-        console.log(`Excel file on disk updated with ${products.length} products from MongoDB`);
-      } catch (fileError) {
-        // Log the error but don't fail the response since we already sent the Excel data
-        console.error('Error updating Excel file on disk:', fileError);
+      // Write the updated workbook to the file
+      XLSX.writeFile(workbook, EXCEL_FILE_PATH);
+      console.log(`Excel file on disk updated with ${products.length} products from MongoDB`);
+    } catch (fileError) {
+      // Log the error but don't fail the response since we already sent the Excel data
+      console.error('Error updating Excel file on disk:', fileError);
       }
     } else {
       // Template not found - fall back to hardcoded columns
