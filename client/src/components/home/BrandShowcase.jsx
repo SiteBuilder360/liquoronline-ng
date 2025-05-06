@@ -7,33 +7,21 @@ import 'swiper/css';
 import 'swiper/css/navigation';
 import 'swiper/css/pagination';
 
-// Import brand images for fallback
-import krakenLogo from '../../assets/images/kracken250x92u.jpg';
-import crownRoyalLogo from '../../assets/images/crownroyal250x92u.jpg';
-import bushmillsLogo from '../../assets/images/bushmills250x92u.jpg';
-import glenfiddichLogo from '../../assets/images/glenfiddich250x92u.jpg';
-import budweiserLogo from '../../assets/images/bud250x92u.jpg';
-import stellaLogo from '../../assets/images/stella250x92u.jpg';
-import jackDanielsLogo from '../../assets/images/jackdaniels250x92u.jpg';
-import macallanLogo from '../../assets/images/macallun250x92u.jpg';
-import coronaLogo from '../../assets/images/corona250x92u.jpg';
-import bacardiLogo from '../../assets/images/Bacardi250x92u.jpg';
-import hennesyLogo from '../../assets/images/heineken250x92u.jpg';
 
 const BrandShowcase = ({ brands = [] }) => {
   // If no brands are provided, use hardcoded fallback brands
   const brandsToDisplay = brands && brands.length > 0 ? brands : [
-    { id: 'fallback-1', name: 'Kraken', image: krakenLogo },
-    { id: 'fallback-2', name: 'Crown Royal', image: crownRoyalLogo },
-    { id: 'fallback-3', name: 'Bushmills', image: bushmillsLogo },
-    { id: 'fallback-4', name: 'Glenfiddich', image: glenfiddichLogo },
-    { id: 'fallback-5', name: 'Budweiser', image: budweiserLogo },
-    { id: 'fallback-6', name: 'Stella Artois', image: stellaLogo },
-    { id: 'fallback-7', name: 'Jack Daniels', image: jackDanielsLogo },
-    { id: 'fallback-8', name: 'Macallan', image: macallanLogo },
-    { id: 'fallback-9', name: 'Corona', image: coronaLogo },
-    { id: 'fallback-10', name: 'Bacardi', image: bacardiLogo },
-    { id: 'fallback-11', name: 'Hennessy', image: hennesyLogo }
+    { id: 'fallback-1', name: 'Kraken', image: 'https://us-east1.s3.hosting360.ca/liquoronline-ng-staging/brand-1746566263464-kracken250x92u.jpg' },
+    { id: 'fallback-2', name: 'Crown Royal', image: 'https://us-east1.s3.hosting360.ca/liquoronline-ng-staging/brand-1746566012731-crownroyal250x92u.jpg' },
+    { id: 'fallback-3', name: 'Bushmills', image: 'https://us-east1.s3.hosting360.ca/liquoronline-ng-staging/brand-1746566064296-bushmills250x92u.jpg' },
+    { id: 'fallback-4', name: 'Glenfiddich', image: 'https://us-east1.s3.hosting360.ca/liquoronline-ng-staging/brand-1746566120661-glenfiddich250x92u.jpg' },
+    { id: 'fallback-5', name: 'Budweiser', image: 'https://us-east1.s3.hosting360.ca/liquoronline-ng-staging/brand-1746566207421-bud250x92u.jpg' },
+    { id: 'fallback-6', name: 'Stella Artois', image: 'https://us-east1.s3.hosting360.ca/liquoronline-ng-staging/brand-1746560982379-stella250x92u.jpg' },
+    { id: 'fallback-7', name: 'Jack Daniels', image: 'https://us-east1.s3.hosting360.ca/liquoronline-ng-staging/brand-1746566324361-jackdaniels250x92u.jpg' },
+    { id: 'fallback-8', name: 'Macallan', image: 'https://us-east1.s3.hosting360.ca/liquoronline-ng-staging/brand-1746566358851-macallun250x92u.jpg' },
+    { id: 'fallback-9', name: 'Corona', image: 'https://us-east1.s3.hosting360.ca/liquoronline-ng-staging/brand-1746566388441-corona250x92u.jpg' },
+    { id: 'fallback-10', name: 'Bacardi', image: 'https://us-east1.s3.hosting360.ca/liquoronline-ng-staging/brand-1746566417837-Bacardi250x92u.jpg' },
+    { id: 'fallback-11', name: 'Hennessy', image: 'https://us-east1.s3.hosting360.ca/liquoronline-ng-staging/brand-1746566456801-heineken250x92u.jpg' }
   ];
 
   return (

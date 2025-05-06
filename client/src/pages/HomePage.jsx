@@ -358,7 +358,7 @@ const HomePage = () => {
       setLiquorCategories([
         { 
           id: 'default-1',
-      title: 'Champagnes', 
+      title: 'Wines', 
       image: opus,
       backgroundImage: slide1,
       transitionEffect: 'fade',
@@ -372,19 +372,20 @@ const HomePage = () => {
           transitionEffect: 'slide-left'
     },
     { 
+      id: 'default-4',
+  title: 'Champagnes', 
+  image: leChemin,
+  backgroundImage: slide4,
+      transitionEffect: 'fade'
+},
+    { 
           id: 'default-3',
       title: 'Cognac', 
       image: louisxllBottle,
       backgroundImage: slide3,
           transitionEffect: 'fade'
     },
-    { 
-          id: 'default-4',
-      title: 'Wines', 
-      image: leChemin,
-      backgroundImage: slide4,
-          transitionEffect: 'fade'
-    },
+   
     { 
           id: 'default-5',
       title: 'Spirits', 
@@ -651,7 +652,7 @@ const HomePage = () => {
             />
             <div className="absolute inset-0 flex flex-col justify-center p-4 sm:p-8">
               <span className="text-white uppercase tracking-wide text-xs sm:text-sm font-medium">{customizations.vintage_collections.tagline}</span>
-              <h3 className="text-white text-3xl sm:text-4xl font-bold mt-1">{customizations.vintage_collections.title}</h3>
+              <h3 className="text-white text-3xl sm:text-4xl font-medium mt-1">{customizations.vintage_collections.title}</h3>
               <Link 
                 to={customizations.vintage_collections.buttonLink} 
                 className="mt-3 md:mt-4 bg-[#b12a2a] hover:bg-[#c0a483] text-white py-1 sm:py-2 px-4 sm:px-6 rounded-full inline-block w-fit"
@@ -672,7 +673,7 @@ const HomePage = () => {
               <span className="text-white uppercase tracking-wide text-xs sm:text-sm font-medium">
                 {customizations.fine_wines.tagline}
               </span>
-              <h3 className="text-white text-3xl sm:text-4xl font-bold mt-1">
+              <h3 className="text-white text-3xl sm:text-4xl font-medium mt-1">
                 {customizations.fine_wines.title}
               </h3>
                   <Link
@@ -689,7 +690,7 @@ const HomePage = () => {
       {/* Popular Categories */}
       <section className="py-8 md:py-12 bg-white overflow-hidden">
         <div className="px-4 mb-6 md:mb-10 container mx-auto">
-          <h2 className="text-center text-2xl md:text-3xl uppercase mb-2">POPULAR CATEGORIES</h2>
+          <h2 className="text-center text-xl md:text-2xl uppercase mb-2">POPULAR CATEGORIES</h2>
           <div className="flex justify-center">
             <img src={imgTitle} alt="decorative element" className="my-2 md:my-3" />
           </div>
@@ -857,7 +858,7 @@ const HomePage = () => {
       <section className="py-8 md:py-16 bg-white">
         <div className="container mx-auto px-4">
           <div className="text-center mb-8 md:mb-12">
-            <h2 className="text-2xl md:text-3xl text-black uppercase">
+            <h2 className=" text-black text-center text-xl md:text-2xl uppercase mb-2">
               RECOMMENDATIONS
             </h2>
             <div className="flex justify-center mt-2 md:mt-4 mb-4 md:mb-8">

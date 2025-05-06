@@ -487,63 +487,63 @@ const ShopPage = () => {
         <div className="flex flex-col lg:flex-row gap-4 lg:gap-8">
           {/* Sidebar Filters - Desktop */}
           <div className="hidden lg:block w-64 xl:w-72 flex-shrink-0">
-            <h2 className="text-lg font-medium mb-4">Search...</h2>
+            <h2 className="text-lg font-medium mb-6 tracking-wide">Search...</h2>
             <div className="mb-8">
               <input
                 type="text"
                 placeholder="Search"
-                className="w-full border border-gray-300 px-4 py-2 mb-8"
+                className="w-full border border-gray-300 px-4 py-2 mb-8 font-['Open_Sans',sans-serif]"
               />
-              </div>
+            </div>
 
             {/* Dynamic Categories */}
             <div className="mb-8">
-              <h3 className="text-lg font-medium border-b border-gray-300 pb-2 mb-4">Categories</h3>
-              <div className="space-y-2 max-h-60 overflow-y-auto pr-2">
+              <h3 className="text-md border-b border-black pb-2 mb-6 tracking-wider">Categories</h3>
+              <div className="space-y-3 max-h-60 overflow-y-auto pr-2">
                 {categories.map(category => (
                   <div key={category} className="flex items-center">
-                      <input
-                        type="checkbox"
-                        id={`cat-${category.toLowerCase()}`}
-                        className="mr-2 accent-[#868686]"
-                        checked={isFilterActive('categories', category)}
-                        onChange={() => toggleFilter('categories', category)}
+                    <input
+                      type="checkbox"
+                      id={`cat-${category.toLowerCase()}`}
+                      className="mr-2 w-4 h-4 text-gray-500 border-gray-300 rounded focus:ring-gray-500 cursor-pointer"
+                      checked={isFilterActive('categories', category)}
+                      onChange={() => toggleFilter('categories', category)}
                     />
-                    <label htmlFor={`cat-${category.toLowerCase()}`} className="cursor-pointer text-[#868686] text-sm xl:text-base truncate">
-                      {category.charAt(0).toUpperCase() + category.slice(1).toLowerCase()} ({categoryCount[category] || 0})
-                      </label>
-                    </div>
-                  ))}
-                </div>
+                    <label htmlFor={`cat-${category.toLowerCase()}`} className="cursor-pointer text-sm text-gray-700 hover:text-black truncate">
+                      {category.toUpperCase()} <span className="text-[#c0a483] ml-1">{categoryCount[category] || 0}</span>
+                    </label>
+                  </div>
+                ))}
               </div>
+            </div>
 
-            {/* Color */}
+            {/* Color
             <div className="mb-8">
               <h3
-                className="text-lg font-medium border-b border-gray-300 pb-2 mb-4 flex items-center justify-between cursor-pointer"
+                className="text-sm font-bold uppercase border-b border-black pb-2 mb-6 flex items-center justify-between cursor-pointer"
                 onClick={() => toggleSection('color')}
               >
                 Color
-                <ChevronDownIcon className={`h-5 w-5 transition-transform ${openSections.color ? 'rotate-180' : ''}`} />
+                <ChevronDownIcon className={`h-4 w-4 transition-transform ${openSections.color ? 'rotate-180' : ''}`} />
               </h3>
               {openSections.color && (
-                <div className="space-y-2">
+                <div className="space-y-3">
                   {colorOptions.length > 0 ? (
                     colorOptions.map((option) => (
-                      <div key={option.name} className="flex items-center text-[#868686]">
+                      <div key={option.name} className="flex items-center">
                         <input
                           type="checkbox"
                           id={`color-${option.name.toLowerCase()}`}
-                          className="mr-2 accent-[#868686]"
+                          className="mr-2 w-4 h-4 text-gray-500 border-gray-300 rounded focus:ring-gray-500 cursor-pointer"
                           checked={isFilterActive('colors', option.name)}
                           onChange={() => toggleFilter('colors', option.name)}
                         />
                         <label
                           htmlFor={`color-${option.name.toLowerCase()}`}
-                          className="cursor-pointer flex items-center"
+                          className="cursor-pointer flex items-center text-sm text-gray-700 hover:text-black"
                         >
                           <span
-                            className="inline-block w-4 h-4 rounded-full mr-2"
+                            className="inline-block w-3 h-3 rounded-full mr-2"
                             style={{
                               backgroundColor: option.name.toLowerCase() === 'red' ? '#8B0000' :
                                 option.name.toLowerCase() === 'white' ? '#F5F5DC' :
@@ -551,106 +551,106 @@ const ShopPage = () => {
                                     option.name.toLowerCase() === 'orange' ? '#FFA500' : '#E5E7EB'
                             }}
                           ></span>
-                          {option.name} ({option.count})
+                          {option.name.toUpperCase()} <span className="text-[#c0a483] ml-1">{option.count}</span>
                         </label>
                       </div>
                     ))
                   ) : (
-                    <div className="text-gray-500">No color data available</div>
+                    <div className="text-gray-500 text-sm">No color data available</div>
                   )}
                 </div>
               )}
-            </div>
+            </div> */}
 
             {/* Brands */}
             <div className="mb-8">
               <h3
-                className="text-lg font-medium border-b border-gray-300 pb-2 mb-4 flex items-center justify-between cursor-pointer"
+                className="text-md border-b border-black pb-2 mb-6 tracking-wider flex items-center justify-between cursor-pointer"
                 onClick={() => toggleSection('brands')}
               >
                 Brands
-                <ChevronDownIcon className={`h-5 w-5 transition-transform ${openSections.brands ? 'rotate-180' : ''}`} />
+                <ChevronDownIcon className={`h-4 w-4 transition-transform ${openSections.brands ? 'rotate-180' : ''}`} />
               </h3>
               {openSections.brands && (
-                <div className="space-y-2 max-h-40 overflow-y-auto">
+                <div className="space-y-3 max-h-40 overflow-y-auto">
                   {brandOptions.map((brand) => (
                     <div key={brand.name} className="flex items-center">
                       <input
                         type="checkbox"
                         id={`brand-${brand.name.toLowerCase().replace(/\s+/g, '-')}`}
-                        className="mr-2 accent-[#868686]"
+                        className="mr-2 w-4 h-4 text-gray-500 border-gray-300 rounded focus:ring-gray-500 cursor-pointer"
                         checked={isFilterActive('brands', brand.name)}
                         onChange={() => toggleFilter('brands', brand.name)}
                       />
                       <label
                         htmlFor={`brand-${brand.name.toLowerCase().replace(/\s+/g, '-')}`}
-                        className="cursor-pointer text-[#868686]"
+                        className="cursor-pointer text-sm text-gray-700 hover:text-black"
                       >
-                        {brand.name} ({brand.count})
+                        {brand.name.toUpperCase()} <span className="text-[#c0a483] ml-1">{brand.count}</span>
                       </label>
                     </div>
                   ))}
                 </div>
               )}
-              </div>
+            </div>
 
             {/* Type */}
             <div className="mb-8">
               <h3
-                className="text-lg font-medium border-b border-gray-300 pb-2 mb-4 flex items-center justify-between cursor-pointer"
+                className="text-md border-b border-black pb-2 mb-6 tracking-wider flex items-center justify-between cursor-pointer"
                 onClick={() => toggleSection('type')}
               >
                 Type
-                <ChevronDownIcon className={`h-5 w-5 transition-transform ${openSections.type ? 'rotate-180' : ''}`} />
+                <ChevronDownIcon className={`h-4 w-4 transition-transform ${openSections.type ? 'rotate-180' : ''}`} />
               </h3>
               {openSections.type && (
-                <div className="space-y-2  max-h-40 overflow-y-auto">
+                <div className="space-y-3 max-h-40 overflow-y-auto">
                   {typeOptions.map((option) => (
                     <div key={option.name} className="flex items-center">
                       <input
                         type="checkbox"
                         id={`type-${option.name.toLowerCase()}`}
-                        className="mr-2 accent-[#868686]"
+                        className="mr-2 w-4 h-4 text-gray-500 border-gray-300 rounded focus:ring-gray-500 cursor-pointer"
                         checked={isFilterActive('types', option.name)}
                         onChange={() => toggleFilter('types', option.name)}
                       />
                       <label
                         htmlFor={`type-${option.name.toLowerCase()}`}
-                        className="cursor-pointer text-[#868686]"
+                        className="cursor-pointer text-sm text-gray-700 hover:text-black"
                       >
-                        {option.name} ({option.count})
+                        {option.name.toUpperCase()} <span className="text-[#c0a483] ml-1">{option.count}</span>
                       </label>
                     </div>
                   ))}
                 </div>
               )}
-              </div>
+            </div>
 
             {/* Country */}
             <div className="mb-8">
               <h3
-                className="text-lg font-medium border-b border-gray-300 pb-2 mb-4 flex items-center justify-between cursor-pointer"
+                className="text-md border-b border-black pb-2 mb-6 tracking-wider flex items-center justify-between cursor-pointer"
                 onClick={() => toggleSection('country')}
               >
                 Country
-                <ChevronDownIcon className={`h-5 w-5 transition-transform ${openSections.country ? 'rotate-180' : ''}`} />
+                <ChevronDownIcon className={`h-4 w-4 transition-transform ${openSections.country ? 'rotate-180' : ''}`} />
               </h3>
               {openSections.country && (
-                <div className="space-y-2  max-h-40 overflow-y-auto">
+                <div className="space-y-3 max-h-40 overflow-y-auto">
                   {countryOptions.map((country) => (
                     <div key={country.name} className="flex items-center">
                       <input
                         type="checkbox"
                         id={`country-${country.name.toLowerCase().replace(/\s+/g, '-')}`}
-                        className="mr-2 accent-[#868686]"
+                        className="mr-2 w-4 h-4 text-gray-500 border-gray-300 rounded focus:ring-gray-500 cursor-pointer"
                         checked={isFilterActive('countries', country.name)}
                         onChange={() => toggleFilter('countries', country.name)}
                       />
                       <label
                         htmlFor={`country-${country.name.toLowerCase().replace(/\s+/g, '-')}`}
-                        className="cursor-pointer text-[#868686]"
+                        className="cursor-pointer text-sm text-gray-700 hover:text-black"
                       >
-                        {country.name} ({country.count})
+                        {country.name.toUpperCase()} <span className="text-[#c0a483] ml-1">{country.count}</span>
                       </label>
                     </div>
                   ))}
@@ -663,7 +663,7 @@ const ShopPage = () => {
           <div className="lg:hidden mb-6">
             <button
               onClick={toggleFilters}
-              className="w-full flex justify-center items-center gap-2 py-2 px-4 border border-gray-300 rounded-md shadow-sm bg-white"
+              className="w-full flex justify-center items-center gap-2 py-2 px-4 border border-gray-300 rounded-md shadow-sm bg-white font-['Open_Sans',sans-serif]"
             >
               <FunnelIcon className="h-5 w-5" />
               <span>Filter Products</span>
@@ -675,7 +675,7 @@ const ShopPage = () => {
             <div className="fixed inset-0 z-50 lg:hidden overflow-hidden">
               <div className="absolute inset-0 bg-black bg-opacity-50" onClick={toggleFilters}></div>
               <div 
-                className="fixed top-0 right-0 bottom-0 bg-white w-full md:w-4/5 max-w-sm flex flex-col shadow-xl"
+                className="fixed top-0 right-0 bottom-0 bg-white w-full md:w-4/5 max-w-sm flex flex-col shadow-xl font-['Open_Sans',sans-serif]"
                 style={{ height: '100%', maxHeight: '100vh' }}
               >
                 <div className="sticky top-0 z-10 flex items-center justify-between p-4 border-b bg-white">
@@ -689,31 +689,21 @@ const ShopPage = () => {
                 </div>
                 
                 <div className="overflow-y-auto flex-grow p-4 pb-20">
-                  {/* Search */}
-                  {/* <div className="mb-6">
-                    <h3 className="text-primary font-medium mb-2">Search</h3>
-                    <input
-                      type="text"
-                      placeholder="Search products..."
-                      className="w-full border border-gray-300 px-4 py-2 rounded-sm text-sm"
-                    />
-                  </div> */}
-                  
                   {/* Categories */}
                   <div className="mb-6">
-                    <h3 className="text-primary font-medium mb-3">Categories</h3>
-                    <div className="space-y-2">
+                    <h3 className="text-sm font-bold uppercase border-b border-black pb-2 mb-6">Categories</h3>
+                    <div className="space-y-3">
                       {categories.map(category => (
                         <div key={category} className="flex items-center">
                           <input
                             type="checkbox"
                             id={`mobile-cat-${category.toLowerCase()}`}
-                            className="mr-2 accent-primary w-4 h-4"
+                            className="mr-2 w-4 h-4 text-gray-500 border-gray-300 rounded focus:ring-gray-500 cursor-pointer"
                             checked={isFilterActive('categories', category)}
                             onChange={() => toggleFilter('categories', category)}
                           />
-                          <label htmlFor={`mobile-cat-${category.toLowerCase()}`} className="cursor-pointer text-gray-700 text-sm">
-                            {category.charAt(0).toUpperCase() + category.slice(1).toLowerCase()} ({categoryCount[category] || 0})
+                          <label htmlFor={`mobile-cat-${category.toLowerCase()}`} className="cursor-pointer text-sm text-gray-700 hover:text-black">
+                            {category.toUpperCase()} <span className="text-[#c0a483] ml-1">{categoryCount[category] || 0}</span>
                           </label>
                         </div>
                       ))}
@@ -723,30 +713,30 @@ const ShopPage = () => {
                   {/* Color */}
                   <div className="mb-6 border-t border-gray-100 pt-4">
                     <h3
-                      className="text-primary font-medium flex items-center justify-between cursor-pointer"
+                      className="text-sm font-bold uppercase border-b border-black pb-2 mb-6 flex items-center justify-between cursor-pointer"
                       onClick={() => toggleSection('color')}
                     >
                       Color
-                      <ChevronDownIcon className={`h-5 w-5 transition-transform text-gray-500 ${openSections.color ? 'rotate-180' : ''}`} />
+                      <ChevronDownIcon className={`h-4 w-4 transition-transform text-gray-500 ${openSections.color ? 'rotate-180' : ''}`} />
                     </h3>
                     {openSections.color && (
-                      <div className="space-y-2 mt-3">
+                      <div className="space-y-3 mt-3">
                         {colorOptions.length > 0 ? (
                           colorOptions.map((option) => (
                             <div key={option.name} className="flex items-center">
                               <input
                                 type="checkbox"
                                 id={`mobile-color-${option.name.toLowerCase()}`}
-                                className="mr-2 accent-primary w-4 h-4"
+                                className="mr-2 w-4 h-4 text-gray-500 border-gray-300 rounded focus:ring-gray-500 cursor-pointer"
                                 checked={isFilterActive('colors', option.name)}
                                 onChange={() => toggleFilter('colors', option.name)}
                               />
                               <label
                                 htmlFor={`mobile-color-${option.name.toLowerCase()}`}
-                                className="cursor-pointer flex items-center text-gray-700 text-sm"
+                                className="cursor-pointer flex items-center text-sm text-gray-700 hover:text-black"
                               >
                                 <span
-                                  className="inline-block w-4 h-4 rounded-full mr-2"
+                                  className="inline-block w-3 h-3 rounded-full mr-2"
                                   style={{
                                     backgroundColor: option.name.toLowerCase() === 'red' ? '#8B0000' :
                                       option.name.toLowerCase() === 'white' ? '#F5F5DC' :
@@ -754,7 +744,7 @@ const ShopPage = () => {
                                           option.name.toLowerCase() === 'orange' ? '#FFA500' : '#E5E7EB'
                                   }}
                                 ></span>
-                                {option.name} ({option.count})
+                                {option.name.toUpperCase()} <span className="text-[#c0a483] ml-1">{option.count}</span>
                               </label>
                             </div>
                           ))
@@ -768,28 +758,28 @@ const ShopPage = () => {
                   {/* Brands */}
                   <div className="mb-6 border-t border-gray-100 pt-4">
                     <h3
-                      className="text-primary font-medium flex items-center justify-between cursor-pointer"
+                      className="text-sm font-bold uppercase border-b border-black pb-2 mb-6 flex items-center justify-between cursor-pointer"
                       onClick={() => toggleSection('brands')}
                     >
                       Brands
-                      <ChevronDownIcon className={`h-5 w-5 transition-transform text-gray-500 ${openSections.brands ? 'rotate-180' : ''}`} />
+                      <ChevronDownIcon className={`h-4 w-4 transition-transform text-gray-500 ${openSections.brands ? 'rotate-180' : ''}`} />
                     </h3>
                     {openSections.brands && (
-                      <div className="space-y-2 mt-3 max-h-40 overflow-y-auto">
+                      <div className="space-y-3 mt-3 max-h-40 overflow-y-auto">
                         {brandOptions.map((brand) => (
                           <div key={brand.name} className="flex items-center">
                             <input
                               type="checkbox"
                               id={`mobile-brand-${brand.name.toLowerCase().replace(/\s+/g, '-')}`}
-                              className="mr-2 accent-primary w-4 h-4"
+                              className="mr-2 w-4 h-4 text-gray-500 border-gray-300 rounded focus:ring-gray-500 cursor-pointer"
                               checked={isFilterActive('brands', brand.name)}
                               onChange={() => toggleFilter('brands', brand.name)}
                             />
                             <label
                               htmlFor={`mobile-brand-${brand.name.toLowerCase().replace(/\s+/g, '-')}`}
-                              className="cursor-pointer text-gray-700 text-sm"
+                              className="cursor-pointer text-sm text-gray-700 hover:text-black"
                             >
-                              {brand.name} ({brand.count})
+                              {brand.name.toUpperCase()} <span className="text-[#c0a483] ml-1">{brand.count}</span>
                             </label>
                           </div>
                         ))}
@@ -800,28 +790,28 @@ const ShopPage = () => {
                   {/* Type */}
                   <div className="mb-6 border-t border-gray-100 pt-4">
                     <h3
-                      className="text-primary font-medium flex items-center justify-between cursor-pointer"
+                      className="text-sm font-bold uppercase border-b border-black pb-2 mb-6 flex items-center justify-between cursor-pointer"
                       onClick={() => toggleSection('type')}
                     >
                       Type
-                      <ChevronDownIcon className={`h-5 w-5 transition-transform text-gray-500 ${openSections.type ? 'rotate-180' : ''}`} />
+                      <ChevronDownIcon className={`h-4 w-4 transition-transform text-gray-500 ${openSections.type ? 'rotate-180' : ''}`} />
                     </h3>
                     {openSections.type && (
-                      <div className="space-y-2 mt-3">
+                      <div className="space-y-3 mt-3">
                         {typeOptions.map((option) => (
                           <div key={option.name} className="flex items-center">
                             <input
                               type="checkbox"
                               id={`mobile-type-${option.name.toLowerCase()}`}
-                              className="mr-2 accent-primary w-4 h-4"
+                              className="mr-2 w-4 h-4 text-gray-500 border-gray-300 rounded focus:ring-gray-500 cursor-pointer"
                               checked={isFilterActive('types', option.name)}
                               onChange={() => toggleFilter('types', option.name)}
                             />
                             <label
                               htmlFor={`mobile-type-${option.name.toLowerCase()}`}
-                              className="cursor-pointer text-gray-700 text-sm"
+                              className="cursor-pointer text-sm text-gray-700 hover:text-black"
                             >
-                              {option.name} ({option.count})
+                              {option.name.toUpperCase()} <span className="text-[#c0a483] ml-1">{option.count}</span>
                             </label>
                           </div>
                         ))}
@@ -832,28 +822,28 @@ const ShopPage = () => {
                   {/* Country */}
                   <div className="mb-6 border-t border-gray-100 pt-4">
                     <h3
-                      className="text-primary font-medium flex items-center justify-between cursor-pointer"
+                      className="text-sm font-bold uppercase border-b border-black pb-2 mb-6 flex items-center justify-between cursor-pointer"
                       onClick={() => toggleSection('country')}
                     >
                       Country
-                      <ChevronDownIcon className={`h-5 w-5 transition-transform text-gray-500 ${openSections.country ? 'rotate-180' : ''}`} />
+                      <ChevronDownIcon className={`h-4 w-4 transition-transform text-gray-500 ${openSections.country ? 'rotate-180' : ''}`} />
                     </h3>
                     {openSections.country && (
-                      <div className="space-y-2 mt-3">
+                      <div className="space-y-3 mt-3">
                         {countryOptions.map((country) => (
                           <div key={country.name} className="flex items-center">
                             <input
                               type="checkbox"
                               id={`mobile-country-${country.name.toLowerCase().replace(/\s+/g, '-')}`}
-                              className="mr-2 accent-primary w-4 h-4"
+                              className="mr-2 w-4 h-4 text-gray-500 border-gray-300 rounded focus:ring-gray-500 cursor-pointer"
                               checked={isFilterActive('countries', country.name)}
                               onChange={() => toggleFilter('countries', country.name)}
                             />
                             <label
                               htmlFor={`mobile-country-${country.name.toLowerCase().replace(/\s+/g, '-')}`}
-                              className="cursor-pointer text-gray-700 text-sm"
+                              className="cursor-pointer text-sm text-gray-700 hover:text-black"
                             >
-                              {country.name} ({country.count})
+                              {country.name.toUpperCase()} <span className="text-[#c0a483] ml-1">{country.count}</span>
                             </label>
                           </div>
                         ))}
@@ -867,13 +857,13 @@ const ShopPage = () => {
                   <div className="flex gap-3">
                     <button 
                       onClick={resetAllFilters} 
-                      className="flex-1 py-2 border border-gray-300 text-gray-700 rounded-md text-sm"
+                      className="flex-1 py-2 border border-gray-300 text-gray-700 text-sm"
                     >
                       Clear All
                     </button>
                     <button 
                       onClick={toggleFilters} 
-                      className="flex-1 py-2 bg-[#c0a483] text-white rounded-md text-sm"
+                      className="flex-1 py-2 bg-black text-white text-sm"
                     >
                       Apply Filters
                     </button>
@@ -1141,11 +1131,12 @@ const ShopPage = () => {
             {/* Pagination */}
             {totalPages > 1 && (
               <div className="flex justify-center mt-8">
-                <div className="flex flex-wrap items-center gap-2">
+                <nav className="pagination flex flex-wrap items-center justify-center gap-2 font-['Open_Sans',sans-serif]">
                   <button
                     onClick={() => handlePageChange(Math.max(currentPage - 1, 1))}
                     disabled={currentPage === 1}
-                    className="w-10 h-10 flex items-center justify-center border border-gray-300 hover:border-[#c0a483] hover:text-[#c0a483] disabled:opacity-50 disabled:hover:border-gray-300 disabled:hover:text-gray-300"
+                    className="w-10 h-10 flex items-center justify-center border border-gray-300 hover:border-black hover:bg-black hover:text-white disabled:opacity-50 disabled:hover:border-gray-300 disabled:hover:bg-transparent disabled:hover:text-inherit disabled:cursor-not-allowed"
+                    aria-label="Previous page"
                   >
                     <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
@@ -1157,7 +1148,7 @@ const ShopPage = () => {
                     <>
                       <button
                         onClick={() => handlePageChange(1)}
-                        className="w-10 h-10 flex items-center justify-center border border-gray-300 hover:border-[#c0a483] hover:text-[#c0a483]"
+                        className="pagination-link w-10 h-10 flex items-center justify-center border border-gray-300 hover:border-black hover:bg-black hover:text-white relative"
                       >
                         1
                       </button>
@@ -1181,10 +1172,10 @@ const ShopPage = () => {
                         <button
                           key={i}
                           onClick={() => handlePageChange(pageNumber)}
-                          className={`w-10 h-10 flex items-center justify-center border ${
+                          className={`pagination-link w-10 h-10 flex items-center justify-center relative ${
                             currentPage === pageNumber 
-                              ? 'border-[#c0a483] bg-[#c0a483] text-white' 
-                              : 'border-gray-300 hover:border-[#c0a483] hover:text-[#c0a483]'
+                              ? 'bg-black text-white font-medium' 
+                              : 'border border-gray-300 hover:border-black hover:bg-black hover:text-white text-gray-700'
                           }`}
                         >
                           {pageNumber}
@@ -1202,7 +1193,7 @@ const ShopPage = () => {
                       )}
                       <button
                         onClick={() => handlePageChange(totalPages)}
-                        className="w-10 h-10 flex items-center justify-center border border-gray-300 hover:border-[#c0a483] hover:text-[#c0a483]"
+                        className="pagination-link w-10 h-10 flex items-center justify-center border border-gray-300 hover:border-black hover:bg-black hover:text-white relative"
                       >
                         {totalPages}
                       </button>
@@ -1212,13 +1203,14 @@ const ShopPage = () => {
                   <button
                     onClick={() => handlePageChange(Math.min(currentPage + 1, totalPages))}
                     disabled={currentPage === totalPages}
-                    className="w-10 h-10 flex items-center justify-center border border-gray-300 hover:border-[#c0a483] hover:text-[#c0a483] disabled:opacity-50 disabled:hover:border-gray-300 disabled:hover:text-gray-300"
+                    className="w-10 h-10 flex items-center justify-center border border-gray-300 hover:border-black hover:bg-black hover:text-white disabled:opacity-50 disabled:hover:border-gray-300 disabled:hover:bg-transparent disabled:hover:text-inherit disabled:cursor-not-allowed"
+                    aria-label="Next page"
                   >
                     <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
                     </svg>
                   </button>
-                </div>
+                </nav>
               </div>
             )}
           </div>
@@ -1231,6 +1223,33 @@ const ShopPage = () => {
           transform: scale(1.05);
         }
         
+        /* Pagination Styles */
+        .pagination {
+          margin: 2rem 0;
+          font-family: 'Open Sans', sans-serif;
+        }
+        
+        .pagination-link {
+          position: relative;
+          transition: all 0.2s ease;
+        }
+        
+        /* Remove the underline hover effect */
+        .pagination-link:hover::after {
+          content: none;
+        }
+        
+        .pagination-link.active {
+          border: none;
+          background-color: black;
+          color: white;
+        }
+        
+        /* Remove the underline for active state */
+        .pagination-link.active::after {
+          content: none;
+        }
+
         @media (max-width: 640px) {
           .list-view .group a {
             display: flex;
@@ -1244,17 +1263,29 @@ const ShopPage = () => {
             width: 100%;
             text-align: center;
           }
+          
+          /* Mobile Pagination Styles */
+          .pagination {
+            gap: 0.25rem;
+          }
+          
+          .pagination button, 
+          .pagination-link {
+            width: 35px;
+            height: 35px;
+            font-size: 0.875rem;
+          }
         }
 
         /* Improved responsive styles */
         @media (min-width: 1024px) and (max-width: 1279px) {
-          .lg\:grid-cols-3 {
+          .lg\\:grid-cols-3 {
             grid-template-columns: repeat(2, minmax(0, 1fr));
           }
         }
         
         @media (min-width: 1280px) {
-          .lg\:grid-cols-3 {
+          .lg\\:grid-cols-3 {
             grid-template-columns: repeat(3, minmax(0, 1fr));
           }
         }
@@ -1272,19 +1303,50 @@ const ShopPage = () => {
         /* Responsive pagination styles */
         @media (max-width: 480px) {
           /* Make pagination buttons slightly smaller on mobile */
-          button.w-10.h-10 {
-            width: 35px;
-            height: 35px;
-            font-size: 0.875rem;
+          .pagination button, 
+          .pagination-link {
+            width: 32px;
+            height: 32px;
+            font-size: 0.8rem;
           }
           
           /* Ensure pagination wraps properly */
-          .flex.flex-wrap.items-center.gap-2 {
+          .pagination {
             justify-content: center;
-            gap: 0.375rem;
             max-width: 100%;
-            padding: 0 1rem;
+            padding: 0 0.5rem;
           }
+        }
+
+        /* Checkbox customization */
+        input[type="checkbox"] {
+          appearance: none;
+          -webkit-appearance: none;
+          width: 16px;
+          height: 16px;
+          border: 1px solid #d1d5db;
+          border-radius: 2px;
+          outline: none;
+          cursor: pointer;
+          background-color: white;
+          position: relative;
+        }
+
+        input[type="checkbox"]:checked {
+          background-color: #868686;
+          border-color: #868686;
+        }
+
+        input[type="checkbox"]:checked::after {
+          content: "";
+          position: absolute;
+          width: 5px;
+          height: 9px;
+          border-right: 2px solid white;
+          border-bottom: 2px solid white;
+          top: 1px;
+          left: 5px;
+          transform: rotate(45deg);
         }
       `}</style>
     </div>
