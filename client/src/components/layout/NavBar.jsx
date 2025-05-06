@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { 
   ShoppingCartIcon, 
@@ -41,6 +41,7 @@ const NavBar = () => {
   const [loginFormOpen, setLoginFormOpen] = useState(false);
   const [profileDropdownOpen, setProfileDropdownOpen] = useState(false);
   const navigate = useNavigate();
+  const location = useLocation();
 
   // Check if admin is logged in
   const { isAuthenticated: isAdminAuthenticated } = useAdminAuth();
@@ -78,8 +79,16 @@ const NavBar = () => {
   const [wineVarietals, setWineVarietals] = useState([]);
   // State for spirit types to be displayed
   const [spiritTypes, setSpiritTypes] = useState([]);
+  // State for spirit-specific brands
+  const [spiritBrands, setSpiritBrands] = useState([]);
+  // State for spirit-specific countries
+  const [spiritCountries, setSpiritCountries] = useState([]);
   // State for beer types to be displayed
   const [beerTypes, setBeerTypes] = useState([]);
+  // State for beer-specific brands
+  const [beerBrands, setBeerBrands] = useState([]);
+  // State for beer-specific countries
+  const [beerCountries, setBeerCountries] = useState([]);
 
   const [filters, setFilters] = useState({ categories: [], brands: [] });
   
@@ -134,6 +143,14 @@ const NavBar = () => {
       document.getElementsByTagName('head')[0].appendChild(meta);
     }
     meta.content = 'width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no';
+    
+    // Add Open Sans font if not already present
+    if (!document.querySelector('link[href*="Open+Sans"]')) {
+      const fontLink = document.createElement('link');
+      fontLink.rel = 'stylesheet';
+      fontLink.href = 'https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600&display=swap';
+      document.head.appendChild(fontLink);
+    }
   }, []);
 
   // Make sure header stays responsive when window resizes
@@ -196,19 +213,35 @@ const NavBar = () => {
       const wineCountriesList = [...new Set(wineProducts.map(product => product.country || product['tax:Country']).filter(Boolean))];
       const wineVarietalsList = [...new Set(wineProducts.map(product => product.varietal || product['tax:varietal']).filter(Boolean))];
 
+      // Extract spirit-specific brands and countries
+      const spiritBrandsList = [...new Set(spiritProducts.map(product => product.brand || product['tax:product_brand']).filter(Boolean))];
+      const spiritCountriesList = [...new Set(spiritProducts.map(product => product.country || product['tax:Country']).filter(Boolean))];
+
+      // Extract beer-specific brands and countries
+      const beerBrandsList = [...new Set(beerProducts.map(product => product.brand || product['tax:product_brand']).filter(Boolean))];
+      const beerCountriesList = [...new Set(beerProducts.map(product => product.country || product['tax:Country']).filter(Boolean))];
+
       console.log('Extracted wine types from products:', wineTypesList);
       console.log('Extracted wine brands from products:', wineBrandsList);
       console.log('Extracted wine countries from products:', wineCountriesList);
       console.log('Extracted wine varietals from products:', wineVarietalsList);
       console.log('Extracted spirit types from products:', spiritTypesList);
+      console.log('Extracted spirit brands from products:', spiritBrandsList);
+      console.log('Extracted spirit countries from products:', spiritCountriesList);
       console.log('Extracted beer types from products:', beerTypesList);
+      console.log('Extracted beer brands from products:', beerBrandsList);
+      console.log('Extracted beer countries from products:', beerCountriesList);
 
       setWineTypes(wineTypesList);
       setWineBrands(wineBrandsList);
       setWineCountries(wineCountriesList);
       setWineVarietals(wineVarietalsList);
       setSpiritTypes(spiritTypesList);
+      setSpiritBrands(spiritBrandsList);
+      setSpiritCountries(spiritCountriesList);
       setBeerTypes(beerTypesList);
+      setBeerBrands(beerBrandsList);
+      setBeerCountries(beerCountriesList);
     }
   }, [products, productsLoading]);
 
@@ -283,6 +316,24 @@ const NavBar = () => {
       setSearchResults(filtered);
     }
   };
+
+  // Handle clicks outside search
+  useEffect(() => {
+    const handleSearchClickOutside = (event) => {
+      if (searchOpen && 
+          !event.target.closest('.search-dropdown') && 
+          !event.target.closest('.search-trigger')) {
+        setSearchOpen(false);
+        setSearchTerm('');
+        setSearchResults([]);
+      }
+    };
+    
+    document.addEventListener('mousedown', handleSearchClickOutside);
+    return () => {
+      document.removeEventListener('mousedown', handleSearchClickOutside);
+    };
+  }, [searchOpen]);
 
   // Calculate subtotal - we're now using cartItems directly from context
   const subtotal = cartItems.reduce((acc, item) => acc + ((item.salePrice || item.price) * item.quantity), 0);
@@ -509,9 +560,9 @@ const NavBar = () => {
   }, [updateHeaderContent, updateLogoContent]);
 
   return (
-    <header className="bg-white z-50 top-0 shadow-lg ">
+    <header className="bg-white z-50 top-0 shadow-lg text-[14px]">
       {/* Main Navigation */}
-      <div className="container-fluid mx-auto px-2 sm:px-2 md:px-3 lg:px-6 py-1 md:py-1 lg:py-2">
+      <div className="container-fluid mx-auto px-2 sm:px-2 md:px-3 lg:px-6 py-1 md:py-1 lg:py-3">
         <div className="flex justify-between items-center py-2 md:py-2 lg:py-3">
           {/* Logo */}
           <div className="flex-shrink-0 max-w-[160px] sm:max-w-[120px] md:max-w-[120px] lg:max-w-none">
@@ -531,22 +582,22 @@ const NavBar = () => {
           </div>
 
           {/* Navigation - Desktop */}
-          <nav className="hidden md:flex items-center">
-            <ul className="flex md:space-x-1.5 lg:space-x-8">
+          <nav className="hidden md:flex items-center md:ml-4 lg:ml-8">
+            <ul className="flex md:space-x-4 lg:space-x-10">
               <li>
-                <Link to="/" className="nav-item font-serif uppercase text-black hover:text-[#c0a483] transition-colors text-xs md:text-xs lg:text-base">
-                  HOME
+                <Link to="/" className="font-serif uppercase text-black transition-colors flex items-center text-xs md:text-xs lg:text-[14px]">
+                  <span className={`nav-item font-normal ${location.pathname === '/' ? 'active' : ''}`}>HOME</span>
                 </Link>
               </li>
               <li className="relative group dropdown">
-                <Link to="/shop?category=wine" className="nav-item font-serif uppercase text-black hover:text-[#c0a483] transition-colors flex items-center text-xs md:text-xs lg:text-base">
-                  <span className="border-[#c0a483]">WINES</span>
+                <Link to="/shop?category=wine" className="font-serif uppercase text-black transition-colors flex items-center text-xs md:text-xs lg: lg:text-[14px]">
+                  <span className={`nav-item font-normal ${location.pathname.includes('/shop') && location.search.includes('category=wine') ? 'active' : ''}`}>WINES</span>
                   <svg className="w-3 h-3 md:w-3 md:h-3 lg:w-4 lg:h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7"></path>
                   </svg>
                 </Link>
                 <div className="mega-menu">
-                  <div className="container bg-white  h-fit shadow-lg pb-8  z-50 border-t-2 pt-4">
+                  <div className="container bg-white  h-fit shadow-lg py-12  z-50 border-t-2 pt-4 border-b-2 border-gray-100 flex gap-24">
                     <div>
                       <h3>TYPES</h3>
                       <ul>
@@ -664,14 +715,14 @@ const NavBar = () => {
                 </div>
               </li>
               <li className="relative group dropdown">
-                <Link to="/shop?category=spirits" className="nav-item font-serif uppercase text-black hover:text-[#c0a483] transition-colors flex items-center text-xs md:text-xs lg:text-base">
-                  SPIRITS
+                <Link to="/shop?category=spirits" className="font-serif uppercase text-black transition-colors flex items-center text-xs md:text-xs  lg:text-[14px]">
+                  <span className={`nav-item font-normal ${location.pathname.includes('/shop') && location.search.includes('category=spirits') ? 'active' : ''}`}>SPIRITS</span>
                   <svg className="w-3 h-3 md:w-3 md:h-3 lg:w-4 lg:h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7"></path>
                   </svg>
                 </Link>
                 <div className="mega-menu">
-                  <div className="container bg-white shadow-lg">
+                  <div className="container shadow-lg border-b-2 border-gray-100 border-t-2">
                     <div className='bg-white'>
                       <h3>TYPES</h3>
                       <ul>
@@ -701,19 +752,21 @@ const NavBar = () => {
                       </ul>
                     </div>
                     <div className='bg-white'>
-                      <h3>FEATURED BRANDS</h3>
+                      <h3>BRANDS</h3>
                       <ul>
-                        {brands
-                          .filter(brand => ['johnnie walker', 'jack daniels', 'absolut', 'grey goose', 'bacardi', 'hennessy']
-                                            .includes(brand.toLowerCase()))
-                          .map((brand, index) => (
-                            <li key={index}>
-                              <Link to={`/shop?category=spirits&brand=${encodeURIComponent(brand.toLowerCase())}`}>
-                                {brand.toLowerCase()}
-                              </Link>
-                            </li>
-                          ))}
-                        {brands.length === 0 && (
+                        {spiritBrands && spiritBrands.length > 0 ? (
+                          spiritBrands
+                            .filter(brand => brand && brand.trim() !== '')
+                            .slice(0, 15)
+                            .map((brand, index) => (
+                              <li key={index}>
+                                <Link to={`/shop?category=spirits&brand=${encodeURIComponent(brand.toLowerCase())}`}>
+                                  {brand.toLowerCase()}
+                                </Link>
+                              </li>
+                            ))
+                        ) : (
+                          // Fallback for when no brands are loaded
                           <>
                             <li><Link to="/shop?category=spirits&brand=johnnie-walker">johnnie walker</Link></li>
                             <li><Link to="/shop?category=spirits&brand=jack-daniels">jack daniel's</Link></li>
@@ -723,20 +776,48 @@ const NavBar = () => {
                             <li><Link to="/shop?category=spirits&brand=hennessy">hennessy</Link></li>
                           </>
                         )}
+                        <li><Link to="/shop?category=spirits">shop all brands</Link></li>
+                      </ul>
+                    </div>
+                    <div className='bg-white'>
+                      <h3>COUNTRY</h3>
+                      <ul>
+                        {spiritCountries && spiritCountries.length > 0 ? (
+                          spiritCountries
+                            .filter(country => country && country.trim() !== '')
+                            .slice(0, 15)
+                            .map((country, index) => (
+                              <li key={index}>
+                                <Link to={`/shop?category=spirits&country=${encodeURIComponent(country.toLowerCase())}`}>
+                                  {country.toLowerCase()}
+                                </Link>
+                              </li>
+                            ))
+                        ) : (
+                          // Fallback for when no countries are loaded
+                          <>
+                            <li><Link to="/shop?category=spirits&country=scotland">scotland</Link></li>
+                            <li><Link to="/shop?category=spirits&country=united-states">united states</Link></li>
+                            <li><Link to="/shop?category=spirits&country=mexico">mexico</Link></li>
+                            <li><Link to="/shop?category=spirits&country=russia">russia</Link></li>
+                            <li><Link to="/shop?category=spirits&country=france">france</Link></li>
+                          </>
+                        )}
+                        <li><Link to="/shop?category=spirits">shop all countries</Link></li>
                       </ul>
                     </div>
                   </div>
                 </div>
               </li>
               <li className="relative group dropdown">
-                <Link to="/shop?category=beer" className="nav-item font-serif uppercase text-black hover:text-[#c0a483] transition-colors flex items-center text-xs md:text-xs lg:text-base">
-                  BEER
+                <Link to="/shop?category=beer" className="font-serif uppercase text-black transition-colors flex items-center text-xs md:text-xs  lg:text-[14px]">
+                  <span className={`nav-item font-normal ${location.pathname.includes('/shop') && location.search.includes('category=beer') ? 'active' : ''}`}>BEER & MORE</span>
                   <svg className="w-3 h-3 md:w-3 md:h-3 lg:w-4 lg:h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7"></path>
                   </svg>
                 </Link>
                 <div className="mega-menu">
-                  <div className="container shadow-lg">
+                  <div className="container shadow-lg border-b-2 border-gray-100 border-t-2">
                     <div>
                       <h3>TYPES</h3>
                       <ul>
@@ -765,19 +846,21 @@ const NavBar = () => {
                       </ul>
                     </div>
                     <div>
-                      <h3>FEATURED BRANDS</h3>
+                      <h3>BRANDS</h3>
                       <ul>
-                        {brands
-                          .filter(brand => ['corona', 'heineken', 'budweiser', 'stella artois', 'guinness']
-                                           .includes(brand.toLowerCase()))
-                          .map((brand, index) => (
-                            <li key={index}>
-                              <Link to={`/shop?category=beer&brand=${encodeURIComponent(brand.toLowerCase())}`}>
-                                {brand.toLowerCase()}
-                              </Link>
-                            </li>
-                          ))}
-                        {brands.length === 0 && (
+                        {beerBrands && beerBrands.length > 0 ? (
+                          beerBrands
+                            .filter(brand => brand && brand.trim() !== '')
+                            .slice(0, 15)
+                            .map((brand, index) => (
+                              <li key={index}>
+                                <Link to={`/shop?category=beer&brand=${encodeURIComponent(brand.toLowerCase())}`}>
+                                  {brand.toLowerCase()}
+                                </Link>
+                              </li>
+                            ))
+                        ) : (
+                          // Fallback for when no brands are loaded
                           <>
                             <li><Link to="/shop?category=beer&brand=corona">corona</Link></li>
                             <li><Link to="/shop?category=beer&brand=heineken">heineken</Link></li>
@@ -786,20 +869,48 @@ const NavBar = () => {
                             <li><Link to="/shop?category=beer&brand=guinness">guinness</Link></li>
                           </>
                         )}
+                        <li><Link to="/shop?category=beer">shop all brands</Link></li>
+                      </ul>
+                    </div>
+                    <div>
+                      <h3>COUNTRY</h3>
+                      <ul>
+                        {beerCountries && beerCountries.length > 0 ? (
+                          beerCountries
+                            .filter(country => country && country.trim() !== '')
+                            .slice(0, 15)
+                            .map((country, index) => (
+                              <li key={index}>
+                                <Link to={`/shop?category=beer&country=${encodeURIComponent(country.toLowerCase())}`}>
+                                  {country.toLowerCase()}
+                                </Link>
+                              </li>
+                            ))
+                        ) : (
+                          // Fallback for when no countries are loaded
+                          <>
+                            <li><Link to="/shop?category=beer&country=germany">germany</Link></li>
+                            <li><Link to="/shop?category=beer&country=belgium">belgium</Link></li>
+                            <li><Link to="/shop?category=beer&country=united-states">united states</Link></li>
+                            <li><Link to="/shop?category=beer&country=ireland">ireland</Link></li>
+                            <li><Link to="/shop?category=beer&country=mexico">mexico</Link></li>
+                          </>
+                        )}
+                        <li><Link to="/shop?category=beer">shop all countries</Link></li>
                       </ul>
                     </div>
                   </div>
                 </div>
               </li>
               <li className="relative group dropdown">
-                <Link to="/shop?special=limited-edition" className="nav-item font-serif uppercase text-black hover:text-[#c0a483] transition-colors flex items-center text-xs md:text-xs lg:text-base">
-                  SPECIAL
+                <Link to="/shop?special=limited-edition" className="font-serif uppercase text-black transition-colors flex items-center text-xs md:text-xs  lg:text-[14px]">
+                  <span className={`nav-item font-normal relative float-left py-0 ${location.pathname.includes('/shop') && location.search.includes('special=') ? 'active' : ''}`}>SPECIAL PRODUCTS</span>
                   <svg className="w-3 h-3 md:w-3 md:h-3 lg:w-4 lg:h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7"></path>
                   </svg>
                 </Link>
                 <div className="mega-menu">
-                  <div className="container shadow-lg">
+                  <div className="container shadow-lg border-b-2 border-gray-100 border-t-2">
                     <div>
                       <h3>SPECIAL PRODUCTS</h3>
                       <ul>
@@ -826,7 +937,7 @@ const NavBar = () => {
                   onClick={toggleLoginForm}
                   className="login-trigger text-black p-1 hover:text-primary focus:outline-none"
                 >
-                  <span className="hidden md:hidden lg:inline text-black font-medium uppercase hover:text-[#c0a483] text-xs">Login/Signup</span>
+                  <span className="hidden md:hidden lg:inline text-black font-medium uppercase hover:text-[#c0a483] text-xs">Login/Register</span>
                   <UserIcon className="h-4 w-4 md:inline lg:hidden" />
                 </button>
                 
@@ -970,6 +1081,11 @@ const NavBar = () => {
                 </Link>
               </div>
             )}
+
+             {/* Search Icon */}
+             <button onClick={toggleSearch} className="text-black p-1 hover:hover:text-[#c0a483] focus:outline-none search-trigger">
+              <MagnifyingGlassIcon className="h-4 w-4 md:h-4 md:w-4 lg:h-5 lg:w-5" />
+            </button>
             
             {/* Wishlist Icon - hide for admin users */}
             {!isAdminAuthenticated && (
@@ -995,10 +1111,7 @@ const NavBar = () => {
               </button>
             )}
 
-            {/* Search Icon */}
-            <button onClick={toggleSearch} className="text-black p-1 hover:hover:text-[#c0a483] focus:outline-none">
-              <MagnifyingGlassIcon className="h-4 w-4 md:h-4 md:w-4 lg:h-5 lg:w-5" />
-            </button>
+           
 
             {/* Mobile Menu Button */}
             <div className="md:hidden">
@@ -1165,10 +1278,10 @@ const NavBar = () => {
               <li>
                 <Link 
                   to="/" 
-                  className="block py-2 font-serif text-black uppercase hover:text-[#c0a483] transition-colors"
+                  className="block py-2 font-serif text-black uppercase transition-colors"
                   onClick={() => setMobileMenuOpen(false)}
                 >
-                  HOME
+                  <span className={`nav-item font-medium ${location.pathname === '/' ? 'active' : ''}`}>HOME</span>
                 </Link>
               </li>
               <li className="border-b border-gray-200 pb-4">
@@ -1176,7 +1289,7 @@ const NavBar = () => {
                   className="flex items-center justify-between cursor-pointer py-2"
                   onClick={() => toggleSection('wines')}
                 >
-                  <span className="font-serif text-black uppercase hover:text-[#c0a483] transition-colors">WINES</span>
+                  <span className="font-serif text-black uppercase transition-colors nav-item font-medium">WINES</span>
                   {openSection === 'wines' ? (
                     <ChevronUpIcon className="h-5 w-5 text-gray-500" />
                   ) : (
@@ -1232,7 +1345,7 @@ const NavBar = () => {
                   className="flex items-center justify-between cursor-pointer py-2"
                   onClick={() => toggleSection('spirits')}
                 >
-                  <span className="font-serif text-black uppercase hover:text-[#c0a483] transition-colors">SPIRITS</span>
+                  <span className="font-serif text-black uppercase transition-colors nav-item font-medium">SPIRITS</span>
                   {openSection === 'spirits' ? (
                     <ChevronUpIcon className="h-5 w-5 text-gray-500" />
                   ) : (
@@ -1288,7 +1401,7 @@ const NavBar = () => {
                   className="flex items-center justify-between cursor-pointer py-2"
                   onClick={() => toggleSection('beer')}
                 >
-                  <span className="font-serif text-black uppercase hover:text-[#c0a483] transition-colors">BEER</span>
+                  <span className="font-serif text-black uppercase transition-colors nav-item font-medium">BEER & MORE</span>
                   {openSection === 'beer' ? (
                     <ChevronUpIcon className="h-5 w-5 text-gray-500" />
                   ) : (
@@ -1344,7 +1457,7 @@ const NavBar = () => {
                   className="flex items-center justify-between cursor-pointer py-2"
                   onClick={() => toggleSection('special')}
                 >
-                  <span className="font-serif text-black uppercase hover:text-[#c0a483] transition-colors">SPECIAL</span>
+                  <span className="font-serif text-black uppercase transition-colors nav-item font-medium">SPECIAL PRODUCTS</span>
                   {openSection === 'special' ? (
                     <ChevronUpIcon className="h-5 w-5 text-gray-500" />
                   ) : (
@@ -1405,66 +1518,51 @@ const NavBar = () => {
 
       {/* Search Overlay */}
       {searchOpen && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 z-[60]" onClick={toggleSearch}>
-          <div className="absolute top-0 left-0 w-full bg-white shadow-lg z-[61]" onClick={e => e.stopPropagation()}>
-            <div className="container mx-auto py-4 px-4">
+        <div className="relative">
+          <div className="absolute right-0 top-[-55px] w-[400px] bg-white shadow-lg z-[61] search-dropdown border border-gray-100 ">
+            <div className="p-3">
               <form onSubmit={handleSearch} className="flex items-center relative">
-                <input
-                  type="text"
-                  value={searchTerm}
-                  onChange={handleSearchChange}
-                  placeholder="Search products..."
-                  className="flex-grow py-2 px-4 border-b border-gray-200 focus:outline-none focus:border-primary"
-                  autoFocus
-                />
-                <button 
-                  type="submit" 
-                  className="ml-2 p-2 text-black hover:text-[#c0a483] focus:outline-none"
-                >
-                  <MagnifyingGlassIcon className="h-6 w-6" />
-                </button>
-                <button 
-                  type="button" 
-                  onClick={toggleSearch} 
-                  className="ml-2 p-2 text-black hover:text-[#c0a483] focus:outline-none"
-                >
-                  <XMarkIcon className="h-6 w-6" />
-                </button>
-                
-                {/* Search Results */}
-                {searchResults.length > 0 && (
-                  <div className="absolute top-full left-0 right-0 bg-white shadow-lg rounded-b-lg z-50 mt-1 max-h-96 overflow-y-auto">
-                    <div className="p-2">
-                      <h3 className="text-sm font-medium text-gray-500 mb-2 px-2">Products</h3>
-                      <ul className="divide-y divide-gray-100">
-                        {searchResults.map(product => (
-                          <li key={product.id}>
-                            <Link 
-                              to={`/product/${product.id}`}
-                              className="flex items-center p-2 hover:bg-gray-50"
-                              onClick={toggleSearch}
-                            >
-                              <div className="w-12 h-12 flex-shrink-0">
-                                <img 
-                                  src={product.image} 
-                                  alt={product.name}
-                                  className="w-full h-full object-contain"
-                                />
-                              </div>
-                              <div className="ml-3 flex-1">
-                                <p className="text-sm font-medium text-gray-900">{product.name}</p>
-                                <p className="text-sm text-gray-500">${(product.salePrice || product.price).toFixed(2)}</p>
-                              </div>
-                            </Link>
-                          </li>
-                        ))}
-                      </ul>
-                      <div className="mt-2 pt-2 border-t border-gray-100 px-2">
-                      </div>
-                    </div>
-                  </div>
-                )}
+                <div className="flex-grow relative">
+                  <MagnifyingGlassIcon className="h-5 w-5 absolute left-2 top-1/2 transform -translate-y-1/2 text-gray-400" />
+                  <input
+                    type="text"
+                    value={searchTerm}
+                    onChange={handleSearchChange}
+                    placeholder="Search..."
+                    className="w-full py-2 pl-9 pr-3 border border-gray-200 rounded-sm focus:outline-none focus:ring-0 focus:border-gray-300"
+                    autoFocus
+                  />
+                </div>
               </form>
+              
+              {/* Search Results */}
+              {searchResults.length > 0 && (
+                <div className="bg-white mt-3 max-h-[400px] overflow-auto">
+                  <ul className="divide-y divide-gray-100">
+                    {searchResults.map(product => (
+                      <li key={product.id} className="py-3">
+                        <Link 
+                          to={`/product/${product.id}`}
+                          className="flex items-center px-1"
+                          onClick={toggleSearch}
+                        >
+                          <div className="w-14 h-14 flex-shrink-0">
+                            <img 
+                              src={product.image} 
+                              alt={product.name}
+                              className="w-full h-full object-contain"
+                            />
+                          </div>
+                          <div className="ml-4 flex-1">
+                            <h3 className="text-sm font-medium text-gray-900 leading-tight">{product.name}</h3>
+                            <p className="text-sm font-medium text-[#c0a483] mt-1">${(product.salePrice || product.price).toFixed(2)}</p>
+                          </div>
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
             </div>
           </div>
         </div>

@@ -219,17 +219,22 @@ const ProductPage = () => {
 
             <div className="my-6">
               <p className="text-[#868686] leading-relaxed">
-                {product.description}
+                {product.description || "Experience the delightful blend of aromas and flavors in this premium liquor. Perfect for celebrations or quiet evenings at home. Enjoy responsibly."}
               </p>
             </div>
 
             <div className="mt-4">
-              <p className="text-sm mb-2">
-                Availability:{" "}
+              <p className="text-sm font-semibold mb-2">
                 {product.stock > 0 ? (
-                  <span className="text-green-600">In Stock</span>
+                  <span className="flex items-center">
+                    {/* <span className="inline-block w-2.5 h-2.5 rounded-full bg-green-600 mr-2"></span> */}
+                    <span className="text-[#868686]">{product.stock} in stock</span>
+                  </span>
                 ) : (
-                  <span className="text-red-600">Out of Stock</span>
+                  <span className="flex items-center">
+                    <span className="inline-block w-2.5 h-2.5 rounded-full bg-red-600 mr-2"></span>
+                    <span className="text-red-600">Out of Stock</span>
+                  </span>
                 )}
               </p>
             </div>
@@ -266,7 +271,7 @@ const ProductPage = () => {
                 onClick={handleAddToCart}
                 className={`py-2 px-8 w-[70%] ${
                   product.stock > 0 
-                    ? 'bg-black hover:bg-[#c0a483]' 
+                    ? 'bg-[#404040] hover:bg-[#c0a483]' 
                     : 'bg-gray-400 cursor-not-allowed'
                 } text-white uppercase font-semibold transition-colors`}
                 disabled={product.stock <= 0}
@@ -299,47 +304,73 @@ const ProductPage = () => {
             </button>
 
             <div className="border-t border-gray-200 pt-6">
-              <div className="grid grid-cols-2 gap-x-8 gap-y-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-4">
                 <div className='flex gap-2'>
                   <h3 className="font-semibold text-[#868686]">Category:</h3>
-                  <p className="uppercase text-dark">{product.category}</p>
+                  <Link to={`/shop?category=${product.category}`} className="uppercase text-dark hover:text-[#c0a483]">
+                    {product.category}
+                  </Link>
                 </div>
                 <div className='flex gap-2'>
                   <h3 className="font-semibold text-[#868686]">Country:</h3>
-                  <p className="uppercase text-dark">{product.country}</p>
+                  <Link to={`/shop?country=${product.country}`} className="uppercase text-dark hover:text-[#c0a483]">
+                    {product.country}
+                  </Link>
                 </div>
                 <div className='flex gap-2'>
                   <h3 className="font-semibold text-[#868686]">Type:</h3>
-                  <p className="uppercase text-dark">{product.type}</p>
+                  <Link to={`/shop?type=${product.type}`} className="uppercase text-dark hover:text-[#c0a483]">
+                    {product.type}
+                  </Link>
+                </div>
+                {(product["attribute:pa_color"] || product.color) && (
+                  <div className='flex gap-2'>
+                    <h3 className="font-semibold text-[#868686]">Color:</h3>
+                    <Link to={`/shop?color=${product["attribute:pa_color"] || product.color}`} className="uppercase text-dark hover:text-[#c0a483]">
+                      {product["attribute:pa_color"] || product.color}
+                    </Link>
+                  </div>
+                )}
+                {console.log("product", product)}
+                    
+                <div className='flex gap-2'>
+                  <h3 className="font-semibold text-[#868686]">Brand:</h3>
+                  <Link to={`/shop?brand=${product.brand}`} className="uppercase text-dark hover:text-[#c0a483]">
+                    {product.brand}
+                  </Link>
                 </div>
                 <div className='flex gap-2'>
                   <h3 className="font-semibold text-[#868686]">Product Volume:</h3>
                   <p className="text-dark">{product.size || '750 ML'}</p>
                 </div>
                 <div className='flex gap-2'>
-                  <h3 className="font-semibold text-[#868686]">Brand:</h3>
-                  <p className="uppercase text-dark">{product.brand}</p>
-                </div>
-                <div className='flex gap-2'>
-                  <h3 className="font-semibold text-[#868686]">Product Count:</h3>
-                  <p className="text-dark">{product.stock || 9}</p>
-                </div>
-                <div className='flex gap-2'>
                   <h3 className="font-semibold text-[#868686]">SKU:</h3>
                   <p className="uppercase text-dark">{product.sku}</p>
                 </div>
                 <div className='flex gap-2'>
-                  <h3 className="font-semibold text-[#868686] ">Tags:</h3>
-                  <p className="text-dark">
+                  <h3 className="font-semibold text-[#868686]">Product Count:</h3>
+                  <p className="text-dark">{product.stock}</p>
+                </div>
+                
+                <div className='flex gap-2 col-span-2'>
+                  <h3 className="font-semibold text-[#868686]">Tags:</h3>
+                  <p className="text-dark flex flex-wrap gap-1">
                     {product.tags ? (
                       product.tags.map((tag, index) => (
-                        <span key={tag}>
+                        <Link 
+                          key={tag} 
+                          to={`/shop?tag=${tag}`}
+                          className="hover:text-[#c0a483]"
+                        >
                           {tag}
                           {index < product.tags.length - 1 ? ', ' : ''}
-                        </span>
+                        </Link>
                       ))
                     ) : (
-                      <span>Celebrity Spirits, LETEQ, Limited Editions</span>
+                      <>
+                        <Link to="/shop?tag=CRACKLING" className="hover:text-[#c0a483]">CRACKLING</Link>,{' '}
+                        <Link to="/shop?tag=WINE" className="hover:text-[#c0a483]">WINE</Link>
+                      </>
                     )}
                   </p>
                 </div>
