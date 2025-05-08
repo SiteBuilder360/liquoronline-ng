@@ -25,7 +25,7 @@ const BrandShowcase = ({ brands = [] }) => {
   ];
 
   return (
-    <div className="relative w-[90%] sm:w-[85%] md:w-[80%] mx-auto">
+    <div className="relative w-[90%] sm:w-[85%] md:w-[80%] mx-auto brands-showcase">
       <Swiper
         modules={[Autoplay, Navigation, Pagination]}
         spaceBetween={30}
@@ -36,14 +36,13 @@ const BrandShowcase = ({ brands = [] }) => {
         }}
         pagination={{
           clickable: true,
-          el: '.brands-pagination',
         }}
         autoplay={{
           delay: 3000,
           disableOnInteraction: false,
         }}
         loop={true}
-        className="brands-swiper"
+        className="brands-swiper mb-10"
         breakpoints={{
           320: {
             slidesPerView: 2,
@@ -84,23 +83,27 @@ const BrandShowcase = ({ brands = [] }) => {
         <FaChevronRight className="text-xs md:text-base" />
       </div>
 
-      {/* Pagination Dots */}
-      <div className="brands-pagination flex justify-center gap-1 mt-8"></div>
-
       <style jsx="true">{`
         .brands-button-prev::after,
         .brands-button-next::after {
           display: none;
         }
         
-        .brands-pagination .swiper-pagination-bullet {
-          width: 8px;
-          height: 8px;
-          background: #e0e0e0;
-          opacity: 1;
+        .brands-showcase .swiper-pagination {
+          position: relative;
+          bottom: 0;
+          margin-top: 20px;
         }
         
-        .brands-pagination .swiper-pagination-bullet-active {
+        .brands-showcase .swiper-pagination-bullet {
+          width: 10px;
+          height: 10px;
+          background: #e0e0e0;
+          opacity: 1;
+          margin: 0 6px;
+        }
+        
+        .brands-showcase .swiper-pagination-bullet-active {
           background: #000;
         }
       `}</style>
