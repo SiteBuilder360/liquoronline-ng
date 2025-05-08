@@ -81,6 +81,12 @@ const HomePage = () => {
   const [clientTestimonialsLoading, setClientTestimonialsLoading] = useState(true);
   const clientTestimonialsLoadedRef = useRef(false);
 
+  // Add state for newsletter content
+  const [newsletterContent, setNewsletterContent] = useState({
+    heading: 'Sign up for our newsletter',
+    subheading: 'Keep updated with the latest and greatest from Liquor Online Ltd.'
+  });
+
   // Add state for brands
   const [showAllCategories, setShowAllCategories] = useState(false);
   const [allCategories, setAllCategories] = useState([]);
@@ -518,6 +524,64 @@ const HomePage = () => {
     };
     
     fetchFeaturePanelsContent();
+  }, []);
+
+  // Function to fetch newsletter content
+  const fetchNewsletterContent = async () => {
+    try {
+      const response = await fetch('/api/customizations/newsletter');
+      
+      if (response.ok) {
+        const data = await response.json();
+        if (data && data.content) {
+          setNewsletterContent(data.content);
+        }
+      }
+    } catch (error) {
+      console.error('Error fetching newsletter customization:', error);
+    }
+  };
+
+  // Fetch newsletter content when component mounts
+  useEffect(() => {
+    fetchNewsletterContent();
+  }, []);
+
+  // Listen for newsletter customization updates
+  useEffect(() => {
+    // Handler for the customization update event
+    const handleCustomizationUpdate = (event) => {
+      if (event.detail && event.detail.section === 'newsletter') {
+        console.log('Newsletter update event received:', event.detail.content);
+        setNewsletterContent(event.detail.content);
+      }
+    };
+
+    // Check localStorage for updates from other tabs
+    const checkForUpdates = () => {
+      const newsletterLastUpdate = localStorage.getItem('newsletterLastUpdate');
+      
+      if (newsletterLastUpdate && newsletterLastUpdate !== previousUpdateTime.current) {
+        console.log('Newsletter update detected from localStorage');
+        previousUpdateTime.current = newsletterLastUpdate;
+        fetchNewsletterContent();
+      }
+    };
+
+    // Reference to store the last update timestamp
+    const previousUpdateTime = {
+      current: localStorage.getItem('newsletterLastUpdate')
+    };
+
+    // Add event listeners
+    window.addEventListener('customizationUpdate', handleCustomizationUpdate);
+    window.addEventListener('storage', checkForUpdates);
+    
+    // Remove event listeners on cleanup
+    return () => {
+      window.removeEventListener('customizationUpdate', handleCustomizationUpdate);
+      window.removeEventListener('storage', checkForUpdates);
+    };
   }, []);
 
   return (
@@ -1230,6 +1294,9 @@ const HomePage = () => {
         </div>
       </section>
 
+      
+
+
       {/* BrandShowcase Component */}
       <section className="py-8 md:py-16 bg-white">
         <div className="container mx-auto px-4">
@@ -1346,6 +1413,36 @@ const HomePage = () => {
         }
       `}</style>
 
+        
+      {/* Newsletter Section - Moved from Footer */}
+      <section className="py-6 md:py-10 bg-[#C0A483] relative">
+        <div className="container mx-auto px-4 flex flex-col items-center text-[#7a7a7a] justify-center">
+          <div className="max-w-4xl mx-auto text-center flex flex-col md:flex-row gap-6 md:gap-28 items-center justify-center">
+            <div className="text-center md:text-left">
+              <h2 className="text-2xl md:text-3xl font-serif font-bold text-white uppercase mb-1 md:mb-2 select-none">
+                {newsletterContent.heading}
+              </h2>
+              <p className="text-[#817c75] mb-4 md:mb-6 text-xs md:text-sm font-[400] font-serif">
+                {newsletterContent.subheading}
+              </p>
+            </div>
+            <div className="flex flex-col sm:flex-row sm:items-stretch gap-0 max-w-xl mx-auto w-full md:w-auto">
+              <input
+                type="email"
+                placeholder="Your email address..."
+                className="flex-grow px-4 md:px-5 py-2 mb-4 md:mb-0 md:py-3 focus:outline-none text-gray-700 w-full sm:w-auto"
+                required
+              />
+              <button
+                type="submit"
+                className="bg-black text-white font-medium px-6 md:px-8 py-2 md:py-3 uppercase transition-colors"
+              >
+                Submit
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
     </div>
   );
 };

@@ -3,11 +3,6 @@ import { useState, useEffect } from 'react';
 import paymentIcons from '../../assets/images/payment-new.webp';
 
 const Footer = () => {
-  const [newsletterContent, setNewsletterContent] = useState({
-    heading: 'Sign up for our newsletter',
-    subheading: 'Keep updated with the latest and greatest from Liquor Online Ltd.'
-  });
-
   const [contactDetails, setContactDetails] = useState({
     address: {
       office: '4808 50 St.',
@@ -26,22 +21,6 @@ const Footer = () => {
     }
   });
 
-  // Function to fetch newsletter content
-  const fetchNewsletterContent = async () => {
-    try {
-      const response = await fetch('/api/customizations/newsletter');
-      
-      if (response.ok) {
-        const data = await response.json();
-        if (data && data.content) {
-          setNewsletterContent(data.content);
-        }
-      }
-    } catch (error) {
-      console.error('Error fetching newsletter customization:', error);
-    }
-  };
-
   // Function to fetch contact details
   const fetchContactDetails = async () => {
     try {
@@ -58,9 +37,8 @@ const Footer = () => {
     }
   };
 
-  // Fetch newsletter content and contact details when component mounts
+  // Fetch contact details when component mounts
   useEffect(() => {
-    fetchNewsletterContent();
     fetchContactDetails();
   }, []);
 
@@ -68,10 +46,7 @@ const Footer = () => {
   useEffect(() => {
     // Handler for the customization update event
     const handleCustomizationUpdate = (event) => {
-      if (event.detail && event.detail.section === 'newsletter') {
-        console.log('Newsletter update event received:', event.detail.content);
-        setNewsletterContent(event.detail.content);
-      } else if (event.detail && event.detail.section === 'contact_details') {
+      if (event.detail && event.detail.section === 'contact_details') {
         console.log('Contact details update event received:', event.detail.content);
         setContactDetails(event.detail.content);
       }
@@ -79,26 +54,18 @@ const Footer = () => {
 
     // Check localStorage for updates from other tabs
     const checkForUpdates = () => {
-      const newsletterLastUpdate = localStorage.getItem('newsletterLastUpdate');
       const contactDetailsLastUpdate = localStorage.getItem('contactDetailsLastUpdate');
       
-      if (newsletterLastUpdate && newsletterLastUpdate !== previousUpdateTime.newsletter.current) {
-        console.log('Newsletter update detected from localStorage');
-        previousUpdateTime.newsletter.current = newsletterLastUpdate;
-        fetchNewsletterContent();
-      }
-      
-      if (contactDetailsLastUpdate && contactDetailsLastUpdate !== previousUpdateTime.contactDetails.current) {
+      if (contactDetailsLastUpdate && contactDetailsLastUpdate !== previousUpdateTime.current) {
         console.log('Contact details update detected from localStorage');
-        previousUpdateTime.contactDetails.current = contactDetailsLastUpdate;
+        previousUpdateTime.current = contactDetailsLastUpdate;
         fetchContactDetails();
       }
     };
 
     // Reference to store the last update timestamp
     const previousUpdateTime = {
-      newsletter: { current: localStorage.getItem('newsletterLastUpdate') },
-      contactDetails: { current: localStorage.getItem('contactDetailsLastUpdate') }
+      current: localStorage.getItem('contactDetailsLastUpdate')
     };
 
     // Add event listeners
@@ -129,36 +96,7 @@ const Footer = () => {
 
   return (
     <>
-    {/* Newsletter Section */}
-    <section className="py-6 md:py-10 bg-[#C0A483] relative">
-    <div className="container mx-auto px-4 flex flex-col items-center text-[#7a7a7a] justify-center">
-      <div className="max-w-4xl mx-auto text-center flex flex-col md:flex-row gap-6 md:gap-28 items-center justify-center">
-        <div className="text-center md:text-left">
-          <h2 className="text-2xl md:text-3xl font-serif font-bold text-white uppercase mb-1 md:mb-2 select-none">
-            {newsletterContent.heading}
-          </h2>
-          <p className="text-[#817c75] mb-4 md:mb-6 text-xs md:text-sm font-[400] font-serif">
-            {newsletterContent.subheading}
-          </p>
-          </div>
-        <div className="flex flex-col sm:flex-row sm:items-stretch gap-0 max-w-xl mx-auto w-full md:w-auto">
-          <input
-            type="email"
-            placeholder="Your email address..."
-            className="flex-grow px-4 md:px-5 py-2 mb-4 md:mb-0 md:py-3 focus:outline-none text-gray-700 w-full sm:w-auto"
-            required
-          />
-          <button
-            type="submit"
-            className="bg-black text-white font-medium px-6 md:px-8 py-2 md:py-3 uppercase transition-colors"
-          >
-            Submit
-          </button>
-        </div>
-      </div>
-    </div>
-  </section>
-    <footer className="bg-gray-50 pt-12 pb-6">
+    <footer className="bg-gray-50 pt-12 pb-6 shadow-inner">
 
       <div className="container mx-auto px-4 ">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 mb-10 w-[90%] mx-auto">
@@ -260,6 +198,11 @@ const Footer = () => {
               <li>
                 <Link to="/finance" className="hover:text-[#c0a483]">
                   Interest Free Finance
+                </Link>
+              </li>
+              <li>
+                <Link to="/" className="hover:text-[#c0a483]">
+                  Newsletter Signup
                 </Link>
               </li>
             </ul>
