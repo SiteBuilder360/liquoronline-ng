@@ -5,6 +5,7 @@ import { FunnelIcon, XMarkIcon, AdjustmentsHorizontalIcon, Squares2X2Icon, ListB
 import { StarIcon, ChevronDownIcon, ChevronUpIcon } from '@heroicons/react/24/solid';
 import wineBanner from '../assets/images/LiquorOnlineWineBanner.jpg';
 import ProductCard from '../components/product/ProductCard';
+import OptimizedImage from '../components/common/OptimizedImage';
 import { getFilters } from '../data/productLoader';
 import { useProducts } from '../context/ProductContext';
 
@@ -37,6 +38,9 @@ const ShopPage = () => {
     country: false
   });
 
+  // Store special filter state
+  const [specialFilter, setSpecialFilter] = useState(null);
+
   const toggleSection = (section) => {
     setOpenSections({
       ...openSections,
@@ -63,6 +67,20 @@ const ShopPage = () => {
         colors: [],
         countries: []
       };
+
+      // Get special parameter for special products first
+      const special = searchParams.get('special');
+      if (special) {
+        // When setting a special filter, reset other filters
+        setSpecialFilter(special);
+        setActiveFilters(newFilters);
+        
+        // No need to process other filters when special filter is active
+        return;
+      } else {
+        // Reset special filter if not in URL
+        setSpecialFilter(null);
+      }
 
       // Get category from URL
       const category = searchParams.get('category');
@@ -115,14 +133,6 @@ const ShopPage = () => {
         // This would depend on how varietals are stored in your product data
       }
 
-      // Get special parameter for special products
-      const special = searchParams.get('special');
-      if (special) {
-        // Handle special products filtering
-        // This might need to be customized based on how special products are marked in your data
-        // For example if they have a 'special_type' field or something similar
-      }
-
       // Apply the collected filters only if we have any
       if (Object.values(newFilters).some(arr => arr.length > 0)) {
         setActiveFilters(newFilters);
@@ -165,6 +175,7 @@ const ShopPage = () => {
       colors: [],
       countries: []
     });
+    setSpecialFilter(null);
   };
 
   // Helper function to check if a filter is active
@@ -228,6 +239,16 @@ const ShopPage = () => {
     // Start with all products
     console.log('Filtering products from:', products.length, 'total products');
     let filtered = [...products];
+    
+    // Apply special filters if active first
+    if (specialFilter) {
+      if (specialFilter === 'limited-edition') {
+        filtered = filtered.filter(product => product.isLimitedEdition === true);
+      } else if (specialFilter === 'rare-find') {
+        filtered = filtered.filter(product => product.isSpecial === true);
+      }
+      console.log(`After applying ${specialFilter} filter:`, filtered.length);
+    }
 
     // Apply category filters if any are active
     if (activeFilters.categories.length > 0) {
@@ -237,6 +258,7 @@ const ShopPage = () => {
           category.toUpperCase() === filter.toUpperCase()
         );
       });
+      console.log('After applying category filters:', filtered.length);
     }
 
     // Apply brand filters if any are active
@@ -247,6 +269,7 @@ const ShopPage = () => {
           brand.toUpperCase() === filter.toUpperCase()
         );
       });
+      console.log('After applying brand filters:', filtered.length);
     }
 
     // Apply type filters if any are active
@@ -257,6 +280,7 @@ const ShopPage = () => {
           type.toUpperCase() === filter.toUpperCase()
         );
       });
+      console.log('After applying type filters:', filtered.length);
     }
 
     // Apply color filters if any are active
@@ -267,6 +291,7 @@ const ShopPage = () => {
           color.toUpperCase() === filter.toUpperCase()
         );
       });
+      console.log('After applying color filters:', filtered.length);
     }
 
     // Apply country filters if any are active
@@ -277,40 +302,43 @@ const ShopPage = () => {
           country.toUpperCase() === filter.toUpperCase()
         );
       });
+      console.log('After applying country filters:', filtered.length);
     }
 
-    console.log('Products after filtering:', filtered.length);
+    console.log('Final filtered products count:', filtered.length);
 
-    // Extract unique types from filtered products
-    const types = [...new Set(filtered.map(product => product.type || product['tax:type']).filter(Boolean))];
+    // Get the base set of products for filter options calculation
+    // If special filter is active, use the products already filtered by special type
+    let baseProductsForFilters = specialFilter ? filtered : products;
+
+    // Extract unique types
+    const types = [...new Set(baseProductsForFilters.map(product => product.type || product['tax:type']).filter(Boolean))];
     setTypeOptions(types.map(type => ({
       name: type.charAt(0).toUpperCase() + type.slice(1),
       count: filtered.filter(p => (p.type || p['tax:type']) === type).length
     })));
 
-    // Extract unique colors from filtered products' color attribute
-    const colors = [...new Set(filtered.map(product => product['attribute:pa_color']).filter(Boolean))];
+    // Extract unique colors
+    const colors = [...new Set(baseProductsForFilters.map(product => product['attribute:pa_color']).filter(Boolean))];
     console.log('Colors extracted from attribute:pa_color:', colors);
     setColorOptions(colors.map(color => ({
       name: color.charAt(0).toUpperCase() + color.slice(1).toLowerCase(),
       count: filtered.filter(p => p['attribute:pa_color'] === color).length
     })));
 
-    // Extract unique brands from filtered products
-    const productBrands = [...new Set(filtered.map(product => product.brand || product['tax:product_brand']).filter(Boolean))];
+    // Extract unique brands
+    const productBrands = [...new Set(baseProductsForFilters.map(product => product.brand || product['tax:product_brand']).filter(Boolean))];
     setBrandOptions(productBrands.map(brand => ({
       name: brand,
       count: filtered.filter(p => (p.brand || p['tax:product_brand']) === brand).length
     })));
 
     // Extract unique countries
-    const countries = [...new Set(filtered.map(product => product.country || product['tax:Country']).filter(Boolean))];
+    const countries = [...new Set(baseProductsForFilters.map(product => product.country || product['tax:Country']).filter(Boolean))];
     setCountryOptions(countries.map(country => ({
       name: country,
       count: filtered.filter(p => (p.country || p['tax:Country']) === country).length
     })));
-
-    console.log('Setting filtered products:', filtered.length);
 
     // Apply sorting if needed
     if (sortOrder === 'price-low-high') {
@@ -324,7 +352,7 @@ const ShopPage = () => {
     }
 
     setFilteredProducts(filtered);
-  }, [products, searchParams, activeFilters, sortOrder]);
+  }, [products, searchParams, activeFilters, sortOrder, specialFilter]);
 
   const handleSortChange = (e) => {
     setSortOrder(e.target.value);
@@ -1067,32 +1095,36 @@ const ShopPage = () => {
                       <div className={`relative bg-white border border-gray-200 flex items-center justify-center ${viewMode === 'list' ? 'w-full sm:w-1/3 h-[200px] sm:h-[150px]' : 'p-4 h-[200px] sm:h-[220px] md:h-[250px] lg:h-[280px]'}`}>
                         {/* Watermark background */}
                         <div className="absolute inset-0 z-0 flex flex-col justify-center overflow-hidden opacity-5 w-full h-full">
-                          {[...Array(10)].map((_, row) => (
-                            <div key={row} className="flex whitespace-nowrap w-full">
-                              {[...Array(10)].map((_, col) => (
+                          {[...Array(5)].map((_, row) => (
+                            <div key={row} className="flex whitespace-nowrap w-full justify-between gap-10">
+                              {[...Array(2)].map((_, col) => (
                                 <span
                                   key={`${row}-${col}`}
-                                  className="text-transparent font-bold whitespace-nowrap py-4"
+                                  className="text-transparent whitespace-nowrap py-8"
                                   style={{
-                                    fontSize: '2rem',
+                                    fontSize: '25px',
                                     WebkitTextStroke: '1px #c0a483',
                                     textStroke: '1px #c0a483',
-                                    letterSpacing: '0.01em'
+                                    letterSpacing: '0.05em',
+                                    fontFamily: "'Open Sans', sans-serif",
+                                    fontWeight: 400
                                   }}
                                 >
-                                  LIQUOR ONLINE&nbsp;
+                                  LIQUOR ONLINE
                                 </span>
                               ))}
                             </div>
                           ))}
                         </div>
-                        <img
+                        <OptimizedImage
                           src={product.image || (product.images && product.images.split(',')[0])}
                           alt={product.name || product.post_title}
                           className="max-h-full object-contain mx-auto transition-transform group-hover:scale-105 relative z-10"
+                          effect="blur"
+                          placeholderSrc="/placeholder.png"
                         />
                         {(product.isHot || product.isSpecial || product.isLimitedEdition || product.isNewArrival) && (
-                          <div className={`absolute top-4 right-4 z-10 ${
+                          <div className={`absolute top-4 right-4 z-50 ${
                             product.isHot ? 'bg-[#c0a483] ' : 
                             product.isLimitedEdition ? 'bg-dark' : 
                             product.isSpecial ? 'bg-secondary' : 

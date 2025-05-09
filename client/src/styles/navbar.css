@@ -3,20 +3,19 @@
 /* Primary dropdown menus */
 .dropdown {
   position: relative;
+  display: inline-block;
 }
 
 .mega-menu {
   display: none;
   position: absolute;
-  left: 50%;
-  transform: translateX(-50%);
+  left: 0;
+  right: 0;
   top: 100%;
   width: 100vw;
-  max-width: 100%;
-  /* background: white; */
-  padding: 2rem 0;
-  /* box-shadow: 0 2px 4px rgba(0,0,0,0.1); */
-  z-index: 50;
+  padding: 0;
+  z-index: 1000;
+  margin-top: -1px;
 }
 
 .dropdown:hover .mega-menu {
@@ -27,10 +26,9 @@
 .mega-menu .container {
   max-width: 1280px;
   margin: 0 auto;
-  padding: 2rem 2rem;  
+  padding: 1.5rem 2rem;  
   background-color: #fff;
-  /* border-top: 2px solid #ccaa; */
-  /* box-shadow: 0 2px 4px rgba(0,0,0,0.1); */
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
 }
 
 /* Grid layout for mega menu content */
@@ -60,7 +58,7 @@
   left: 0; /* Start from the left edge */
   width: 80%; /* Width is 80% */
   height: 1px;
-  background-color: #000;
+  background-color: #c0a483;
 }
 
 /* Remove the hover effect for mega menu headers */
@@ -107,17 +105,39 @@
 */
 
 /* Ensure mega menu spans full width but content is centered */
-@media (min-width: 1024px) {
+@media (min-width: 768px) {
+  /* Fix position of header for proper dropdown reference */
+  header {
+    position: relative;
+    z-index: 999;
+  }
+
+  nav ul {
+    position: relative;
+  }
+
   .mega-menu {
-    padding: 2rem 0;
+    position: fixed;
+    left: 0;
+    right: 0;
+    top: auto;
+    width: 100%;
+    z-index: 1000;
+    margin-top: 0;
   }
   
   .mega-menu .container {
+    width: 1000px;
+    margin: 30px auto;
     display: flex;
-    /* grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); */
-    gap: 2rem;
-    width: fit-content;
-    /* height: fit-content; */
+    justify-content: space-evenly;
+    gap: 4rem;
+    padding: 4.5rem 2rem;
+
+  }
+
+  .mega-menu .container > div {
+    min-width: 150px;
   }
 }
 
