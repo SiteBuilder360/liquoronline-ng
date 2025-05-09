@@ -62,6 +62,7 @@ const categoryRoutes = require('./routes/categoryRoutes');
 // Import client testimonial routes
 const clientTestimonialRoutes = require('./routes/clientTestimonialRoutes');
 const brandRoutes = require('./routes/brandRoutes');
+const carouselBrandRoutes = require('./routes/carouselBrandRoutes');
 
 // Add MinIO S3 configuration
 process.env.MINIO_ACCESS_KEY = process.env.MINIO_ACCESS_KEY || 'liquoronline-ng';
@@ -149,6 +150,7 @@ app.use('/api/testimonials', testimonialRoutes);
 app.use('/api/popular-categories', categoryRoutes);
 app.use('/api/client-testimonials', clientTestimonialRoutes);
 app.use('/api/brands', brandRoutes);
+app.use('/api/carousel-brands', carouselBrandRoutes);
 
 // Configure multer for file uploads
 // const storage = multer.diskStorage({
@@ -2222,21 +2224,15 @@ app.post('/api/users/register', validateRegistration, async (req, res) => {
   try {
     const { username, email, password } = req.body;
     
-    // Check if user already exists
-    const existingUser = await User.findOne({ 
-      $or: [{ username }, { email }] 
-    });
+    // Check if email already exists (ignore username duplication)
+    const existingUser = await User.findOne({ email });
     
     if (existingUser) {
-      const fieldName = existingUser.username === username ? 'full name' : 'email';
-      const existingValue = fieldName === 'full name' ? username : email;
-      const errorMessage = `This ${fieldName} "${existingValue}" already exists. Please choose another ${fieldName}.`;
-      
       return res.status(400).json({ 
         success: false, 
-        message: 'Registration failed - duplicate account information',
+        message: 'Registration failed - email already exists',
         errors: [
-          { field: fieldName === 'full name' ? 'username' : 'email', message: errorMessage }
+          { field: 'email', message: `This email "${email}" already exists. Please use a different email or login to your account.` }
         ]
       });
     }
@@ -2271,6 +2267,12 @@ app.post('/api/users/register', validateRegistration, async (req, res) => {
       _id: user._id,
       username: user.username,
       email: user.email,
+      phone: user.phone,
+      address: user.address,
+      city: user.city,
+      state: user.state,
+      country: user.country,
+      postalCode: user.postalCode,
       createdAt: user.createdAt
     };
     
@@ -2314,6 +2316,17 @@ app.post('/api/users/login', validateLogin, async (req, res) => {
       });
     }
     
+    // Check if user is active
+    if (user.isActive === false) {
+      return res.status(403).json({
+        success: false,
+        message: 'Account deactivated',
+        errors: [
+          { field: 'username', message: 'Your account has been deactivated by an administrator. Please contact support for assistance.' }
+        ]
+      });
+    }
+    
     // Check if password is correct
     const isMatch = await user.comparePassword(password);
     if (!isMatch) {
@@ -2346,6 +2359,12 @@ app.post('/api/users/login', validateLogin, async (req, res) => {
       _id: user._id,
       username: user.username,
       email: user.email,
+      phone: user.phone,
+      address: user.address,
+      city: user.city,
+      state: user.state,
+      country: user.country,
+      postalCode: user.postalCode,
       createdAt: user.createdAt
     };
     
@@ -2394,6 +2413,13 @@ app.get('/api/users/check-auth', authenticateUser, (req, res) => {
       _id: req.user._id,
       username: req.user.username,
       email: req.user.email,
+      phone: req.user.phone,
+      address: req.user.address,
+      city: req.user.city,
+      state: req.user.state,
+      country: req.user.country,
+      postalCode: req.user.postalCode,
+      isActive: req.user.isActive,
       createdAt: req.user.createdAt
     };
     
@@ -2421,6 +2447,13 @@ app.get('/api/users/profile', authenticateUser, (req, res) => {
       _id: req.user._id,
       username: req.user.username,
       email: req.user.email,
+      phone: req.user.phone,
+      address: req.user.address,
+      city: req.user.city,
+      state: req.user.state,
+      country: req.user.country,
+      postalCode: req.user.postalCode,
+      isActive: req.user.isActive,
       createdAt: req.user.createdAt
     };
     
@@ -2434,6 +2467,64 @@ app.get('/api/users/profile', authenticateUser, (req, res) => {
     res.status(500).json({
       success: false,
       message: 'Error getting user profile',
+      error: error.message
+    });
+  }
+});
+
+// Update User Contact Information
+app.put('/api/users/contact-info', authenticateUser, async (req, res) => {
+  try {
+    const { phone, address, city, state, country, postalCode } = req.body;
+    const userId = req.user.id;
+
+    // Update user contact information
+    const updatedUser = await User.findByIdAndUpdate(
+      userId,
+      {
+        $set: {
+          phone,
+          address,
+          city,
+          state,
+          country,
+          postalCode
+        }
+      },
+      { new: true, runValidators: true }
+    );
+
+    if (!updatedUser) {
+      return res.status(404).json({
+        success: false,
+        message: 'User not found'
+      });
+    }
+
+    // Prepare response (exclude password)
+    const userResponse = {
+      _id: updatedUser._id,
+      username: updatedUser.username,
+      email: updatedUser.email,
+      phone: updatedUser.phone,
+      address: updatedUser.address,
+      city: updatedUser.city,
+      state: updatedUser.state,
+      country: updatedUser.country,
+      postalCode: updatedUser.postalCode,
+      createdAt: updatedUser.createdAt
+    };
+
+    res.status(200).json({
+      success: true,
+      message: 'Contact information updated successfully',
+      user: userResponse
+    });
+  } catch (error) {
+    console.error('Update contact info error:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Error updating contact information',
       error: error.message
     });
   }
@@ -2487,6 +2578,17 @@ app.post('/api/users/google-login', async (req, res) => {
       await user.save();
     }
     
+    // Check if user is active
+    if (user.isActive === false) {
+      return res.status(403).json({
+        success: false,
+        message: 'Account deactivated',
+        errors: [
+          { field: 'email', message: 'Your account has been deactivated by an administrator. Please contact support for assistance.' }
+        ]
+      });
+    }
+    
     // Create JWT token
     const jwtToken = jwt.sign(
       { id: user._id },
@@ -2507,6 +2609,12 @@ app.post('/api/users/google-login', async (req, res) => {
       _id: user._id,
       username: user.username,
       email: user.email,
+      phone: user.phone,
+      address: user.address,
+      city: user.city,
+      state: user.state,
+      country: user.country,
+      postalCode: user.postalCode,
       createdAt: user.createdAt
     };
     
@@ -4000,3 +4108,157 @@ app.use('/api/email-templates', emailTemplatesRoutes);
 
 // After other route registrations
 app.use('/api/customizations', customizationRoutes);
+
+// Admin User Management Routes
+app.get('/api/admin/users', authenticateAdmin, async (req, res) => {
+  try {
+    // Fetch all users from the database, excluding passwords
+    const users = await User.find().select('-password');
+    res.status(200).json({ success: true, users });
+  } catch (error) {
+    console.error('Error fetching users:', error);
+    res.status(500).json({ success: false, message: 'Server error' });
+  }
+});
+
+app.post('/api/admin/users', authenticateAdmin, async (req, res) => {
+  try {
+    const { username, email, password, isActive } = req.body;
+    
+    // Check if email already exists
+    const existingUser = await User.findOne({ email });
+    
+    if (existingUser) {
+      return res.status(400).json({ 
+        success: false, 
+        message: 'User creation failed - email already exists',
+        errors: [
+          { field: 'email', message: `This email already exists` }
+        ]
+      });
+    }
+    
+    // Create new user
+    const user = new User({
+      username,
+      email,
+      password,
+      isActive: isActive !== undefined ? isActive : true // Default to true if not provided
+    });
+    
+    // Save user to database
+    await user.save();
+    
+    // Remove password from response
+    const userResponse = {
+      _id: user._id,
+      username: user.username,
+      email: user.email,
+      phone: user.phone,
+      address: user.address,
+      city: user.city,
+      state: user.state,
+      country: user.country,
+      postalCode: user.postalCode,
+      isActive: user.isActive,
+      createdAt: user.createdAt
+    };
+    
+    res.status(201).json({
+      success: true,
+      message: 'User created successfully',
+      user: userResponse
+    });
+    
+  } catch (error) {
+    console.error('Error creating user:', error);
+    res.status(500).json({ success: false, message: 'Server error' });
+  }
+});
+
+app.put('/api/admin/users/:id', authenticateAdmin, async (req, res) => {
+  try {
+    const { username, email, phone, address, city, state, country, postalCode, isActive } = req.body;
+    const userId = req.params.id;
+    
+    // Find user
+    const user = await User.findById(userId);
+    
+    if (!user) {
+      return res.status(404).json({ success: false, message: 'User not found' });
+    }
+    
+    // Check if updating email and if it already exists
+    if (email && email !== user.email) {
+      const existingEmail = await User.findOne({ email });
+      
+      if (existingEmail) {
+        return res.status(400).json({ 
+          success: false, 
+          message: 'Email already in use by another user'
+        });
+      }
+      
+      user.email = email;
+    }
+    
+    // Update fields
+    if (username) user.username = username;
+    if (phone !== undefined) user.phone = phone;
+    if (address !== undefined) user.address = address;
+    if (city !== undefined) user.city = city;
+    if (state !== undefined) user.state = state;
+    if (country !== undefined) user.country = country;
+    if (postalCode !== undefined) user.postalCode = postalCode;
+    if (isActive !== undefined) user.isActive = isActive;
+    
+    await user.save();
+    
+    // Remove password from response
+    const userResponse = {
+      _id: user._id,
+      username: user.username,
+      email: user.email,
+      phone: user.phone,
+      address: user.address,
+      city: user.city,
+      state: user.state,
+      country: user.country,
+      postalCode: user.postalCode,
+      isActive: user.isActive,
+      createdAt: user.createdAt
+    };
+    
+    res.status(200).json({
+      success: true,
+      message: 'User updated successfully',
+      user: userResponse
+    });
+    
+  } catch (error) {
+    console.error('Error updating user:', error);
+    res.status(500).json({ success: false, message: 'Server error' });
+  }
+});
+
+app.delete('/api/admin/users/:id', authenticateAdmin, async (req, res) => {
+  try {
+    const userId = req.params.id;
+    
+    // Find and delete user
+    const user = await User.findByIdAndDelete(userId);
+    
+    if (!user) {
+      return res.status(404).json({ success: false, message: 'User not found' });
+    }
+    
+    res.status(200).json({
+      success: true,
+      message: 'User deleted successfully'
+    });
+    
+  } catch (error) {
+    console.error('Error deleting user:', error);
+    res.status(500).json({ success: false, message: 'Server error' });
+  }
+});

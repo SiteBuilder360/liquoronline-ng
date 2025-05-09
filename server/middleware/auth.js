@@ -91,6 +91,19 @@ const authenticateUser = async (req, res, next) => {
       return res.status(401).json({ success: false, message: 'Invalid authentication token' });
     }
     
+    // Check if user is active
+    if (user.isActive === false) {
+      // Clear the auth cookie
+      res.clearCookie('userToken');
+      return res.status(403).json({ 
+        success: false, 
+        message: 'Account deactivated',
+        errors: [
+          { field: 'username', message: 'Your account has been deactivated by an administrator. Please contact support for assistance.' }
+        ]
+      });
+    }
+    
     // Attach user to request object
     req.user = user;
     
