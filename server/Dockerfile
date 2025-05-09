@@ -10,6 +10,9 @@ COPY . .
 # Remove existing node_modules and package-lock.json
 RUN rm -rf node_modules package-lock.json
 
+# Upgrade npm to the latest version
+RUN npm install -g npm@latest
+
 # run npm install
 RUN npm install --verbose
 
