@@ -126,6 +126,10 @@ function ExcelFileUploader() {
           
           // Refresh taxonomy context to get the latest data
           await refreshTaxonomies();
+          
+          // Dispatch a custom event to notify other components of the taxonomy update
+          // This will be picked up by our enhanced TaxonomyContext
+          window.dispatchEvent(new Event('excelUploadComplete'));
         }
         
         setFile(null);

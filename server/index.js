@@ -62,6 +62,7 @@ const categoryRoutes = require('./routes/categoryRoutes');
 // Import client testimonial routes
 const clientTestimonialRoutes = require('./routes/clientTestimonialRoutes');
 const brandRoutes = require('./routes/brandRoutes');
+const carouselBrandRoutes = require('./routes/carouselBrandRoutes');
 
 // Add MinIO S3 configuration
 process.env.MINIO_ACCESS_KEY = process.env.MINIO_ACCESS_KEY || 'liquoronline-ng';
@@ -149,6 +150,7 @@ app.use('/api/testimonials', testimonialRoutes);
 app.use('/api/popular-categories', categoryRoutes);
 app.use('/api/client-testimonials', clientTestimonialRoutes);
 app.use('/api/brands', brandRoutes);
+app.use('/api/carousel-brands', carouselBrandRoutes);
 
 // Configure multer for file uploads
 // const storage = multer.diskStorage({
@@ -874,13 +876,27 @@ app.post('/api/products', async (req, res) => {
     
     const { Product } = require('./models');
     
-    // Improved method to find the highest product ID in MongoDB
-    // Use aggregation to ensure we get the numeric highest ID
+    // Generate a new product ID safely
+    let productId;
+    
+    try {
+      // Try the aggregation approach first, but with better error handling
     const highestProducts = await Product.aggregate([
-      // Convert string IDs to numbers where possible
+        // Use a $project with $regexMatch to only consider numeric IDs
+        { $project: {
+            id: 1,
+            isNumeric: { 
+              $regexMatch: { 
+                input: { $ifNull: ["$id", ""] }, 
+                regex: /^\d+$/ 
+              }
+            }
+          }
+        },
+        // Only match documents with numeric IDs
+        { $match: { isNumeric: true } },
+        // Now safely convert to numbers
       { $addFields: { numericId: { $toInt: "$id" } } },
-      // Filter out any that couldn't be converted (will be null)
-      { $match: { numericId: { $ne: null } } },
       // Sort by the numeric ID in descending order
       { $sort: { numericId: -1 } },
       // Take just the first one (highest)
@@ -889,18 +905,46 @@ app.post('/api/products', async (req, res) => {
     
     // Extract the highest ID
     let maxId = highestProducts.length > 0 ? highestProducts[0].numericId : 0;
-    if (isNaN(maxId)) maxId = 0;
+      if (isNaN(maxId) || maxId === null) maxId = 0;
     
     // Add 100 to ensure we're well clear of any existing IDs
-    const productId = maxId + 100;
+      productId = maxId + 100;
+    } catch (aggregateError) {
+      console.error('Error finding highest product ID with aggregation:', aggregateError);
+      
+      // Fallback method: use a simple find and manual parsing
+      try {
+        const allProducts = await Product.find({}, 'id');
+        
+        // Manually find the highest numeric ID
+        let maxId = 0;
+        allProducts.forEach(product => {
+          if (product.id && /^\d+$/.test(product.id)) {
+            const numId = parseInt(product.id);
+            if (!isNaN(numId) && numId > maxId) {
+              maxId = numId;
+            }
+          }
+        });
+        
+        // Add 100 to ensure we're well clear of any existing IDs
+        productId = maxId + 100;
+      } catch (fallbackError) {
+        console.error('Error with fallback ID generation:', fallbackError);
+        // Ultimate fallback: use current timestamp
+        productId = Date.now();
+      }
+    }
+    
     const now = new Date();
     const dateStr = now.toISOString();
+    const productIdStr = productId.toString();
     
     // Create product with auto-generated fields
     const product = {
-      id: productId.toString(),
-      ID: productId.toString(),
-      sku: `SKU-${productId}-${Math.floor(Math.random() * 1000)}`,
+      id: productIdStr,
+      ID: productIdStr,
+      sku: `SKU-${productIdStr}-${Math.floor(Math.random() * 1000)}`,
       date_created: dateStr,
       date_modified: dateStr,
       ...newProductData
@@ -910,7 +954,7 @@ app.post('/api/products', async (req, res) => {
     try {
       const newProduct = new Product(product);
       await newProduct.save();
-      console.log(`New product saved to MongoDB with ID ${productId}`);
+      console.log(`New product saved to MongoDB with ID ${productIdStr}`);
       
       // Emit socket event to notify clients of product update
       io.emit('productUpdated', newProduct);
@@ -924,6 +968,7 @@ app.post('/api/products', async (req, res) => {
     } catch (saveError) {
       // Check if it's a duplicate key error
       if (saveError.code === 11000) {
+        console.log('Duplicate key error, using timestamp fallback ID');
         // Generate a completely random ID as fallback
         const fallbackId = Date.now().toString();
         
@@ -953,7 +998,10 @@ app.post('/api/products', async (req, res) => {
     }
   } catch (error) {
     console.error('Error adding product to MongoDB:', error);
-    res.status(500).json({ error: 'Failed to add product' });
+    res.status(500).json({ 
+      error: 'Failed to add product', 
+      details: error.message 
+    });
   }
 });
 
@@ -1123,25 +1171,147 @@ app.get('/api/products/download', async (req, res) => {
     
     // Load the Excel template to ensure consistent formatting
     let templateWorkbook;
-    const formatTemplatePath = path.join(__dirname, 'format', 'New_Liquor_Website_Upload_Format_April_30_2025_format.xlsx');
+    const formatTemplatePath = path.join(__dirname, 'format', 'B Test Website Prod Import May 3 2025.xlsx');
     
     if (fs.existsSync(formatTemplatePath)) {
       console.log('Using Excel format template for consistency');
       // Use template if it exists
       templateWorkbook = XLSX.readFile(formatTemplatePath);
-    } else {
-      // Create a new workbook if template not available
-      templateWorkbook = XLSX.utils.book_new();
-    }
+      
+      // Get the template headers to ensure exact column matching
+      const worksheetName = templateWorkbook.SheetNames[0];
+      const templateWorksheet = templateWorkbook.Sheets[worksheetName];
+      const templateData = XLSX.utils.sheet_to_json(templateWorksheet, { header: 1 });
+      const templateHeaders = templateData.length > 0 ? templateData[0] : [];
+      
+      console.log('Template has', templateHeaders.length, 'columns');
+      
+      // Format products to exactly match the template columns
+      const formattedProducts = products.map(product => {
+        // Convert Mongoose object to plain object
+        const p = product.toObject ? product.toObject() : product;
+        
+        // Create object with only the columns from the template, in the same order
+        const result = {};
+        
+        // Set each column from the template, with appropriate defaults
+        templateHeaders.forEach(header => {
+          switch(header) {
+            case 'SKU':
+              result[header] = p.sku || p.id || '';
+              break;
+            case 'post_title':
+              result[header] = p.post_title || p.name || '';
+              break;
+            case 'post_excerpt':
+              result[header] = p.post_excerpt || p.description || '';
+              break;
+            case 'tax:Country':
+              result[header] = p['tax:Country'] || (p.country ? p.country.toUpperCase() : '');
+              break;
+            case 'tax:product_cat':
+              result[header] = p['tax:product_cat'] || (p.category ? p.category.toUpperCase() : '');
+              break;
+            case 'tax:type':
+              result[header] = p['tax:type'] || (p.type ? p.type.toUpperCase() : '');
+              break;
+            case 'ADD tax:wine_varietal':
+              result[header] = p['tax:wine_varietal'] || (p.varietal ? p.varietal.toUpperCase() : '');
+              break;
+            case 'TAX:PRODUCT_BRAND':
+              result[header] = p['tax:product_brand'] || (p.brand ? p.brand.toUpperCase() : '');
+              break;
+            case 'attribute:pa_color':
+              result[header] = p['attribute:pa_color'] || '';
+              break;
+            case 'cost_price':
+              result[header] = p.cost_price || (p.price ? parseFloat((p.price * 0.8).toFixed(2)) : 0);
+              break;
+            case 'regular_price':
+              result[header] = p.regular_price || p.price || 0;
+              break;
+            case 'stock':
+              result[header] = p.stock || p.stock_quantity || 0;
+              break;
+            case 'weight':
+              result[header] = p.weight || '3 LB';
+              break;
+            case 'tax:product_tag':
+              result[header] = p['tax:product_tag'] || '';
+              break;
+            case 'attribute:pa_product-count':
+              result[header] = p['attribute:pa_product-count'] || '';
+              break;
+            case 'images':
+              result[header] = p.images || p.image || '';
+              break;
+            case 'attribute:pa_product-volume':
+              result[header] = p['attribute:pa_product-volume'] || (p.size ? p.size.toUpperCase().replace('ml', ' ML') : '750 ML');
+              break;
+            case 'tax:product_visibility':
+              result[header] = p['tax:product_visibility'] || 'visible';
+              break;
+            case 'tax:product_type':
+              result[header] = p['tax:product_type'] || 'simple';
+              break;
+            case 'purchase_note':
+              result[header] = p.purchase_note || 'yes';
+              break;
+            case 'tax_status':
+              result[header] = p.tax_status || 'taxable';
+              break;
+            case 'sold_individually':
+              result[header] = p.sold_individually || 'no';
+              break;
+            case 'backorders':
+              result[header] = p.backorders || 'no';
+              break;
+            case 'stock_status':
+              result[header] = p.stock_status || 'instock';
+              break;
+            case 'visibility':
+              result[header] = p.visibility || 'visible';
+              break;
+            case 'post_status':
+              result[header] = p.post_status || 'publish';
+              break;
+            case 'comment_status':
+              result[header] = p.comment_status || 'open';
+              break;
+            default:
+              // For any unknown columns in the template, set empty string
+              result[header] = '';
+          }
+        });
+        
+        // Add status fields for filtering, ONLY if they're in the template
+        if (templateHeaders.includes('isHot')) {
+          result['isHot'] = p.isHot || false;
+        }
+        if (templateHeaders.includes('isLimitedEdition')) {
+          result['isLimitedEdition'] = p.isLimitedEdition || false;
+        }
+        if (templateHeaders.includes('isRecommended')) {
+          result['isRecommended'] = p.isRecommended || false;
+        }
+        if (templateHeaders.includes('isSpecial')) {
+          result['isSpecial'] = p.isSpecial || false;
+        }
+        if (templateHeaders.includes('isTrending')) {
+          result['isTrending'] = p.isTrending || false;
+        }
+        
+        return result;
+      });
     
     // Create a new workbook in memory
     const workbook = XLSX.utils.book_new();
     
-    // Convert MongoDB products array to worksheet
-    const worksheet = XLSX.utils.json_to_sheet(products);
+      // Convert formatted products array to worksheet
+      const outputWorksheet = XLSX.utils.json_to_sheet(formattedProducts);
     
     // Add the worksheet to the workbook
-    XLSX.utils.book_append_sheet(workbook, worksheet, "Products");
+      XLSX.utils.book_append_sheet(workbook, outputWorksheet, "Products");
     
     // Set headers for file download
     res.setHeader('Content-Disposition', 'attachment; filename=products.xlsx');
@@ -1162,6 +1332,77 @@ app.get('/api/products/download', async (req, res) => {
     } catch (fileError) {
       // Log the error but don't fail the response since we already sent the Excel data
       console.error('Error updating Excel file on disk:', fileError);
+      }
+    } else {
+      // Template not found - fall back to hardcoded columns
+      console.log('Template file not found, using hardcoded columns');
+      
+      // Format products to match the expected columns (based on the template headers we retrieved)
+      const formattedProducts = products.map(product => {
+        // Convert Mongoose object to plain object
+        const p = product.toObject ? product.toObject() : product;
+        
+        // Create a new object with only the desired fields in the desired order
+        return {
+          'SKU': p.sku || p.id,
+          'post_title': p.post_title || p.name,
+          'post_excerpt': p.post_excerpt || p.description,
+          'tax:Country': p['tax:Country'] || (p.country ? p.country.toUpperCase() : ''),
+          'tax:product_cat': p['tax:product_cat'] || (p.category ? p.category.toUpperCase() : ''),
+          'tax:type': p['tax:type'] || (p.type ? p.type.toUpperCase() : ''),
+          'ADD tax:wine_varietal': p['tax:wine_varietal'] || (p.varietal ? p.varietal.toUpperCase() : ''),
+          'TAX:PRODUCT_BRAND': p['tax:product_brand'] || (p.brand ? p.brand.toUpperCase() : ''),
+          'attribute:pa_color': p['attribute:pa_color'] || '',
+          'cost_price': p.cost_price || (p.price ? parseFloat((p.price * 0.8).toFixed(2)) : 0),
+          'regular_price': p.regular_price || p.price || 0,
+          'stock': p.stock || p.stock_quantity || 0,
+          'weight': p.weight || '3 LB',
+          'tax:product_tag': p['tax:product_tag'] || '',
+          'attribute:pa_product-count': p['attribute:pa_product-count'] || '',
+          'images': p.images || p.image || '',
+          'attribute:pa_product-volume': p['attribute:pa_product-volume'] || (p.size ? p.size.toUpperCase().replace('ml', ' ML') : '750 ML'),
+          'tax:product_visibility': p['tax:product_visibility'] || 'visible',
+          'tax:product_type': p['tax:product_type'] || 'simple',
+          'purchase_note': p.purchase_note || 'yes',
+          'tax_status': p.tax_status || 'taxable',
+          'sold_individually': p.sold_individually || 'no',
+          'backorders': p.backorders || 'no',
+          'stock_status': p.stock_status || 'instock',
+          'visibility': p.visibility || 'visible',
+          'post_status': p.post_status || 'publish',
+          'comment_status': p.comment_status || 'open'
+        };
+      });
+      
+      // Create a new workbook in memory
+      const workbook = XLSX.utils.book_new();
+      
+      // Convert formatted products array to worksheet
+      const outputWorksheet = XLSX.utils.json_to_sheet(formattedProducts);
+      
+      // Add the worksheet to the workbook
+      XLSX.utils.book_append_sheet(workbook, outputWorksheet, "Products");
+      
+      // Set headers for file download
+      res.setHeader('Content-Disposition', 'attachment; filename=products.xlsx');
+      res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+      
+      // Write directly to response stream
+      const excelBuffer = XLSX.write(workbook, { type: 'buffer', bookType: 'xlsx' });
+      res.send(excelBuffer);
+      
+      // Also update the file on disk to keep it in sync for future operations
+      try {
+        // Create a backup before updating the file
+        await backupExcelFile();
+        
+        // Write the updated workbook to the file
+        XLSX.writeFile(workbook, EXCEL_FILE_PATH);
+        console.log(`Excel file on disk updated with ${products.length} products from MongoDB`);
+      } catch (fileError) {
+        // Log the error but don't fail the response since we already sent the Excel data
+        console.error('Error updating Excel file on disk:', fileError);
+      }
     }
   } catch (error) {
     console.error('Error generating Excel file from MongoDB data:', error);
@@ -1983,21 +2224,15 @@ app.post('/api/users/register', validateRegistration, async (req, res) => {
   try {
     const { username, email, password } = req.body;
     
-    // Check if user already exists
-    const existingUser = await User.findOne({ 
-      $or: [{ username }, { email }] 
-    });
+    // Check if email already exists (ignore username duplication)
+    const existingUser = await User.findOne({ email });
     
     if (existingUser) {
-      const fieldName = existingUser.username === username ? 'full name' : 'email';
-      const existingValue = fieldName === 'full name' ? username : email;
-      const errorMessage = `This ${fieldName} "${existingValue}" already exists. Please choose another ${fieldName}.`;
-      
       return res.status(400).json({ 
         success: false, 
-        message: 'Registration failed - duplicate account information',
+        message: 'Registration failed - email already exists',
         errors: [
-          { field: fieldName === 'full name' ? 'username' : 'email', message: errorMessage }
+          { field: 'email', message: `This email "${email}" already exists. Please use a different email or login to your account.` }
         ]
       });
     }
@@ -2032,6 +2267,12 @@ app.post('/api/users/register', validateRegistration, async (req, res) => {
       _id: user._id,
       username: user.username,
       email: user.email,
+      phone: user.phone,
+      address: user.address,
+      city: user.city,
+      state: user.state,
+      country: user.country,
+      postalCode: user.postalCode,
       createdAt: user.createdAt
     };
     
@@ -2075,6 +2316,17 @@ app.post('/api/users/login', validateLogin, async (req, res) => {
       });
     }
     
+    // Check if user is active
+    if (user.isActive === false) {
+      return res.status(403).json({
+        success: false,
+        message: 'Account deactivated',
+        errors: [
+          { field: 'username', message: 'Your account has been deactivated by an administrator. Please contact support for assistance.' }
+        ]
+      });
+    }
+    
     // Check if password is correct
     const isMatch = await user.comparePassword(password);
     if (!isMatch) {
@@ -2107,6 +2359,12 @@ app.post('/api/users/login', validateLogin, async (req, res) => {
       _id: user._id,
       username: user.username,
       email: user.email,
+      phone: user.phone,
+      address: user.address,
+      city: user.city,
+      state: user.state,
+      country: user.country,
+      postalCode: user.postalCode,
       createdAt: user.createdAt
     };
     
@@ -2155,6 +2413,13 @@ app.get('/api/users/check-auth', authenticateUser, (req, res) => {
       _id: req.user._id,
       username: req.user.username,
       email: req.user.email,
+      phone: req.user.phone,
+      address: req.user.address,
+      city: req.user.city,
+      state: req.user.state,
+      country: req.user.country,
+      postalCode: req.user.postalCode,
+      isActive: req.user.isActive,
       createdAt: req.user.createdAt
     };
     
@@ -2182,6 +2447,13 @@ app.get('/api/users/profile', authenticateUser, (req, res) => {
       _id: req.user._id,
       username: req.user.username,
       email: req.user.email,
+      phone: req.user.phone,
+      address: req.user.address,
+      city: req.user.city,
+      state: req.user.state,
+      country: req.user.country,
+      postalCode: req.user.postalCode,
+      isActive: req.user.isActive,
       createdAt: req.user.createdAt
     };
     
@@ -2195,6 +2467,64 @@ app.get('/api/users/profile', authenticateUser, (req, res) => {
     res.status(500).json({
       success: false,
       message: 'Error getting user profile',
+      error: error.message
+    });
+  }
+});
+
+// Update User Contact Information
+app.put('/api/users/contact-info', authenticateUser, async (req, res) => {
+  try {
+    const { phone, address, city, state, country, postalCode } = req.body;
+    const userId = req.user.id;
+
+    // Update user contact information
+    const updatedUser = await User.findByIdAndUpdate(
+      userId,
+      {
+        $set: {
+          phone,
+          address,
+          city,
+          state,
+          country,
+          postalCode
+        }
+      },
+      { new: true, runValidators: true }
+    );
+
+    if (!updatedUser) {
+      return res.status(404).json({
+        success: false,
+        message: 'User not found'
+      });
+    }
+
+    // Prepare response (exclude password)
+    const userResponse = {
+      _id: updatedUser._id,
+      username: updatedUser.username,
+      email: updatedUser.email,
+      phone: updatedUser.phone,
+      address: updatedUser.address,
+      city: updatedUser.city,
+      state: updatedUser.state,
+      country: updatedUser.country,
+      postalCode: updatedUser.postalCode,
+      createdAt: updatedUser.createdAt
+    };
+
+    res.status(200).json({
+      success: true,
+      message: 'Contact information updated successfully',
+      user: userResponse
+    });
+  } catch (error) {
+    console.error('Update contact info error:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Error updating contact information',
       error: error.message
     });
   }
@@ -2248,6 +2578,17 @@ app.post('/api/users/google-login', async (req, res) => {
       await user.save();
     }
     
+    // Check if user is active
+    if (user.isActive === false) {
+      return res.status(403).json({
+        success: false,
+        message: 'Account deactivated',
+        errors: [
+          { field: 'email', message: 'Your account has been deactivated by an administrator. Please contact support for assistance.' }
+        ]
+      });
+    }
+    
     // Create JWT token
     const jwtToken = jwt.sign(
       { id: user._id },
@@ -2268,6 +2609,12 @@ app.post('/api/users/google-login', async (req, res) => {
       _id: user._id,
       username: user.username,
       email: user.email,
+      phone: user.phone,
+      address: user.address,
+      city: user.city,
+      state: user.state,
+      country: user.country,
+      postalCode: user.postalCode,
       createdAt: user.createdAt
     };
     
@@ -3761,3 +4108,157 @@ app.use('/api/email-templates', emailTemplatesRoutes);
 
 // After other route registrations
 app.use('/api/customizations', customizationRoutes);
+
+// Admin User Management Routes
+app.get('/api/admin/users', authenticateAdmin, async (req, res) => {
+  try {
+    // Fetch all users from the database, excluding passwords
+    const users = await User.find().select('-password');
+    res.status(200).json({ success: true, users });
+  } catch (error) {
+    console.error('Error fetching users:', error);
+    res.status(500).json({ success: false, message: 'Server error' });
+  }
+});
+
+app.post('/api/admin/users', authenticateAdmin, async (req, res) => {
+  try {
+    const { username, email, password, isActive } = req.body;
+    
+    // Check if email already exists
+    const existingUser = await User.findOne({ email });
+    
+    if (existingUser) {
+      return res.status(400).json({ 
+        success: false, 
+        message: 'User creation failed - email already exists',
+        errors: [
+          { field: 'email', message: `This email already exists` }
+        ]
+      });
+    }
+    
+    // Create new user
+    const user = new User({
+      username,
+      email,
+      password,
+      isActive: isActive !== undefined ? isActive : true // Default to true if not provided
+    });
+    
+    // Save user to database
+    await user.save();
+    
+    // Remove password from response
+    const userResponse = {
+      _id: user._id,
+      username: user.username,
+      email: user.email,
+      phone: user.phone,
+      address: user.address,
+      city: user.city,
+      state: user.state,
+      country: user.country,
+      postalCode: user.postalCode,
+      isActive: user.isActive,
+      createdAt: user.createdAt
+    };
+    
+    res.status(201).json({
+      success: true,
+      message: 'User created successfully',
+      user: userResponse
+    });
+    
+  } catch (error) {
+    console.error('Error creating user:', error);
+    res.status(500).json({ success: false, message: 'Server error' });
+  }
+});
+
+app.put('/api/admin/users/:id', authenticateAdmin, async (req, res) => {
+  try {
+    const { username, email, phone, address, city, state, country, postalCode, isActive } = req.body;
+    const userId = req.params.id;
+    
+    // Find user
+    const user = await User.findById(userId);
+    
+    if (!user) {
+      return res.status(404).json({ success: false, message: 'User not found' });
+    }
+    
+    // Check if updating email and if it already exists
+    if (email && email !== user.email) {
+      const existingEmail = await User.findOne({ email });
+      
+      if (existingEmail) {
+        return res.status(400).json({ 
+          success: false, 
+          message: 'Email already in use by another user'
+        });
+      }
+      
+      user.email = email;
+    }
+    
+    // Update fields
+    if (username) user.username = username;
+    if (phone !== undefined) user.phone = phone;
+    if (address !== undefined) user.address = address;
+    if (city !== undefined) user.city = city;
+    if (state !== undefined) user.state = state;
+    if (country !== undefined) user.country = country;
+    if (postalCode !== undefined) user.postalCode = postalCode;
+    if (isActive !== undefined) user.isActive = isActive;
+    
+    await user.save();
+    
+    // Remove password from response
+    const userResponse = {
+      _id: user._id,
+      username: user.username,
+      email: user.email,
+      phone: user.phone,
+      address: user.address,
+      city: user.city,
+      state: user.state,
+      country: user.country,
+      postalCode: user.postalCode,
+      isActive: user.isActive,
+      createdAt: user.createdAt
+    };
+    
+    res.status(200).json({
+      success: true,
+      message: 'User updated successfully',
+      user: userResponse
+    });
+    
+  } catch (error) {
+    console.error('Error updating user:', error);
+    res.status(500).json({ success: false, message: 'Server error' });
+  }
+});
+
+app.delete('/api/admin/users/:id', authenticateAdmin, async (req, res) => {
+  try {
+    const userId = req.params.id;
+    
+    // Find and delete user
+    const user = await User.findByIdAndDelete(userId);
+    
+    if (!user) {
+      return res.status(404).json({ success: false, message: 'User not found' });
+    }
+    
+    res.status(200).json({
+      success: true,
+      message: 'User deleted successfully'
+    });
+    
+  } catch (error) {
+    console.error('Error deleting user:', error);
+    res.status(500).json({ success: false, message: 'Server error' });
+  }
+});

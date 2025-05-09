@@ -14,6 +14,7 @@ import { getFilters } from '../data/productLoader';
 import { useProducts } from '../context/ProductContext';
 import AnimatedSection from '../components/home/AnimatedSection';
 import ProductCard from '../components/product/ProductCard';
+import OptimizedImage from '../components/common/OptimizedImage';
 import axios from 'axios';
 import BrandShowcase from '../components/home/BrandShowcase';
 
@@ -63,13 +64,14 @@ import slide4 from '../assets/images/slide4697.jpg';
 import slide5 from '../assets/images/slide5697.jpg';
 
 const HomePage = () => {
-  const { products, loading, error } = useProducts();
-  
-  // Add state for filters
+  const { products, loading: productsLoading } = useProducts();
   const [categories, setCategories] = useState([]);
-  const [brands, setBrands] = useState([]);
-  const [brandsLoading, setBrandsLoading] = useState(true);
-  const brandsLoadedRef = useRef(false);
+  const [banners, setBanners] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [specialDeals, setSpecialDeals] = useState(null);
+  const [testimonialBackground, setTestimonialBackground] = useState(null);
+  const [featurePanels, setFeaturePanels] = useState(null);
+  const [newsletterContent, setNewsletterContent] = useState(null);
   
   // Add state for popular categories
   const [popularCategories, setPopularCategories] = useState([]);
@@ -90,24 +92,16 @@ const HomePage = () => {
   const [testimonialsLoading, setTestimonialsLoading] = useState(true);
   const testimonialsLoadedRef = useRef(false);
 
-  // Add state for special deal content
-  const [specialDealContent, setSpecialDealContent] = useState(null);
-
-  // Add state for testimonial background customization
-  const [testimonialBgContent, setTestimonialBgContent] = useState(null);
-
-  // Add state for feature panels customization
-  const [featurePanelsContent, setFeaturePanelsContent] = useState(null);
-
   // Load filters when products are available
   useEffect(() => {
     const initFilters = async () => {
       try {
-        const { categories: cats, brands: brnds } = await getFilters();
+        const { categories: cats } = await getFilters();
+        
+        // Only set categories, not brands
         setCategories(cats);
-        setBrands(brnds);
       } catch (error) {
-        console.error('Error loading filters:', error);
+        console.error('Error initializing filters:', error);
       }
     };
 
@@ -222,46 +216,6 @@ const HomePage = () => {
     }
   }, []);
 
-  // Fetch brands from API
-  useEffect(() => {
-    // Skip fetching if we've already loaded the brands
-    if (brandsLoadedRef.current) return;
-
-    const fetchBrands = async () => {
-      try {
-        setBrandsLoading(true);
-        
-        const response = await axios.get('/api/brands/active');
-        
-        if (response.status === 200) {
-          const data = response.data;
-          
-          // Sort by order field
-          const sortedBrands = data.sort((a, b) => a.order - b.order);
-          
-          // Check if we have data
-          if (sortedBrands && sortedBrands.length > 0) {
-            setBrands(sortedBrands);
-          } else {
-            console.log('No brands found, using default');
-            setBrands([]);
-          }
-        } else {
-          console.error('Failed to fetch brands');
-          setBrands([]);
-        }
-      } catch (error) {
-        console.error('Error fetching brands:', error);
-        setBrands([]);
-      } finally {
-        setBrandsLoading(false);
-        brandsLoadedRef.current = true; // Mark as loaded
-      }
-    };
-
-    fetchBrands();
-  }, []);
-
   useEffect(() => {
     document.title = 'Liquor Online - Best Online Liquor Store in Canada';
   }, []);
@@ -284,8 +238,8 @@ const HomePage = () => {
   const recentProducts = products.slice(0, 5);
   const specialProducts = products.filter(product => product.isSpecial || product.isSpecial === 'true').slice(0, 5);
   // Use isTrending field first, but fall back to isHot if needed to ensure we have trending products
-  const trendingProducts = products.filter(product => product.isTrending || product.isTrending === 'true' || product.isHot || product.isHot === 'true').slice(0, 8);
-  const recommendedProducts = products.filter(product => product.isRecommended || product.isRecommended === 'true').slice(0, 5);
+  const trendingProducts = products.filter(product => product.isTrending || product.isTrending === 'true');
+  const recommendedProducts = products.filter(product => product.isRecommended || product.isRecommended === 'true');
   console.log("recommendedProducts", recommendedProducts);
   const champagnes = products.filter(product => 
     (product.category?.toLowerCase() === 'wine' || product['tax:product_cat']?.toLowerCase() === 'wine') && 
@@ -358,7 +312,7 @@ const HomePage = () => {
       setLiquorCategories([
         { 
           id: 'default-1',
-      title: 'Champagnes', 
+      title: 'Wines', 
       image: opus,
       backgroundImage: slide1,
       transitionEffect: 'fade',
@@ -372,19 +326,20 @@ const HomePage = () => {
           transitionEffect: 'slide-left'
     },
     { 
+      id: 'default-4',
+  title: 'Champagnes', 
+  image: leChemin,
+  backgroundImage: slide4,
+      transitionEffect: 'fade'
+},
+    { 
           id: 'default-3',
       title: 'Cognac', 
       image: louisxllBottle,
       backgroundImage: slide3,
           transitionEffect: 'fade'
     },
-    { 
-          id: 'default-4',
-      title: 'Wines', 
-      image: leChemin,
-      backgroundImage: slide4,
-          transitionEffect: 'fade'
-    },
+   
     { 
           id: 'default-5',
       title: 'Spirits', 
@@ -475,7 +430,7 @@ const HomePage = () => {
         const response = await fetch('/api/customizations/special_deal');
         if (response.ok) {
           const data = await response.json();
-          setSpecialDealContent(data.content);
+          setSpecialDeals(data.content);
         }
       } catch (error) {
         console.error('Error fetching special deal content:', error);
@@ -492,7 +447,7 @@ const HomePage = () => {
         const response = await fetch('/api/customizations/testimonial_background');
         if (response.ok) {
           const data = await response.json();
-          setTestimonialBgContent(data.content);
+          setTestimonialBackground(data.content);
         }
       } catch (error) {
         console.error('Error fetching testimonial background content:', error);
@@ -509,7 +464,7 @@ const HomePage = () => {
         const response = await fetch('/api/customizations/feature_panels');
         if (response.ok) {
           const data = await response.json();
-          setFeaturePanelsContent(data.content);
+          setFeaturePanels(data.content);
         }
       } catch (error) {
         console.error('Error fetching feature panels content:', error);
@@ -517,6 +472,64 @@ const HomePage = () => {
     };
     
     fetchFeaturePanelsContent();
+  }, []);
+
+  // Function to fetch newsletter content
+  const fetchNewsletterContent = async () => {
+    try {
+      const response = await fetch('/api/customizations/newsletter');
+      
+      if (response.ok) {
+        const data = await response.json();
+        if (data && data.content) {
+          setNewsletterContent(data.content);
+        }
+      }
+    } catch (error) {
+      console.error('Error fetching newsletter customization:', error);
+    }
+  };
+
+  // Fetch newsletter content when component mounts
+  useEffect(() => {
+    fetchNewsletterContent();
+  }, []);
+
+  // Listen for newsletter customization updates
+  useEffect(() => {
+    // Handler for the customization update event
+    const handleCustomizationUpdate = (event) => {
+      if (event.detail && event.detail.section === 'newsletter') {
+        console.log('Newsletter update event received:', event.detail.content);
+        setNewsletterContent(event.detail.content);
+      }
+    };
+
+    // Check localStorage for updates from other tabs
+    const checkForUpdates = () => {
+      const newsletterLastUpdate = localStorage.getItem('newsletterLastUpdate');
+      
+      if (newsletterLastUpdate && newsletterLastUpdate !== previousUpdateTime.current) {
+        console.log('Newsletter update detected from localStorage');
+        previousUpdateTime.current = newsletterLastUpdate;
+        fetchNewsletterContent();
+      }
+    };
+
+    // Reference to store the last update timestamp
+    const previousUpdateTime = {
+      current: localStorage.getItem('newsletterLastUpdate')
+    };
+
+    // Add event listeners
+    window.addEventListener('customizationUpdate', handleCustomizationUpdate);
+    window.addEventListener('storage', checkForUpdates);
+    
+    // Remove event listeners on cleanup
+    return () => {
+      window.removeEventListener('customizationUpdate', handleCustomizationUpdate);
+      window.removeEventListener('storage', checkForUpdates);
+    };
   }, []);
 
   return (
@@ -598,15 +611,16 @@ const HomePage = () => {
                     <div
                     className="absolute inset-0 flex items-center justify-end pr-0 sm:pr-6 md:pr-12 z-10"
                   >
-                    <img 
+                    <OptimizedImage 
                       src={category.image}
                       alt={category.title}
                       className="h-[280px] sm:h-[320px] md:h-[400px] object-contain"
-                        style={{
-                          opacity: activeIndex === index ? 1 : 0,
-                          transform: activeIndex === index ? 'translateX(0)' : 'translateX(50px)',
-                          transition: 'all 0.5s ease-in-out'
-                        }}
+                      effect="blur"
+                      style={{
+                        opacity: activeIndex === index ? 1 : 0,
+                        transform: activeIndex === index ? 'translateX(0)' : 'translateX(50px)',
+                        transition: 'all 0.5s ease-in-out'
+                      }}
                     />
                     </div>
                 </div>
@@ -644,14 +658,15 @@ const HomePage = () => {
         <div className="flex flex-col gap-4">
           {/* Top Banner - Vintage Collections */}
           <div className="relative h-[200px] sm:h-[240px] overflow-hidden group">
-            <img 
+            <OptimizedImage 
               src={customizations.vintage_collections.imageUrl || vintageCollectionsBanner} 
               alt="Vintage Collections" 
               className="w-full h-full object-cover transition-all duration-300 group-hover:grayscale"
+              effect="blur"
             />
             <div className="absolute inset-0 flex flex-col justify-center p-4 sm:p-8">
               <span className="text-white uppercase tracking-wide text-xs sm:text-sm font-medium">{customizations.vintage_collections.tagline}</span>
-              <h3 className="text-white text-3xl sm:text-4xl font-bold mt-1">{customizations.vintage_collections.title}</h3>
+              <h3 className="text-white text-3xl sm:text-4xl font-medium mt-1">{customizations.vintage_collections.title}</h3>
               <Link 
                 to={customizations.vintage_collections.buttonLink} 
                 className="mt-3 md:mt-4 bg-[#b12a2a] hover:bg-[#c0a483] text-white py-1 sm:py-2 px-4 sm:px-6 rounded-full inline-block w-fit"
@@ -663,16 +678,17 @@ const HomePage = () => {
           
           {/* Bottom Banner - Fine Red & White Wines */}
           <div className="relative h-[200px] sm:h-[240px] overflow-hidden group">
-            <img 
+            <OptimizedImage 
               src={customizations.fine_wines.imageUrl || winesBanner} 
               alt="Fine Red & White Wines" 
               className="w-full h-full object-cover transition-all duration-300 group-hover:grayscale"
+              effect="blur"
             />
             <div className="absolute inset-0 flex flex-col justify-center p-4 sm:p-8">
               <span className="text-white uppercase tracking-wide text-xs sm:text-sm font-medium">
                 {customizations.fine_wines.tagline}
               </span>
-              <h3 className="text-white text-3xl sm:text-4xl font-bold mt-1">
+              <h3 className="text-white text-3xl sm:text-4xl font-medium mt-1">
                 {customizations.fine_wines.title}
               </h3>
                   <Link
@@ -689,7 +705,7 @@ const HomePage = () => {
       {/* Popular Categories */}
       <section className="py-8 md:py-12 bg-white overflow-hidden">
         <div className="px-4 mb-6 md:mb-10 container mx-auto">
-          <h2 className="text-center text-2xl md:text-3xl uppercase mb-2">POPULAR CATEGORIES</h2>
+          <h2 className="text-center text-xl md:text-2xl uppercase mb-2">POPULAR CATEGORIES</h2>
           <div className="flex justify-center">
             <img src={imgTitle} alt="decorative element" className="my-2 md:my-3" />
           </div>
@@ -733,7 +749,12 @@ const HomePage = () => {
               <SwiperSlide key={category._id || category.id}>
                 <div className="flex flex-col items-center">
                   <Link to={category.link} className="flex flex-col items-center">
-                    <img src={category.image} alt={category.name} className="h-64 object-contain mb-4" />
+                    <OptimizedImage 
+                      src={category.image} 
+                      alt={category.name} 
+                      className="h-64 object-contain mb-4"
+                      effect="blur"
+                    />
                     <h4 className="uppercase text-lg font-medium tracking-wide">{category.name}</h4>
                   </Link>
                 </div>
@@ -745,35 +766,60 @@ const HomePage = () => {
               <>
                 <SwiperSlide>
                   <div className="flex flex-col items-center">
-                    <img src={cognacImg} alt="Cognac" className="h-64 object-contain mb-4" />
+                    <OptimizedImage 
+                      src={cognacImg} 
+                      alt="Cognac" 
+                      className="h-64 object-contain mb-4"
+                      effect="blur"
+                    />
                     <h4 className="uppercase text-lg font-medium tracking-wide">COGNAC</h4>
                   </div>
                 </SwiperSlide>
                 
                 <SwiperSlide>
                   <div className="flex flex-col items-center">
-                    <img src={tequilaImg} alt="Tequila" className="h-64 object-contain mb-4" />
+                    <OptimizedImage 
+                      src={tequilaImg} 
+                      alt="Tequila" 
+                      className="h-64 object-contain mb-4"
+                      effect="blur"
+                    />
                     <h4 className="uppercase text-lg font-medium tracking-wide">TEQUILA</h4>
                   </div>
                 </SwiperSlide>
                 
                 <SwiperSlide>
                   <div className="flex flex-col items-center">
-                    <img src={rumImg} alt="Rum" className="h-64 object-contain mb-4" />
+                    <OptimizedImage 
+                      src={rumImg} 
+                      alt="Rum" 
+                      className="h-64 object-contain mb-4"
+                      effect="blur"
+                    />
                     <h4 className="uppercase text-lg font-medium tracking-wide">RUM</h4>
                   </div>
                 </SwiperSlide>
                 
                 <SwiperSlide>
                   <div className="flex flex-col items-center">
-                    <img src={beerImg} alt="Beer" className="h-64 object-contain mb-4" />
+                    <OptimizedImage 
+                      src={beerImg} 
+                      alt="Beer" 
+                      className="h-64 object-contain mb-4"
+                      effect="blur"
+                    />
                     <h4 className="uppercase text-lg font-medium tracking-wide">BEER</h4>
                   </div>
                 </SwiperSlide>
                 
                 <SwiperSlide>
                   <div className="flex flex-col items-center">
-                    <img src={redWineImg} alt="Red Wine" className="h-64 object-contain mb-4" />
+                    <OptimizedImage 
+                      src={redWineImg} 
+                      alt="Red Wine" 
+                      className="h-64 object-contain mb-4"
+                      effect="blur"
+                    />
                     <h4 className="uppercase text-lg font-medium tracking-wide">RED WINE</h4>
                   </div>
                 </SwiperSlide>
@@ -803,7 +849,7 @@ const HomePage = () => {
             opacity: 1;
           }
           .category-pagination .swiper-pagination-bullet-active {
-            background: #c0a483;
+            background: #000000;
           }
           
           /* Override Swiper's default button styles */
@@ -826,26 +872,26 @@ const HomePage = () => {
       <section className="py-0 bg-white w-full">
         <div className="w-full">
           <div className="relative overflow-hidden bg-cover bg-center h-[300px] md:h-[400px] lg:h-[500px]" 
-               style={{ backgroundImage: `url(${specialDealContent?.imageUrl || promoBanner})` }}>
+               style={{ backgroundImage: `url(${specialDeals?.imageUrl || promoBanner})` }}>
             <div className="absolute inset-0"></div>
             <div className="relative z-10 container mx-auto h-full flex flex-col justify-center items-end px-4 sm:px-8 md:px-16">
               <AnimatedSection>
                 <h3 className="text-base sm:text-lg md:text-xl font-medium text-black uppercase mb-1 md:mb-2 tracking-widest">
-                  {specialDealContent?.tagline || "LIQUOR ONLINE"}
+                  {specialDeals?.tagline || "LIQUOR ONLINE"}
                 </h3>
                 <div className="py-1 md:py-2 mb-2 md:mb-4 ">
                   <h2 className="text-xl sm:text-2xl md:text-4xl text-black tracking-wide">
-                    {specialDealContent?.title || "FINE WINE, SPIRITS & BEER SINCE 2021"}
+                    {specialDeals?.title || "FINE WINE, SPIRITS & BEER SINCE 2021"}
                   </h2>
                 </div>
                 <p className="text-sm md:text-base text-[#868686] mb-4 md:mb-8 max-w-xl">
-                  {specialDealContent?.description || "Liquor Online provides over 1600 Alberta Retailers with up to date SKUs, Images, Descriptions, and Customized Pricing to match specific Inventories."}
+                  {specialDeals?.description || "Liquor Online provides over 1600 Alberta Retailers with up to date SKUs, Images, Descriptions, and Customized Pricing to match specific Inventories."}
                 </p>
                 <Link
-                  to={specialDealContent?.buttonLink || "/shop?special=true"}
+                  to={specialDeals?.buttonLink || "/shop?special=true"}
                   className="bg-black hover:bg-[#c0a483] text-white font-medium py-2 md:py-3 px-6 md:px-8 inline-flex items-center transition-all duration-300"
                 >
-                  {specialDealContent?.buttonText || "DISCOVERY"} <ArrowRightIcon className="h-4 w-4 md:h-5 md:w-5 ml-2" />
+                  {specialDeals?.buttonText || "DISCOVERY"} <ArrowRightIcon className="h-4 w-4 md:h-5 md:w-5 ml-2" />
                 </Link>
               </AnimatedSection>
             </div>
@@ -857,7 +903,7 @@ const HomePage = () => {
       <section className="py-8 md:py-16 bg-white">
         <div className="container mx-auto px-4">
           <div className="text-center mb-8 md:mb-12">
-            <h2 className="text-2xl md:text-3xl text-black uppercase">
+            <h2 className=" text-black text-center text-xl md:text-2xl uppercase mb-2">
               RECOMMENDATIONS
             </h2>
             <div className="flex justify-center mt-2 md:mt-4 mb-4 md:mb-8">
@@ -865,55 +911,114 @@ const HomePage = () => {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
-            {recommendedProducts.filter(product => product.isRecommended).slice(0, 4).map((product, index) => (
-              <AnimatedSection key={product.id} delay={index * 0.1} className="h-full">
-                <Link to={`/product/${product.id || product.sku}`} className="block h-full">
-                  <div className="bg-white text-center relative">
-                    {/* Image container with border */}
-                    <div className="border border-gray-100 p-4 mb-4 relative">
-                      <div className="absolute top-4 right-4 bg-[#c0a483] text-white text-xs px-3 py-1 font-medium">
-                        Hot
-                      </div>
-                      <div className="h-64 flex items-center justify-center relative">
-                        {/* Watermark background */}
-                        <div className="absolute inset-0 z-0 flex flex-col justify-center overflow-hidden opacity-10 w-full h-full">
-                          {[...Array(10)].map((_, row) => (
-                            <div key={row} className="flex whitespace-nowrap w-full">
-                              {[...Array(10)].map((_, col) => (
-                                <span
-                                  key={`${row}-${col}`}
-                                  className="text-transparent font-bold whitespace-nowrap py-4"
-                                  style={{
-                                    fontSize: '2rem',
-                                    WebkitTextStroke: '1px #c0a483',
-                                    textStroke: '1px #c0a483',
-                                    letterSpacing: '0.01em'
-                                  }}
-                                >
-                                  LIQUOR ONLINE&nbsp;
-                                </span>
-                              ))}
-                            </div>
-                          ))}
+          <div className="relative max-w-[95%] mx-auto px-10">
+            {/* Left arrow */}
+            <button 
+              className="recommendations-prev absolute left-[-40px] top-1/2 transform -translate-y-1/2 z-10 w-8 h-12 text-black flex items-center justify-center font-medium"
+              aria-label="Previous"
+            >
+              <FaChevronLeft className="w-6 h-6 font-medium" />
+            </button>
+
+            <Swiper
+              modules={[Navigation]}
+              spaceBetween={20}
+              slidesPerView={4}
+              navigation={{
+                prevEl: '.recommendations-prev',
+                nextEl: '.recommendations-next',
+              }}
+              autoplay={false}
+              loop={false}
+              className="recommendations-carousel"
+              breakpoints={{
+                320: { slidesPerView: 1 },
+                640: { slidesPerView: 2, spaceBetween: 20 },
+                768: { slidesPerView: 3, spaceBetween: 20 },
+                1024: { slidesPerView: 4, spaceBetween: 20 },
+              }}
+            >
+              {recommendedProducts.map((product, index) => (
+                <SwiperSlide key={product.id || index}>
+                  <Link to={`/product/${product.id || product.sku}`} className="block h-full">
+                    <div className="bg-white text-center relative">
+                      {/* Image container with border */}
+                      <div className="border border-gray-200 p-4 mb-4 relative">
+                        {product.isHot && (
+                          <div className="absolute top-4 z-50 right-4 bg-[#c0a483] text-white text-xs px-3 py-1 font-medium">
+                            Hot
+                          </div>
+                        )}
+                        <div className="h-[250px] md:h-64 flex items-center justify-center relative">
+                          {/* Watermark background */}
+                          <div className="absolute inset-0 z-0 flex flex-col justify-center overflow-hidden opacity-10 w-full h-full">
+                            {[...Array(5)].map((_, row) => (
+                              <div key={row} className="flex whitespace-nowrap w-full justify-between gap-10">
+                                {[...Array(2)].map((_, col) => (
+                                  <span
+                                    key={`${row}-${col}`}
+                                    className="text-transparent whitespace-nowrap py-8"
+                                    style={{
+                                      fontSize: '35px',
+                                      WebkitTextStroke: '1px #868686',
+                                      textStroke: '1px #868686',
+                                      letterSpacing: '0.05em',
+                                      fontFamily: "'Open Sans', sans-serif",
+                                      fontWeight: 400
+                                    }}
+                                  >
+                                    LIQUOR ONLINE
+                                  </span>
+                                ))}
+                              </div>
+                            ))}
+                          </div>
+                          {/* Product image */}
+                          <img
+                            src={product.image}
+                            alt={product.name}
+                            className="max-h-full max-w-full object-contain relative z-10"
+                          />
                         </div>
-                        {/* Product image */}
-                        <img
-                          src={product.image}
-                          alt={product.name}
-                          className="max-h-full max-w-full object-contain relative z-10"
-                        />
+                      </div>
+                      {/* Text outside of border */}
+                      <div className="pt-2">
+                        <h3 className="text-xs md:text-sm uppercase font-bold tracking-wider mb-2 text-center">{product.name}</h3>
+                        <p className="text-[#c0a483] font-bold text-lg">${product.price.toLocaleString()}</p>
                       </div>
                     </div>
-                    {/* Text outside of border */}
-                    <div className="pt-2">
-                      <h3 className="text-xs md:text-sm uppercase font-bold tracking-wider mb-2 text-center">{product.name}</h3>
-                      <p className="text-[#c0a483] font-bold text-lg">${product.price.toLocaleString()}</p>
-                    </div>
-                  </div>
-                </Link>
-              </AnimatedSection>
-            ))}
+                  </Link>
+                </SwiperSlide>
+              ))}
+            </Swiper>
+
+            {/* Right arrow */}
+            <button 
+              className="recommendations-next absolute right-[-40px] top-1/2 transform -translate-y-1/2 z-10 w-12 h-12 text-black flex items-center justify-center"
+              aria-label="Next"
+            >
+              <FaChevronRight className="w-6 h-6" />
+            </button>
+
+            <style jsx="true">{`
+              .recommendations-carousel .swiper-slide {
+                height: auto;
+              }
+              .recommendations-carousel {
+                padding: 0;
+              }
+              .recommendations-prev, .recommendations-next {
+                cursor: pointer;
+              }
+              @media (max-width: 768px) {
+                .recommendations-prev {
+                  left: -20px;
+                }
+                .recommendations-next {
+                  right: -20px;
+                }
+              }
+            `}</style>
           </div>
         </div>
       </section>
@@ -926,7 +1031,7 @@ const HomePage = () => {
             <div className="relative overflow-hidden md:col-span-4 group w-full md:w-[35%] mx-auto">
               <div className="absolute inset-[15px] border border-white z-10 pointer-events-none"></div>
               <img
-                src={featurePanelsContent?.panel1?.imageUrl || banner13}
+                src={featurePanels?.panel1?.imageUrl || banner13}
                 alt="Wine In Time Club"
                 className="w-full h-[300px] md:h-[400px] object-cover transition-all duration-500 group-hover:grayscale"
               />
@@ -934,13 +1039,13 @@ const HomePage = () => {
                 <div>
                 </div>
                 <div>
-                  <p className="text-white text-xs sm:text-sm font-serif uppercase mb-1 md:mb-2">{featurePanelsContent?.panel1?.smallHeading || "No Commitment"}</p>
-                  <h3 className="text-white text-xl sm:text-2xl font-serif uppercase mb-2 md:mb-3">{featurePanelsContent?.panel1?.mainHeading || "WINE IN TIME CLUB"}</h3>
+                  <p className="text-white text-xs sm:text-sm font-serif uppercase mb-1 md:mb-2">{featurePanels?.panel1?.smallHeading || "No Commitment"}</p>
+                  <h3 className="text-white text-xl sm:text-2xl font-serif uppercase mb-2 md:mb-3">{featurePanels?.panel1?.mainHeading || "WINE IN TIME CLUB"}</h3>
                   <Link
-                    to={featurePanelsContent?.panel1?.linkUrl || "/contact"}
+                    to={featurePanels?.panel1?.linkUrl || "/contact"}
                     className="mt-auto text-white uppercase text-xs sm:text-sm tracking-wider relative group"
                   >
-                    <span>{featurePanelsContent?.panel1?.linkText || "JOIN NOW"}</span>
+                    <span>{featurePanels?.panel1?.linkText || "JOIN NOW"}</span>
                     <span className="absolute -bottom-1 left-1/2 transform -translate-x-1/2 w-full h-[2px] bg-white group-hover:w-[40%] transition-all duration-500"></span>
                   </Link>
                 </div>
@@ -951,22 +1056,22 @@ const HomePage = () => {
             <div className="relative overflow-hidden md:col-span-4 group w-full md:w-[25%] mx-auto">
               <div className="absolute inset-[15px] border border-white z-10 pointer-events-none"></div>
               <img
-                src={featurePanelsContent?.panel2?.imageUrl || banner14}
+                src={featurePanels?.panel2?.imageUrl || banner14}
                 alt="Liquor Online"
                 className="w-full h-[300px] md:h-[400px] object-cover transition-all duration-500 group-hover:grayscale"
               />
               <div className="absolute inset-0 flex flex-col items-center justify-end text-center p-6 md:p-10">
                 <div></div>
                 <div>
-                  {featurePanelsContent?.panel2?.smallHeading && (
-                    <p className="text-white text-xs sm:text-sm font-serif uppercase mb-1 md:mb-2">{featurePanelsContent.panel2.smallHeading}</p>
+                  {featurePanels?.panel2?.smallHeading && (
+                    <p className="text-white text-xs sm:text-sm font-serif uppercase mb-1 md:mb-2">{featurePanels.panel2.smallHeading}</p>
                   )}
-                  <h3 className="text-white text-xl sm:text-2xl font-serif uppercase mb-2 md:mb-3">{featurePanelsContent?.panel2?.mainHeading || "LIQUOR ONLINE"}</h3>
+                  <h3 className="text-white text-xl sm:text-2xl font-serif uppercase mb-2 md:mb-3">{featurePanels?.panel2?.mainHeading || "LIQUOR ONLINE"}</h3>
                   <Link
-                    to={featurePanelsContent?.panel2?.linkUrl || "/contact"}
+                    to={featurePanels?.panel2?.linkUrl || "/contact"}
                     className="mt-auto text-white uppercase text-xs sm:text-sm tracking-wider relative group"
                   >
-                    <span>{featurePanelsContent?.panel2?.linkText || "CONTACT US TODAY"}</span>
+                    <span>{featurePanels?.panel2?.linkText || "CONTACT US TODAY"}</span>
                     <span className="absolute -bottom-1 left-1/2 transform -translate-x-1/2 w-full h-[2px] bg-white group-hover:w-[40%] transition-all duration-500"></span>
                   </Link>
                 </div>
@@ -977,7 +1082,7 @@ const HomePage = () => {
             <div className="relative overflow-hidden md:col-span-4 group w-full md:w-[35%] mx-auto">
               <div className="absolute inset-[15px] border border-white z-10 pointer-events-none"></div>
               <img
-                src={featurePanelsContent?.panel3?.imageUrl || banner15}
+                src={featurePanels?.panel3?.imageUrl || banner15}
                 alt="Virtual Tasting & Events"
                 className="w-full h-[300px] md:h-[400px] object-cover transition-all duration-500 group-hover:grayscale"
               />
@@ -985,13 +1090,13 @@ const HomePage = () => {
                 <div>
                 </div>
                 <div>
-                  <p className="text-white text-xs sm:text-sm font-serif uppercase mb-1 md:mb-2">{featurePanelsContent?.panel3?.smallHeading || "Virtual"}</p>
-                  <h3 className="text-white text-xl sm:text-2xl font-serif uppercase mb-2 md:mb-3">{featurePanelsContent?.panel3?.mainHeading || "TASTING & EVENTS"}</h3>
+                  <p className="text-white text-xs sm:text-sm font-serif uppercase mb-1 md:mb-2">{featurePanels?.panel3?.smallHeading || "Virtual"}</p>
+                  <h3 className="text-white text-xl sm:text-2xl font-serif uppercase mb-2 md:mb-3">{featurePanels?.panel3?.mainHeading || "TASTING & EVENTS"}</h3>
                   <Link
-                    to={featurePanelsContent?.panel3?.linkUrl || "/private-commercial"}
+                    to={featurePanels?.panel3?.linkUrl || "/private-commercial"}
                     className="mt-auto text-white uppercase text-xs sm:text-sm tracking-wider relative group"
                   >
-                    <span>{featurePanelsContent?.panel3?.linkText || "LEARN MORE"}</span>
+                    <span>{featurePanels?.panel3?.linkText || "LEARN MORE"}</span>
                     <span className="absolute -bottom-1 left-1/2 transform -translate-x-1/2 w-full h-[2px] bg-white group-hover:w-[40%] transition-all duration-500"></span>
                   </Link>
                 </div>
@@ -1000,7 +1105,6 @@ const HomePage = () => {
           </div>
         </div>
       </section>
-
 
       {/* Trending */}
       <section className="py-8 md:py-16 bg-white">
@@ -1014,55 +1118,114 @@ const HomePage = () => {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
-            {trendingProducts.filter(product => product.isTrending).slice(0, 4).map((product, index) => (
-              <AnimatedSection key={product.id} delay={index * 0.1} className="h-full">
-                <Link to={`/product/${product.id || product.sku}`} className="block h-full">
-                  <div className="bg-white text-center relative">
-                    {/* Image container with border */}
-                    <div className="border border-gray-100 p-4 mb-4 relative">
-                      <div className="absolute top-4 right-4 bg-[#c0a483] text-white text-xs px-3 py-1 font-medium">
-                        Trending
-                      </div>
-                      <div className="h-64 flex items-center justify-center relative">
-                        {/* Watermark background */}
-                        <div className="absolute inset-0 z-0 flex flex-col justify-center overflow-hidden opacity-10 w-full h-full">
-                          {[...Array(10)].map((_, row) => (
-                            <div key={row} className="flex whitespace-nowrap w-full">
-                              {[...Array(10)].map((_, col) => (
-                                <span
-                                  key={`${row}-${col}`}
-                                  className="text-transparent font-bold whitespace-nowrap py-4"
-                                  style={{
-                                    fontSize: '2rem',
-                                    WebkitTextStroke: '1px #c0a483',
-                                    textStroke: '1px #c0a483',
-                                    letterSpacing: '0.01em'
-                                  }}
-                                >
-                                  LIQUOR ONLINE&nbsp;
-                                </span>
-                              ))}
-                            </div>
-                          ))}
+          <div className="relative max-w-[95%] mx-auto px-10">
+            {/* Left arrow */}
+            <button 
+              className="trending-prev absolute left-[-40px] top-1/2 transform -translate-y-1/2 z-10 w-8 h-12 text-black flex items-center justify-center font-medium"
+              aria-label="Previous"
+            >
+              <FaChevronLeft className="w-6 h-6 font-medium" />
+            </button>
+
+            <Swiper
+              modules={[Navigation]}
+              spaceBetween={20}
+              slidesPerView={4}
+              navigation={{
+                prevEl: '.trending-prev',
+                nextEl: '.trending-next',
+              }}
+              autoplay={false}
+              loop={false}
+              className="trending-carousel"
+              breakpoints={{
+                320: { slidesPerView: 1 },
+                640: { slidesPerView: 2, spaceBetween: 20 },
+                768: { slidesPerView: 3, spaceBetween: 20 },
+                1024: { slidesPerView: 4, spaceBetween: 20 },
+              }}
+            >
+              {trendingProducts.map((product, index) => (
+                <SwiperSlide key={product.id || index}>
+                  <Link to={`/product/${product.id || product.sku}`} className="block h-full">
+                    <div className="bg-white text-center relative">
+                      {/* Image container with border */}
+                      <div className="border border-gray-200 p-4 mb-4 relative">
+                        {product.isHot && (
+                          <div className="absolute top-4 z-50 right-4 bg-[#c0a483] text-white text-xs px-3 py-1 font-medium">
+                            Hot
+                          </div>
+                        )}
+                        <div className="h-[250px] md:h-64 flex items-center justify-center relative">
+                          {/* Watermark background */}
+                          <div className="absolute inset-0 z-0 flex flex-col justify-center overflow-hidden opacity-10 w-full h-full">
+                            {[...Array(5)].map((_, row) => (
+                              <div key={row} className="flex whitespace-nowrap w-full justify-between gap-10">
+                                {[...Array(2)].map((_, col) => (
+                                  <span
+                                    key={`${row}-${col}`}
+                                    className="text-transparent whitespace-nowrap py-8"
+                                    style={{
+                                      fontSize: '35px',
+                                      WebkitTextStroke: '1px #868686',
+                                      textStroke: '1px #868686',
+                                      letterSpacing: '0.05em',
+                                      fontFamily: "'Open Sans', sans-serif",
+                                      fontWeight: 400
+                                    }}
+                                  >
+                                    LIQUOR ONLINE
+                                  </span>
+                                ))}
+                              </div>
+                            ))}
+                          </div>
+                          {/* Product image */}
+                          <img
+                            src={product.image}
+                            alt={product.name}
+                            className="max-h-full max-w-full object-contain relative z-10"
+                          />
                         </div>
-                        {/* Product image */}
-                        <img
-                          src={product.image}
-                          alt={product.name}
-                          className="max-h-full max-w-full object-contain relative z-10"
-                        />
+                      </div>
+                      {/* Text outside of border */}
+                      <div className="pt-2">
+                        <h3 className="text-xs md:text-sm uppercase font-bold tracking-wider mb-2 text-center">{product.name}</h3>
+                        <p className="text-[#c0a483] font-bold text-lg">${product.price.toLocaleString()}</p>
                       </div>
                     </div>
-                    {/* Text outside of border */}
-                    <div className="pt-2">
-                      <h3 className="text-xs md:text-sm uppercase font-bold tracking-wider mb-2 text-center">{product.name}</h3>
-                      <p className="text-[#c0a483] font-bold text-lg">${product.price.toLocaleString()}</p>
-                    </div>
-                  </div>
-                </Link>
-              </AnimatedSection>
-            ))}
+                  </Link>
+                </SwiperSlide>
+              ))}
+            </Swiper>
+
+            {/* Right arrow */}
+            <button 
+              className="trending-next absolute right-[-40px] top-1/2 transform -translate-y-1/2 z-10 w-8 h-12 text-black flex items-center justify-center font-medium"
+              aria-label="Next"
+            >
+              <FaChevronRight className="w-6 h-6 font-medium" />
+            </button>
+
+            <style jsx="true">{`
+              .trending-carousel .swiper-slide {
+                height: auto;
+              }
+              .trending-carousel {
+                padding: 0;
+              }
+              .trending-prev, .trending-next {
+                cursor: pointer;
+              }
+              @media (max-width: 768px) {
+                .trending-prev {
+                  left: -20px;
+                }
+                .trending-next {
+                  right: -20px;
+                }
+              }
+            `}</style>
           </div>
         </div>
       </section>
@@ -1071,7 +1234,7 @@ const HomePage = () => {
       <section className="py-8 md:py-16 relative">
         <div className="absolute inset-0 z-0 w-full h-full">
           <img 
-            src={testimonialBgContent?.imageUrl || banner12} 
+            src={testimonialBackground?.imageUrl || banner12} 
             alt="Background" 
             className="w-full h-full object-cover" 
           />
@@ -1229,122 +1392,48 @@ const HomePage = () => {
         </div>
       </section>
 
+      
+
+
       {/* BrandShowcase Component */}
       <section className="py-8 md:py-16 bg-white">
         <div className="container mx-auto px-4">
-          <div className="text-center mb-6 md:mb-10">
-            <h2 className="text-2xl md:text-3xl font-serif mb-2 md:mb-4 relative uppercase">
-              TOP BRANDS
-            </h2>
-            <img src={imgTitle} alt="Decorative ornament" className="h-6 md:h-8 w-auto mx-auto" />
-          </div>
-          
-          <BrandShowcase brands={brands} />
+          <h2 className="text-xl md:text-2xl text-center uppercase mb-4 md:mb-8">
+            TOP BRANDS
+          </h2>
+          <BrandShowcase />
         </div>
       </section>
 
-      {/* Add CSS keyframes for animations */}
-      <style jsx="true">{`
-        @keyframes fadeIn {
-          from { opacity: 0; }
-          to { opacity: 1; }
-        }
-        
-        @keyframes fadeInLeft {
-          from { 
-            opacity: 0;
-            transform: translateX(-50px);
-          }
-          to { 
-            opacity: 1;
-            transform: translateX(0);
-          }
-        }
-        
-        @keyframes fadeInRight {
-          from { 
-            opacity: 0;
-            transform: translateX(50px);
-          }
-          to { 
-            opacity: 1;
-            transform: translateX(0);
-          }
-        }
-        
-        @keyframes slideInLeft {
-          from { 
-            opacity: 0;
-            transform: translateX(-100px);
-          }
-          to { 
-            opacity: 1;
-            transform: translateX(0);
-          }
-        }
-        
-        @keyframes slideInUp {
-          from { 
-            opacity: 0;
-            transform: translateY(50px);
-          }
-          to { 
-            opacity: 1;
-            transform: translateY(0);
-          }
-        }
-        
-        @keyframes zoomIn {
-          from {
-            opacity: 0;
-            transform: scale(1.5);
-          }
-          to {
-            opacity: 1;
-            transform: scale(1);
-          }
-        }
-        
-        @keyframes zoomOut {
-          from {
-            opacity: 0;
-            transform: scale(0.5);
-          }
-          to {
-            opacity: 1;
-            transform: scale(1);
-          }
-        }
-        
-        @keyframes rotateIn {
-          from {
-            opacity: 0;
-            transform: rotate(15deg) scale(1.2);
-          }
-          to {
-            opacity: 1;
-            transform: rotate(0) scale(1);
-          }
-        }
-        
-        @keyframes flipIn {
-          from {
-            opacity: 0;
-            transform: perspective(400px) rotateY(90deg);
-          }
-          to {
-            opacity: 1;
-            transform: perspective(400px) rotateY(0);
-          }
-        }
-        
-        /* Swiper custom animations */
-        .swiper-slide-active h2,
-        .swiper-slide-active .shop-btn {
-          animation-fill-mode: both;
-        }
-      `}</style>
-
+      {/* Newsletter Section - Moved from Footer */}
+      <section className="py-6 md:py-10 bg-[#C0A483] relative">
+        <div className="container mx-auto px-4 flex flex-col items-center text-[#7a7a7a] justify-center">
+          <div className="max-w-4xl mx-auto text-center flex flex-col md:flex-row gap-6 md:gap-28 items-center justify-center">
+            <div className="text-center md:text-left">
+              <h2 className="text-2xl md:text-3xl font-serif font-bold text-white uppercase mb-1 md:mb-2 select-none">
+                {newsletterContent?.heading}
+              </h2>
+              <p className="text-[#817c75] mb-4 md:mb-6 text-xs md:text-sm font-[400] font-serif">
+                {newsletterContent?.subheading}
+              </p>
+            </div>
+            <div className="flex flex-col sm:flex-row sm:items-stretch gap-0 max-w-xl mx-auto w-full md:w-auto">
+              <input
+                type="email"
+                placeholder="Your email address..."
+                className="flex-grow px-4 md:px-5 py-2 mb-4 md:mb-0 md:py-3 focus:outline-none text-gray-700 w-full sm:w-auto"
+                required
+              />
+              <button
+                type="submit"
+                className="bg-black text-white font-medium px-6 md:px-8 py-2 md:py-3 uppercase transition-colors"
+              >
+                Submit
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
     </div>
   );
 };

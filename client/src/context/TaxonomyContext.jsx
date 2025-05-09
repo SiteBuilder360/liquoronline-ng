@@ -1,97 +1,86 @@
-import { createContext, useContext, useState, useEffect } from 'react';
-import { getTaxonomyData } from '../data/productLoader';
+import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 
-// Create the context
+// Create context
 const TaxonomyContext = createContext();
 
-// Custom hook for using the taxonomy context
+// Custom hook for accessing the context
 export const useTaxonomy = () => useContext(TaxonomyContext);
 
-// Enable debug logging
-const DEBUG = true;
+// Constants for retry logic
+const MAX_RETRIES = 3;
+const INITIAL_DELAY = 1000; // 1 second
 
-// Maximum retries for taxonomy data loading
-const MAX_RETRIES = 5;
-// Initial delay between retries (will increase with backoff)
-const INITIAL_RETRY_DELAY = 1000;
-// Maximum delay between retries
-const MAX_RETRY_DELAY = 10000;
-
-// Helper function to remove duplicates (case-insensitive)
-const removeDuplicates = (array) => {
-  if (!array || !Array.isArray(array)) return [];
-  
+// Helper function to remove duplicates from arrays
+function removeDuplicates(arr) {
+  if (!Array.isArray(arr)) return [];
   const seen = new Map();
-  return array.filter(item => {
+  return arr.filter(item => {
     if (!item) return false;
-    
-    const itemLower = item.toLowerCase().trim();
-    if (seen.has(itemLower)) {
-      return false;
-    }
+    const itemLower = typeof item === 'string' ? item.toLowerCase() : String(item).toLowerCase();
+    if (seen.has(itemLower)) return false;
     seen.set(itemLower, true);
     return true;
   });
-};
+}
 
-// Helper function to fetch taxonomy data with improved retry logic
-const fetchTaxonomyWithRetry = async (type, retries = MAX_RETRIES, initialDelay = INITIAL_RETRY_DELAY) => {
-  let lastError;
-  let delay = initialDelay;
-  
-  for (let attempt = 0; attempt < retries; attempt++) {
-    try {
-      if (DEBUG) console.log(`Fetching ${type} taxonomy data, attempt ${attempt + 1}`);
-      const data = await getTaxonomyData(type);
-      
-      // Validate received data
-      if (!data || !Array.isArray(data)) {
-        throw new Error(`Invalid data format received for ${type}`);
-      }
-      
-      if (DEBUG) console.log(`Received ${data.length} ${type} items`);
-      return data;
-    } catch (error) {
-      lastError = error;
-      console.error(`Error fetching ${type} on attempt ${attempt + 1}:`, error);
-      
-      // Wait before retrying with exponential backoff
-      if (attempt < retries - 1) {
-        await new Promise(resolve => setTimeout(resolve, delay));
-        // Increase delay for next attempt (exponential backoff) but cap at max delay
-        delay = Math.min(delay * 1.5, MAX_RETRY_DELAY);
-      }
+// Helper function with retry logic for fetching taxonomy data
+async function fetchTaxonomyWithRetry(type, retries = 0, delay = INITIAL_DELAY) {
+  try {
+    const API_URL = import.meta.env.VITE_API_BASE_URL || '';
+    const response = await fetch(`${API_URL}/api/taxonomy/${type}`);
+    
+    if (!response.ok) {
+      throw new Error(`Failed to fetch ${type}: ${response.status} ${response.statusText}`);
     }
+    
+    const data = await response.json();
+    return Array.isArray(data) ? removeDuplicates(data) : [];
+  } catch (error) {
+    console.error(`Error fetching ${type} (attempt ${retries + 1}):`, error);
+    
+    // If we have retries left, try again after delay
+    if (retries < MAX_RETRIES) {
+      console.log(`Retrying ${type} fetch in ${delay}ms... (${retries + 1}/${MAX_RETRIES})`);
+      
+      // Wait for the delay
+      await new Promise(resolve => setTimeout(resolve, delay));
+      
+      // Exponential backoff for next retry
+      const nextDelay = delay * 2;
+      
+      // Recursive retry with incremented counter and increased delay
+      return fetchTaxonomyWithRetry(type, retries + 1, nextDelay);
+    }
+    
+    // If we're out of retries, return an empty array
+    console.error(`Failed to fetch ${type} after ${MAX_RETRIES} retries`);
+    return [];
   }
-  
-  // Return empty array as fallback when all retries fail
-  console.warn(`All ${retries} attempts to fetch ${type} failed, using empty array as fallback`);
-  return [];
-};
+}
 
 // Provider component
 export const TaxonomyProvider = ({ children }) => {
+  // State for each taxonomy type
   const [categories, setCategories] = useState([]);
   const [brands, setBrands] = useState([]);
   const [countries, setCountries] = useState([]);
   const [varietals, setVarietals] = useState([]);
   const [types, setTypes] = useState([]);
+  
+  // Loading and error states
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  
+  // Track when data was last updated
   const [lastUpdated, setLastUpdated] = useState(null);
-  const [retryCount, setRetryCount] = useState(0);
-
+  
   // Function to load all taxonomy data
-  const loadAllTaxonomies = async (isRetry = false) => {
-    if (!isRetry) {
-      setLoading(true);
-    }
+  const loadTaxonomyData = useCallback(async () => {
+    setLoading(true);
     setError(null);
     
     try {
-      if (DEBUG) console.log('Starting taxonomy data loading...');
-      
-      // Load all taxonomies in parallel
+      // Fetch all taxonomy data in parallel
       const [
         categoriesData,
         brandsData,
@@ -106,77 +95,57 @@ export const TaxonomyProvider = ({ children }) => {
         fetchTaxonomyWithRetry('types')
       ]);
       
-      // Check if any of the taxonomy data is empty (possible failure case)
-      const hasAnyEmptyData = [
-        categoriesData.length === 0,
-        brandsData.length === 0,
-        countriesData.length === 0,
-        varietalsData.length === 0,
-        typesData.length === 0
-      ].some(isEmpty => isEmpty);
-      
-      // If any data is empty and we haven't hit max retries, try again
-      if (hasAnyEmptyData && retryCount < 3) {
-        console.warn(`Some taxonomy data is empty, retrying (attempt ${retryCount + 1})...`);
-        setRetryCount(prevCount => prevCount + 1);
-        
-        // Wait a bit longer for the next retry
-        setTimeout(() => loadAllTaxonomies(true), 3000);
-        return;
-      }
-      
-      // Print summary of loaded data
-      if (DEBUG) {
-        console.log('Taxonomy data loaded successfully:');
-        console.log(`- Categories: ${categoriesData.length} items`);
-        console.log(`- Brands: ${brandsData.length} items`);
-        console.log(`- Countries: ${countriesData.length} items`);
-        console.log(`- Varietals: ${varietalsData.length} items`);
-        console.log(`- Types: ${typesData.length} items`);
-      }
-      
-      // Deduplicate and sort all arrays alphabetically
-      setCategories(removeDuplicates(categoriesData).sort((a, b) => a.localeCompare(b)));
-      setBrands(removeDuplicates(brandsData).sort((a, b) => a.localeCompare(b)));
-      setCountries(removeDuplicates(countriesData).sort((a, b) => a.localeCompare(b)));
-      setVarietals(removeDuplicates(varietalsData).sort((a, b) => a.localeCompare(b)));
-      setTypes(removeDuplicates(typesData).sort((a, b) => a.localeCompare(b)));
-      
-      // Reset retry count on success
-      setRetryCount(0);
+      // Update state with fetched data
+      setCategories(categoriesData);
+      setBrands(brandsData);
+      setCountries(countriesData);
+      setVarietals(varietalsData);
+      setTypes(typesData);
       
       // Update last updated timestamp
       setLastUpdated(new Date());
+      
+      // Log success
+      console.log('All taxonomy data loaded successfully');
     } catch (err) {
       console.error('Error loading taxonomy data:', err);
       setError(err.message || 'Failed to load taxonomy data');
-      
-      // Add retry logic for complete failures
-      if (retryCount < 3) {
-        console.warn(`Complete taxonomy loading failure, retrying (attempt ${retryCount + 1})...`);
-        setRetryCount(prevCount => prevCount + 1);
-        setTimeout(() => loadAllTaxonomies(true), 5000);
-      }
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
-  // Load taxonomy data on mount
+  // Function to manually refresh taxonomy data
+  const refreshTaxonomies = useCallback(async () => {
+    console.log('Manually refreshing taxonomy data');
+    return loadTaxonomyData();
+  }, [loadTaxonomyData]);
+
+  // Initialize taxonomy data on component mount
   useEffect(() => {
-    loadAllTaxonomies();
+    loadTaxonomyData();
     
-    // Set up periodic refresh (every 5 minutes)
+    // Set up auto-refresh every 5 minutes
     const refreshInterval = setInterval(() => {
-      // Only refresh if not already loading
-      if (!loading) {
-        console.log('Performing scheduled taxonomy data refresh');
-        loadAllTaxonomies();
-      }
+      console.log('Auto-refreshing taxonomy data (5 min interval)');
+      loadTaxonomyData();
     }, 5 * 60 * 1000);
     
-    return () => clearInterval(refreshInterval);
-  }, []);
+    // Create and set up the custom event listener for Excel uploads
+    const handleExcelUploadComplete = () => {
+      console.log('Excel upload complete event received, refreshing taxonomy data');
+      loadTaxonomyData();
+    };
+
+    // Add event listener for the custom event
+    window.addEventListener('excelUploadComplete', handleExcelUploadComplete);
+    
+    // Clean up on unmount
+    return () => {
+      clearInterval(refreshInterval);
+      window.removeEventListener('excelUploadComplete', handleExcelUploadComplete);
+    };
+  }, [loadTaxonomyData]);
 
   // Value to be provided by the context
   const value = {
@@ -188,13 +157,7 @@ export const TaxonomyProvider = ({ children }) => {
     loading,
     error,
     lastUpdated,
-    refreshTaxonomies: () => {
-      // Only refresh if not already loading
-      if (!loading) {
-        setRetryCount(0); // Reset retry count for manual refresh
-        loadAllTaxonomies();
-      }
-    }
+    refreshTaxonomies
   };
 
   return (

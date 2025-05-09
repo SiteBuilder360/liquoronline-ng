@@ -48,6 +48,10 @@ const productSchema = new mongoose.Schema({
     type: Boolean,
     default: false
   },
+  isTrending: {
+    type: Boolean,
+    default: false
+  },
   alcohol: String,
   size: String,
   weight: String,
