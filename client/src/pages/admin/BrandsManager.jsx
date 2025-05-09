@@ -12,10 +12,12 @@ import {
   ExclamationCircleIcon
 } from '@heroicons/react/24/outline';
 import Loader from '../../components/common/Loader';
+import axios from 'axios';
 
 const BrandsManager = () => {
-  const [brands, setBrands] = useState([]);
+  const [carouselBrands, setCarouselBrands] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [submitLoading, setSubmitLoading] = useState(false);
   const [error, setError] = useState(null);
   const [isEditing, setIsEditing] = useState(false);
   const [isAdding, setIsAdding] = useState(false);
@@ -30,28 +32,27 @@ const BrandsManager = () => {
   
   const fileInputRef = useRef(null);
   
-  // Fetch brands on component mount
+  // Fetch carousel brands on component mount
   useEffect(() => {
-    fetchBrands();
+    fetchCarouselBrands();
   }, []);
   
-  const fetchBrands = async () => {
+  const fetchCarouselBrands = async () => {
     try {
       setLoading(true);
-      const response = await fetch('/api/brands');
+      const response = await axios.get('/api/carousel-brands');
       
-      if (!response.ok) {
-        throw new Error('Failed to fetch brands');
+      if (response.status === 200) {
+        // Sort by order
+        const sortedData = [...response.data].sort((a, b) => a.order - b.order);
+        setCarouselBrands(sortedData);
+      } else {
+        throw new Error('Failed to fetch carousel brands');
       }
-      
-      const data = await response.json();
-      // Sort by order
-      const sortedData = [...data].sort((a, b) => a.order - b.order);
-      setBrands(sortedData);
     } catch (error) {
-      console.error('Error fetching brands:', error);
-      setError('Failed to load brands. Please try again.');
-      toast.error('Failed to load brands');
+      console.error('Error fetching carousel brands:', error);
+      setError('Failed to load carousel brands. Please try again.');
+      toast.error('Failed to load carousel brands');
     } finally {
       setLoading(false);
     }
@@ -103,7 +104,7 @@ const BrandsManager = () => {
       name: '',
       image: null,
       imageUrl: '',
-      order: brands.length,
+      order: carouselBrands.length,
       active: true
     });
   };
@@ -149,7 +150,7 @@ const BrandsManager = () => {
     }
     
     try {
-      setLoading(true);
+      setSubmitLoading(true);
       
       const apiFormData = new FormData();
       apiFormData.append('name', formData.name);
@@ -163,59 +164,79 @@ const BrandsManager = () => {
       let response;
       
       if (isAdding) {
-        // Create new brand
-        response = await fetch('/api/brands', {
-          method: 'POST',
-          body: apiFormData
+        // Create new carousel brand
+        response = await axios.post('/api/carousel-brands', apiFormData, {
+          headers: {
+            'Content-Type': 'multipart/form-data'
+          }
         });
+        
+        if (response.status === 201) {
+          toast.success('Carousel brand added successfully');
+          await fetchCarouselBrands();
+          handleCancelEdit();
+        }
       } else if (isEditing && currentBrand) {
-        // Update existing brand
-        response = await fetch(`/api/brands/${currentBrand._id}`, {
-          method: 'PUT',
-          body: apiFormData
+        // Update existing carousel brand
+        response = await axios.put(`/api/carousel-brands/${currentBrand._id}`, apiFormData, {
+          headers: {
+            'Content-Type': 'multipart/form-data'
+          }
         });
+        
+        if (response.status === 200) {
+          toast.success('Carousel brand updated successfully');
+          await fetchCarouselBrands();
+          handleCancelEdit();
+        }
       }
-      
-      if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(errorData.error || 'Failed to save brand');
-      }
-      
-      // Success!
-      toast.success(isAdding ? 'Brand added successfully' : 'Brand updated successfully');
-      fetchBrands();
-      handleCancelEdit();
     } catch (error) {
-      console.error('Error saving brand:', error);
-      toast.error(error.message || 'An error occurred');
+      console.error('Error saving carousel brand:', error);
+      
+      // Display appropriate error message
+      let errorMessage = 'An error occurred while saving the brand';
+      
+      if (error.response) {
+        errorMessage = error.response.data.message || errorMessage;
+      } else if (error.message) {
+        errorMessage = error.message;
+      }
+      
+      toast.error(errorMessage);
     } finally {
-      setLoading(false);
+      setSubmitLoading(false);
     }
   };
   
   const handleDeleteBrand = async (id) => {
-    if (!window.confirm('Are you sure you want to delete this brand?')) {
+    if (!window.confirm('Are you sure you want to delete this carousel brand?')) {
       return;
     }
     
     try {
       setLoading(true);
       
-      const response = await fetch(`/api/brands/${id}`, {
-        method: 'DELETE'
-      });
+      const response = await axios.delete(`/api/carousel-brands/${id}`);
       
-      if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(errorData.error || 'Failed to delete brand');
+      if (response.status === 200) {
+        toast.success('Carousel brand deleted successfully');
+        await fetchCarouselBrands();
+      } else {
+        throw new Error('Failed to delete carousel brand');
+      }
+    } catch (error) {
+      console.error('Error deleting carousel brand:', error);
+      
+      // Display appropriate error message
+      let errorMessage = 'An error occurred while deleting the brand';
+      
+      if (error.response) {
+        errorMessage = error.response.data.message || errorMessage;
+      } else if (error.message) {
+        errorMessage = error.message;
       }
       
-      // Success!
-      toast.success('Brand deleted successfully');
-      fetchBrands();
-    } catch (error) {
-      console.error('Error deleting brand:', error);
-      toast.error(error.message || 'An error occurred');
+      toast.error(errorMessage);
     } finally {
       setLoading(false);
     }
@@ -225,100 +246,92 @@ const BrandsManager = () => {
     if (index === 0) return; // Already at the top
     
     try {
-      const newOrder = brands[index - 1].order;
+      const newOrder = carouselBrands[index - 1].order;
       const prevOrder = brand.order;
       
       // Update orders
       const orders = [
         { id: brand._id, order: newOrder },
-        { id: brands[index - 1]._id, order: prevOrder }
+        { id: carouselBrands[index - 1]._id, order: prevOrder }
       ];
       
-      const response = await fetch('/api/brands/reorder', {
-        method: 'PATCH',
-        headers: {
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({ orders })
-      });
+      const response = await axios.patch('/api/carousel-brands/reorder', { orders });
       
-      if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(errorData.error || 'Failed to reorder brands');
+      if (response.status === 200) {
+        // Update UI immediately
+        const updatedBrands = [...carouselBrands];
+        [updatedBrands[index], updatedBrands[index - 1]] = [updatedBrands[index - 1], updatedBrands[index]];
+        setCarouselBrands(updatedBrands);
+        
+        toast.success('Carousel brand moved up');
+      } else {
+        throw new Error('Failed to reorder carousel brands');
       }
-      
-      // Update UI immediately
-      const updatedBrands = [...brands];
-      [updatedBrands[index], updatedBrands[index - 1]] = [updatedBrands[index - 1], updatedBrands[index]];
-      setBrands(updatedBrands);
-      
-      toast.success('Brand moved up');
     } catch (error) {
-      console.error('Error reordering brands:', error);
+      console.error('Error reordering carousel brands:', error);
       toast.error(error.message || 'An error occurred');
+      
+      // Refresh brands from server to ensure UI is consistent
+      fetchCarouselBrands();
     }
   };
   
   const handleMoveDown = async (brand, index) => {
-    if (index === brands.length - 1) return; // Already at the bottom
+    if (index === carouselBrands.length - 1) return; // Already at the bottom
     
     try {
-      const newOrder = brands[index + 1].order;
+      const newOrder = carouselBrands[index + 1].order;
       const prevOrder = brand.order;
       
       // Update orders
       const orders = [
         { id: brand._id, order: newOrder },
-        { id: brands[index + 1]._id, order: prevOrder }
+        { id: carouselBrands[index + 1]._id, order: prevOrder }
       ];
       
-      const response = await fetch('/api/brands/reorder', {
-        method: 'PATCH',
-        headers: {
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({ orders })
-      });
+      const response = await axios.patch('/api/carousel-brands/reorder', { orders });
       
-      if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(errorData.error || 'Failed to reorder brands');
+      if (response.status === 200) {
+        // Update UI immediately
+        const updatedBrands = [...carouselBrands];
+        [updatedBrands[index], updatedBrands[index + 1]] = [updatedBrands[index + 1], updatedBrands[index]];
+        setCarouselBrands(updatedBrands);
+        
+        toast.success('Carousel brand moved down');
+      } else {
+        throw new Error('Failed to reorder carousel brands');
       }
-      
-      // Update UI immediately
-      const updatedBrands = [...brands];
-      [updatedBrands[index], updatedBrands[index + 1]] = [updatedBrands[index + 1], updatedBrands[index]];
-      setBrands(updatedBrands);
-      
-      toast.success('Brand moved down');
     } catch (error) {
-      console.error('Error reordering brands:', error);
+      console.error('Error reordering carousel brands:', error);
       toast.error(error.message || 'An error occurred');
+      
+      // Refresh brands from server to ensure UI is consistent
+      fetchCarouselBrands();
     }
   };
 
   const handleToggleActive = async (brand) => {
     try {
-      const response = await fetch(`/api/brands/toggle/${brand._id}`, {
-        method: 'PUT'
-      });
+      const response = await axios.put(`/api/carousel-brands/toggle/${brand._id}`);
       
-      if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(errorData.error || 'Failed to toggle brand status');
+      if (response.status === 200) {
+        // Update UI
+        const updatedBrand = response.data;
+        const updatedBrands = carouselBrands.map(item => 
+          item._id === updatedBrand._id ? updatedBrand : item
+        );
+        setCarouselBrands(updatedBrands);
+        
+        toast.success(`Carousel brand ${updatedBrand.active ? 'activated' : 'deactivated'}`);
+      } else {
+        throw new Error('Failed to toggle carousel brand status');
       }
-      
-      // Update UI
-      const updatedBrand = await response.json();
-      const updatedBrands = brands.map(item => 
-        item._id === updatedBrand._id ? updatedBrand : item
-      );
-      setBrands(updatedBrands);
-      
-      toast.success(`Brand ${updatedBrand.active ? 'activated' : 'deactivated'}`);
     } catch (error) {
-      console.error('Error toggling brand status:', error);
+      console.error('Error toggling carousel brand status:', error);
       toast.error(error.message || 'An error occurred');
+      
+      // Refresh brands from server to ensure UI is consistent
+      fetchCarouselBrands();
     }
   };
   
@@ -340,7 +353,7 @@ const BrandsManager = () => {
   return (
     <div className="p-6 max-w-5xl mx-auto">
       <div className="flex justify-between items-center mb-6">
-        <h1 className="text-2xl font-bold text-gray-800 font-serif">Brands Manager</h1>
+        <h1 className="text-2xl font-bold text-gray-800 font-serif">Top Brands Manager</h1>
         <button
           onClick={handleAddBrand}
           className="bg-[#b12a2a] hover:bg-[#c0a483] text-white font-bold py-2 px-4 rounded flex items-center"
@@ -349,6 +362,19 @@ const BrandsManager = () => {
           <PlusIcon className="h-5 w-5 mr-2" />
           Add New Brand
         </button>
+      </div>
+      
+      <div className="bg-yellow-50 border-l-4 border-yellow-400 p-4 mb-6">
+        <div className="flex">
+          <div className="flex-shrink-0">
+            <ExclamationCircleIcon className="h-5 w-5 text-yellow-400" />
+          </div>
+          <div className="ml-3">
+            <p className="text-sm text-yellow-700">
+              Note: These brands are <strong>only</strong> for the TOP BRANDS carousel on the homepage and are separate from the shop brands.
+            </p>
+          </div>
+        </div>
       </div>
       
       {loading && !isAdding && !isEditing ? (
@@ -421,7 +447,24 @@ const BrandsManager = () => {
                       <ArrowUpTrayIcon className="h-5 w-5 mr-2" />
                       {formData.imageUrl ? 'Change Image' : 'Upload Image'}
                     </button>
+                    <p className="mt-2 text-sm text-gray-500">
+                      Recommended size: 250px x 92px. Maximum file size: 5MB.
+                    </p>
                   </div>
+                </div>
+                
+                <div className="flex items-center">
+                  <input
+                    type="checkbox"
+                    id="active"
+                    name="active"
+                    checked={formData.active}
+                    onChange={handleChange}
+                    className="h-4 w-4 text-[#c0a483] focus:ring-[#c0a483] border-gray-300 rounded"
+                  />
+                  <label htmlFor="active" className="ml-2 block text-sm text-gray-700">
+                    Active (Brand will be shown in carousel)
+                  </label>
                 </div>
                 
                 <div className="flex justify-end space-x-4">
@@ -435,9 +478,9 @@ const BrandsManager = () => {
                   <button
                     type="submit"
                     className="bg-[#b12a2a] hover:bg-[#c0a483] text-white font-bold py-2 px-4 rounded flex items-center"
-                    disabled={loading}
+                    disabled={submitLoading}
                   >
-                    {loading ? (
+                    {submitLoading ? (
                       <>
                         <span className="animate-spin mr-2">⟳</span>
                         Saving...
@@ -456,12 +499,12 @@ const BrandsManager = () => {
           
           <div className="bg-white p-6 rounded-lg shadow-sm border border-gray-200">
             <h2 className="text-lg font-bold text-gray-800 mb-4">
-              Brands List
+              Top Brands List
             </h2>
             
-            {brands.length === 0 ? (
+            {carouselBrands.length === 0 ? (
               <div className="bg-gray-50 rounded-md p-8 text-center">
-                <p className="text-gray-500">No brands found. Add your first brand!</p>
+                <p className="text-gray-500">No carousel brands found. Add your first brand!</p>
               </div>
             ) : (
               <div className="overflow-x-auto">
@@ -486,7 +529,7 @@ const BrandsManager = () => {
                     </tr>
                   </thead>
                   <tbody className="bg-white divide-y divide-gray-200">
-                    {brands.map((brand, index) => (
+                    {carouselBrands.map((brand, index) => (
                       <tr key={brand._id} className="hover:bg-gray-50">
                         <td className="px-6 py-4 whitespace-nowrap">
                           <div className="flex items-center">
@@ -501,8 +544,8 @@ const BrandsManager = () => {
                               </button>
                               <button 
                                 onClick={() => handleMoveDown(brand, index)}
-                                disabled={index === brands.length - 1}
-                                className={`p-1 rounded ${index === brands.length - 1 ? 'text-gray-300 cursor-not-allowed' : 'text-gray-600 hover:bg-gray-200'}`}
+                                disabled={index === carouselBrands.length - 1}
+                                className={`p-1 rounded ${index === carouselBrands.length - 1 ? 'text-gray-300 cursor-not-allowed' : 'text-gray-600 hover:bg-gray-200'}`}
                               >
                                 <ArrowDownIcon className="h-4 w-4" />
                               </button>

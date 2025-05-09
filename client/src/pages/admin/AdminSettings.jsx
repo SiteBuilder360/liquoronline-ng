@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useAdminAuth } from '../../contexts/AdminAuthContext';
-import { Cog6ToothIcon, UserIcon, EnvelopeIcon, KeyIcon, ShieldCheckIcon, FingerPrintIcon, QrCodeIcon } from '@heroicons/react/24/outline';
+import { Link } from 'react-router-dom';
+import { Cog6ToothIcon, UserIcon, EnvelopeIcon, KeyIcon, ShieldCheckIcon, FingerPrintIcon, QrCodeIcon, UsersIcon } from '@heroicons/react/24/outline';
 import { enableTwoFactor, verifyTwoFactorSetup, disableTwoFactor, setupAuthenticator, verifyAuthenticatorSetup } from '../../utils/adminAuth';
 import '../../styles/admin.css';
 
@@ -677,6 +678,56 @@ const AdminSettings = () => {
               <li>2FA significantly improves the security of your admin account by requiring something you know (password) and something you have (email access or authenticator app).</li>
             </ul>
           </div>
+        </div>
+      </div>
+
+      {/* Settings Cards */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mt-8">
+        {/* Account Settings Card */}
+        <div className="bg-white rounded-lg shadow-md p-6">
+          <div className="flex items-center mb-4">
+            <UserIcon className="h-8 w-8 text-[#c0a483] p-1.5 bg-[#f8f5f0] rounded-full mr-3" />
+            <h2 className="text-xl font-semibold text-gray-800">Account</h2>
+          </div>
+          <p className="text-gray-600 mb-4">Update your account information and change your password</p>
+          <button
+            type="button"
+            onClick={() => setActiveTab('account')}
+            className="w-full py-2 px-4 bg-[#c0a483] hover:bg-[#b59a7a] text-white rounded-md transition duration-200"
+          >
+            Manage Account
+          </button>
+        </div>
+        
+        {/* User Management Card */}
+        <div className="bg-white rounded-lg shadow-md p-6">
+          <div className="flex items-center mb-4">
+            <UsersIcon className="h-8 w-8 text-[#c0a483] p-1.5 bg-[#f8f5f0] rounded-full mr-3" />
+            <h2 className="text-xl font-semibold text-gray-800">User Management</h2>
+          </div>
+          <p className="text-gray-600 mb-4">Add, edit, or remove users and view active/inactive users</p>
+          <Link
+            to="/admin/dashboard/users"
+            className="block w-full py-2 px-4 bg-[#c0a483] hover:bg-[#b59a7a] text-white rounded-md transition duration-200 text-center"
+          >
+            Manage Users
+          </Link>
+        </div>
+
+        {/* 2FA Settings Card */}
+        <div className="bg-white rounded-lg shadow-md p-6">
+          <div className="flex items-center mb-4">
+            <ShieldCheckIcon className="h-8 w-8 text-[#c0a483] p-1.5 bg-[#f8f5f0] rounded-full mr-3" />
+            <h2 className="text-xl font-semibold text-gray-800">Two-Factor Auth</h2>
+          </div>
+          <p className="text-gray-600 mb-4">Enable two-factor authentication to secure your account</p>
+          <button
+            type="button"
+            onClick={() => setActiveTab('2fa')}
+            className="w-full py-2 px-4 bg-[#c0a483] hover:bg-[#b59a7a] text-white rounded-md transition duration-200"
+          >
+            Manage 2FA
+          </button>
         </div>
       </div>
     </div>

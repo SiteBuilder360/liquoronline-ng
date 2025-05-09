@@ -307,13 +307,29 @@ const AdminDashboard = () => {
           </div>
           
           <div className="py-4">
-            <p className="sidebar-heading px-5 text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2 font-serif">OTHER</p>
+            <p className="sidebar-heading px-5 text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2 font-serif">CRM/USERS</p>
+            <NavItem 
+              to="/admin/dashboard/orders" 
+              icon={<ShoppingCartIcon className="h-5 w-5" />}
+              label="Orders"
+              active={activeMenu === 'orders'}
+            />
+            <NavItem 
+              to="/admin/dashboard/users" 
+              icon={<UsersIcon className="h-5 w-5" />}
+              label="User Management"
+              active={activeMenu === 'users'}
+            />
             <NavItem 
               to="/admin/dashboard/notifications" 
-              icon={<BellIcon className="h-5 w-5" />} 
-              label="Notifications" 
-              active={activeMenu === 'notifications'} 
+              icon={<BellIcon className="h-5 w-5" />}
+              label="Notifications"
+              active={activeMenu === 'notifications'}
             />
+          </div>
+          
+          <div className="py-4">
+            <p className="sidebar-heading px-5 text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2 font-serif">OTHER</p>
             <NavItem 
               to="/admin/dashboard/discount-codes" 
               icon={<TicketIcon className="h-5 w-5" />} 

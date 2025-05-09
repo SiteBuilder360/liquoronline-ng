@@ -597,7 +597,7 @@ const NavBar = () => {
                   </svg>
                 </Link>
                 <div className="mega-menu">
-                  <div className="container bg-white  h-fit shadow-lg py-12  z-50 border-t-2 pt-4 border-b-2 border-gray-100 flex gap-24">
+                  <div className="container bg-white shadow-lg py-6 z-50 border-t-2 border-b-2 border-gray-100 flex justify-center">
                     <div>
                       <h3>TYPES</h3>
                       <ul>
@@ -722,8 +722,8 @@ const NavBar = () => {
                   </svg>
                 </Link>
                 <div className="mega-menu">
-                  <div className="container shadow-lg border-b-2 border-gray-100 border-t-2">
-                    <div className='bg-white'>
+                  <div className="container bg-white shadow-lg py-6 z-50 border-t-2 border-b-2 border-gray-100 flex justify-center">
+                    <div>
                       <h3>TYPES</h3>
                       <ul>
                         {spiritTypes && spiritTypes.length > 0 ? (
@@ -751,7 +751,7 @@ const NavBar = () => {
                         <li><Link to="/shop?category=spirits">shop all types</Link></li>
                       </ul>
                     </div>
-                    <div className='bg-white'>
+                    <div>
                       <h3>BRANDS</h3>
                       <ul>
                         {spiritBrands && spiritBrands.length > 0 ? (
@@ -779,7 +779,7 @@ const NavBar = () => {
                         <li><Link to="/shop?category=spirits">shop all brands</Link></li>
                       </ul>
                     </div>
-                    <div className='bg-white'>
+                    <div>
                       <h3>COUNTRY</h3>
                       <ul>
                         {spiritCountries && spiritCountries.length > 0 ? (
@@ -799,7 +799,7 @@ const NavBar = () => {
                             <li><Link to="/shop?category=spirits&country=scotland">scotland</Link></li>
                             <li><Link to="/shop?category=spirits&country=united-states">united states</Link></li>
                             <li><Link to="/shop?category=spirits&country=mexico">mexico</Link></li>
-                            <li><Link to="/shop?category=spirits&country=russia">russia</Link></li>
+                            <li><Link to="/shop?category=spirits&country=japan">japan</Link></li>
                             <li><Link to="/shop?category=spirits&country=france">france</Link></li>
                           </>
                         )}
@@ -817,7 +817,7 @@ const NavBar = () => {
                   </svg>
                 </Link>
                 <div className="mega-menu">
-                  <div className="container shadow-lg border-b-2 border-gray-100 border-t-2">
+                  <div className="container bg-white shadow-lg py-6 z-50 border-t-2 border-b-2 border-gray-100 flex justify-center">
                     <div>
                       <h3>TYPES</h3>
                       <ul>
@@ -904,13 +904,13 @@ const NavBar = () => {
               </li>
               <li className="relative group dropdown">
                 <Link to="/shop?special=limited-edition" className="font-serif uppercase text-black transition-colors flex items-center text-xs md:text-xs  lg:text-[14px]">
-                  <span className={`nav-item font-normal relative float-left py-0 ${location.pathname.includes('/shop') && location.search.includes('special=') ? 'active' : ''}`}>SPECIAL PRODUCTS</span>
+                  <span className={`nav-item font-normal ${location.pathname.includes('/shop') && location.search.includes('special=') ? 'active' : ''}`}>SPECIAL PRODUCTS</span>
                   <svg className="w-3 h-3 md:w-3 md:h-3 lg:w-4 lg:h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7"></path>
                   </svg>
                 </Link>
                 <div className="mega-menu">
-                  <div className="container shadow-lg border-b-2 border-gray-100 border-t-2">
+                  <div className="container bg-white shadow-lg py-6 z-50 border-t-2 border-b-2 border-gray-100 flex justify-center">
                     <div>
                       <h3>SPECIAL PRODUCTS</h3>
                       <ul>
@@ -1059,6 +1059,9 @@ const NavBar = () => {
                           <Link to="/notifications" className="block px-4 py-2 text-gray-800 hover:bg-gray-100">
                             My Notifications
                           </Link>
+                          <Link to="/contact-info" className="block px-4 py-2 text-gray-800 hover:bg-gray-100">
+                            Contact Information
+                          </Link>
                           <button 
                             onClick={handleLogout}
                             className="block w-full text-left px-4 py-2 text-gray-800 hover:bg-gray-100"
@@ -1182,6 +1185,16 @@ const NavBar = () => {
                   <span className="mt-1 text-sm">Notifications</span>
                 </Link>
                 <Link 
+                  to="/contact-info" 
+                  className="flex flex-col items-center text-gray-700 hover:text-[#c0a483]"
+                  onClick={() => setMobileMenuOpen(false)}
+                >
+                  <div className="relative">
+                    <EnvelopeIcon className="h-6 w-6 text-[#c0a483]" />
+                  </div>
+                  <span className="mt-1 text-sm">Contact Info</span>
+                </Link>
+                <Link 
                   to="/wishlist" 
                   className="flex flex-col items-center text-gray-700 hover:text-[#c0a483]"
                   onClick={() => setMobileMenuOpen(false)}
@@ -1252,6 +1265,13 @@ const NavBar = () => {
                     onClick={() => setMobileMenuOpen(false)}
                   >
                     My Notifications
+                  </Link>
+                  <Link 
+                    to="/contact-info" 
+                    className="block py-1 text-gray-700 hover:text-[#c0a483]"
+                    onClick={() => setMobileMenuOpen(false)}
+                  >
+                    Contact Information
                   </Link>
                   <Link 
                     to="/wishlist" 

@@ -1,16 +1,57 @@
+import { useState, useEffect } from 'react';
 import { Swiper, SwiperSlide } from 'swiper/react';
 import { Autoplay, Navigation, Pagination } from 'swiper/modules';
 import { FaChevronLeft, FaChevronRight } from 'react-icons/fa';
+import axios from 'axios';
 
 // Import Swiper styles
 import 'swiper/css';
 import 'swiper/css/navigation';
 import 'swiper/css/pagination';
+import OptimizedImage from '../common/OptimizedImage';
 
+const BrandShowcase = () => {
+  const [carouselBrands, setCarouselBrands] = useState([]);
+  const [loading, setLoading] = useState(true);
 
-const BrandShowcase = ({ brands = [] }) => {
-  // If no brands are provided, use hardcoded fallback brands
-  const brandsToDisplay = brands && brands.length > 0 ? brands : [
+  // Fetch carousel brands on component mount
+  useEffect(() => {
+    const fetchCarouselBrands = async () => {
+      try {
+        setLoading(true);
+        
+        const response = await axios.get('/api/carousel-brands/active');
+        
+        if (response.status === 200) {
+          const data = response.data;
+          
+          // Sort by order field
+          const sortedBrands = data.sort((a, b) => a.order - b.order);
+          
+          // Check if we have data
+          if (sortedBrands && sortedBrands.length > 0) {
+            setCarouselBrands(sortedBrands);
+          } else {
+            console.log('No carousel brands found, using fallback');
+            setCarouselBrands([]);
+          }
+        } else {
+          console.error('Failed to fetch carousel brands');
+          setCarouselBrands([]);
+        }
+      } catch (error) {
+        console.error('Error fetching carousel brands:', error);
+        setCarouselBrands([]);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchCarouselBrands();
+  }, []);
+
+  // If no carousel brands are found, use hardcoded fallback brands
+  const brandsToDisplay = carouselBrands.length > 0 ? carouselBrands : [
     { id: 'fallback-1', name: 'Kraken', image: 'https://us-east1.s3.hosting360.ca/liquoronline-ng-staging/brand-1746566263464-kracken250x92u.jpg' },
     { id: 'fallback-2', name: 'Crown Royal', image: 'https://us-east1.s3.hosting360.ca/liquoronline-ng-staging/brand-1746566012731-crownroyal250x92u.jpg' },
     { id: 'fallback-3', name: 'Bushmills', image: 'https://us-east1.s3.hosting360.ca/liquoronline-ng-staging/brand-1746566064296-bushmills250x92u.jpg' },
@@ -26,54 +67,60 @@ const BrandShowcase = ({ brands = [] }) => {
 
   return (
     <div className="relative w-[90%] sm:w-[85%] md:w-[80%] mx-auto brands-showcase">
-      <Swiper
-        modules={[Autoplay, Navigation, Pagination]}
-        spaceBetween={30}
-        slidesPerView={5}
-        navigation={{
-          prevEl: '.brands-button-prev',
-          nextEl: '.brands-button-next',
-        }}
-        pagination={{
-          clickable: true,
-        }}
-        autoplay={{
-          delay: 3000,
-          disableOnInteraction: false,
-        }}
-        loop={true}
-        className="brands-swiper mb-10"
-        breakpoints={{
-          320: {
-            slidesPerView: 2,
-            spaceBetween: 20,
-          },
-          640: {
-            slidesPerView: 3,
-            spaceBetween: 20,
-          },
-          768: {
-            slidesPerView: 4,
-            spaceBetween: 30,
-          },
-          1024: {
-            slidesPerView: 5,
-            spaceBetween: 30,
-          },
-        }}
-      >
-        {brandsToDisplay.map((brand) => (
-          <SwiperSlide key={brand._id || brand.id}>
-            <div className="flex items-center justify-center h-20">
-              <img
-                src={brand.image}
-                alt={brand.name}
-                className="max-h-16 object-contain"
-              />
-            </div>
-          </SwiperSlide>
-        ))}
-      </Swiper>
+      {loading ? (
+        <div className="flex justify-center items-center h-20">
+          <p className="text-gray-500">Loading brands...</p>
+        </div>
+      ) : (
+        <Swiper
+          modules={[Autoplay, Navigation, Pagination]}
+          spaceBetween={30}
+          slidesPerView={5}
+          navigation={{
+            prevEl: '.brands-button-prev',
+            nextEl: '.brands-button-next',
+          }}
+          pagination={{
+            clickable: true,
+          }}
+          autoplay={{
+            delay: 3000,
+            disableOnInteraction: false,
+          }}
+          loop={true}
+          className="brands-swiper mb-10"
+          breakpoints={{
+            320: {
+              slidesPerView: 2,
+              spaceBetween: 20,
+            },
+            640: {
+              slidesPerView: 3,
+              spaceBetween: 20,
+            },
+            768: {
+              slidesPerView: 4,
+              spaceBetween: 30,
+            },
+            1024: {
+              slidesPerView: 5,
+              spaceBetween: 30,
+            },
+          }}
+        >
+          {brandsToDisplay.map((brand, index) => (
+            <SwiperSlide key={brand._id || brand.id || `brand-${index}`}>
+              <div className="flex items-center justify-center h-20">
+                <OptimizedImage
+                  src={brand.image}
+                  alt={brand.name}
+                  className="max-h-16 object-contain"
+                />
+              </div>
+            </SwiperSlide>
+          ))}
+        </Swiper>
+      )}
 
       {/* Custom Navigation Buttons */}
       <div className="brands-button-prev absolute -left-3 sm:-left-6 md:-left-10 top-1/2 transform -translate-y-1/2 z-10 w-8 h-8 md:w-10 md:h-10 bg-[#c0a483] hover:bg-black rounded-full flex items-center justify-center text-white cursor-pointer transition-colors duration-300">

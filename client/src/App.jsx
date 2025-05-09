@@ -46,6 +46,7 @@ const NotFoundPage = lazy(() => import('./pages/NotFoundPage'));
 const ShopPage = lazy(() => import('./pages/ShopPage'));
 const LoginPage = lazy(() => import('./pages/LoginPage'));
 const RegisterPage = lazy(() => import('./pages/RegisterPage'));
+const ContactInfoPage = lazy(() => import('./pages/ContactInfoPage'));
 const RegisterConfirmationPage = lazy(() => import('./pages/RegisterConfirmationPage'));
 const AdminLoginPage = lazy(() => import('./pages/admin/AdminLoginPage'));
 const AdminDashboard = lazy(() => import('./pages/admin/AdminDashboard'));
@@ -57,6 +58,7 @@ const BrandsPage = lazy(() => import('./pages/admin/BrandsPage'));
 const CountriesPage = lazy(() => import('./pages/admin/CountriesPage'));
 const VarietalsPage = lazy(() => import('./pages/admin/VarietalsPage'));
 const TypesPage = lazy(() => import('./pages/admin/TypesPage'));
+const UserManagementPage = lazy(() => import('./pages/admin/UserManagementPage'));
 const FavoritesPage = lazy(() => import('./pages/FavoritesPage'));
 const ProfilePage = lazy(() => import('./pages/ProfilePage'));
 const ExcelDemoPage = lazy(() => import('./pages/ExcelDemoPage'));
@@ -112,6 +114,7 @@ const AnimatedNotFoundPage = withPageAnimation(NotFoundPage);
 const AnimatedShopPage = withPageAnimation(ShopPage);
 const AnimatedLoginPage = withPageAnimation(LoginPage);
 const AnimatedRegisterPage = withPageAnimation(RegisterPage);
+const AnimatedContactInfoPage = withPageAnimation(ContactInfoPage);
 const AnimatedRegisterConfirmationPage = withPageAnimation(RegisterConfirmationPage);
 const AnimatedAdminLoginPage = withPageAnimation(AdminLoginPage);
 const AnimatedFavoritesPage = withPageAnimation(FavoritesPage);
@@ -134,6 +137,7 @@ const AnimatedAdminNotificationsPage = withPageAnimation(AdminNotificationsPage)
 const AnimatedAdminNotificationDetailPage = withPageAnimation(AdminNotificationDetailPage);
 const AnimatedAdminOrdersPage = withPageAnimation(AdminOrdersPage);
 const AnimatedAdminOrderDetailPage = withPageAnimation(AdminOrderDetailPage);
+const AnimatedUserManagementPage = withPageAnimation(UserManagementPage);
 
 // Admin routes with authentication context
 const AdminRoutes = () => (
@@ -163,6 +167,7 @@ const AdminRoutes = () => (
       <Route path="client-testimonials" element={<ClientTestimonialsManager />} />
       <Route path="top-brands" element={<BrandsManager />} />
       <Route path="contact-details" element={<ContactDetailsManager />} />
+      <Route path="users" element={<AnimatedUserManagementPage />} />
     </Route>
   </Routes>
 );
@@ -227,6 +232,9 @@ function App() {
                                   } />
                                   <Route path="/notifications/:id" element={
                                     <ProtectedUserRoute element={<AnimatedNotificationDetailPage />} />
+                                  } />
+                                  <Route path="/contact-info" element={
+                                    <ProtectedUserRoute element={<AnimatedContactInfoPage />} />
                                   } />
                                   <Route path="/returns-refunds" element={<AnimatedReturnsRefundsPage />} />
                                   <Route path="/shipping-delivery" element={<AnimatedShippingDeliveryPage />} />

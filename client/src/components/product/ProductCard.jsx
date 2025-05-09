@@ -5,6 +5,7 @@ import { HeartIcon, ShoppingCartIcon, EyeIcon } from '@heroicons/react/24/outlin
 import { useCart } from '../../context/CartContext';
 import { useWishlist } from '../../context/WishlistContext';
 import QuickViewModal from './QuickViewModal';
+import OptimizedImage from '../common/OptimizedImage';
 
 const ProductCard = ({ product }) => {
   const [isQuickViewOpen, setIsQuickViewOpen] = useState(false);
@@ -48,10 +49,12 @@ const ProductCard = ({ product }) => {
         
         <Link to={`/product/${product.id}`} className="block relative pt-4 pb-2 px-4 flex-grow">
           <div className="h-48 flex items-center justify-center mb-2">
-            <img 
+            <OptimizedImage 
               src={product.image} 
               alt={product.name}
               className="max-h-full max-w-full object-contain transition-transform duration-300 group-hover:scale-105"
+              placeholderSrc="/placeholder.png"
+              effect="blur"
             />
           </div>
           

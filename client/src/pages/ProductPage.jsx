@@ -6,6 +6,7 @@ import { useCart } from '../context/CartContext';
 import { useProducts } from '../context/ProductContext';
 import { useWishlist } from '../context/WishlistContext';
 import ProductCard from '../components/product/ProductCard';
+import OptimizedImage from '../components/common/OptimizedImage';
 import { toast } from 'react-toastify';
 
 const ProductPage = () => {
@@ -166,31 +167,32 @@ const ProductPage = () => {
             <div className="flex justify-center items-center bg-white p-4 relative border border-gray-200 hover:cursor-crosshair">
               {/* Watermark background */}
               <div className="absolute inset-0 z-0 flex flex-col justify-center overflow-hidden opacity-10 w-full h-full">
-                {[...Array(10)].map((_, row) => (
-                  <div key={row} className="flex whitespace-nowrap w-full">
-                    {[...Array(10)].map((_, col) => (
+                {[...Array(5)].map((_, row) => (
+                  <div key={row} className="flex whitespace-nowrap w-full justify-between gap-10">
+                    {[...Array(2)].map((_, col) => (
                       <span
                         key={`${row}-${col}`}
-                        className="text-transparent font-bold whitespace-nowrap py-4"
+                        className="text-transparent whitespace-nowrap py-8"
                         style={{
                           fontSize: '50px',
-                          wordSpacing: '20px',
-                          lineHeight: '1.2',
-                          WebkitTextStroke: '1px #c0a483',
-                          textStroke: '1px #c0a483',
-                          letterSpacing: '0.1em'
+                          WebkitTextStroke: '1px #868686',
+                          textStroke: '1px #868686',
+                          letterSpacing: '0.05em',
+                          fontFamily: "'Open Sans', sans-serif",
+                          fontWeight: 400
                         }}
                       >
-                        LIQUOR ONLINE&nbsp;
+                        LIQUOR ONLINE
                       </span>
                     ))}
                   </div>
                 ))}
               </div>
-              <img
+              <OptimizedImage
                 src={product.image}
                 alt={product.name}
                 className="min-h-[450px] object-contain relative z-10"
+                effect="blur"
               />
             </div>
           </div>
@@ -436,37 +438,38 @@ const ProductPage = () => {
                     <Link to={`/product/${relatedProduct.id}`} className="block">
                       <div className="bg-white border border-gray-200 p-4 relative group">
                         <div className="absolute inset-0 z-0 flex flex-col justify-center overflow-hidden opacity-10 w-full h-full">
-                          {[...Array(10)].map((_, row) => (
-                            <div key={row} className="flex whitespace-nowrap w-full">
-                              {[...Array(10)].map((_, col) => (
+                          {[...Array(5)].map((_, row) => (
+                            <div key={row} className="flex whitespace-nowrap w-full justify-between gap-10">
+                              {[...Array(2)].map((_, col) => (
                                 <span
                                   key={`${row}-${col}`}
-                                  className="text-transparent font-bold whitespace-nowrap py-4"
+                                  className="text-transparent whitespace-nowrap py-8"
                                   style={{
-                                    fontSize: '30px',
-                                    wordSpacing: '20px',
-                                    lineHeight: '1.2',
-                                    WebkitTextStroke: '1px #c0a483',
-                                    textStroke: '1px #c0a483',
-                                    letterSpacing: '0.1em'
+                                    fontSize: '40px',
+                                    WebkitTextStroke: '1px #868686',
+                                    textStroke: '1px #868686',
+                                    letterSpacing: '0.05em',
+                                    fontFamily: "'Open Sans', sans-serif",
+                                    fontWeight: 400
                                   }}
                                 >
-                                  LIQUOR ONLINE&nbsp;
+                                  LIQUOR ONLINE
                                 </span>
                               ))}
                             </div>
                           ))}
                         </div>
                         {relatedProduct.isHot && (
-                          <div className="absolute top-4 right-4 bg-[#c0a483] text-white text-xs px-3 py-1 z-20">
+                          <div className="absolute top-4 right-4 z-50 bg-[#c0a483] text-white text-xs px-3 py-1 z-20">
                             Hot
                           </div>
                         )}
 
-                        <img
+                        <OptimizedImage
                           src={relatedProduct.image}
                           alt={relatedProduct.name}
                           className="w-full h-[300px] object-contain relative z-10"
+                          effect="blur"
                         />
                       </div>
                       <div className="text-center mt-4">
