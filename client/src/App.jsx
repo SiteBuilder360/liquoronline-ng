@@ -193,7 +193,7 @@ function App() {
                             <Suspense fallback={<Loader />}>
                               <Layout>
                                 <Routes>
-                                  <Route path="/" element={<AnimatedHomePage />} />
+                                  <Route path="/" element={<HomePage />} />
                                   <Route path="/products" element={<AnimatedProductsPage />} />
                                   <Route path="/product/:id" element={<AnimatedProductPage />} />
                                   <Route path="/cart" element={<AnimatedCartPage />} />

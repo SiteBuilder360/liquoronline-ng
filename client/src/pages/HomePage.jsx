@@ -535,7 +535,30 @@ const HomePage = () => {
   return (
     <div className="bg-white">
 
-      
+      {/* Add CSS for the slide-from-bottom animation to be used on non-hero sections */}
+      <style jsx="true">{`
+        @keyframes slideFromBottom {
+          0% {
+            opacity: 0;
+            transform: translateY(40px);
+          }
+          100% {
+            opacity: 1;
+            transform: translateY(0);
+          }
+        }
+        
+        .animate-from-bottom {
+          animation: slideFromBottom 0.8s ease-out forwards;
+        }
+        
+        .swiper-slide {
+          transition: all 0.3s ease;
+        }
+        .swiper-slide-active {
+          z-index: 10;
+        }
+      `}</style>
 
       {/* Hero Banner */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-2 md:mt-6 mb-4 md:mb-8 px-4 sm:px-8 md:px-16 lg:px-24 max-w-screen-2xl mx-auto">
@@ -551,64 +574,57 @@ const HomePage = () => {
             pagination={{
               clickable: true
             }}
-              autoplay={{ 
-                delay: 5000,
-                disableOnInteraction: false
-              }}
-          loop={true}
+            autoplay={{ 
+              delay: 5000,
+              disableOnInteraction: false
+            }}
+            loop={true}
             effect="fade"
-              fadeEffect={{ crossFade: true }}
+            fadeEffect={{ crossFade: true }}
             className="h-full carousel-liquor"
             onSlideChange={(swiper) => {
               setActiveIndex(swiper.realIndex);
               setSlideChanged(true);
-                setTimeout(() => setSlideChanged(false), 100);
+              setTimeout(() => setSlideChanged(false), 100);
             }}
-              key={`carousel-${liquorCategories.length}`} // Force re-render when data changes
+            key={`carousel-${liquorCategories.length}`} // Force re-render when data changes
           >
             {liquorCategories.map((category, index) => (
-                <SwiperSlide key={category.id || index}>
+              <SwiperSlide key={category.id || index}>
                 <div
                   className="relative h-full flex flex-col justify-center pb-8 md:pb-16"
-                  >
-                    {/* Background image with preloading */}
-                    <div 
-                      className="absolute inset-0 bg-cover bg-center z-0"
-                  style={{
-                    backgroundImage: `url(${category.backgroundImage})`,
-                        transition: 'opacity 0.3s ease-in-out',
-                  }}
+                >
+                  {/* Background image with preloading */}
+                  <div 
+                    className="absolute inset-0 bg-cover bg-center z-0"
+                    style={{
+                      backgroundImage: `url(${category.backgroundImage})`,
+                      transition: 'opacity 0.3s ease-in-out',
+                    }}
                   ></div>
 
-                    {/* Dark overlay on the background */}
-                    <div className="absolute inset-0 bg-black bg-opacity-50 z-5"></div>
+                  {/* Dark overlay on the background */}
+                  <div className="absolute inset-0 bg-black bg-opacity-50 z-5"></div>
 
-                    {/* Content container with proper z-index */}
+                  {/* Content container with proper z-index */}
                   <div className="relative z-20 flex flex-col items-start justify-end h-full pl-6 sm:pl-10 md:pl-16 pb-16 md:pb-32 w-full md:w-3/5">
                     <h2
                       className="text-white text-4xl sm:text-5xl md:text-6xl font-bold tracking-wide uppercase mb-3 md:mb-6"
-                      style={{
-                        animation: activeIndex === index ?
-                          `${index % 2 === 0 ? 'slideInLeft' : 'slideInUp'} 0.7s ease-out` : 'none',
-                      }}
                     >
-                    {category.title}
-                  </h2>
+                      {category.title}
+                    </h2>
                   
                     <Link
-                        to="/shop"
+                      to="/shop"
                       className="flex items-center border border-white text-white py-1 sm:py-2 px-4 sm:px-6 rounded-full hover:bg-[#c0a483] hover:border-[#c0a483] hover:text-white transition-colors"
-                      style={{
-                        animation: activeIndex === index ? 'fadeIn 1s ease-out 0.4s both' : 'none'
-                      }}
                     >
                       Shop Collection
-                        <ArrowRightIcon className="h-4 w-4 ml-2" />
+                      <ArrowRightIcon className="h-4 w-4 ml-2" />
                     </Link>
                   </div>
                   
-                    {/* Product image with proper z-index */}
-                    <div
+                  {/* Product image with proper z-index */}
+                  <div
                     className="absolute inset-0 flex items-center justify-end pr-0 sm:pr-6 md:pr-12 z-10"
                   >
                     <OptimizedImage 
@@ -618,11 +634,10 @@ const HomePage = () => {
                       effect="blur"
                       style={{
                         opacity: activeIndex === index ? 1 : 0,
-                        transform: activeIndex === index ? 'translateX(0)' : 'translateX(50px)',
-                        transition: 'all 0.5s ease-in-out'
+                        transition: 'opacity 0.5s ease-in-out'
                       }}
                     />
-                    </div>
+                  </div>
                 </div>
               </SwiperSlide>
             ))}
@@ -645,14 +660,8 @@ const HomePage = () => {
             .carousel-liquor .swiper-pagination-bullet-active {
               background: #ffffff;
             }
-            .swiper-slide {
-              transition: all 0.3s ease;
-            }
-            .swiper-slide-active {
-              z-index: 10;
-            }
           `}</style>
-              </div>
+        </div>
         
         {/* Right Side - Two Banners */}
         <div className="flex flex-col gap-4">
@@ -691,19 +700,19 @@ const HomePage = () => {
               <h3 className="text-white text-3xl sm:text-4xl font-medium mt-1">
                 {customizations.fine_wines.title}
               </h3>
-                  <Link
+              <Link
                 to={customizations.fine_wines.buttonLink} 
                 className="mt-3 md:mt-4 bg-[#b12a2a] hover:bg-[#c0a483] text-white py-1 sm:py-2 px-4 sm:px-6 rounded-full inline-block w-fit"
-                  >
+              >
                 {customizations.fine_wines.buttonText}
-                  </Link>
+              </Link>
             </div>
           </div>
         </div>
       </div>
 
       {/* Popular Categories */}
-      <section className="py-8 md:py-12 bg-white overflow-hidden">
+      <section className="py-8 md:py-12 bg-white overflow-hidden animate-from-bottom">
         <div className="px-4 mb-6 md:mb-10 container mx-auto">
           <h2 className="text-center text-xl md:text-2xl uppercase mb-2">POPULAR CATEGORIES</h2>
           <div className="flex justify-center">
@@ -869,7 +878,7 @@ const HomePage = () => {
       </section>
 
       {/* Special Deal Banner */}
-      <section className="py-0 bg-white w-full">
+      <section className="py-0 bg-white w-full animate-from-bottom">
         <div className="w-full">
           <div className="relative overflow-hidden bg-cover bg-center h-[300px] md:h-[400px] lg:h-[500px]" 
                style={{ backgroundImage: `url(${specialDeals?.imageUrl || promoBanner})` }}>
@@ -900,7 +909,7 @@ const HomePage = () => {
       </section>
 
       {/* Recommendations */}
-      <section className="py-8 md:py-16 bg-white">
+      <section className="py-8 md:py-16 bg-white animate-from-bottom">
         <div className="container mx-auto px-4">
           <div className="text-center mb-8 md:mb-12">
             <h2 className=" text-black text-center text-xl md:text-2xl uppercase mb-2">
@@ -1024,7 +1033,7 @@ const HomePage = () => {
       </section>
 
       {/* Feature Panels Section */}
-      <section className="py-8 md:py-16 bg-white">
+      <section className="py-8 md:py-16 bg-white animate-from-bottom">
         <div className="container mx-auto px-4">
           <div className="flex flex-col md:flex-row gap-4 md:gap-6 w-full">
             {/* Wine In Time Club Panel */}
@@ -1107,7 +1116,7 @@ const HomePage = () => {
       </section>
 
       {/* Trending */}
-      <section className="py-8 md:py-16 bg-white">
+      <section className="py-8 md:py-16 bg-white animate-from-bottom">
         <div className="container mx-auto px-4">
           <div className="text-center mb-8 md:mb-12">
             <h2 className="text-2xl md:text-3xl text-black uppercase">
@@ -1231,7 +1240,7 @@ const HomePage = () => {
       </section>
 
       {/* Testimonials */}
-      <section className="py-8 md:py-16 relative">
+      <section className="py-8 md:py-16 relative animate-from-bottom">
         <div className="absolute inset-0 z-0 w-full h-full">
           <img 
             src={testimonialBackground?.imageUrl || banner12} 
@@ -1392,11 +1401,8 @@ const HomePage = () => {
         </div>
       </section>
 
-      
-
-
       {/* BrandShowcase Component */}
-      <section className="py-8 md:py-16 bg-white">
+      <section className="py-8 md:py-16 bg-white animate-from-bottom">
         <div className="container mx-auto px-4">
           <h2 className="text-xl md:text-2xl text-center uppercase mb-4 md:mb-8">
             TOP BRANDS
@@ -1406,7 +1412,7 @@ const HomePage = () => {
       </section>
 
       {/* Newsletter Section - Moved from Footer */}
-      <section className="py-6 md:py-10 bg-[#C0A483] relative">
+      <section className="py-6 md:py-10 bg-[#C0A483] relative animate-from-bottom">
         <div className="container mx-auto px-4 flex flex-col items-center text-[#7a7a7a] justify-center">
           <div className="max-w-4xl mx-auto text-center flex flex-col md:flex-row gap-6 md:gap-28 items-center justify-center">
             <div className="text-center md:text-left">
