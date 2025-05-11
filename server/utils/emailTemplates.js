@@ -371,9 +371,86 @@ const adminTwoFactorTemplate = (code) => {
   `;
 };
 
+// Template for email login link
+const emailLoginLinkTemplate = (loginUrl, expirationMinutes = 30) => {
+  return `
+  <!DOCTYPE html>
+  <html>
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Your Login Link</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        line-height: 1.6;
+        color: #333;
+        max-width: 600px;
+        margin: 0 auto;
+        padding: 20px;
+      }
+      .logo {
+        text-align: center;
+        margin-bottom: 20px;
+      }
+      .content {
+        background-color: #f9f9f9;
+        border: 1px solid #e0e0e0;
+        border-radius: 5px;
+        padding: 20px;
+      }
+      .btn {
+        display: inline-block;
+        background-color: #c0a483;
+        color: white;
+        text-decoration: none;
+        padding: 10px 20px;
+        border-radius: 4px;
+        margin: 20px 0;
+        font-weight: bold;
+      }
+      .expiry {
+        font-size: 0.9em;
+        color: #777;
+        margin-top: 15px;
+      }
+      .footer {
+        margin-top: 20px;
+        font-size: 0.8em;
+        color: #777;
+        text-align: center;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="logo">
+      <h2>Liquor Online</h2>
+    </div>
+    <div class="content">
+      <h3>Your Login Link</h3>
+      <p>You requested a simple way to sign in to your Liquor Online account. Click the button below to login:</p>
+      
+      <div style="text-align: center;">
+        <a href="${loginUrl}" class="btn">Login to Your Account</a>
+      </div>
+      
+      <p>If you didn't request this link, you can safely ignore this email. Your account security hasn't been compromised.</p>
+      
+      <p class="expiry">This link will expire in ${expirationMinutes} minutes for security reasons.</p>
+    </div>
+    <div class="footer">
+      <p>&copy; ${new Date().getFullYear()} Liquor Online. All rights reserved.</p>
+      <p>Questions? Contact our support team.</p>
+    </div>
+  </body>
+  </html>
+  `;
+};
+
 module.exports = {
   userOrderConfirmationTemplate,
   adminPasswordResetTemplate,
   adminPasswordResetLinkTemplate,
-  adminTwoFactorTemplate
+  adminTwoFactorTemplate,
+  emailLoginLinkTemplate
 }; 

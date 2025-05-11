@@ -8,6 +8,7 @@ const CarouselTestimonial = require('./CarouselTestimonial');
 const PopularCategory = require('./PopularCategory');
 const ClientTestimonial = require('./ClientTestimonial');
 const Brand = require('./Brand');
+const LoginToken = require('./LoginToken');
 
 // Define schema for Category
 const categorySchema = new mongoose.Schema({
@@ -69,5 +70,6 @@ module.exports = {
   SiteCustomization,
   CarouselTestimonial,
   PopularCategory,
-  ClientTestimonial
+  ClientTestimonial,
+  LoginToken
 }; 
