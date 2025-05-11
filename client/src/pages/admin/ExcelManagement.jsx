@@ -12,6 +12,7 @@ function ExcelManagement() {
   const [error, setError] = useState(null);
   const [showGuide, setShowGuide] = useState(false);
   const [downloading, setDownloading] = useState(false);
+  const [retentionCount, setRetentionCount] = useState(10);
   
   // Get taxonomy context for displaying last updated time
   const { lastUpdated } = useTaxonomy();
@@ -21,6 +22,7 @@ function ExcelManagement() {
   useEffect(() => {
     document.title = 'Excel Management - Admin Dashboard';
     loadProducts();
+    getRetentionCount();
   }, []);
 
   const loadProducts = async () => {
@@ -35,6 +37,25 @@ function ExcelManagement() {
       setError('Failed to load products data');
     } finally {
       setLoading(false);
+    }
+  };
+
+  const getRetentionCount = async () => {
+    try {
+      const response = await fetch(`${API_URL}/backups/retention`, {
+        credentials: 'include'
+      });
+      
+      if (!response.ok) {
+        throw new Error(`Failed to fetch retention count: ${response.status} ${response.statusText}`);
+      }
+      
+      const data = await response.json();
+      setRetentionCount(data.retention || 10);
+    } catch (err) {
+      console.error('Error loading retention count:', err);
+      // Default to 10 if there's an error
+      setRetentionCount(10);
     }
   };
 
@@ -128,8 +149,8 @@ function ExcelManagement() {
             </p>
             <p>
               <span className="font-medium">Backup is automatic:</span> A backup of the current Excel file is automatically created 
-              before replacement, stored in the <code className="px-1 py-0.5 bg-gray-100 rounded text-xs">server/backups</code> folder with a 
-              timestamp. Only the 5 most recent backups are kept to save disk space. You can access and download backups from the
+              before replacement, stored securely in MinIO S3 cloud storage with a 
+              timestamp. Only the {retentionCount} most recent backups are kept to save storage space. You can access and download backups from the
               <Link to="/admin/dashboard/backups" className="text-blue-600 hover:text-blue-800 px-1">Backup Files</Link> 
               page.
             </p>

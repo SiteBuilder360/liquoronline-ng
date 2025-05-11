@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { ArrowDownTrayIcon, ArchiveBoxIcon, ArrowPathIcon } from '@heroicons/react/24/outline';
+import { ArrowDownTrayIcon, ArchiveBoxIcon, ArrowPathIcon, PlusIcon, AdjustmentsHorizontalIcon } from '@heroicons/react/24/outline';
 import { toast } from 'react-toastify';
 import '../../styles/admin.css';
 
@@ -8,12 +8,18 @@ function BackupsManagement() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [refreshing, setRefreshing] = useState(false);
+  const [creatingBackup, setCreatingBackup] = useState(false);
+  const [retentionCount, setRetentionCount] = useState(10);
+  const [isEditingRetention, setIsEditingRetention] = useState(false);
+  const [tempRetentionCount, setTempRetentionCount] = useState(10);
+  const [savingRetention, setSavingRetention] = useState(false);
 
   const API_URL = import.meta.env.VITE_API_BASE_URL + '/api';
 
   useEffect(() => {
     document.title = 'Backup Management - Admin Dashboard';
     loadBackups();
+    getRetentionCount();
   }, []);
 
   const loadBackups = async () => {
@@ -36,6 +42,87 @@ function BackupsManagement() {
       setError('Failed to load backup data');
     } finally {
       setLoading(false);
+    }
+  };
+
+  const getRetentionCount = async () => {
+    try {
+      const response = await fetch(`${API_URL}/backups/retention`, {
+        credentials: 'include'
+      });
+      
+      if (!response.ok) {
+        throw new Error(`Failed to fetch retention count: ${response.status} ${response.statusText}`);
+      }
+      
+      const data = await response.json();
+      setRetentionCount(data.retention || 10);
+      setTempRetentionCount(data.retention || 10);
+    } catch (err) {
+      console.error('Error loading retention count:', err);
+      // Fallback to default
+      setRetentionCount(10);
+      setTempRetentionCount(10);
+    }
+  };
+
+  const saveRetentionCount = async () => {
+    setSavingRetention(true);
+    try {
+      const response = await fetch(`${API_URL}/backups/retention`, {
+        method: 'POST',
+        credentials: 'include',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ retention: parseInt(tempRetentionCount) })
+      });
+      
+      if (!response.ok) {
+        throw new Error(`Failed to save retention count: ${response.status} ${response.statusText}`);
+      }
+      
+      const data = await response.json();
+      setRetentionCount(data.retention);
+      setIsEditingRetention(false);
+      toast.success('Backup retention count updated successfully');
+    } catch (err) {
+      console.error('Error saving retention count:', err);
+      toast.error('Failed to update retention count');
+    } finally {
+      setSavingRetention(false);
+    }
+  };
+
+  const handleRetentionChange = (e) => {
+    const value = parseInt(e.target.value);
+    if (!isNaN(value) && value > 0) {
+      setTempRetentionCount(value);
+    }
+  };
+
+  const handleCreateBackup = async () => {
+    setCreatingBackup(true);
+    try {
+      const response = await fetch(`${API_URL}/backups/create`, {
+        method: 'POST',
+        credentials: 'include'
+      });
+      
+      if (!response.ok) {
+        throw new Error(`Failed to create backup: ${response.status} ${response.statusText}`);
+      }
+      
+      const data = await response.json();
+      toast.success('Backup created successfully');
+      
+      // Refresh the list
+      await loadBackups();
+    } catch (err) {
+      console.error('Error creating backup:', err);
+      toast.error('Failed to create backup');
+    } finally {
+      setCreatingBackup(false);
     }
   };
 
@@ -100,14 +187,25 @@ function BackupsManagement() {
           Excel Backup Files
         </h1>
         
-        <button
-          onClick={handleRefresh}
-          disabled={refreshing || loading}
-          className="bg-blue-100 hover:bg-blue-200 text-blue-700 font-medium py-1.5 sm:py-2 px-3 sm:px-4 rounded-lg flex items-center justify-center space-x-1 sm:space-x-2 text-sm sm:text-base disabled:opacity-50"
-        >
-          <ArrowPathIcon className={`h-4 w-4 sm:h-5 sm:w-5 ${refreshing ? 'animate-spin' : ''}`} />
-          <span>{refreshing ? 'Refreshing...' : 'Refresh'}</span>
-        </button>
+        <div className="flex flex-wrap gap-2 sm:gap-3">
+          <button
+            onClick={handleCreateBackup}
+            disabled={creatingBackup || loading}
+            className="bg-green-600 hover:bg-green-700 text-white font-medium py-1.5 sm:py-2 px-3 sm:px-4 rounded-lg flex items-center justify-center space-x-1 sm:space-x-2 text-sm sm:text-base disabled:opacity-50"
+          >
+            <PlusIcon className={`h-4 w-4 sm:h-5 sm:w-5 ${creatingBackup ? 'animate-pulse' : ''}`} />
+            <span>{creatingBackup ? 'Creating...' : 'Create Backup'}</span>
+          </button>
+          
+          <button
+            onClick={handleRefresh}
+            disabled={refreshing || loading}
+            className="bg-blue-100 hover:bg-blue-200 text-blue-700 font-medium py-1.5 sm:py-2 px-3 sm:px-4 rounded-lg flex items-center justify-center space-x-1 sm:space-x-2 text-sm sm:text-base disabled:opacity-50"
+          >
+            <ArrowPathIcon className={`h-4 w-4 sm:h-5 sm:w-5 ${refreshing ? 'animate-spin' : ''}`} />
+            <span>{refreshing ? 'Refreshing...' : 'Refresh'}</span>
+          </button>
+        </div>
       </div>
       
       {error && (
@@ -115,12 +213,74 @@ function BackupsManagement() {
           {error}
         </div>
       )}
+
+      {/* Retention Settings */}
+      <div className="bg-white rounded-lg shadow-md p-4 sm:p-6 mb-4 sm:mb-6">
+        <div className="flex justify-between items-center mb-3">
+          <h2 className="text-base sm:text-lg font-semibold flex items-center">
+            <AdjustmentsHorizontalIcon className="h-5 w-5 mr-2 text-blue-500" />
+            Backup Settings
+          </h2>
+          
+          {!isEditingRetention ? (
+            <button 
+              onClick={() => setIsEditingRetention(true)}
+              className="text-blue-600 hover:text-blue-800 text-xs sm:text-sm font-medium"
+            >
+              Edit
+            </button>
+          ) : (
+            <div className="flex gap-2">
+              <button 
+                onClick={() => setIsEditingRetention(false)}
+                className="text-gray-600 hover:text-gray-800 text-xs sm:text-sm font-medium"
+              >
+                Cancel
+              </button>
+              <button 
+                onClick={saveRetentionCount}
+                disabled={savingRetention}
+                className="text-blue-600 hover:text-blue-800 text-xs sm:text-sm font-medium disabled:opacity-50"
+              >
+                {savingRetention ? 'Saving...' : 'Save'}
+              </button>
+            </div>
+          )}
+        </div>
+        
+        <div className="bg-gray-50 p-3 sm:p-4 rounded-lg">
+          <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4">
+            <div className="text-xs sm:text-sm font-medium text-gray-700">Backup Retention Count:</div>
+            
+            {isEditingRetention ? (
+              <div className="flex items-center">
+                <input 
+                  type="number" 
+                  value={tempRetentionCount}
+                  onChange={handleRetentionChange}
+                  min="1"
+                  className="w-16 sm:w-20 px-2 py-1 border border-gray-300 rounded text-xs sm:text-sm"
+                />
+                <span className="ml-2 text-xs sm:text-sm text-gray-600">backups</span>
+              </div>
+            ) : (
+              <div className="bg-blue-100 text-blue-800 font-medium px-2 py-1 rounded text-xs sm:text-sm">
+                {retentionCount} backups
+              </div>
+            )}
+          </div>
+          
+          <p className="mt-2 text-xs text-gray-600">
+            The system will retain the {retentionCount} most recent backup files and automatically delete older ones.
+          </p>
+        </div>
+      </div>
       
       <div className="bg-white rounded-lg shadow-md p-4 sm:p-6">
         <h2 className="text-base sm:text-lg font-semibold mb-3 sm:mb-4">Available Backup Files</h2>
         <p className="text-xs sm:text-sm text-gray-600 mb-4 sm:mb-6">
           The system automatically creates backups of your Excel data when you upload new files. 
-          Only the 5 most recent backups are kept to save storage space.
+          Only the {retentionCount} most recent backups are kept to save storage space.
         </p>
         
         {loading ? (
