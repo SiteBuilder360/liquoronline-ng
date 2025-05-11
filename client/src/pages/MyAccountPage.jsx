@@ -5,6 +5,7 @@ import { UserIcon, ShieldCheckIcon, ExclamationCircleIcon } from '@heroicons/rea
 import AnimatedSection from '../components/home/AnimatedSection';
 import { useUserAuth } from '../contexts/UserAuthContext';
 import { GoogleLogin } from '@react-oauth/google';
+import EmailOnlyLogin from '../components/auth/EmailOnlyLogin';
 
 // Import banner image
 import bannerImg from '../assets/images/Slide1.jpg';
@@ -546,6 +547,8 @@ const MyAccountPage = () => {
                 {loading ? 'LOGGING IN...' : 'LOGIN'}
               </button>
             </form>
+            
+            <EmailOnlyLogin />
             
             {/* OR divider - Temporarily hidden along with Google login
             <div className="my-6 relative flex items-center justify-center">

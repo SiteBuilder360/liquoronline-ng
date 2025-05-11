@@ -90,6 +90,7 @@ const CategoriesManager = lazy(() => import('./pages/admin/CategoriesManager'));
 const ClientTestimonialsManager = lazy(() => import('./pages/admin/ClientTestimonialsManager'));
 const BrandsManager = lazy(() => import('./pages/admin/BrandsManager'));
 const ContactDetailsManager = lazy(() => import('./pages/admin/ContactDetailsManager'));
+const VerifyLoginPage = lazy(() => import('./pages/VerifyLoginPage'));
 
 // HOC to wrap pages with animation
 const withPageAnimation = (Component) => (props) => (
@@ -138,6 +139,7 @@ const AnimatedAdminNotificationDetailPage = withPageAnimation(AdminNotificationD
 const AnimatedAdminOrdersPage = withPageAnimation(AdminOrdersPage);
 const AnimatedAdminOrderDetailPage = withPageAnimation(AdminOrderDetailPage);
 const AnimatedUserManagementPage = withPageAnimation(UserManagementPage);
+const AnimatedVerifyLoginPage = withPageAnimation(VerifyLoginPage);
 
 // Admin routes with authentication context
 const AdminRoutes = () => (
@@ -244,6 +246,7 @@ function App() {
                                   <Route path="/free-draw" element={<AnimatedFreeDrawPage />} />
                                   <Route path="/admin/forgot-password" element={<ForgotPassword />} />
                                   <Route path="/admin/reset-password" element={<ResetPassword />} />
+                                  <Route path="/verify-login" element={<AnimatedVerifyLoginPage />} />
                                   <Route path="*" element={<AnimatedNotFoundPage />} />
                                 </Routes>
                               </Layout>

@@ -1,5 +1,16 @@
 import { createContext, useState, useContext, useEffect, useCallback, useMemo } from 'react';
-import { loginUser, logoutUser, checkUserAuth, getUserInfo, saveUserInfo, removeUserInfo, registerUser } from '../utils/userAuth';
+import { 
+  loginUser, 
+  logoutUser, 
+  checkUserAuth, 
+  getUserInfo, 
+  saveUserInfo, 
+  removeUserInfo, 
+  registerUser,
+  saveAuthToken,
+  getAuthToken,
+  removeAuthToken
+} from '../utils/userAuth';
 import { googleLogin } from '../utils/googleAuth';
 
 // Create context
@@ -52,9 +63,15 @@ export const UserAuthProvider = ({ children }) => {
             if (response.user) {
               setUser(response.user);
               saveUserInfo(response.user);
+              
+              // Save auth token if it exists in the response
+              if (response.token) {
+                saveAuthToken(response.token);
+              }
             } else {
               setUser(null);
               removeUserInfo();
+              removeAuthToken();
             }
             
             // Clear any stale errors
@@ -67,6 +84,7 @@ export const UserAuthProvider = ({ children }) => {
           if (isMounted) {
             setUser(null);
             removeUserInfo();
+            removeAuthToken();
             setIsInitialized(true);
           }
         } finally {
@@ -93,11 +111,33 @@ export const UserAuthProvider = ({ children }) => {
       setLoading(true);
       clearErrors();
       
+      // Special case for email token login
+      if (credentials.emailToken) {
+        // We've already saved user info and token in VerifyLoginPage component
+        // Just set the user state from localStorage to trigger context update
+        const savedUser = getUserInfo();
+        
+        if (savedUser) {
+          setUser(savedUser);
+          
+          // Emit login event
+          authEvents.emit(AUTH_EVENTS.LOGIN, { user: savedUser });
+          return true;
+        }
+        return false;
+      }
+      
+      // Regular username/password login flow
       const response = await loginUser(credentials);
       
       if (response.user) {
         setUser(response.user);
         saveUserInfo(response.user);
+        
+        // Save auth token if it exists in the response
+        if (response.token) {
+          saveAuthToken(response.token);
+        }
         
         // Emit login event
         authEvents.emit(AUTH_EVENTS.LOGIN, { user: response.user });
@@ -176,6 +216,11 @@ export const UserAuthProvider = ({ children }) => {
         saveUserInfo(response.user);
         clearErrors();
         
+        // Save auth token if it exists in the response
+        if (response.token) {
+          saveAuthToken(response.token);
+        }
+        
         // Emit login event
         authEvents.emit(AUTH_EVENTS.LOGIN, { user: response.user });
         return true;
@@ -216,6 +261,7 @@ export const UserAuthProvider = ({ children }) => {
       
       setUser(null);
       removeUserInfo();
+      removeAuthToken();
       
       // Emit logout event
       authEvents.emit(AUTH_EVENTS.LOGOUT);
@@ -243,6 +289,11 @@ export const UserAuthProvider = ({ children }) => {
       if (response.user) {
         setUser(response.user);
         saveUserInfo(response.user);
+        
+        // Save auth token if it exists in the response
+        if (response.token) {
+          saveAuthToken(response.token);
+        }
         
         // Emit login event
         authEvents.emit(AUTH_EVENTS.LOGIN, { user: response.user });

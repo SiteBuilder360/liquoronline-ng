@@ -176,4 +176,40 @@ export const removeUserInfo = () => {
   } catch (error) {
     console.error('Error removing user info from localStorage:', error);
   }
+};
+
+/**
+ * Save auth token to localStorage
+ * @param {string} token - Authentication token
+ */
+export const saveAuthToken = (token) => {
+  try {
+    localStorage.setItem('authToken', token);
+  } catch (error) {
+    console.error('Error saving auth token to localStorage:', error);
+  }
+};
+
+/**
+ * Get auth token from localStorage
+ * @returns {string|null} - Auth token or null if not found
+ */
+export const getAuthToken = () => {
+  try {
+    return localStorage.getItem('authToken');
+  } catch (error) {
+    console.error('Error getting auth token from localStorage:', error);
+    return null;
+  }
+};
+
+/**
+ * Remove auth token from localStorage
+ */
+export const removeAuthToken = () => {
+  try {
+    localStorage.removeItem('authToken');
+  } catch (error) {
+    console.error('Error removing auth token from localStorage:', error);
+  }
 }; 

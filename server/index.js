@@ -4273,3 +4273,68 @@ app.post('/api/backups/create', authenticateAdmin, async (req, res) => {
     res.status(500).json({ error: 'Failed to create backup', details: error.message });
   }
 });
+
+// Import email login service
+const { 
+  createLoginToken, 
+  sendLoginEmail, 
+  verifyLoginToken 
+} = require('./services/emailLoginService');
+
+// Email-only Login Routes
+
+// Request login link via email
+app.post('/api/auth/email-link', async (req, res) => {
+  try {
+    const { email } = req.body;
+    
+    // Validate email
+    if (!email || !/^\S+@\S+\.\S+$/.test(email)) {
+      return res.status(400).json({
+        success: false,
+        message: 'Valid email address is required'
+      });
+    }
+
+    // Check if user with this email exists
+    const user = await User.findOne({ email: email.toLowerCase() });
+    
+    if (!user) {
+      // Return a specific error that the email doesn't exist
+      return res.status(404).json({
+        success: false,
+        message: 'Email not found. Please register an account first.'
+      });
+    }
+    
+    // Check if user is active
+    if (user.isActive === false) {
+      return res.status(403).json({
+        success: false,
+        message: 'Account deactivated',
+        errors: [
+          { field: 'email', message: 'Your account has been deactivated by an administrator. Please contact support for assistance.' }
+        ]
+      });
+    }
+    
+    // Create a login token
+    const token = await createLoginToken(email);
+    
+    // Send login email
+    await sendLoginEmail(email, token);
+    
+    // Send success response to client
+    res.status(200).json({
+      success: true,
+      message: 'Login link sent to your email'
+    });
+  } catch (error) {
+    console.error('Email login request error:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Failed to process your request',
+      error: error.message
+    });
+  }
+});
