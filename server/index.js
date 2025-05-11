@@ -70,6 +70,12 @@ process.env.MINIO_ACCESS_SECRET = process.env.MINIO_ACCESS_SECRET || 'pX6Q9oBI7b
 process.env.MINIO_SERVER = process.env.MINIO_SERVER || 'us-east1.s3.hosting360.ca';
 process.env.MINIO_BUCKET = process.env.MINIO_BUCKET || 'liquoronline-ng-staging';
 
+// Add backup-specific MinIO S3 configuration
+process.env.MINIO_BACKUP_SERVER = process.env.MINIO_BACKUP_SERVER || 'us-east1.s3.hosting360.ca';
+process.env.MINIO_BACKUP_ACCESS_KEY = process.env.MINIO_BACKUP_ACCESS_KEY || 'liquoronline-ng-bk';
+process.env.MINIO_BACKUP_ACCESS_SECRET = process.env.MINIO_BACKUP_ACCESS_SECRET || 'n9V1Rmm7L9QDHsL8b1N1GWRtcKUdPyVjgyTt3LRW';
+process.env.MINIO_BACKUP_BUCKET = process.env.MINIO_BACKUP_BUCKET || 'liquoronline-ng-backups';
+
 const app = express();
 const PORT = process.env.PORT;
 
@@ -480,10 +486,15 @@ if (!fs.existsSync(tempDir)) {
 const EXCEL_FILE_PATH = path.join(__dirname, 'public', 'products.xlsx');
 const BACKUP_FOLDER = path.join(__dirname, 'backups');
 
+// Default backup retention count
+let BACKUP_RETENTION_COUNT = 10;
+
 // Ensure backup folder exists
 if (!fs.existsSync(BACKUP_FOLDER)) {
   fs.mkdirSync(BACKUP_FOLDER, { recursive: true });
 }
+
+const { uploadBackupToS3, listBackupsFromS3, getBackupFromS3, deleteBackupFromS3 } = require('./utils/backupMinioClient');
 
 // Create a backup of the Excel file
 async function backupExcelFile(inMemoryMode = false) {
@@ -491,43 +502,30 @@ async function backupExcelFile(inMemoryMode = false) {
     if (!fs.existsSync(EXCEL_FILE_PATH)) return null;
     
     const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
-    const backupPath = path.join(BACKUP_FOLDER, `products-backup-${timestamp}.xlsx`);
+    const backupFilename = `products-backup-${timestamp}.xlsx`;
     
-    if (inMemoryMode) {
-      // For upload operations, read the file into memory instead of file copy
-      // This prevents nodemon from detecting file changes and restarting
-      const fileData = fs.readFileSync(EXCEL_FILE_PATH);
-      fs.writeFileSync(backupPath, fileData);
-    } else {
-      // Normal file copy for regular operations
-    await copyFile(EXCEL_FILE_PATH, backupPath);
-    }
+    // Read the file data
+    const fileData = fs.readFileSync(EXCEL_FILE_PATH);
     
-    console.log(`Backup created at: ${backupPath}`);
+    // Upload to MinIO S3 instead of storing locally
+    const uploadResult = await uploadBackupToS3(fileData, backupFilename);
+    console.log(`Backup created in MinIO S3: ${uploadResult.url}`);
     
-    // Delete older backups, keeping only the 5 most recent ones
-    const MAX_BACKUPS = 5;
-    const files = fs.readdirSync(BACKUP_FOLDER)
-      .filter(file => file.startsWith('products-backup-'))
-      .map(file => ({
-        name: file,
-        path: path.join(BACKUP_FOLDER, file),
-        time: fs.statSync(path.join(BACKUP_FOLDER, file)).mtime.getTime()
-      }))
-      .sort((a, b) => b.time - a.time); // Sort newest to oldest
+    // Keep only the most recent backups on S3 based on retention setting
+    const backupsList = await listBackupsFromS3();
     
     // If we have more than MAX_BACKUPS files, delete the oldest ones
-    if (files.length > MAX_BACKUPS) {
-      console.log(`Removing ${files.length - MAX_BACKUPS} old backup files...`);
-      for (let i = MAX_BACKUPS; i < files.length; i++) {
-        fs.unlinkSync(files[i].path);
-        console.log(`Deleted old backup: ${files[i].name}`);
+    if (backupsList.length > BACKUP_RETENTION_COUNT) {
+      console.log(`Removing ${backupsList.length - BACKUP_RETENTION_COUNT} old backup files from S3...`);
+      for (let i = BACKUP_RETENTION_COUNT; i < backupsList.length; i++) {
+        await deleteBackupFromS3(backupsList[i].name);
+        console.log(`Deleted old backup from S3: ${backupsList[i].name}`);
       }
     }
     
-    return backupPath;
+    return uploadResult.url;
   } catch (error) {
-    console.error('Error creating backup:', error);
+    console.error('Error creating backup in S3:', error);
     return null;
   }
 }
@@ -1999,71 +1997,46 @@ app.delete('/api/taxonomy/:type/:name', async (req, res) => {
 });
 
 // Get list of backup files
-app.get('/api/backups', authenticateAdmin, (req, res) => {
+app.get('/api/backups', authenticateAdmin, async (req, res) => {
   try {
-    // Check if backup folder exists
-    if (!fs.existsSync(BACKUP_FOLDER)) {
-      return res.json({ backups: [] });
-    }
-    
-    // Get all backup files
-    const files = fs.readdirSync(BACKUP_FOLDER)
-      .filter(file => file.startsWith('products-backup-'))
-      .map(file => {
-        const filePath = path.join(BACKUP_FOLDER, file);
-        const stats = fs.statSync(filePath);
-        
-        return {
-          name: file,
-          path: `/api/backups/download/${file}`,
-          size: stats.size,
-          created: stats.mtime,
-          sizeFormatted: formatFileSize(stats.size)
-        };
-      })
-      .sort((a, b) => b.created - a.created); // Sort newest to oldest
-    
+    // Get backups from MinIO S3 instead of local folder
+    const files = await listBackupsFromS3();
     res.json({ backups: files });
   } catch (error) {
-    console.error('Error getting backup files:', error);
-    res.status(500).json({ error: 'Failed to get backup files' });
+    console.error('Error getting backup files from S3:', error);
+    res.status(500).json({ error: 'Failed to get backup files from S3' });
   }
 });
 
-// Helper function to format file size
-function formatFileSize(bytes) {
-  if (bytes < 1024) return bytes + ' bytes';
-  else if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(2) + ' KB';
-  else if (bytes < 1024 * 1024 * 1024) return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
-  else return (bytes / (1024 * 1024 * 1024)).toFixed(2) + ' GB';
-}
-
 // Download a specific backup file
-app.get('/api/backups/download/:filename', authenticateAdmin, (req, res) => {
+app.get('/api/backups/download/:filename', authenticateAdmin, async (req, res) => {
   try {
     const filename = req.params.filename;
     
-    // Validate filename to prevent directory traversal attacks - include Z for timezone in ISO format
+    // Validate filename to prevent attacks
     if (!filename.match(/^products-backup-[\d-TZ]+\.xlsx$/)) {
       return res.status(400).json({ error: 'Invalid backup filename' });
     }
     
-    const filePath = path.join(BACKUP_FOLDER, filename);
-    
-    if (!fs.existsSync(filePath)) {
-      return res.status(404).json({ error: 'Backup file not found' });
+    try {
+      // Get the file from MinIO S3
+      const fileData = await getBackupFromS3(filename);
+      
+      // Set headers for file download
+      res.setHeader('Content-Disposition', `attachment; filename=${filename}`);
+      res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+      
+      // Send the file data
+      res.send(fileData);
+    } catch (error) {
+      if (error.name === 'NoSuchKey') {
+        return res.status(404).json({ error: 'Backup file not found in S3' });
+      }
+      throw error;
     }
-    
-    // Set headers for file download
-    res.setHeader('Content-Disposition', `attachment; filename=${filename}`);
-    res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-    
-    // Create a read stream and pipe it to the response
-    const fileStream = fs.createReadStream(filePath);
-    fileStream.pipe(res);
   } catch (error) {
-    console.error('Error downloading backup file:', error);
-    res.status(500).json({ error: 'Failed to download backup file' });
+    console.error('Error downloading backup file from S3:', error);
+    res.status(500).json({ error: 'Failed to download backup file from S3' });
   }
 });
 
@@ -4260,5 +4233,43 @@ app.delete('/api/admin/users/:id', authenticateAdmin, async (req, res) => {
   } catch (error) {
     console.error('Error deleting user:', error);
     res.status(500).json({ success: false, message: 'Server error' });
+  }
+});
+
+// Add endpoint to get/set backup retention count
+app.get('/api/backups/retention', authenticateAdmin, (req, res) => {
+  res.json({ retention: BACKUP_RETENTION_COUNT });
+});
+
+app.post('/api/backups/retention', authenticateAdmin, (req, res) => {
+  const { retention } = req.body;
+  
+  if (!Number.isInteger(retention) || retention < 1) {
+    return res.status(400).json({ error: 'Retention count must be a positive integer' });
+  }
+  
+  BACKUP_RETENTION_COUNT = retention;
+  console.log(`Backup retention count updated to ${BACKUP_RETENTION_COUNT}`);
+  
+  res.json({ success: true, retention: BACKUP_RETENTION_COUNT });
+});
+
+// Add endpoint to manually create a backup
+app.post('/api/backups/create', authenticateAdmin, async (req, res) => {
+  try {
+    if (!fs.existsSync(EXCEL_FILE_PATH)) {
+      return res.status(404).json({ error: 'Excel file not found' });
+    }
+    
+    const backupUrl = await backupExcelFile();
+    
+    if (!backupUrl) {
+      return res.status(500).json({ error: 'Failed to create backup' });
+    }
+    
+    res.json({ success: true, message: 'Backup created successfully', url: backupUrl });
+  } catch (error) {
+    console.error('Error creating manual backup:', error);
+    res.status(500).json({ error: 'Failed to create backup', details: error.message });
   }
 });
