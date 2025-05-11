@@ -30,7 +30,6 @@ function BackupsManagement() {
       }
       
       const data = await response.json();
-      console.log('Fetched backups:', data.backups);
       setBackups(data.backups || []);
     } catch (err) {
       console.error('Error loading backups:', err);
@@ -48,15 +47,11 @@ function BackupsManagement() {
 
   const handleDownload = async (backupPath) => {
     try {
-      console.log('Original backupPath:', backupPath);
-      
       // Extract just the filename from the path
       const filename = backupPath.split('/').pop();
-      console.log('Extracted filename:', filename);
       
       // Make sure we're requesting directly from the endpoint with the filename parameter
       const downloadUrl = `${API_URL}/backups/download/${filename}`;
-      console.log('Download URL:', downloadUrl);
       
       // Use fetch with credentials to get the file
       const response = await fetch(downloadUrl, {
