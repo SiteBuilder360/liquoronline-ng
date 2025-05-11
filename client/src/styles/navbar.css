@@ -18,8 +18,14 @@
   margin-top: -1px;
 }
 
+/* Standard hover behavior */
 .dropdown:hover .mega-menu {
   display: block;
+}
+
+/* Override hover when disable-hover class is present */
+.dropdown.disable-hover .mega-menu {
+  display: none !important;
 }
 
 /* Container width fix for mega menu */
@@ -120,6 +126,7 @@
     position: fixed;
     left: 0;
     right: 0;
+    margin: 0 auto;
     top: auto;
     width: 100%;
     z-index: 1000;
@@ -132,6 +139,7 @@
     display: flex;
     justify-content: space-evenly;
     gap: 4rem;
+    position: relative;
     padding: 4.5rem 2rem;
 
   }
@@ -456,4 +464,13 @@
 .search-dropdown .text-\[\#c0a483\] {
   color: #c0a483;
   font-weight: 500;
+}
+
+/* Hover effect for navbar icons */
+.navbar-icon {
+  transition: transform 0.2s ease, color 0.2s ease;
+}
+
+.navbar-icon:hover {
+  transform: translateY(-2px);
 } 
