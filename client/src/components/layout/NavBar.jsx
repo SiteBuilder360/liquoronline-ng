@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { 
@@ -103,12 +103,47 @@ const NavBar = () => {
   // State to track which mobile menu section is currently open
   const [openSection, setOpenSection] = useState(null);
 
-  // Function to toggle a section open/closed
-  const toggleSection = (section) => {
-    if (openSection === section) {
-      setOpenSection(null);
-    } else {
-      setOpenSection(section);
+  // Add refs for each dropdown
+  const winesDropdownRef = useRef(null);
+  const spiritsDropdownRef = useRef(null);
+  const beerDropdownRef = useRef(null);
+  const specialDropdownRef = useRef(null);
+  
+  // Function to handle clicks on links inside dropdowns
+  const handleDropdownLinkClick = (e, dropdownRef) => {
+    // Don't apply this to mobile menu
+    if (window.innerWidth < 768) return;
+    
+    // Add a class to temporarily disable the hover effect
+    if (dropdownRef.current) {
+      dropdownRef.current.classList.add('disable-hover');
+      // Remove the class after a brief delay to allow navigation
+      setTimeout(() => {
+        if (dropdownRef.current) {
+          dropdownRef.current.classList.remove('disable-hover');
+        }
+      }, 100);
+    }
+  };
+
+  // Function to handle main navlink clicks (parent dropdown links)
+  const handleNavLinkClick = (e, dropdownRef) => {
+    // Don't apply this to mobile menu
+    if (window.innerWidth < 768) return;
+    
+    // For main nav links, we want normal navigation, but need to close the dropdown
+    // Add the class to disable hover
+    if (dropdownRef.current) {
+      // Add a slight delay to allow the click to process
+      setTimeout(() => {
+        dropdownRef.current.classList.add('disable-hover');
+        // Remove the class after navigation
+        setTimeout(() => {
+          if (dropdownRef.current) {
+            dropdownRef.current.classList.remove('disable-hover');
+          }
+        }, 300);
+      }, 10);
     }
   };
 
@@ -589,8 +624,12 @@ const NavBar = () => {
                   <span className={`nav-item font-normal ${location.pathname === '/' ? 'active' : ''}`}>HOME</span>
                 </Link>
               </li>
-              <li className="relative group dropdown">
-                <Link to="/shop?category=wine" className="font-serif uppercase text-black transition-colors flex items-center text-xs md:text-xs lg: lg:text-[14px]">
+              <li className="relative group dropdown" ref={winesDropdownRef}>
+                <Link 
+                  to="/shop?category=wine" 
+                  className="font-serif uppercase text-black transition-colors flex items-center text-xs md:text-xs lg: lg:text-[14px]"
+                  onClick={(e) => handleNavLinkClick(e, winesDropdownRef)}
+                >
                   <span className={`nav-item font-normal ${location.pathname.includes('/shop') && location.search.includes('category=wine') ? 'active' : ''}`}>WINES</span>
                   <svg className="w-3 h-3 md:w-3 md:h-3 lg:w-4 lg:h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7"></path>
@@ -608,7 +647,10 @@ const NavBar = () => {
                             .slice(0, 20)
                             .map((type, index) => (
                               <li key={index}>
-                                <Link to={`/shop?category=wine&type=${encodeURIComponent(type.toLowerCase())}`}>
+                                <Link 
+                                  to={`/shop?category=wine&type=${encodeURIComponent(type.toLowerCase())}`}
+                                  onClick={(e) => handleDropdownLinkClick(e, winesDropdownRef)}
+                                >
                                   {type.toLowerCase()}
                                 </Link>
                               </li>
@@ -616,16 +658,16 @@ const NavBar = () => {
                         ) : (
                           // Fallback for when no types are loaded
                           <>
-                            <li><Link to="/shop?category=wine&type=red">red wines</Link></li>
-                            <li><Link to="/shop?category=wine&type=white">white wines</Link></li>
-                            <li><Link to="/shop?category=wine&type=sparkling">sparkling</Link></li>
-                            <li><Link to="/shop?category=wine&type=rose">rose</Link></li>
-                            <li><Link to="/shop?category=wine&type=champagne">champagne</Link></li>
-                            <li><Link to="/shop?category=wine&type=sake">sake</Link></li>
-                            <li><Link to="/shop?category=wine&type=port">port</Link></li>
+                            <li><Link to="/shop?category=wine&type=red" onClick={(e) => handleDropdownLinkClick(e, winesDropdownRef)}>red wines</Link></li>
+                            <li><Link to="/shop?category=wine&type=white" onClick={(e) => handleDropdownLinkClick(e, winesDropdownRef)}>white wines</Link></li>
+                            <li><Link to="/shop?category=wine&type=sparkling" onClick={(e) => handleDropdownLinkClick(e, winesDropdownRef)}>sparkling</Link></li>
+                            <li><Link to="/shop?category=wine&type=rose" onClick={(e) => handleDropdownLinkClick(e, winesDropdownRef)}>rose</Link></li>
+                            <li><Link to="/shop?category=wine&type=champagne" onClick={(e) => handleDropdownLinkClick(e, winesDropdownRef)}>champagne</Link></li>
+                            <li><Link to="/shop?category=wine&type=sake" onClick={(e) => handleDropdownLinkClick(e, winesDropdownRef)}>sake</Link></li>
+                            <li><Link to="/shop?category=wine&type=port" onClick={(e) => handleDropdownLinkClick(e, winesDropdownRef)}>port</Link></li>
                           </>
                         )}
-                        <li><Link to="/shop?category=wine">shop all types</Link></li>
+                        <li><Link to="/shop?category=wine" onClick={(e) => handleDropdownLinkClick(e, winesDropdownRef)}>shop all types</Link></li>
                       </ul>
                     </div>
                     <div>
@@ -637,7 +679,10 @@ const NavBar = () => {
                             .slice(0, 15) 
                             .map((varietal, index) => (
                               <li key={index}>
-                                <Link to={`/shop?category=wine&varietal=${encodeURIComponent(varietal.toLowerCase())}`}>
+                                <Link 
+                                  to={`/shop?category=wine&varietal=${encodeURIComponent(varietal.toLowerCase())}`}
+                                  onClick={(e) => handleDropdownLinkClick(e, winesDropdownRef)}
+                                >
                                   {varietal.toLowerCase()}
                                 </Link>
                               </li>
@@ -645,16 +690,16 @@ const NavBar = () => {
                         ) : (
                           // Fallback for when no varietals are loaded
                           <>
-                            <li><Link to="/shop?category=wine&varietal=cabernet">cabernet sauvignon</Link></li>
-                            <li><Link to="/shop?category=wine&varietal=malbec">malbec</Link></li>
-                            <li><Link to="/shop?category=wine&varietal=merlot">merlot</Link></li>
-                            <li><Link to="/shop?category=wine&varietal=shiraz">shiraz</Link></li>
-                            <li><Link to="/shop?category=wine&varietal=pinot-noir">pinot noir</Link></li>
-                            <li><Link to="/shop?category=wine&varietal=chardonnay">chardonnay</Link></li>
-                            <li><Link to="/shop?category=wine&varietal=sauvignon-blanc">sauvignon blanc</Link></li>
+                            <li><Link to="/shop?category=wine&varietal=cabernet" onClick={(e) => handleDropdownLinkClick(e, winesDropdownRef)}>cabernet sauvignon</Link></li>
+                            <li><Link to="/shop?category=wine&varietal=malbec" onClick={(e) => handleDropdownLinkClick(e, winesDropdownRef)}>malbec</Link></li>
+                            <li><Link to="/shop?category=wine&varietal=merlot" onClick={(e) => handleDropdownLinkClick(e, winesDropdownRef)}>merlot</Link></li>
+                            <li><Link to="/shop?category=wine&varietal=shiraz" onClick={(e) => handleDropdownLinkClick(e, winesDropdownRef)}>shiraz</Link></li>
+                            <li><Link to="/shop?category=wine&varietal=pinot-noir" onClick={(e) => handleDropdownLinkClick(e, winesDropdownRef)}>pinot noir</Link></li>
+                            <li><Link to="/shop?category=wine&varietal=chardonnay" onClick={(e) => handleDropdownLinkClick(e, winesDropdownRef)}>chardonnay</Link></li>
+                            <li><Link to="/shop?category=wine&varietal=sauvignon-blanc" onClick={(e) => handleDropdownLinkClick(e, winesDropdownRef)}>sauvignon blanc</Link></li>
                           </>
                         )}
-                        <li><Link to="/shop?category=wine">shop all varietals</Link></li>
+                        <li><Link to="/shop?category=wine" onClick={(e) => handleDropdownLinkClick(e, winesDropdownRef)}>shop all varietals</Link></li>
                       </ul>
                     </div>
                     <div>
@@ -666,7 +711,10 @@ const NavBar = () => {
                             .slice(0, 15)
                             .map((brand, index) => (
                               <li key={index}>
-                                <Link to={`/shop?category=wine&brand=${encodeURIComponent(brand.toLowerCase())}`}>
+                                <Link 
+                                  to={`/shop?category=wine&brand=${encodeURIComponent(brand.toLowerCase())}`}
+                                  onClick={(e) => handleDropdownLinkClick(e, winesDropdownRef)}
+                                >
                                   {brand.toLowerCase()}
                                 </Link>
                               </li>
@@ -674,14 +722,14 @@ const NavBar = () => {
                         ) : (
                           // Fallback for when no brands are loaded
                           <>
-                            <li><Link to="/shop?category=wine&brand=josh-cellars">josh cellars</Link></li>
-                            <li><Link to="/shop?category=wine&brand=barefoot">barefoot</Link></li>
-                            <li><Link to="/shop?category=wine&brand=yellow-tail">yellow tail</Link></li>
-                            <li><Link to="/shop?category=wine&brand=kendall-jackson">kendall jackson</Link></li>
-                            <li><Link to="/shop?category=wine&brand=robert-mondavi">robert mondavi</Link></li>
+                            <li><Link to="/shop?category=wine&brand=josh-cellars" onClick={(e) => handleDropdownLinkClick(e, winesDropdownRef)}>josh cellars</Link></li>
+                            <li><Link to="/shop?category=wine&brand=barefoot" onClick={(e) => handleDropdownLinkClick(e, winesDropdownRef)}>barefoot</Link></li>
+                            <li><Link to="/shop?category=wine&brand=yellow-tail" onClick={(e) => handleDropdownLinkClick(e, winesDropdownRef)}>yellow tail</Link></li>
+                            <li><Link to="/shop?category=wine&brand=kendall-jackson" onClick={(e) => handleDropdownLinkClick(e, winesDropdownRef)}>kendall jackson</Link></li>
+                            <li><Link to="/shop?category=wine&brand=robert-mondavi" onClick={(e) => handleDropdownLinkClick(e, winesDropdownRef)}>robert mondavi</Link></li>
                           </>
                         )}
-                        <li><Link to="/shop?category=wine">shop all brands</Link></li>
+                        <li><Link to="/shop?category=wine" onClick={(e) => handleDropdownLinkClick(e, winesDropdownRef)}>shop all brands</Link></li>
                       </ul>
                     </div>
                     <div>
@@ -693,7 +741,10 @@ const NavBar = () => {
                             .slice(0, 13)
                             .map((country, index) => (
                               <li key={index}>
-                                <Link to={`/shop?category=wine&country=${encodeURIComponent(country.toLowerCase())}`}>
+                                <Link 
+                                  to={`/shop?category=wine&country=${encodeURIComponent(country.toLowerCase())}`}
+                                  onClick={(e) => handleDropdownLinkClick(e, winesDropdownRef)}
+                                >
                                   {country.toLowerCase()}
                                 </Link>
                               </li>
@@ -701,21 +752,25 @@ const NavBar = () => {
                         ) : (
                           // Fallback for when no countries are loaded
                           <>
-                            <li><Link to="/shop?category=wine&country=united-states">united states</Link></li>
-                            <li><Link to="/shop?category=wine&country=france">france</Link></li>
-                            <li><Link to="/shop?category=wine&country=italy">italy</Link></li>
-                            <li><Link to="/shop?category=wine&country=spain">spain</Link></li>
-                            <li><Link to="/shop?category=wine&country=australia">australia</Link></li>
+                            <li><Link to="/shop?category=wine&country=united-states" onClick={(e) => handleDropdownLinkClick(e, winesDropdownRef)}>united states</Link></li>
+                            <li><Link to="/shop?category=wine&country=france" onClick={(e) => handleDropdownLinkClick(e, winesDropdownRef)}>france</Link></li>
+                            <li><Link to="/shop?category=wine&country=italy" onClick={(e) => handleDropdownLinkClick(e, winesDropdownRef)}>italy</Link></li>
+                            <li><Link to="/shop?category=wine&country=spain" onClick={(e) => handleDropdownLinkClick(e, winesDropdownRef)}>spain</Link></li>
+                            <li><Link to="/shop?category=wine&country=australia" onClick={(e) => handleDropdownLinkClick(e, winesDropdownRef)}>australia</Link></li>
                           </>
                         )}
-                        <li><Link to="/shop?category=wine">shop all countries</Link></li>
+                        <li><Link to="/shop?category=wine" onClick={(e) => handleDropdownLinkClick(e, winesDropdownRef)}>shop all countries</Link></li>
                       </ul>
                     </div>
                   </div>
                 </div>
               </li>
-              <li className="relative group dropdown">
-                <Link to="/shop?category=spirits" className="font-serif uppercase text-black transition-colors flex items-center text-xs md:text-xs  lg:text-[14px]">
+              <li className="relative group dropdown" ref={spiritsDropdownRef}>
+                <Link 
+                  to="/shop?category=spirits" 
+                  className="font-serif uppercase text-black transition-colors flex items-center text-xs md:text-xs  lg:text-[14px]"
+                  onClick={(e) => handleNavLinkClick(e, spiritsDropdownRef)}
+                >
                   <span className={`nav-item font-normal ${location.pathname.includes('/shop') && location.search.includes('category=spirits') ? 'active' : ''}`}>SPIRITS</span>
                   <svg className="w-3 h-3 md:w-3 md:h-3 lg:w-4 lg:h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7"></path>
@@ -733,22 +788,25 @@ const NavBar = () => {
                             .slice(0, 20)
                             .map((type, index) => (
                               <li key={index}>
-                                <Link to={`/shop?category=spirits&type=${encodeURIComponent(type.toLowerCase())}`}>
+                                <Link 
+                                  to={`/shop?category=spirits&type=${encodeURIComponent(type.toLowerCase())}`}
+                                  onClick={(e) => handleDropdownLinkClick(e, spiritsDropdownRef)}
+                                >
                                   {type.toLowerCase()}
                                 </Link>
                               </li>
                             ))
                         ) : (
                           <>
-                            <li><Link to="/shop?category=spirits&type=whiskey">whiskey</Link></li>
-                            <li><Link to="/shop?category=spirits&type=vodka">vodka</Link></li>
-                            <li><Link to="/shop?category=spirits&type=gin">gin</Link></li>
-                            <li><Link to="/shop?category=spirits&type=rum">rum</Link></li>
-                            <li><Link to="/shop?category=spirits&type=tequila">tequila</Link></li>
-                            <li><Link to="/shop?category=spirits&type=cognac">cognac</Link></li>
+                            <li><Link to="/shop?category=spirits&type=whiskey" onClick={(e) => handleDropdownLinkClick(e, spiritsDropdownRef)}>whiskey</Link></li>
+                            <li><Link to="/shop?category=spirits&type=vodka" onClick={(e) => handleDropdownLinkClick(e, spiritsDropdownRef)}>vodka</Link></li>
+                            <li><Link to="/shop?category=spirits&type=gin" onClick={(e) => handleDropdownLinkClick(e, spiritsDropdownRef)}>gin</Link></li>
+                            <li><Link to="/shop?category=spirits&type=rum" onClick={(e) => handleDropdownLinkClick(e, spiritsDropdownRef)}>rum</Link></li>
+                            <li><Link to="/shop?category=spirits&type=tequila" onClick={(e) => handleDropdownLinkClick(e, spiritsDropdownRef)}>tequila</Link></li>
+                            <li><Link to="/shop?category=spirits&type=cognac" onClick={(e) => handleDropdownLinkClick(e, spiritsDropdownRef)}>cognac</Link></li>
                           </>
                         )}
-                        <li><Link to="/shop?category=spirits">shop all types</Link></li>
+                        <li><Link to="/shop?category=spirits" onClick={(e) => handleDropdownLinkClick(e, spiritsDropdownRef)}>shop all types</Link></li>
                       </ul>
                     </div>
                     <div>
@@ -760,7 +818,10 @@ const NavBar = () => {
                             .slice(0, 15)
                             .map((brand, index) => (
                               <li key={index}>
-                                <Link to={`/shop?category=spirits&brand=${encodeURIComponent(brand.toLowerCase())}`}>
+                                <Link 
+                                  to={`/shop?category=spirits&brand=${encodeURIComponent(brand.toLowerCase())}`}
+                                  onClick={(e) => handleDropdownLinkClick(e, spiritsDropdownRef)}
+                                >
                                   {brand.toLowerCase()}
                                 </Link>
                               </li>
@@ -768,15 +829,15 @@ const NavBar = () => {
                         ) : (
                           // Fallback for when no brands are loaded
                           <>
-                            <li><Link to="/shop?category=spirits&brand=johnnie-walker">johnnie walker</Link></li>
-                            <li><Link to="/shop?category=spirits&brand=jack-daniels">jack daniel's</Link></li>
-                            <li><Link to="/shop?category=spirits&brand=absolut">absolut</Link></li>
-                            <li><Link to="/shop?category=spirits&brand=grey-goose">grey goose</Link></li>
-                            <li><Link to="/shop?category=spirits&brand=bacardi">bacardi</Link></li>
-                            <li><Link to="/shop?category=spirits&brand=hennessy">hennessy</Link></li>
+                            <li><Link to="/shop?category=spirits&brand=johnnie-walker" onClick={(e) => handleDropdownLinkClick(e, spiritsDropdownRef)}>johnnie walker</Link></li>
+                            <li><Link to="/shop?category=spirits&brand=jack-daniels" onClick={(e) => handleDropdownLinkClick(e, spiritsDropdownRef)}>jack daniel's</Link></li>
+                            <li><Link to="/shop?category=spirits&brand=absolut" onClick={(e) => handleDropdownLinkClick(e, spiritsDropdownRef)}>absolut</Link></li>
+                            <li><Link to="/shop?category=spirits&brand=grey-goose" onClick={(e) => handleDropdownLinkClick(e, spiritsDropdownRef)}>grey goose</Link></li>
+                            <li><Link to="/shop?category=spirits&brand=bacardi" onClick={(e) => handleDropdownLinkClick(e, spiritsDropdownRef)}>bacardi</Link></li>
+                            <li><Link to="/shop?category=spirits&brand=hennessy" onClick={(e) => handleDropdownLinkClick(e, spiritsDropdownRef)}>hennessy</Link></li>
                           </>
                         )}
-                        <li><Link to="/shop?category=spirits">shop all brands</Link></li>
+                        <li><Link to="/shop?category=spirits" onClick={(e) => handleDropdownLinkClick(e, spiritsDropdownRef)}>shop all brands</Link></li>
                       </ul>
                     </div>
                     <div>
@@ -788,7 +849,10 @@ const NavBar = () => {
                             .slice(0, 15)
                             .map((country, index) => (
                               <li key={index}>
-                                <Link to={`/shop?category=spirits&country=${encodeURIComponent(country.toLowerCase())}`}>
+                                <Link 
+                                  to={`/shop?category=spirits&country=${encodeURIComponent(country.toLowerCase())}`}
+                                  onClick={(e) => handleDropdownLinkClick(e, spiritsDropdownRef)}
+                                >
                                   {country.toLowerCase()}
                                 </Link>
                               </li>
@@ -796,21 +860,25 @@ const NavBar = () => {
                         ) : (
                           // Fallback for when no countries are loaded
                           <>
-                            <li><Link to="/shop?category=spirits&country=scotland">scotland</Link></li>
-                            <li><Link to="/shop?category=spirits&country=united-states">united states</Link></li>
-                            <li><Link to="/shop?category=spirits&country=mexico">mexico</Link></li>
-                            <li><Link to="/shop?category=spirits&country=japan">japan</Link></li>
-                            <li><Link to="/shop?category=spirits&country=france">france</Link></li>
+                            <li><Link to="/shop?category=spirits&country=scotland" onClick={(e) => handleDropdownLinkClick(e, spiritsDropdownRef)}>scotland</Link></li>
+                            <li><Link to="/shop?category=spirits&country=united-states" onClick={(e) => handleDropdownLinkClick(e, spiritsDropdownRef)}>united states</Link></li>
+                            <li><Link to="/shop?category=spirits&country=mexico" onClick={(e) => handleDropdownLinkClick(e, spiritsDropdownRef)}>mexico</Link></li>
+                            <li><Link to="/shop?category=spirits&country=japan" onClick={(e) => handleDropdownLinkClick(e, spiritsDropdownRef)}>japan</Link></li>
+                            <li><Link to="/shop?category=spirits&country=france" onClick={(e) => handleDropdownLinkClick(e, spiritsDropdownRef)}>france</Link></li>
                           </>
                         )}
-                        <li><Link to="/shop?category=spirits">shop all countries</Link></li>
+                        <li><Link to="/shop?category=spirits" onClick={(e) => handleDropdownLinkClick(e, spiritsDropdownRef)}>shop all countries</Link></li>
                       </ul>
                     </div>
                   </div>
                 </div>
               </li>
-              <li className="relative group dropdown">
-                <Link to="/shop?category=beer" className="font-serif uppercase text-black transition-colors flex items-center text-xs md:text-xs  lg:text-[14px]">
+              <li className="relative group dropdown" ref={beerDropdownRef}>
+                <Link 
+                  to="/shop?category=beer" 
+                  className="font-serif uppercase text-black transition-colors flex items-center text-xs md:text-xs  lg:text-[14px]"
+                  onClick={(e) => handleNavLinkClick(e, beerDropdownRef)}
+                >
                   <span className={`nav-item font-normal ${location.pathname.includes('/shop') && location.search.includes('category=beer') ? 'active' : ''}`}>BEER & MORE</span>
                   <svg className="w-3 h-3 md:w-3 md:h-3 lg:w-4 lg:h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7"></path>
@@ -828,21 +896,66 @@ const NavBar = () => {
                             .slice(0, 20)
                             .map((type, index) => (
                               <li key={index}>
-                                <Link to={`/shop?category=beer&type=${encodeURIComponent(type.toLowerCase())}`}>
+                                <Link 
+                                  to={`/shop?category=beer&type=${encodeURIComponent(type.toLowerCase())}`}
+                                  onClick={(e) => handleDropdownLinkClick(e, beerDropdownRef)}
+                                >
                                   {type.toLowerCase()}
                                 </Link>
                               </li>
                             ))
                         ) : (
                           <>
-                            <li><Link to="/shop?category=beer&type=lager">lager</Link></li>
-                            <li><Link to="/shop?category=beer&type=ale">ale</Link></li>
-                            <li><Link to="/shop?category=beer&type=stout">stout</Link></li>
-                            <li><Link to="/shop?category=beer&type=ipa">ipa</Link></li>
-                            <li><Link to="/shop?category=beer&type=cider">cider</Link></li>
+                            <li>
+                              <Link 
+                                to="/shop?category=beer&type=lager" 
+                                onClick={(e) => handleDropdownLinkClick(e, beerDropdownRef)}
+                              >
+                                lager
+                              </Link>
+                            </li>
+                            <li>
+                              <Link 
+                                to="/shop?category=beer&type=ale" 
+                                onClick={(e) => handleDropdownLinkClick(e, beerDropdownRef)}
+                              >
+                                ale
+                              </Link>
+                            </li>
+                            <li>
+                              <Link 
+                                to="/shop?category=beer&type=stout" 
+                                onClick={(e) => handleDropdownLinkClick(e, beerDropdownRef)}
+                              >
+                                stout
+                              </Link>
+                            </li>
+                            <li>
+                              <Link 
+                                to="/shop?category=beer&type=ipa" 
+                                onClick={(e) => handleDropdownLinkClick(e, beerDropdownRef)}
+                              >
+                                ipa
+                              </Link>
+                            </li>
+                            <li>
+                              <Link 
+                                to="/shop?category=beer&type=cider" 
+                                onClick={(e) => handleDropdownLinkClick(e, beerDropdownRef)}
+                              >
+                                cider
+                              </Link>
+                            </li>
                           </>
                         )}
-                        <li><Link to="/shop?category=beer">shop all types</Link></li>
+                        <li>
+                          <Link 
+                            to="/shop?category=beer" 
+                            onClick={(e) => handleDropdownLinkClick(e, beerDropdownRef)}
+                          >
+                            shop all types
+                          </Link>
+                        </li>
                       </ul>
                     </div>
                     <div>
@@ -854,7 +967,10 @@ const NavBar = () => {
                             .slice(0, 15)
                             .map((brand, index) => (
                               <li key={index}>
-                                <Link to={`/shop?category=beer&brand=${encodeURIComponent(brand.toLowerCase())}`}>
+                                <Link 
+                                  to={`/shop?category=beer&brand=${encodeURIComponent(brand.toLowerCase())}`}
+                                  onClick={(e) => handleDropdownLinkClick(e, beerDropdownRef)}
+                                >
                                   {brand.toLowerCase()}
                                 </Link>
                               </li>
@@ -862,14 +978,56 @@ const NavBar = () => {
                         ) : (
                           // Fallback for when no brands are loaded
                           <>
-                            <li><Link to="/shop?category=beer&brand=corona">corona</Link></li>
-                            <li><Link to="/shop?category=beer&brand=heineken">heineken</Link></li>
-                            <li><Link to="/shop?category=beer&brand=budweiser">budweiser</Link></li>
-                            <li><Link to="/shop?category=beer&brand=stella-artois">stella artois</Link></li>
-                            <li><Link to="/shop?category=beer&brand=guinness">guinness</Link></li>
+                            <li>
+                              <Link 
+                                to="/shop?category=beer&brand=corona" 
+                                onClick={(e) => handleDropdownLinkClick(e, beerDropdownRef)}
+                              >
+                                corona
+                              </Link>
+                            </li>
+                            <li>
+                              <Link 
+                                to="/shop?category=beer&brand=heineken" 
+                                onClick={(e) => handleDropdownLinkClick(e, beerDropdownRef)}
+                              >
+                                heineken
+                              </Link>
+                            </li>
+                            <li>
+                              <Link 
+                                to="/shop?category=beer&brand=budweiser" 
+                                onClick={(e) => handleDropdownLinkClick(e, beerDropdownRef)}
+                              >
+                                budweiser
+                              </Link>
+                            </li>
+                            <li>
+                              <Link 
+                                to="/shop?category=beer&brand=stella-artois" 
+                                onClick={(e) => handleDropdownLinkClick(e, beerDropdownRef)}
+                              >
+                                stella artois
+                              </Link>
+                            </li>
+                            <li>
+                              <Link 
+                                to="/shop?category=beer&brand=guinness" 
+                                onClick={(e) => handleDropdownLinkClick(e, beerDropdownRef)}
+                              >
+                                guinness
+                              </Link>
+                            </li>
                           </>
                         )}
-                        <li><Link to="/shop?category=beer">shop all brands</Link></li>
+                        <li>
+                          <Link 
+                            to="/shop?category=beer" 
+                            onClick={(e) => handleDropdownLinkClick(e, beerDropdownRef)}
+                          >
+                            shop all brands
+                          </Link>
+                        </li>
                       </ul>
                     </div>
                     <div>
@@ -881,7 +1039,10 @@ const NavBar = () => {
                             .slice(0, 15)
                             .map((country, index) => (
                               <li key={index}>
-                                <Link to={`/shop?category=beer&country=${encodeURIComponent(country.toLowerCase())}`}>
+                                <Link 
+                                  to={`/shop?category=beer&country=${encodeURIComponent(country.toLowerCase())}`}
+                                  onClick={(e) => handleDropdownLinkClick(e, beerDropdownRef)}
+                                >
                                   {country.toLowerCase()}
                                 </Link>
                               </li>
@@ -889,21 +1050,67 @@ const NavBar = () => {
                         ) : (
                           // Fallback for when no countries are loaded
                           <>
-                            <li><Link to="/shop?category=beer&country=germany">germany</Link></li>
-                            <li><Link to="/shop?category=beer&country=belgium">belgium</Link></li>
-                            <li><Link to="/shop?category=beer&country=united-states">united states</Link></li>
-                            <li><Link to="/shop?category=beer&country=ireland">ireland</Link></li>
-                            <li><Link to="/shop?category=beer&country=mexico">mexico</Link></li>
+                            <li>
+                              <Link 
+                                to="/shop?category=beer&country=germany" 
+                                onClick={(e) => handleDropdownLinkClick(e, beerDropdownRef)}
+                              >
+                                germany
+                              </Link>
+                            </li>
+                            <li>
+                              <Link 
+                                to="/shop?category=beer&country=belgium" 
+                                onClick={(e) => handleDropdownLinkClick(e, beerDropdownRef)}
+                              >
+                                belgium
+                              </Link>
+                            </li>
+                            <li>
+                              <Link 
+                                to="/shop?category=beer&country=united-states" 
+                                onClick={(e) => handleDropdownLinkClick(e, beerDropdownRef)}
+                              >
+                                united states
+                              </Link>
+                            </li>
+                            <li>
+                              <Link 
+                                to="/shop?category=beer&country=ireland" 
+                                onClick={(e) => handleDropdownLinkClick(e, beerDropdownRef)}
+                              >
+                                ireland
+                              </Link>
+                            </li>
+                            <li>
+                              <Link 
+                                to="/shop?category=beer&country=mexico" 
+                                onClick={(e) => handleDropdownLinkClick(e, beerDropdownRef)}
+                              >
+                                mexico
+                              </Link>
+                            </li>
                           </>
                         )}
-                        <li><Link to="/shop?category=beer">shop all countries</Link></li>
+                        <li>
+                          <Link 
+                            to="/shop?category=beer" 
+                            onClick={(e) => handleDropdownLinkClick(e, beerDropdownRef)}
+                          >
+                            shop all countries
+                          </Link>
+                        </li>
                       </ul>
                     </div>
                   </div>
                 </div>
               </li>
-              <li className="relative group dropdown">
-                <Link to="/shop?special=limited-edition" className="font-serif uppercase text-black transition-colors flex items-center text-xs md:text-xs  lg:text-[14px]">
+              <li className="relative group dropdown" ref={specialDropdownRef}>
+                <Link 
+                  to="/shop?special=limited-edition" 
+                  className="font-serif uppercase text-black transition-colors flex items-center text-xs md:text-xs  lg:text-[14px]"
+                  onClick={(e) => handleNavLinkClick(e, specialDropdownRef)}
+                >
                   <span className={`nav-item font-normal ${location.pathname.includes('/shop') && location.search.includes('special=') ? 'active' : ''}`}>SPECIAL PRODUCTS</span>
                   <svg className="w-3 h-3 md:w-3 md:h-3 lg:w-4 lg:h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7"></path>
@@ -914,12 +1121,54 @@ const NavBar = () => {
                     <div>
                       <h3>SPECIAL PRODUCTS</h3>
                       <ul>
-                        <li><Link to="/shop?special=limited-edition">Limited Edition</Link></li>
-                        <li><Link to="/shop?special=rare-find">rare finds</Link></li>
-                        <li><Link to="/special-orders">special orders</Link></li>
-                        <li><Link to="/private-commercial">private & commercial</Link></li>
-                        <li><Link to="/free-draw">vip golf weekend</Link></li>
-                        <li><Link to="/shop?special=limited-edition">view all</Link></li>
+                        <li>
+                          <Link 
+                            to="/shop?special=limited-edition" 
+                            onClick={(e) => handleDropdownLinkClick(e, specialDropdownRef)}
+                          >
+                            Limited Edition
+                          </Link>
+                        </li>
+                        <li>
+                          <Link 
+                            to="/shop?special=rare-find" 
+                            onClick={(e) => handleDropdownLinkClick(e, specialDropdownRef)}
+                          >
+                            rare finds
+                          </Link>
+                        </li>
+                        <li>
+                          <Link 
+                            to="/special-orders" 
+                            onClick={(e) => handleDropdownLinkClick(e, specialDropdownRef)}
+                          >
+                            special orders
+                          </Link>
+                        </li>
+                        <li>
+                          <Link 
+                            to="/private-commercial" 
+                            onClick={(e) => handleDropdownLinkClick(e, specialDropdownRef)}
+                          >
+                            private & commercial
+                          </Link>
+                        </li>
+                        <li>
+                          <Link 
+                            to="/free-draw" 
+                            onClick={(e) => handleDropdownLinkClick(e, specialDropdownRef)}
+                          >
+                            vip golf weekend
+                          </Link>
+                        </li>
+                        <li>
+                          <Link 
+                            to="/shop?special=limited-edition" 
+                            onClick={(e) => handleDropdownLinkClick(e, specialDropdownRef)}
+                          >
+                            view all
+                          </Link>
+                        </li>
                       </ul>
                     </div>
                   </div>
@@ -1030,7 +1279,7 @@ const NavBar = () => {
               <div className="hidden md:block">
                 <Link 
                   to="/admin/dashboard"
-                  className="text-black p-1"
+                  className="text-black p-1 navbar-icon"
                 >
                   <UserIcon className="h-4 w-4 md:h-4 md:w-4 lg:h-5 lg:w-5" />
                 </Link>
@@ -1043,7 +1292,7 @@ const NavBar = () => {
                 <div className="flex items-center">
                   <div className="relative profile-dropdown">
                     <button 
-                      className="flex items-center text-black profile-trigger p-1"
+                      className="flex items-center text-black profile-trigger p-1 navbar-icon"
                       onClick={toggleProfileDropdown}
                       title={`Hello, ${user?.fullName || user?.username}`}
                     >
@@ -1056,10 +1305,10 @@ const NavBar = () => {
                           <div className="px-4 py-2 border-b border-gray-100 mb-1">
                             <span className="block text-sm font-medium text-gray-900 truncate">Hello, {user?.username}</span>
                           </div>
-                          <Link to="/notifications" className="block px-4 py-2 text-gray-800 hover:bg-gray-100">
+                          <Link to="/notifications" className="block px-4 py-2 text-gray-800 hover:bg-gray-100" onClick={(e) => handleDropdownLinkClick(e, specialDropdownRef)}>
                             My Notifications
                           </Link>
-                          <Link to="/contact-info" className="block px-4 py-2 text-gray-800 hover:bg-gray-100">
+                          <Link to="/contact-info" className="block px-4 py-2 text-gray-800 hover:bg-gray-100" onClick={(e) => handleDropdownLinkClick(e, specialDropdownRef)}>
                             Contact Information
                           </Link>
                           <button 
@@ -1079,20 +1328,20 @@ const NavBar = () => {
             {/* Notification Bell - only show for logged in users on desktop */}
             {isUserAuthenticated && !isAdminAuthenticated && (
               <div className="md:block">
-                <Link to="/notifications" className="block text-black p-1 hover:text-[#c0a483] focus:outline-none relative">
+                <Link to="/notifications" className="block text-black p-1 hover:text-[#c0a483] focus:outline-none relative navbar-icon" onClick={(e) => handleDropdownLinkClick(e, specialDropdownRef)}>
                   <BellIcon className="h-4 w-4 md:h-4 md:w-4 lg:h-5 lg:w-5" />
                 </Link>
               </div>
             )}
 
              {/* Search Icon */}
-             <button onClick={toggleSearch} className="text-black p-1 hover:hover:text-[#c0a483] focus:outline-none search-trigger">
+             <button onClick={toggleSearch} className="text-black p-1 hover:hover:text-[#c0a483] focus:outline-none search-trigger navbar-icon">
               <MagnifyingGlassIcon className="h-4 w-4 md:h-4 md:w-4 lg:h-5 lg:w-5" />
             </button>
             
             {/* Wishlist Icon - hide for admin users */}
             {!isAdminAuthenticated && (
-              <Link to="/wishlist" className="md:block text-black p-1 hover:hover:text-[#c0a483] focus:outline-none relative">
+              <Link to="/wishlist" className="md:block text-black p-1 hover:hover:text-[#c0a483] focus:outline-none relative navbar-icon" onClick={(e) => handleDropdownLinkClick(e, specialDropdownRef)}>
                 <HeartIcon className="h-4 w-4 md:h-4 md:w-4 lg:h-5 lg:w-5" />
                 {wishlistCount > 0 && (
                   <span className="absolute -top-1 -right-1 bg-[#c0a483] text-white text-[10px] rounded-full h-3 w-3 md:h-4 md:w-4 lg:h-5 lg:w-5 flex items-center justify-center">
@@ -1104,7 +1353,7 @@ const NavBar = () => {
             
             {/* Cart Icon - hide for admin users */}
             {!isAdminAuthenticated && (
-              <button onClick={toggleCart} className="text-black p-1 hover:hover:text-[#c0a483] focus:outline-none relative">
+              <button onClick={toggleCart} className="text-black p-1 hover:hover:text-[#c0a483] focus:outline-none relative navbar-icon">
                 <ShoppingCartIcon className="h-4 w-4 md:h-4 md:w-4 lg:h-5 lg:w-5" />
                 {cartCount > 0 && (
                   <span className="absolute -top-1 -right-1 bg-[#c0a483] text-white text-[10px] rounded-full h-3 w-3 md:h-4 md:w-4 lg:h-5 lg:w-5 flex items-center justify-center">
@@ -1177,7 +1426,7 @@ const NavBar = () => {
                 <Link 
                   to="/notifications" 
                   className="flex flex-col items-center text-gray-700 hover:text-[#c0a483]"
-                  onClick={() => setMobileMenuOpen(false)}
+                  onClick={(e) => handleDropdownLinkClick(e, specialDropdownRef)}
                 >
                   <div className="relative">
                     <BellIcon className="h-6 w-6 text-[#c0a483]" />
@@ -1187,7 +1436,7 @@ const NavBar = () => {
                 <Link 
                   to="/contact-info" 
                   className="flex flex-col items-center text-gray-700 hover:text-[#c0a483]"
-                  onClick={() => setMobileMenuOpen(false)}
+                  onClick={(e) => handleDropdownLinkClick(e, specialDropdownRef)}
                 >
                   <div className="relative">
                     <EnvelopeIcon className="h-6 w-6 text-[#c0a483]" />
@@ -1197,7 +1446,7 @@ const NavBar = () => {
                 <Link 
                   to="/wishlist" 
                   className="flex flex-col items-center text-gray-700 hover:text-[#c0a483]"
-                  onClick={() => setMobileMenuOpen(false)}
+                  onClick={(e) => handleDropdownLinkClick(e, specialDropdownRef)}
                 >
                   <div className="relative">
                     <HeartIcon className="h-6 w-6 text-[#c0a483]" />
@@ -1233,14 +1482,14 @@ const NavBar = () => {
                   <Link 
                     to="/my-account" 
                     className="block py-1 text-gray-700 hover:text-[#c0a483]"
-                    onClick={() => setMobileMenuOpen(false)}
+                    onClick={(e) => handleDropdownLinkClick(e, specialDropdownRef)}
                   >
                     Login
                   </Link>
                   <Link 
                     to="/register" 
                     className="block py-1 text-gray-700 hover:text-[#c0a483]"
-                    onClick={() => setMobileMenuOpen(false)}
+                    onClick={(e) => handleDropdownLinkClick(e, specialDropdownRef)}
                   >
                     Sign Up
                   </Link>
@@ -1251,7 +1500,7 @@ const NavBar = () => {
                   <Link 
                     to="/admin" 
                     className="block py-1 text-gray-700 hover:text-[#c0a483]"
-                    onClick={() => setMobileMenuOpen(false)}
+                    onClick={(e) => handleDropdownLinkClick(e, specialDropdownRef)}
                   >
                     Admin Dashboard
                   </Link>
@@ -1262,21 +1511,21 @@ const NavBar = () => {
                   <Link 
                     to="/notifications" 
                     className="block py-1 text-gray-700 hover:text-[#c0a483]"
-                    onClick={() => setMobileMenuOpen(false)}
+                    onClick={(e) => handleDropdownLinkClick(e, specialDropdownRef)}
                   >
                     My Notifications
                   </Link>
                   <Link 
                     to="/contact-info" 
                     className="block py-1 text-gray-700 hover:text-[#c0a483]"
-                    onClick={() => setMobileMenuOpen(false)}
+                    onClick={(e) => handleDropdownLinkClick(e, specialDropdownRef)}
                   >
                     Contact Information
                   </Link>
                   <Link 
                     to="/wishlist" 
                     className="block py-1 text-gray-700 hover:text-[#c0a483]"
-                    onClick={() => setMobileMenuOpen(false)}
+                    onClick={(e) => handleDropdownLinkClick(e, specialDropdownRef)}
                   >
                     My Wishlist
                   </Link>
@@ -1299,7 +1548,7 @@ const NavBar = () => {
                 <Link 
                   to="/" 
                   className="block py-2 font-serif text-black uppercase transition-colors"
-                  onClick={() => setMobileMenuOpen(false)}
+                  onClick={(e) => handleDropdownLinkClick(e, specialDropdownRef)}
                 >
                   <span className={`nav-item font-medium ${location.pathname === '/' ? 'active' : ''}`}>HOME</span>
                 </Link>
@@ -1307,7 +1556,7 @@ const NavBar = () => {
               <li className="border-b border-gray-200 pb-4">
                 <div 
                   className="flex items-center justify-between cursor-pointer py-2"
-                  onClick={() => toggleSection('wines')}
+                  onClick={(e) => handleDropdownLinkClick(e, winesDropdownRef)}
                 >
                   <span className="font-serif text-black uppercase transition-colors nav-item font-medium">WINES</span>
                   {openSection === 'wines' ? (
@@ -1327,7 +1576,7 @@ const NavBar = () => {
                             key={index}
                             to={`/shop?category=wine&type=${encodeURIComponent(type.toLowerCase())}`}
                             className="block py-1 text-black hover:text-[#c0a483] transition-colors text-sm"
-                            onClick={() => setMobileMenuOpen(false)}
+                            onClick={(e) => handleDropdownLinkClick(e, winesDropdownRef)}
                           >
                             {type.toLowerCase()}
                           </Link>
@@ -1337,14 +1586,14 @@ const NavBar = () => {
                         <Link 
                           to="/shop?category=wine&type=red"
                           className="block py-1 text-black hover:text-[#c0a483] transition-colors text-sm"
-                          onClick={() => setMobileMenuOpen(false)}
+                          onClick={(e) => handleDropdownLinkClick(e, winesDropdownRef)}
                         >
                           Red Wines
                         </Link>
                         <Link 
                           to="/shop?category=wine&type=white"
                           className="block py-1 text-black hover:text-[#c0a483] transition-colors text-sm"
-                          onClick={() => setMobileMenuOpen(false)}
+                          onClick={(e) => handleDropdownLinkClick(e, winesDropdownRef)}
                         >
                           White Wines
                         </Link>
@@ -1353,7 +1602,7 @@ const NavBar = () => {
                     <Link 
                       to="/shop?category=wine"
                       className="block py-1 font-medium text-black hover:text-[#c0a483] transition-colors text-sm"
-                      onClick={() => setMobileMenuOpen(false)}
+                      onClick={(e) => handleDropdownLinkClick(e, winesDropdownRef)}
                     >
                       Shop All Wines
                     </Link>
@@ -1363,7 +1612,7 @@ const NavBar = () => {
               <li className="border-b border-gray-200 pb-4">
                 <div 
                   className="flex items-center justify-between cursor-pointer py-2"
-                  onClick={() => toggleSection('spirits')}
+                  onClick={(e) => handleDropdownLinkClick(e, spiritsDropdownRef)}
                 >
                   <span className="font-serif text-black uppercase transition-colors nav-item font-medium">SPIRITS</span>
                   {openSection === 'spirits' ? (
@@ -1383,7 +1632,7 @@ const NavBar = () => {
                             key={index}
                             to={`/shop?category=spirits&type=${encodeURIComponent(type.toLowerCase())}`}
                             className="block py-1 text-black hover:text-[#c0a483] transition-colors text-sm"
-                            onClick={() => setMobileMenuOpen(false)}
+                            onClick={(e) => handleDropdownLinkClick(e, spiritsDropdownRef)}
                           >
                             {type.toLowerCase()}
                           </Link>
@@ -1393,14 +1642,14 @@ const NavBar = () => {
                         <Link 
                           to="/shop?category=spirits&type=whiskey"
                           className="block py-1 text-black hover:text-[#c0a483] transition-colors text-sm"
-                          onClick={() => setMobileMenuOpen(false)}
+                          onClick={(e) => handleDropdownLinkClick(e, spiritsDropdownRef)}
                         >
                           Whiskey
                         </Link>
                         <Link 
                           to="/shop?category=spirits&type=vodka"
                           className="block py-1 text-black hover:text-[#c0a483] transition-colors text-sm"
-                          onClick={() => setMobileMenuOpen(false)}
+                          onClick={(e) => handleDropdownLinkClick(e, spiritsDropdownRef)}
                         >
                           Vodka
                         </Link>
@@ -1409,7 +1658,7 @@ const NavBar = () => {
                     <Link 
                       to="/shop?category=spirits"
                       className="block py-1 font-medium text-black hover:text-[#c0a483] transition-colors text-sm"
-                      onClick={() => setMobileMenuOpen(false)}
+                      onClick={(e) => handleDropdownLinkClick(e, spiritsDropdownRef)}
                     >
                       Shop All Spirits
                     </Link>
@@ -1419,7 +1668,7 @@ const NavBar = () => {
               <li className="border-b border-gray-200 pb-4">
                 <div 
                   className="flex items-center justify-between cursor-pointer py-2"
-                  onClick={() => toggleSection('beer')}
+                  onClick={(e) => handleDropdownLinkClick(e, beerDropdownRef)}
                 >
                   <span className="font-serif text-black uppercase transition-colors nav-item font-medium">BEER & MORE</span>
                   {openSection === 'beer' ? (
@@ -1439,7 +1688,7 @@ const NavBar = () => {
                             key={index}
                             to={`/shop?category=beer&type=${encodeURIComponent(type.toLowerCase())}`}
                             className="block py-1 text-black hover:text-[#c0a483] transition-colors text-sm"
-                            onClick={() => setMobileMenuOpen(false)}
+                            onClick={(e) => handleDropdownLinkClick(e, beerDropdownRef)}
                           >
                             {type.toLowerCase()}
                           </Link>
@@ -1449,14 +1698,14 @@ const NavBar = () => {
                         <Link 
                           to="/shop?category=beer&type=lager"
                           className="block py-1 text-black hover:text-[#c0a483] transition-colors text-sm"
-                          onClick={() => setMobileMenuOpen(false)}
+                          onClick={(e) => handleDropdownLinkClick(e, beerDropdownRef)}
                         >
                           Lager
                         </Link>
                         <Link 
                           to="/shop?category=beer&type=ale"
                           className="block py-1 text-black hover:text-[#c0a483] transition-colors text-sm"
-                          onClick={() => setMobileMenuOpen(false)}
+                          onClick={(e) => handleDropdownLinkClick(e, beerDropdownRef)}
                         >
                           Ale
                         </Link>
@@ -1465,7 +1714,7 @@ const NavBar = () => {
                     <Link 
                       to="/shop?category=beer"
                       className="block py-1 font-medium text-black hover:text-[#c0a483] transition-colors text-sm"
-                      onClick={() => setMobileMenuOpen(false)}
+                      onClick={(e) => handleDropdownLinkClick(e, beerDropdownRef)}
                     >
                       Shop All Beer
                     </Link>
@@ -1475,7 +1724,7 @@ const NavBar = () => {
               <li className="border-b border-gray-200 pb-4">
                 <div 
                   className="flex items-center justify-between cursor-pointer py-2"
-                  onClick={() => toggleSection('special')}
+                  onClick={(e) => handleDropdownLinkClick(e, specialDropdownRef)}
                 >
                   <span className="font-serif text-black uppercase transition-colors nav-item font-medium">SPECIAL PRODUCTS</span>
                   {openSection === 'special' ? (
@@ -1489,42 +1738,42 @@ const NavBar = () => {
                     <Link 
                       to="/shop?special=limited-edition"
                       className="block py-1 text-black hover:text-[#c0a483] transition-colors text-sm"
-                      onClick={() => setMobileMenuOpen(false)}
+                      onClick={(e) => handleDropdownLinkClick(e, specialDropdownRef)}
                     >
                       Limited Edition
                     </Link>
                     <Link 
                       to="/shop?special=rare-find"
                       className="block py-1 text-black hover:text-[#c0a483] transition-colors text-sm"
-                      onClick={() => setMobileMenuOpen(false)}
+                      onClick={(e) => handleDropdownLinkClick(e, specialDropdownRef)}
                     >
                       Rare Finds
                     </Link>
                     <Link 
                       to="/special-orders"
                       className="block py-1 text-black hover:text-[#c0a483] transition-colors text-sm"
-                      onClick={() => setMobileMenuOpen(false)}
+                      onClick={(e) => handleDropdownLinkClick(e, specialDropdownRef)}
                     >
                       Special Orders
                     </Link>
                     <Link 
                       to="/private-commercial"
                       className="block py-1 text-black hover:text-[#c0a483] transition-colors text-sm"
-                      onClick={() => setMobileMenuOpen(false)}
+                      onClick={(e) => handleDropdownLinkClick(e, specialDropdownRef)}
                     >
                       Private & Commercial
                     </Link>
                     <Link 
                       to="/free-draw"
                       className="block py-1 text-black hover:text-[#c0a483] transition-colors text-sm"
-                      onClick={() => setMobileMenuOpen(false)}
+                      onClick={(e) => handleDropdownLinkClick(e, specialDropdownRef)}
                     >
                       VIP Golf Weekend
                     </Link>
                     <Link 
                       to="/shop?special=limited-edition"
                       className="block py-1 font-medium text-black hover:text-[#c0a483] transition-colors text-sm"
-                      onClick={() => setMobileMenuOpen(false)}
+                      onClick={(e) => handleDropdownLinkClick(e, specialDropdownRef)}
                     >
                       View All Special Products
                     </Link>
@@ -1564,7 +1813,7 @@ const NavBar = () => {
                         <Link 
                           to={`/product/${product.id}`}
                           className="flex items-center px-1"
-                          onClick={toggleSearch}
+                          onClick={(e) => handleDropdownLinkClick(e, specialDropdownRef)}
                         >
                           <div className="w-14 h-14 flex-shrink-0">
                             <img 
