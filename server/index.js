@@ -63,6 +63,12 @@ const categoryRoutes = require('./routes/categoryRoutes');
 const clientTestimonialRoutes = require('./routes/clientTestimonialRoutes');
 const brandRoutes = require('./routes/brandRoutes');
 const carouselBrandRoutes = require('./routes/carouselBrandRoutes');
+// Import sales representative routes
+const salesRepRoutes = require('./routes/salesRep');
+// Import sales representative management routes
+const salesRepManagementRoutes = require('./routes/salesRepManagement');
+
+const authenticateSalesRep = require('./middleware/salesRepAuth');
 
 // Add MinIO S3 configuration
 process.env.MINIO_ACCESS_KEY = process.env.MINIO_ACCESS_KEY || 'liquoronline-ng';
@@ -149,6 +155,8 @@ app.use('/public', express.static(path.join(__dirname, 'public')));
 // Register API routes
 app.use('/api/upload', uploadRoutes);
 app.use('/api/admin', adminRoutes);
+app.use('/api/sales-rep', salesRepRoutes);
+app.use('/api/manage-sales-rep', salesRepManagementRoutes);
 app.use('/api/admin', adminPasswordResetRoutes);
 app.use('/api/email-templates', emailTemplatesRoutes);
 app.use('/api/customizations', customizationRoutes);
@@ -4296,6 +4304,40 @@ app.post('/api/auth/email-link', async (req, res) => {
       });
     }
 
+    // Check if user is already logged in as admin or sales representative
+    const adminToken = req.cookies.adminToken;
+    const salesRepToken = req.cookies.salesRepToken;
+    
+    if (adminToken) {
+      try {
+        const decoded = jwt.verify(adminToken, JWT_SECRET);
+        if (decoded && decoded.id) {
+          return res.status(403).json({
+            success: false,
+            message: 'Cannot request user login link while logged in as admin. Please logout from admin first.'
+          });
+        }
+      } catch (err) {
+        // Invalid admin token, can proceed
+        console.log('Invalid admin token, proceeding with email link request');
+      }
+    }
+    
+    if (salesRepToken) {
+      try {
+        const decoded = jwt.verify(salesRepToken, JWT_SECRET);
+        if (decoded && decoded.id) {
+          return res.status(403).json({
+            success: false,
+            message: 'Cannot request user login link while logged in as sales representative. Please logout from sales representative first.'
+          });
+        }
+      } catch (err) {
+        // Invalid sales rep token, can proceed
+        console.log('Invalid sales rep token, proceeding with email link request');
+      }
+    }
+
     // Check if user with this email exists
     const user = await User.findOne({ email: email.toLowerCase() });
     
@@ -4334,6 +4376,228 @@ app.post('/api/auth/email-link', async (req, res) => {
     res.status(500).json({
       success: false,
       message: 'Failed to process your request',
+      error: error.message
+    });
+  }
+});
+
+// Verify login token
+app.post('/api/auth/verify-token', async (req, res) => {
+  try {
+    const { token } = req.body;
+    
+    if (!token) {
+      return res.status(400).json({
+        success: false,
+        message: 'Token is required'
+      });
+    }
+    
+    // Check if user is already logged in as admin or sales representative
+    const adminToken = req.cookies.adminToken;
+    const salesRepToken = req.cookies.salesRepToken;
+    
+    if (adminToken) {
+      try {
+        const decoded = jwt.verify(adminToken, JWT_SECRET);
+        if (decoded && decoded.id) {
+          return res.status(403).json({
+            success: false,
+            message: 'Cannot login as user while logged in as admin. Please logout from admin first.'
+          });
+        }
+      } catch (err) {
+        // Invalid admin token, can proceed with user login
+        console.log('Invalid admin token, proceeding with user login');
+      }
+    }
+    
+    if (salesRepToken) {
+      try {
+        const decoded = jwt.verify(salesRepToken, JWT_SECRET);
+        if (decoded && decoded.id) {
+          return res.status(403).json({
+            success: false,
+            message: 'Cannot login as user while logged in as sales representative. Please logout from sales representative first.'
+          });
+        }
+      } catch (err) {
+        // Invalid sales rep token, can proceed with user login
+        console.log('Invalid sales rep token, proceeding with user login');
+      }
+    }
+    
+    // Verify the token and get user details
+    const user = await verifyLoginToken(token);
+    
+    // Create a JWT token for future authentication
+    const jwtToken = jwt.sign(
+      { id: user._id },
+      JWT_SECRET,
+      { expiresIn: '7d' }
+    );
+    
+    // Set cookie with token
+    res.cookie('userToken', jwtToken, {
+      httpOnly: true,
+      maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: 'strict'
+    });
+    
+    // Return success response with user data
+    res.status(200).json({
+      success: true,
+      message: 'Login successful',
+      user,
+      token: jwtToken
+    });
+  } catch (error) {
+    console.error('Token verification error:', error);
+    res.status(401).json({
+      success: false,
+      message: error.message || 'Invalid or expired token'
+    });
+  }
+});
+
+// Sales Representative Order Routes
+
+// Get all orders for sales representatives
+app.get('/api/sales-rep/orders', authenticateSalesRep, async (req, res) => {
+  try {
+    const orders = await Order.find().sort({ createdAt: -1 });
+    
+    res.status(200).json({
+      success: true,
+      orders
+    });
+  } catch (error) {
+    console.error('Error fetching sales rep orders:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Error fetching orders',
+      error: error.message
+    });
+  }
+});
+
+// Get single order details for sales representatives
+app.get('/api/sales-rep/orders/:orderId', authenticateSalesRep, async (req, res) => {
+  try {
+    const { orderId } = req.params;
+    
+    const order = await Order.findOne({ orderId });
+    
+    if (!order) {
+      return res.status(404).json({
+        success: false,
+        message: 'Order not found'
+      });
+    }
+    
+    res.status(200).json({
+      success: true,
+      order
+    });
+  } catch (error) {
+    console.error('Error fetching order details:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Error fetching order details',
+      error: error.message
+    });
+  }
+});
+
+// Update order status (sales rep only)
+app.put('/api/sales-rep/orders/:orderId/status', authenticateSalesRep, async (req, res) => {
+  try {
+    const { orderId } = req.params;
+    const { status, note } = req.body;
+    
+    if (!status) {
+      return res.status(400).json({
+        success: false,
+        message: 'Status is required'
+      });
+    }
+    
+    const order = await Order.findOne({ orderId });
+    
+    if (!order) {
+      return res.status(404).json({
+        success: false,
+        message: 'Order not found'
+      });
+    }
+    
+    // Update order status
+    const previousStatus = order.status;
+    order.status = status;
+    
+    // Add note to status history if provided
+    if (order.isModified('status')) {
+      const statusHistoryEntry = {
+        status,
+        date: new Date()
+      };
+      
+      if (note) {
+        statusHistoryEntry.note = note;
+      } else {
+        statusHistoryEntry.note = `Status changed from ${previousStatus} to ${status} by sales representative`;
+      }
+      
+      order.statusHistory.push(statusHistoryEntry);
+    }
+    
+    // Set flag to skip automatic history update
+    order._skipHistoryUpdate = true;
+    await order.save();
+    
+    // Create notification for the user if registered
+    if (order.userType === 'registered' && order.userId) {
+      const statusVerb = status === 'delivered' ? 'has been' : 'is now';
+      
+      const notification = new Notification({
+        userId: order.userId,
+        title: `Order Status Updated`,
+        message: `Your order #${order.orderId} ${statusVerb} ${status}.`,
+        type: 'order_status_change',
+        orderId: order.orderId,
+        orderStatus: status
+      });
+      
+      await notification.save();
+    }
+
+    // Create admin notification for status change
+    const adminNotification = new AdminNotification({
+      title: 'Order Status Changed',
+      message: `Order #${order.orderId} status changed from ${previousStatus} to ${status} by sales representative.`,
+      type: 'order_status_change',
+      orderId: order.orderId,
+      orderStatus: status
+    });
+    
+    await adminNotification.save();
+    
+    res.status(200).json({
+      success: true,
+      message: 'Order status updated successfully',
+      order: {
+        orderId: order.orderId,
+        status: order.status,
+        previousStatus,
+        statusHistory: order.statusHistory
+      }
+    });
+  } catch (error) {
+    console.error('Error updating order status:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Error updating order status',
       error: error.message
     });
   }

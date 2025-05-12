@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react';
-import { BrowserRouter as Router, Route, Routes } from 'react-router-dom';
+import { BrowserRouter as Router, Route, Routes, Navigate } from 'react-router-dom';
 // Remove direct ToastContainer import
 // import { ToastContainer, Slide } from 'react-toastify';
 // import 'react-toastify/dist/ReactToastify.css';
@@ -14,6 +14,7 @@ import { WishlistProvider } from './context/WishlistContext';
 import { ProductProvider } from './context/ProductContext';
 import { TaxonomyProvider } from './context/TaxonomyContext';
 import { AdminAuthProvider } from './contexts/AdminAuthContext';
+import { SalesRepAuthProvider } from './contexts/SalesRepAuthContext';
 import { UserAuthProvider } from './contexts/UserAuthContext';
 import { NotificationProvider } from './contexts/NotificationContext';
 import { AdminNotificationProvider } from './contexts/AdminNotificationContext';
@@ -27,6 +28,7 @@ import ProductPage from './pages/ProductPage';
 import PageWrapper from './components/common/PageWrapper';
 import ProtectedCustomerRoute from './components/common/ProtectedCustomerRoute';
 import ProtectedAdminRoute from './components/common/ProtectedAdminRoute';
+import ProtectedSalesRepRoute from './components/common/ProtectedSalesRepRoute';
 import ProtectedRegistrationRoute from './components/common/ProtectedRegistrationRoute';
 import ProtectedUserRoute from './components/common/ProtectedUserRoute';
 
@@ -91,6 +93,9 @@ const ClientTestimonialsManager = lazy(() => import('./pages/admin/ClientTestimo
 const BrandsManager = lazy(() => import('./pages/admin/BrandsManager'));
 const ContactDetailsManager = lazy(() => import('./pages/admin/ContactDetailsManager'));
 const VerifyLoginPage = lazy(() => import('./pages/VerifyLoginPage'));
+const SalesRepManagement = lazy(() => import('./pages/admin/SalesRepManagement'));
+const SalesRepOrdersPage = lazy(() => import('./pages/admin/SalesRepOrdersPage'));
+const SalesRepOrderDetailPage = lazy(() => import('./pages/admin/SalesRepOrderDetailPage'));
 
 // HOC to wrap pages with animation
 const withPageAnimation = (Component) => (props) => (
@@ -140,6 +145,8 @@ const AnimatedAdminOrdersPage = withPageAnimation(AdminOrdersPage);
 const AnimatedAdminOrderDetailPage = withPageAnimation(AdminOrderDetailPage);
 const AnimatedUserManagementPage = withPageAnimation(UserManagementPage);
 const AnimatedVerifyLoginPage = withPageAnimation(VerifyLoginPage);
+const AnimatedSalesRepOrdersPage = withPageAnimation(SalesRepOrdersPage);
+const AnimatedSalesRepOrderDetailPage = withPageAnimation(SalesRepOrderDetailPage);
 
 // Admin routes with authentication context
 const AdminRoutes = () => (
@@ -160,6 +167,7 @@ const AdminRoutes = () => (
       <Route path="orders/:orderId" element={<AnimatedAdminOrderDetailPage />} />
       <Route path="discount-codes" element={<DiscountCodesPage />} />
       <Route path="settings" element={<AdminSettings />} />
+      <Route path="sales-representatives" element={<SalesRepManagement />} />
       <Route path="content-manager" element={<ContentManager />} />
       <Route path="testimonials" element={<TestimonialsManager />} />
       <Route path="email-templates" element={<EmailTemplatesPage />} />
@@ -174,6 +182,18 @@ const AdminRoutes = () => (
   </Routes>
 );
 
+// Sales Representative routes with authentication context
+const SalesRepRoutes = () => (
+  <Routes>
+    <Route path="/" element={<AdminDashboard />}>
+      {/* Sales Representatives can only access the orders page */}
+      <Route index element={<AnimatedSalesRepOrdersPage />} />
+      <Route path=":orderId" element={<AnimatedSalesRepOrderDetailPage />} />
+      <Route path="*" element={<Navigate to="/admin/orders" replace />} />
+    </Route>
+  </Routes>
+);
+
 function App() {
   return (
     <>
@@ -183,82 +203,87 @@ function App() {
       <Router>
         <div className="font-sans text-gray-800">
           <AdminAuthProvider>
-            <UserAuthProvider>
-              <NotificationProvider>
-                <AdminNotificationProvider>
-                  <ProductProvider>
-                    <SocketProvider>
-                      <TaxonomyProvider>
-                        <CartProvider>
-                          <WishlistProvider>
-                            <ScrollToTop />
-                            <Suspense fallback={<Loader />}>
-                              <Layout>
-                                <Routes>
-                                  <Route path="/" element={<HomePage />} />
-                                  <Route path="/products" element={<AnimatedProductsPage />} />
-                                  <Route path="/product/:id" element={<AnimatedProductPage />} />
-                                  <Route path="/cart" element={<AnimatedCartPage />} />
-                                  <Route path="/checkout" element={<AnimatedCheckoutPage />} />
-                                  <Route path="/thank-you" element={<AnimatedThankYouPage />} />
-                                  <Route path="/account" element={<AnimatedAccountPage />} />
-                                  
-                                  {/* Protected customer route - admins cannot access */}
-                                  <Route 
-                                    path="/my-account" 
-                                    element={<ProtectedCustomerRoute element={<AnimatedMyAccountPage />} />}
-                                  />
-                                  
-                                  <Route path="/wishlist" element={<AnimatedWishlistPage />} />
-                                  <Route path="/about" element={<AnimatedAboutPage />} />
-                                  <Route path="/contact" element={<AnimatedContactPage />} />
-                                  <Route path="/shop" element={<AnimatedShopPage />} />
-                                  {/* <Route path="/login" element={<AnimatedLoginPage />} /> */}
-                                  <Route path="/create-account" element={<AnimatedRegisterPage />} />
-                                  <Route 
-                                    path="/register-confirmation" 
-                                    element={<ProtectedRegistrationRoute element={<AnimatedRegisterConfirmationPage />} />}
-                                  />
-                                  
-                                  {/* Admin Routes */}
-                                  <Route path="/admin" element={<AnimatedAdminLoginPage />} />
-                                  <Route path="/admin/dashboard/*" element={<ProtectedAdminRoute element={<AdminRoutes />} />} />
-                                  
-                                  <Route path="/favorites" element={<AnimatedFavoritesPage />} />
-                                  <Route path="/profile" element={<AnimatedProfilePage />} />
-                                  <Route path="/excel-demo" element={<AnimatedExcelDemoPage />} />
-                                  <Route path="/contact-faq" element={<AnimatedContactFaqPage />} />
-                                  <Route path="/track-order" element={<AnimatedTrackOrderPage />} />
-                                  <Route path="/notifications" element={
-                                    <ProtectedUserRoute element={<AnimatedNotificationsPage />} />
-                                  } />
-                                  <Route path="/notifications/:id" element={
-                                    <ProtectedUserRoute element={<AnimatedNotificationDetailPage />} />
-                                  } />
-                                  <Route path="/contact-info" element={
-                                    <ProtectedUserRoute element={<AnimatedContactInfoPage />} />
-                                  } />
-                                  <Route path="/returns-refunds" element={<AnimatedReturnsRefundsPage />} />
-                                  <Route path="/shipping-delivery" element={<AnimatedShippingDeliveryPage />} />
-                                  <Route path="/finance" element={<AnimatedFinancePage />} />
-                                  <Route path="/special-orders" element={<AnimatedSpecialOrdersPage />} />
-                                  <Route path="/private-commercial" element={<AnimatedPrivateCommercialPage />} />
-                                  <Route path="/free-draw" element={<AnimatedFreeDrawPage />} />
-                                  <Route path="/admin/forgot-password" element={<ForgotPassword />} />
-                                  <Route path="/admin/reset-password" element={<ResetPassword />} />
-                                  <Route path="/verify-login" element={<AnimatedVerifyLoginPage />} />
-                                  <Route path="*" element={<AnimatedNotFoundPage />} />
-                                </Routes>
-                              </Layout>
-                            </Suspense>
-                          </WishlistProvider>
-                        </CartProvider>
-                      </TaxonomyProvider>
-                    </SocketProvider>
-                  </ProductProvider>
-                </AdminNotificationProvider>
-              </NotificationProvider>
-            </UserAuthProvider>
+            <SalesRepAuthProvider>
+              <UserAuthProvider>
+                <NotificationProvider>
+                  <AdminNotificationProvider>
+                    <ProductProvider>
+                      <SocketProvider>
+                        <TaxonomyProvider>
+                          <CartProvider>
+                            <WishlistProvider>
+                              <ScrollToTop />
+                              <Suspense fallback={<Loader />}>
+                                <Layout>
+                                  <Routes>
+                                    <Route path="/" element={<HomePage />} />
+                                    <Route path="/products" element={<AnimatedProductsPage />} />
+                                    <Route path="/product/:id" element={<AnimatedProductPage />} />
+                                    <Route path="/cart" element={<AnimatedCartPage />} />
+                                    <Route path="/checkout" element={<AnimatedCheckoutPage />} />
+                                    <Route path="/thank-you" element={<AnimatedThankYouPage />} />
+                                    <Route path="/account" element={<AnimatedAccountPage />} />
+                                    
+                                    {/* Protected customer route - admins cannot access */}
+                                    <Route 
+                                      path="/my-account" 
+                                      element={<ProtectedCustomerRoute element={<AnimatedMyAccountPage />} />}
+                                    />
+                                    
+                                    <Route path="/wishlist" element={<AnimatedWishlistPage />} />
+                                    <Route path="/about" element={<AnimatedAboutPage />} />
+                                    <Route path="/contact" element={<AnimatedContactPage />} />
+                                    <Route path="/shop" element={<AnimatedShopPage />} />
+                                    {/* <Route path="/login" element={<AnimatedLoginPage />} /> */}
+                                    <Route path="/create-account" element={<AnimatedRegisterPage />} />
+                                    <Route 
+                                      path="/register-confirmation" 
+                                      element={<ProtectedRegistrationRoute element={<AnimatedRegisterConfirmationPage />} />}
+                                    />
+                                    
+                                    {/* Admin Routes */}
+                                    <Route path="/admin" element={<AnimatedAdminLoginPage />} />
+                                    <Route path="/admin/dashboard/*" element={<ProtectedAdminRoute element={<AdminRoutes />} />} />
+                                    
+                                    {/* Sales Representative Routes */}
+                                    <Route path="/admin/orders/*" element={<ProtectedSalesRepRoute element={<SalesRepRoutes />} />} />
+                                    
+                                    <Route path="/favorites" element={<AnimatedFavoritesPage />} />
+                                    <Route path="/profile" element={<AnimatedProfilePage />} />
+                                    <Route path="/excel-demo" element={<AnimatedExcelDemoPage />} />
+                                    <Route path="/contact-faq" element={<AnimatedContactFaqPage />} />
+                                    <Route path="/track-order" element={<AnimatedTrackOrderPage />} />
+                                    <Route path="/notifications" element={
+                                      <ProtectedUserRoute element={<AnimatedNotificationsPage />} />
+                                    } />
+                                    <Route path="/notifications/:id" element={
+                                      <ProtectedUserRoute element={<AnimatedNotificationDetailPage />} />
+                                    } />
+                                    <Route path="/contact-info" element={
+                                      <ProtectedUserRoute element={<AnimatedContactInfoPage />} />
+                                    } />
+                                    <Route path="/returns-refunds" element={<AnimatedReturnsRefundsPage />} />
+                                    <Route path="/shipping-delivery" element={<AnimatedShippingDeliveryPage />} />
+                                    <Route path="/finance" element={<AnimatedFinancePage />} />
+                                    <Route path="/special-orders" element={<AnimatedSpecialOrdersPage />} />
+                                    <Route path="/private-commercial" element={<AnimatedPrivateCommercialPage />} />
+                                    <Route path="/free-draw" element={<AnimatedFreeDrawPage />} />
+                                    <Route path="/admin/forgot-password" element={<ForgotPassword />} />
+                                    <Route path="/admin/reset-password" element={<ResetPassword />} />
+                                    <Route path="/verify-login" element={<AnimatedVerifyLoginPage />} />
+                                    <Route path="*" element={<AnimatedNotFoundPage />} />
+                                  </Routes>
+                                </Layout>
+                              </Suspense>
+                            </WishlistProvider>
+                          </CartProvider>
+                        </TaxonomyProvider>
+                      </SocketProvider>
+                    </ProductProvider>
+                  </AdminNotificationProvider>
+                </NotificationProvider>
+              </UserAuthProvider>
+            </SalesRepAuthProvider>
           </AdminAuthProvider>
         </div>
       </Router>

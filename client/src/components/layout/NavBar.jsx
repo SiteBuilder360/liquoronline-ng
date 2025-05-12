@@ -21,6 +21,7 @@ import { useWishlist } from '../../context/WishlistContext';
 import { getFilters } from '../../data/productLoader';
 import { useAdminAuth } from '../../contexts/AdminAuthContext';
 import { useUserAuth } from '../../contexts/UserAuthContext';
+import { useSalesRepAuth } from '../../contexts/SalesRepAuthContext';
 import NotificationBell from './NotificationBell';
 import { GoogleLogin } from '@react-oauth/google';
 import { useTaxonomy } from '../../context/TaxonomyContext';
@@ -56,6 +57,13 @@ const NavBar = () => {
     loading: userAuthLoading,
     loginWithGoogle
   } = useUserAuth();
+  
+  // Check if sales representative is logged in
+  const { 
+    salesRep, 
+    isAuthenticated: isSalesRepAuthenticated,
+    logout: salesRepLogout
+  } = useSalesRepAuth();
 
   // Get cart state from context
   const { cartItems, cartTotal, removeFromCart, updateCartItemQuantity, cartCount } = useCart();
@@ -1179,8 +1187,8 @@ const NavBar = () => {
 
           {/* Search & Icons */}
           <div className="flex items-center space-x-1 md:space-x-1 lg:space-x-4">
-            {/* Account Icon - only show if neither admin nor user is authenticated */}
-            {!isAdminAuthenticated && !isUserAuthenticated && (
+            {/* Account Icon - only show if neither admin, sales rep, nor user is authenticated */}
+            {!isAdminAuthenticated && !isUserAuthenticated && !isSalesRepAuthenticated && (
               <div className="hidden md:block relative">
                 <button 
                   onClick={toggleLoginForm}
@@ -1286,8 +1294,20 @@ const NavBar = () => {
               </div>
             )}
             
+            {/* Sales Rep Dashboard link if sales rep is logged in */}
+            {isSalesRepAuthenticated && !isAdminAuthenticated && (
+              <div className="hidden md:block">
+                <Link 
+                  to="/admin/orders"
+                  className="text-black p-1 navbar-icon"
+                >
+                  <UserIcon className="h-4 w-4 md:h-4 md:w-4 lg:h-5 lg:w-5" />
+                </Link>
+              </div>
+            )}
+            
             {/* User account section if user is logged in */}
-            {isUserAuthenticated && !isAdminAuthenticated && (
+            {isUserAuthenticated && !isAdminAuthenticated && !isSalesRepAuthenticated && (
               <div className="hidden md:block relative">
                 <div className="flex items-center">
                   <div className="relative profile-dropdown">
@@ -1326,7 +1346,7 @@ const NavBar = () => {
             )}
             
             {/* Notification Bell - only show for logged in users on desktop */}
-            {isUserAuthenticated && !isAdminAuthenticated && (
+            {isUserAuthenticated && !isAdminAuthenticated && !isSalesRepAuthenticated && (
               <div className="md:block">
                 <Link to="/notifications" className="block text-black p-1 hover:text-[#c0a483] focus:outline-none relative navbar-icon" onClick={(e) => handleDropdownLinkClick(e, specialDropdownRef)}>
                   <BellIcon className="h-4 w-4 md:h-4 md:w-4 lg:h-5 lg:w-5" />
@@ -1339,8 +1359,8 @@ const NavBar = () => {
               <MagnifyingGlassIcon className="h-4 w-4 md:h-4 md:w-4 lg:h-5 lg:w-5" />
             </button>
             
-            {/* Wishlist Icon - hide for admin users */}
-            {!isAdminAuthenticated && (
+            {/* Wishlist Icon - hide for admin and sales rep users */}
+            {!isAdminAuthenticated && !isSalesRepAuthenticated && (
               <Link to="/wishlist" className="md:block text-black p-1 hover:hover:text-[#c0a483] focus:outline-none relative navbar-icon" onClick={(e) => handleDropdownLinkClick(e, specialDropdownRef)}>
                 <HeartIcon className="h-4 w-4 md:h-4 md:w-4 lg:h-5 lg:w-5" />
                 {wishlistCount > 0 && (
@@ -1351,8 +1371,8 @@ const NavBar = () => {
               </Link>
             )}
             
-            {/* Cart Icon - hide for admin users */}
-            {!isAdminAuthenticated && (
+            {/* Cart Icon - hide for admin and sales rep users */}
+            {!isAdminAuthenticated && !isSalesRepAuthenticated && (
               <button onClick={toggleCart} className="text-black p-1 hover:hover:text-[#c0a483] focus:outline-none relative navbar-icon">
                 <ShoppingCartIcon className="h-4 w-4 md:h-4 md:w-4 lg:h-5 lg:w-5" />
                 {cartCount > 0 && (
@@ -1362,8 +1382,6 @@ const NavBar = () => {
                 )}
               </button>
             )}
-
-           
 
             {/* Mobile Menu Button */}
             <div className="md:hidden">
@@ -1421,7 +1439,7 @@ const NavBar = () => {
           </div>
           <div className="py-4 space-y-6">
             {/* Wishlist and Notification links at the top for mobile */}
-            {isUserAuthenticated && !isAdminAuthenticated && (
+            {isUserAuthenticated && !isAdminAuthenticated && !isSalesRepAuthenticated && (
               <div className="flex items-center justify-center space-x-8 mb-4 pb-4 border-b border-gray-200">
                 <Link 
                   to="/notifications" 
@@ -1477,7 +1495,7 @@ const NavBar = () => {
                   <ChevronDownIcon className="h-5 w-5 text-gray-500" />
                 )}
               </div>
-              {openSection === 'account' && !isAdminAuthenticated && !isUserAuthenticated ? (
+              {openSection === 'account' && !isAdminAuthenticated && !isSalesRepAuthenticated && !isUserAuthenticated ? (
                 <div className="space-y-3 pl-8 mt-4">
                   <Link 
                     to="/my-account" 
@@ -1505,7 +1523,27 @@ const NavBar = () => {
                     Admin Dashboard
                   </Link>
                 </div>
-              ) 
+              )
+              : openSection === 'account' && isSalesRepAuthenticated ? (
+                <div className="space-y-3 pl-8 mt-4">
+                  <Link 
+                    to="/admin/orders" 
+                    className="block py-1 text-gray-700 hover:text-[#c0a483]"
+                    onClick={(e) => handleDropdownLinkClick(e, specialDropdownRef)}
+                  >
+                    Sales Rep Dashboard
+                  </Link>
+                  <button 
+                    onClick={() => {
+                      salesRepLogout();
+                      setMobileMenuOpen(false);
+                    }}
+                    className="block py-1 text-gray-700 hover:text-[#c0a483]"
+                  >
+                    Logout
+                  </button>
+                </div>
+              )
               : openSection === 'account' && isUserAuthenticated ? (
                 <div className="space-y-3 pl-8 mt-4">
                   <Link 

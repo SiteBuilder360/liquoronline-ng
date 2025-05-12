@@ -26,6 +26,7 @@ import {
   XMarkIcon
 } from '@heroicons/react/24/outline';
 import { useAdminAuth } from '../../contexts/AdminAuthContext';
+import { useSalesRepAuth } from '../../contexts/SalesRepAuthContext';
 import AdminNotificationBell from '../../components/admin/AdminNotificationBell';
 import { initTableScrollIndicators } from '../../utils/adminUI';
 import '../../styles/admin.css';
@@ -33,11 +34,19 @@ import '../../styles/admin.css';
 const AdminDashboard = () => {
   const navigate = useNavigate();
   const location = useLocation();
-  const { admin, isAuthenticated, loading, logout } = useAdminAuth();
+  const { admin, isAuthenticated: isAdminAuthenticated, loading: adminLoading, logout: adminLogout } = useAdminAuth();
+  const { salesRep, isAuthenticated: isSalesRepAuthenticated, loading: salesRepLoading, logout: salesRepLogout } = useSalesRepAuth();
   const [activeMenu, setActiveMenu] = useState('dashboard');
   const [sidebarOpen, setSidebarOpen] = useState(false);
   // State to force sidebar refresh
   const [refreshKey, setRefreshKey] = useState(0);
+
+  // Determine if user is admin or sales rep for proper display
+  const isAdmin = isAdminAuthenticated;
+  const isSalesRep = isSalesRepAuthenticated;
+  const currentUser = isAdmin ? admin : (isSalesRep ? salesRep : null);
+  const isAuthenticated = isAdmin || isSalesRep;
+  const loading = adminLoading || salesRepLoading;
 
   useEffect(() => {
     document.title = 'Admin Dashboard - Liquor Online';
@@ -50,7 +59,12 @@ const AdminDashboard = () => {
     if (!loading && !isAuthenticated) {
       navigate('/admin');
     }
-  }, [location, navigate, loading, isAuthenticated]);
+    
+    // If authenticated as sales rep, ensure they're on the orders page
+    if (!loading && isSalesRepAuthenticated && !location.pathname.includes('/orders')) {
+      navigate('/admin/orders');
+    }
+  }, [location, navigate, loading, isAuthenticated, isSalesRepAuthenticated]);
 
   // Add event listener for Excel upload completion to refresh the sidebar
   useEffect(() => {
@@ -121,9 +135,14 @@ const AdminDashboard = () => {
     };
   }, [sidebarOpen]);
 
-  // Handle logout
+  // Handle logout based on user type
   const handleLogout = async () => {
-    await logout();
+    if (isAdmin) {
+      await adminLogout();
+    } else if (isSalesRep) {
+      await salesRepLogout();
+    }
+    navigate('/admin');
   };
 
   // Toggle sidebar for mobile
@@ -181,7 +200,7 @@ const AdminDashboard = () => {
       >
         {/* Logo */}
         <div className="p-5 border-b border-gray-800 flex justify-between items-center">
-          <Link to="/admin/dashboard" className="flex items-center space-x-2">
+          <Link to={isSalesRep ? "/admin/orders" : "/admin/dashboard"} className="flex items-center space-x-2">
             <span className="font-bold text-xl text-[#c0a483] font-serif">🥃 Liquor Online</span>
           </Link>
           <button 
@@ -192,168 +211,186 @@ const AdminDashboard = () => {
           </button>
         </div>
         
-        {/* Menu Categories */}
+        {/* Menu Categories - Show full menu for Admins, limited menu for Sales Reps */}
         <div className="flex-1 overflow-y-auto">
-          <div className="py-4">
-            <p className="sidebar-heading px-5 text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2 font-serif">GENERAL</p>
-            <NavItem 
-              to="/admin/dashboard" 
-              icon={<ChartBarIcon className="h-5 w-5" />} 
-              label="Dashboard" 
-              active={activeMenu === 'dashboard'} 
-            />
-            <NavItem 
-              to="/admin/dashboard/products" 
-              icon={<ShoppingBagIcon className="h-5 w-5" />} 
-              label="Products" 
-              active={activeMenu === 'products'} 
-            />
-            <NavItem 
-              to="/admin/dashboard/excel" 
-              icon={<TableCellsIcon className="h-5 w-5" />} 
-              label="Excel Manager" 
-              active={activeMenu === 'excel'} 
-            />
-            <NavItem 
-              to="/admin/dashboard/backups" 
-              icon={<ArchiveBoxIcon className="h-5 w-5" />} 
-              label="Backup Files" 
-              active={activeMenu === 'backups'} 
-            />
-          </div>
-          
-          <div className="py-4">
-            <p className="sidebar-heading px-5 text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2 font-serif">INVENTORY</p>
-            <NavItem 
-              to="/admin/dashboard/categories" 
-              icon={<TagIcon className="h-5 w-5" />} 
-              label="Categories" 
-              active={activeMenu === 'categories'} 
-            />
-            <NavItem 
-              to="/admin/dashboard/brands" 
-              icon={<BookmarkIcon className="h-5 w-5" />} 
-              label="Brands" 
-              active={activeMenu === 'brands'} 
-            />
-            <NavItem 
-              to="/admin/dashboard/countries" 
-              icon={<GlobeAltIcon className="h-5 w-5" />} 
-              label="Countries" 
-              active={activeMenu === 'countries'} 
-            />
-            <NavItem 
-              to="/admin/dashboard/varietals" 
-              icon={<BeakerIcon className="h-5 w-5" />} 
-              label="Varietals" 
-              active={activeMenu === 'varietals'} 
-            />
-            <NavItem 
-              to="/admin/dashboard/types" 
-              icon={<TagIcon className="h-5 w-5" />} 
-              label="Types" 
-              active={activeMenu === 'types'} 
-            />
-          </div>
-          
-          <div className="py-4">
-            <p className="sidebar-heading px-5 text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2 font-serif">ORDERS</p>
-            <NavItem 
-              to="/admin/dashboard/orders" 
-              icon={<ClipboardDocumentListIcon className="h-5 w-5" />} 
-              label="Orders" 
-              active={activeMenu === 'orders'} 
-            />
-          </div>
-          
-          <div className="py-4">
-            <p className="sidebar-heading px-5 text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2 font-serif">CONTENT</p>
-            <NavItem 
-              to="/admin/dashboard/content-manager" 
-              icon={<TagIcon className="h-5 w-5" />} 
-              label="Content Manager" 
-              active={activeMenu === 'content-manager'} 
-            />
-            <NavItem 
-              to="/admin/dashboard/contact-details" 
-              icon={<EnvelopeIcon className="h-5 w-5" />} 
-              label="Contact Details" 
-              active={activeMenu === 'contact-details'} 
-            />
-            <NavItem 
-              to="/admin/dashboard/testimonials" 
-              icon={<ShoppingBagIcon className="h-5 w-5" />} 
-              label="Carousel Testimonials" 
-              active={activeMenu === 'testimonials'} 
-            />
-            <NavItem 
-              to="/admin/dashboard/client-testimonials" 
-              icon={<UserGroupIcon className="h-5 w-5" />} 
-              label="Client Testimonials" 
-              active={activeMenu === 'client-testimonials'} 
-            />
-            <NavItem 
-              to="/admin/dashboard/popular-categories" 
-              icon={<TagIcon className="h-5 w-5" />} 
-              label="Popular Categories" 
-              active={activeMenu === 'popular-categories'} 
-            />
-            <NavItem 
-              to="/admin/dashboard/top-brands" 
-              icon={<BookmarkIcon className="h-5 w-5" />} 
-              label="Top Brands" 
-              active={activeMenu === 'top-brands'} 
-            />
-          </div>
-          
-          <div className="py-4">
-            <p className="sidebar-heading px-5 text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2 font-serif">CRM/USERS</p>
-            <NavItem 
-              to="/admin/dashboard/orders" 
-              icon={<ShoppingCartIcon className="h-5 w-5" />}
-              label="Orders"
-              active={activeMenu === 'orders'}
-            />
-            <NavItem 
-              to="/admin/dashboard/users" 
-              icon={<UsersIcon className="h-5 w-5" />}
-              label="User Management"
-              active={activeMenu === 'users'}
-            />
-            <NavItem 
-              to="/admin/dashboard/notifications" 
-              icon={<BellIcon className="h-5 w-5" />}
-              label="Notifications"
-              active={activeMenu === 'notifications'}
-            />
-          </div>
-          
-          <div className="py-4">
-            <p className="sidebar-heading px-5 text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2 font-serif">OTHER</p>
-            <NavItem 
-              to="/admin/dashboard/discount-codes" 
-              icon={<TicketIcon className="h-5 w-5" />} 
-              label="Discount Codes" 
-              active={activeMenu === 'discount-codes'} 
-            />
-           
-          </div>
-          
-          <div className="py-4">
-            <p className="sidebar-heading px-5 text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2 font-serif">SETTINGS</p>
-            <NavItem 
-              to="/admin/dashboard/email-templates" 
-              icon={<EnvelopeIcon className="h-5 w-5" />} 
-              label="Email Templates" 
-              active={activeMenu === 'email-templates'} 
-            />
-             <NavItem 
-              to="/admin/dashboard/settings" 
-              icon={<Cog6ToothIcon className="h-5 w-5" />} 
-              label="Settings" 
-              active={activeMenu === 'settings'} 
-            />
-          </div>
+          {/* For Sales Representatives - Only show Orders section */}
+          {isSalesRep && (
+            <div className="py-4">
+              <p className="sidebar-heading px-5 text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2 font-serif">ORDERS</p>
+              <NavItem 
+                to="/admin/orders" 
+                icon={<ClipboardDocumentListIcon className="h-5 w-5" />} 
+                label="Orders" 
+                active={activeMenu === 'orders'} 
+              />
+            </div>
+          )}
+
+          {/* For Admins - Show full menu */}
+          {isAdmin && (
+            <>
+              <div className="py-4">
+                <p className="sidebar-heading px-5 text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2 font-serif">GENERAL</p>
+                <NavItem 
+                  to="/admin/dashboard" 
+                  icon={<ChartBarIcon className="h-5 w-5" />} 
+                  label="Dashboard" 
+                  active={activeMenu === 'dashboard'} 
+                />
+                <NavItem 
+                  to="/admin/dashboard/products" 
+                  icon={<ShoppingBagIcon className="h-5 w-5" />} 
+                  label="Products" 
+                  active={activeMenu === 'products'} 
+                />
+                <NavItem 
+                  to="/admin/dashboard/excel" 
+                  icon={<TableCellsIcon className="h-5 w-5" />} 
+                  label="Excel Manager" 
+                  active={activeMenu === 'excel'} 
+                />
+                <NavItem 
+                  to="/admin/dashboard/backups" 
+                  icon={<ArchiveBoxIcon className="h-5 w-5" />} 
+                  label="Backup Files" 
+                  active={activeMenu === 'backups'} 
+                />
+              </div>
+              
+              <div className="py-4">
+                <p className="sidebar-heading px-5 text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2 font-serif">INVENTORY</p>
+                <NavItem 
+                  to="/admin/dashboard/categories" 
+                  icon={<TagIcon className="h-5 w-5" />} 
+                  label="Categories" 
+                  active={activeMenu === 'categories'} 
+                />
+                <NavItem 
+                  to="/admin/dashboard/brands" 
+                  icon={<BookmarkIcon className="h-5 w-5" />} 
+                  label="Brands" 
+                  active={activeMenu === 'brands'} 
+                />
+                <NavItem 
+                  to="/admin/dashboard/countries" 
+                  icon={<GlobeAltIcon className="h-5 w-5" />} 
+                  label="Countries" 
+                  active={activeMenu === 'countries'} 
+                />
+                <NavItem 
+                  to="/admin/dashboard/varietals" 
+                  icon={<BeakerIcon className="h-5 w-5" />} 
+                  label="Varietals" 
+                  active={activeMenu === 'varietals'} 
+                />
+                <NavItem 
+                  to="/admin/dashboard/types" 
+                  icon={<TagIcon className="h-5 w-5" />} 
+                  label="Types" 
+                  active={activeMenu === 'types'} 
+                />
+              </div>
+              
+              <div className="py-4">
+                <p className="sidebar-heading px-5 text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2 font-serif">ORDERS</p>
+                <NavItem 
+                  to="/admin/dashboard/orders" 
+                  icon={<ClipboardDocumentListIcon className="h-5 w-5" />} 
+                  label="Orders" 
+                  active={activeMenu === 'orders'} 
+                />
+              </div>
+              
+              <div className="py-4">
+                <p className="sidebar-heading px-5 text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2 font-serif">CONTENT</p>
+                <NavItem 
+                  to="/admin/dashboard/content-manager" 
+                  icon={<TagIcon className="h-5 w-5" />} 
+                  label="Content Manager" 
+                  active={activeMenu === 'content-manager'} 
+                />
+                <NavItem 
+                  to="/admin/dashboard/contact-details" 
+                  icon={<EnvelopeIcon className="h-5 w-5" />} 
+                  label="Contact Details" 
+                  active={activeMenu === 'contact-details'} 
+                />
+                <NavItem 
+                  to="/admin/dashboard/testimonials" 
+                  icon={<ShoppingBagIcon className="h-5 w-5" />} 
+                  label="Carousel Testimonials" 
+                  active={activeMenu === 'testimonials'} 
+                />
+                <NavItem 
+                  to="/admin/dashboard/client-testimonials" 
+                  icon={<UserGroupIcon className="h-5 w-5" />} 
+                  label="Client Testimonials" 
+                  active={activeMenu === 'client-testimonials'} 
+                />
+                <NavItem 
+                  to="/admin/dashboard/popular-categories" 
+                  icon={<TagIcon className="h-5 w-5" />} 
+                  label="Popular Categories" 
+                  active={activeMenu === 'popular-categories'} 
+                />
+                <NavItem 
+                  to="/admin/dashboard/top-brands" 
+                  icon={<BookmarkIcon className="h-5 w-5" />} 
+                  label="Top Brands" 
+                  active={activeMenu === 'top-brands'} 
+                />
+              </div>
+              
+              <div className="py-4">
+                <p className="sidebar-heading px-5 text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2 font-serif">CRM/USERS</p>
+                
+                <NavItem 
+                  to="/admin/dashboard/users" 
+                  icon={<UsersIcon className="h-5 w-5" />}
+                  label="User Management"
+                  active={activeMenu === 'users'}
+                />
+                <NavItem 
+                  to="/admin/dashboard/notifications" 
+                  icon={<BellIcon className="h-5 w-5" />}
+                  label="Notifications"
+                  active={activeMenu === 'notifications'}
+                />
+                <NavItem 
+                  to="/admin/dashboard/sales-representatives"
+                  icon={<UserGroupIcon className="h-5 w-5" />}
+                  label="Sales Representatives"
+                  active={activeMenu === 'sales-representatives'}
+                />
+              </div>
+              
+              <div className="py-4">
+                <p className="sidebar-heading px-5 text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2 font-serif">OTHER</p>
+                <NavItem 
+                  to="/admin/dashboard/discount-codes" 
+                  icon={<TicketIcon className="h-5 w-5" />} 
+                  label="Discount Codes" 
+                  active={activeMenu === 'discount-codes'} 
+                />
+              </div>
+              
+              <div className="py-4">
+                <p className="sidebar-heading px-5 text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2 font-serif">SETTINGS</p>
+                <NavItem 
+                  to="/admin/dashboard/email-templates" 
+                  icon={<EnvelopeIcon className="h-5 w-5" />} 
+                  label="Email Templates" 
+                  active={activeMenu === 'email-templates'} 
+                />
+                <NavItem 
+                  to="/admin/dashboard/settings" 
+                  icon={<Cog6ToothIcon className="h-5 w-5" />} 
+                  label="Settings" 
+                  active={activeMenu === 'settings'} 
+                />
+              </div>
+            </>
+          )}
         </div>
         
         {/* Logout */}
@@ -383,13 +420,13 @@ const AdminDashboard = () => {
             </button>
             
             <h1 className="text-xl md:text-2xl font-serif text-gray-800 truncate">
-              Welcome, <span className="hidden sm:inline">{admin?.username || 'Admin'}!</span>
+              Welcome, <span className="hidden sm:inline">{currentUser?.username || (isSalesRep ? 'Sales Rep' : 'Admin')}!</span>
             </h1>
             
             <div className="flex items-center space-x-3 md:space-x-4">
-              <AdminNotificationBell />
+              {isAdmin && <AdminNotificationBell />}
               <div className="h-8 w-8 rounded-full bg-[#c0a483] flex items-center justify-center text-white font-semibold shadow-sm">
-                {admin?.username?.charAt(0).toUpperCase() || 'A'}
+                {currentUser?.username?.charAt(0).toUpperCase() || (isSalesRep ? 'S' : 'A')}
               </div>
             </div>
           </div>
