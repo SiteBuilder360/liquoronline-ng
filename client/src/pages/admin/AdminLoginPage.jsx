@@ -2,14 +2,17 @@ import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { useAdminAuth } from '../../contexts/AdminAuthContext';
+import { useSalesRepAuth } from '../../contexts/SalesRepAuthContext';
 import { useUserAuth } from '../../contexts/UserAuthContext';
 import { EnvelopeIcon, QrCodeIcon } from '@heroicons/react/24/outline';
 import '../../styles/admin.css';
 
 const AdminLoginPage = () => {
   const navigate = useNavigate();
-  const { login, verify2FA, verifyAuthenticator, isAuthenticated, loading, error } = useAdminAuth();
+  const { login: adminLogin, verify2FA: adminVerify2FA, verifyAuthenticator: adminVerifyAuthenticator, isAuthenticated: isAdminAuthenticated, loading: adminLoading, error: adminError } = useAdminAuth();
+  const { login: salesRepLogin, verify2FA: salesRepVerify2FA, verifyAuthenticator: salesRepVerifyAuthenticator, isAuthenticated: isSalesRepAuthenticated, loading: salesRepLoading, error: salesRepError } = useSalesRepAuth();
   const { isAuthenticated: isUserAuthenticated } = useUserAuth();
+  
   const [formData, setFormData] = useState({
     username: '',
     password: '',
@@ -19,20 +22,27 @@ const AdminLoginPage = () => {
   const [verificationCode, setVerificationCode] = useState('');
   const [verificationError, setVerificationError] = useState(null);
   const [loginInProgress, setLoginInProgress] = useState(false);
+  const [activeTab, setActiveTab] = useState('admin');
+  const [userType, setUserType] = useState('admin'); // Track whether we're handling admin or sales rep
 
   useEffect(() => {
     document.title = 'Admin Login - Liquor Online';
     
     // Redirect to dashboard if already authenticated as admin
-    if (isAuthenticated) {
+    if (isAdminAuthenticated) {
       navigate('/admin/dashboard');
+    }
+    
+    // Redirect to dashboard if authenticated as sales rep
+    if (isSalesRepAuthenticated) {
+      navigate('/admin/orders'); // Sales reps go directly to orders page
     }
     
     // Redirect to home if authenticated as a regular user
     if (isUserAuthenticated) {
       navigate('/');
     }
-  }, [isAuthenticated, isUserAuthenticated, navigate]);
+  }, [isAdminAuthenticated, isSalesRepAuthenticated, isUserAuthenticated, navigate]);
 
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
@@ -49,16 +59,24 @@ const AdminLoginPage = () => {
       setLoginInProgress(true);
       setVerificationError(null);
       
-      const result = await login({
+      // Use appropriate login function based on active tab
+      const loginFunction = activeTab === 'admin' ? adminLogin : salesRepLogin;
+      const result = await loginFunction({
         username: formData.username,
         password: formData.password
       });
       
       if (result && result.requiresTwoFactor) {
-        // Set 2FA verification data
+        // Set 2FA verification data and user type
         setTwoFactorData(result);
+        setUserType(activeTab);
       } else if (result && result.success) {
-        navigate('/admin/dashboard');
+        // Redirect to appropriate page
+        if (activeTab === 'admin') {
+          navigate('/admin/dashboard');
+        } else {
+          navigate('/admin/orders');
+        }
       }
     } catch (err) {
       console.error('Login error:', err);
@@ -83,53 +101,77 @@ const AdminLoginPage = () => {
       setLoginInProgress(true);
       setVerificationError(null);
       
-      let result;
-      
-      // Use appropriate verification method based on 2FA type
-      // This ensures we use the correct verification endpoint based on what method the user has set up
-      if (twoFactorData && twoFactorData.twoFactorMethod === 'authenticator') {
-        console.log('Using authenticator verification method');
-        // For authenticator app verification
-        result = await verifyAuthenticator({
-          email: twoFactorData.email,
-          token: verificationCode
-        });
-      } else {
-        console.log('Using email verification method');
-        // For email verification (default)
-        result = await verify2FA({
-          email: twoFactorData.email,
-          code: verificationCode
-        });
-      }
+      // Use appropriate verification function based on user type
+      const verifyFunction = userType === 'admin' ? adminVerify2FA : salesRepVerify2FA;
+      const result = await verifyFunction({
+        email: twoFactorData.email,
+        code: verificationCode
+      });
       
       if (result && result.success) {
-        // Explicitly redirect to dashboard
-        console.log('2FA verification successful, redirecting to dashboard');
-        navigate('/admin/dashboard');
-      } else if (result && !result.success) {
-        // Handle unsuccessful verification with a message from the server
-        setVerificationError(result.msg || 'Verification failed. Please try again.');
+        // Redirect to appropriate page
+        if (userType === 'admin') {
+          navigate('/admin/dashboard');
+        } else {
+          navigate('/admin/orders');
+        }
+      } else {
+        setVerificationError('Invalid verification code. Please try again.');
       }
     } catch (err) {
       console.error('Verification error:', err);
-      
-      // Provide more descriptive errors based on the method
-      if (twoFactorData && twoFactorData.twoFactorMethod === 'authenticator') {
-        setVerificationError(err.message || 'Invalid authenticator code. Please check your authenticator app for the current code.');
-      } else {
-        setVerificationError(err.message || 'Invalid verification code. Please check your email for the correct code.');
-      }
+      setVerificationError('An error occurred during verification. Please try again.');
     } finally {
       setLoginInProgress(false);
     }
   };
-
+  
+  const handleVerifyAuthenticator = async (e) => {
+    e.preventDefault();
+    
+    if (!verificationCode || verificationCode.length !== 6) {
+      setVerificationError('Please enter a valid 6-digit authenticator code');
+      return;
+    }
+    
+    try {
+      setLoginInProgress(true);
+      setVerificationError(null);
+      
+      // Use appropriate verification function based on user type
+      const verifyFunction = userType === 'admin' ? adminVerifyAuthenticator : salesRepVerifyAuthenticator;
+      const result = await verifyFunction({
+        email: twoFactorData.email,
+        token: verificationCode
+      });
+      
+      if (result && result.success) {
+        // Redirect to appropriate page
+        if (userType === 'admin') {
+          navigate('/admin/dashboard');
+        } else {
+          navigate('/admin/orders');
+        }
+      } else {
+        setVerificationError('Invalid authenticator code. Please try again.');
+      }
+    } catch (err) {
+      console.error('Authenticator verification error:', err);
+      setVerificationError('An error occurred during verification. Please try again.');
+    } finally {
+      setLoginInProgress(false);
+    }
+  };
+  
   const resetTwoFactorVerification = () => {
     setTwoFactorData(null);
     setVerificationCode('');
     setVerificationError(null);
   };
+
+  // Get the current error based on active tab
+  const currentError = activeTab === 'admin' ? adminError : salesRepError;
+  const isLoading = activeTab === 'admin' ? adminLoading : salesRepLoading;
 
   return (
     <div className="admin-page min-h-screen bg-gray-50">
@@ -171,176 +213,192 @@ const AdminLoginPage = () => {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: 0.3 }}
         >
-          <h2 className="text-2xl font-bold text-dark mb-6 text-center font-serif uppercase">
-            {twoFactorData ? 'Two-Factor Authentication' : 'Administrator Access'}
-          </h2>
-          
-          {/* Display error message if there is one */}
-          {error && !twoFactorData && (
-            <motion.div 
-              className="mb-4 p-3 bg-red-100 border-l-4 border-red-500 text-red-700"
-              initial={{ opacity: 0, x: -20 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.3 }}
-            >
-              <p className="font-serif">{error}</p>
-            </motion.div>
-          )}
-          
-          {/* Display verification error if there is one */}
-          {verificationError && (
-            <motion.div 
-              className="mb-4 p-3 bg-red-100 border-l-4 border-red-500 text-red-700"
-              initial={{ opacity: 0, x: -20 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.3 }}
-            >
-              <p className="font-serif">{verificationError}</p>
-            </motion.div>
+          {/* Tabs Navigation */}
+          {!twoFactorData && (
+            <div className="flex border-b border-gray-200 mb-6">
+              <button
+                className={`flex-1 py-3 font-serif uppercase text-sm font-medium transition-colors relative ${
+                  activeTab === 'admin' ? 'text-[#c0a483]' : 'text-gray-500 hover:text-gray-700'
+                }`}
+                onClick={() => setActiveTab('admin')}
+              >
+                Administrator Access
+                {activeTab === 'admin' && (
+                  <motion.div 
+                    className="absolute bottom-0 left-0 h-0.5 w-full bg-[#c0a483]"
+                    layoutId="tabIndicator"
+                  />
+                )}
+              </button>
+              <button
+                className={`flex-1 py-3 font-serif uppercase text-sm font-medium transition-colors relative ${
+                  activeTab === 'sales' ? 'text-[#c0a483]' : 'text-gray-500 hover:text-gray-700'
+                }`}
+                onClick={() => setActiveTab('sales')}
+              >
+                Sales Representative Access
+                {activeTab === 'sales' && (
+                  <motion.div 
+                    className="absolute bottom-0 left-0 h-0.5 w-full bg-[#c0a483]"
+                    layoutId="tabIndicator"
+                  />
+                )}
+              </button>
+            </div>
           )}
           
           {twoFactorData ? (
-            // 2FA verification form
-            <form onSubmit={handleVerifyCode}>
-              <div className="mb-6 text-center">
-                <div className="flex items-center justify-center mb-4">
-                  {twoFactorData.twoFactorMethod === 'authenticator' ? (
-                    <QrCodeIcon className="h-12 w-12 text-[#c0a483] mx-auto" />
-                  ) : (
-                    <EnvelopeIcon className="h-12 w-12 text-[#c0a483] mx-auto" />
-                  )}
-                </div>
-                
-                <h3 className="text-lg font-serif mb-2">
-                  {twoFactorData.twoFactorMethod === 'authenticator' 
-                    ? 'Authenticator App Verification' 
-                    : 'Email Verification'
-                  }
-                </h3>
-                
+            <div>
+              <h2 className="text-2xl font-bold text-dark mb-6 text-center font-serif uppercase">
+                Two-Factor Authentication
+              </h2>
+              
+              {verificationError && (
+                <motion.div 
+                  className="mb-4 p-3 bg-red-100 border-l-4 border-red-500 text-red-700"
+                  initial={{ opacity: 0, x: -20 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ duration: 0.3 }}
+                >
+                  <p className="font-serif">{verificationError}</p>
+                </motion.div>
+              )}
+              
+              <p className="text-center text-gray-600 mb-6 font-serif">
                 {twoFactorData.twoFactorMethod === 'authenticator' ? (
-                  <div>
-                    <p className="text-gray-700 mb-4 font-serif">
-                      Enter the 6-digit code from your authenticator app.
-                    </p>
-                    <p className="text-gray-600 text-sm mb-4 font-serif">
-                      Open your authenticator app to view your verification code.
-                    </p>
-                  </div>
+                  <>Please enter the 6-digit code from your authenticator app.</>
                 ) : (
-                  <div>
-                    <p className="text-gray-700 mb-4 font-serif">
-                      A verification code has been sent to {twoFactorData.emailMasked}.
-                    </p>
-                    <p className="text-gray-600 text-sm mb-4 font-serif">
-                      Enter the 6-digit code to complete your login.
-                    </p>
-                  </div>
+                  <>A verification code has been sent to <span className="font-medium">{twoFactorData.emailMasked}</span>.</>
                 )}
-              </div>
+              </p>
               
-              <div className="mb-6">
-                <label htmlFor="verificationCode" className="block text-gray-700 mb-2 font-serif">
-                  {twoFactorData.twoFactorMethod === 'authenticator' 
-                    ? 'Authenticator Code'
-                    : 'Email Verification Code'
-                  }
-                </label>
-                <input 
-                  type="text" 
-                  id="verificationCode" 
-                  value={verificationCode}
-                  onChange={handleVerificationCodeChange}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:border-[#c0a483] focus:ring-2 focus:ring-[#c0a483]/20 transition-all duration-300 text-center font-mono text-lg tracking-widest"
-                  placeholder="000000"
-                  maxLength={6}
-                  disabled={loginInProgress}
-                  required
-                />
-              </div>
-              
-              <div className="flex space-x-4">
-                <motion.button 
-                  type="button"
-                  onClick={resetTwoFactorVerification}
-                  disabled={loginInProgress}
-                  className="w-1/3 bg-gray-200 text-gray-800 py-3 uppercase font-serif transition-all duration-300 hover:bg-gray-300 disabled:bg-gray-400 rounded-md"
-                  whileHover={{ scale: 1.01 }}
-                  whileTap={{ scale: 0.98 }}
-                >
-                  Back
-                </motion.button>
-                
-                <motion.button 
-                  type="submit"
-                  disabled={loginInProgress || !verificationCode}
-                  className="w-2/3 bg-black text-white py-3 uppercase font-serif transition-all duration-300 hover:bg-[#c0a483] disabled:bg-gray-400 rounded-md hover:shadow-md hover:-translate-y-1 active:translate-y-0"
-                  whileHover={{ scale: 1.01 }}
-                  whileTap={{ scale: 0.98 }}
-                >
-                  {loginInProgress ? 'VERIFYING...' : 'VERIFY'}
-                </motion.button>
-              </div>
-            </form>
-          ) : (
-            // Regular login form
-            <form onSubmit={handleSubmit}>
-              <div className="mb-4">
-                <label htmlFor="username" className="block text-gray-700 mb-2 font-serif">Username or Email</label>
-                <input 
-                  type="text" 
-                  id="username" 
-                  name="username"
-                  value={formData.username}
-                  onChange={handleChange}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:border-[#c0a483] focus:ring-2 focus:ring-[#c0a483]/20 transition-all duration-300"
-                  disabled={loginInProgress}
-                  required
-                />
-              </div>
-              
-              <div className="mb-6">
-                <label htmlFor="password" className="block text-gray-700 mb-2 font-serif">Password</label>
-                <input 
-                  type="password" 
-                  id="password" 
-                  name="password"
-                  value={formData.password}
-                  onChange={handleChange}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:border-[#c0a483] focus:ring-2 focus:ring-[#c0a483]/20 transition-all duration-300"
-                  disabled={loginInProgress}
-                  required
-                />
-              </div>
-              
-              <div className="flex items-center justify-between mb-6">
-                <div className="flex items-center">
-                  <input 
-                    type="checkbox" 
-                    id="rememberMe" 
-                    name="rememberMe"
-                    checked={formData.rememberMe}
-                    onChange={handleChange}
-                    className="h-4 w-4 text-[#c0a483] focus:ring-[#c0a483] border-gray-300 rounded"
-                    disabled={loginInProgress}
-                  />
-                  <label htmlFor="rememberMe" className="ml-2 text-gray-700 font-serif">Remember me</label>
+              <form onSubmit={twoFactorData.twoFactorMethod === 'authenticator' ? handleVerifyAuthenticator : handleVerifyCode}>
+                <div className="relative mb-6">
+                  <div className="flex items-center">
+                    {twoFactorData.twoFactorMethod === 'authenticator' ? (
+                      <QrCodeIcon className="h-6 w-6 text-gray-400 mr-2" />
+                    ) : (
+                      <EnvelopeIcon className="h-6 w-6 text-gray-400 mr-2" />
+                    )}
+                    <input
+                      type="text"
+                      value={verificationCode}
+                      onChange={handleVerificationCodeChange}
+                      maxLength={6}
+                      placeholder="Enter 6-digit code"
+                      className="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:border-[#c0a483] focus:ring-2 focus:ring-[#c0a483]/20 transition-all duration-300"
+                      disabled={loginInProgress}
+                      required
+                    />
+                  </div>
                 </div>
-                <Link to="/admin/forgot-password" className="text-[#c0a483] hover:text-black font-serif animated-link">
-                  Forgot Password?
-                </Link>
-              </div>
-              
-              <motion.button 
-                type="submit"
-                disabled={loginInProgress || loading}
-                className="w-full bg-black text-white py-3 uppercase font-serif transition-all duration-300 hover:bg-[#c0a483] disabled:bg-gray-400 rounded-md hover:shadow-md hover:-translate-y-1 active:translate-y-0"
-                whileHover={{ scale: 1.01 }}
-                whileTap={{ scale: 0.98 }}
+                
+                <div className="flex space-x-4">
+                  <button
+                    type="button"
+                    onClick={resetTwoFactorVerification}
+                    disabled={loginInProgress}
+                    className="flex-1 border border-gray-300 text-gray-700 py-3 uppercase font-serif transition-all duration-300 hover:bg-gray-100 disabled:bg-gray-200 rounded-md"
+                  >
+                    Back
+                  </button>
+                  <motion.button 
+                    type="submit"
+                    disabled={loginInProgress || verificationCode.length !== 6}
+                    className="flex-1 bg-black text-white py-3 uppercase font-serif transition-all duration-300 hover:bg-[#c0a483] disabled:bg-gray-400 rounded-md"
+                    whileHover={{ scale: 1.01 }}
+                    whileTap={{ scale: 0.98 }}
+                  >
+                    {loginInProgress ? 'Verifying...' : 'Verify'}
+                  </motion.button>
+                </div>
+              </form>
+            </div>
+          ) : (
+            <>
+              {/* Tab Content */}
+              <motion.div
+                key={activeTab}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ duration: 0.3 }}
               >
-                {loginInProgress ? 'LOGGING IN...' : 'LOGIN'}
-              </motion.button>
-            </form>
+                <h2 className="text-2xl font-bold text-dark mb-6 text-center font-serif uppercase">
+                  {activeTab === 'admin' ? 'Administrator Access' : 'Sales Representative Access'}
+                </h2>
+                
+                {/* Display error message if there is one */}
+                {currentError && (
+                  <motion.div 
+                    className="mb-4 p-3 bg-red-100 border-l-4 border-red-500 text-red-700"
+                    initial={{ opacity: 0, x: -20 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ duration: 0.3 }}
+                  >
+                    <p className="font-serif">{currentError}</p>
+                  </motion.div>
+                )}
+                
+                {/* Login form - same for both tabs for now, can be customized later */}
+                <form onSubmit={handleSubmit}>
+                  <div className="mb-4">
+                    <label htmlFor="username" className="block text-gray-700 mb-2 font-serif">Username or Email</label>
+                    <input 
+                      type="text" 
+                      id="username" 
+                      name="username"
+                      value={formData.username}
+                      onChange={handleChange}
+                      className="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:border-[#c0a483] focus:ring-2 focus:ring-[#c0a483]/20 transition-all duration-300"
+                      disabled={loginInProgress}
+                      required
+                    />
+                  </div>
+                  
+                  <div className="mb-6">
+                    <label htmlFor="password" className="block text-gray-700 mb-2 font-serif">Password</label>
+                    <input 
+                      type="password" 
+                      id="password" 
+                      name="password"
+                      value={formData.password}
+                      onChange={handleChange}
+                      className="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:border-[#c0a483] focus:ring-2 focus:ring-[#c0a483]/20 transition-all duration-300"
+                      disabled={loginInProgress}
+                      required
+                    />
+                  </div>
+                  
+                  <div className="flex items-center justify-between mb-6">
+                    <div className="flex items-center">
+                      <input 
+                        type="checkbox" 
+                        id="rememberMe" 
+                        name="rememberMe"
+                        checked={formData.rememberMe}
+                        onChange={handleChange}
+                        className="h-4 w-4 text-[#c0a483] focus:ring-[#c0a483] border-gray-300 rounded"
+                        disabled={loginInProgress}
+                      />
+                      <label htmlFor="rememberMe" className="ml-2 text-gray-700 font-serif">Remember me</label>
+                    </div>
+                    <Link to="/admin/forgot-password" className="text-[#c0a483] hover:text-black font-serif animated-link">
+                      Forgot Password?
+                    </Link>
+                  </div>
+                  
+                  <motion.button 
+                    type="submit"
+                    disabled={loginInProgress || isLoading}
+                    className="w-full bg-black text-white py-3 uppercase font-serif transition-all duration-300 hover:bg-[#c0a483] disabled:bg-gray-400 rounded-md hover:shadow-md hover:-translate-y-1 active:translate-y-0"
+                    whileHover={{ scale: 1.01 }}
+                    whileTap={{ scale: 0.98 }}
+                  >
+                    {loginInProgress ? 'LOGGING IN...' : 'LOGIN'}
+                  </motion.button>
+                </form>
+              </motion.div>
+            </>
           )}
           
           <div className="mt-6 text-center">
