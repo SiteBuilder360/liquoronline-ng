@@ -49,7 +49,7 @@ services:
       - app-network
 
   elasticsearch:
-    image: docker.elastic.co/elasticsearch/elasticsearch:latest
+    image: elasticsearch:9.0.1
     environment:
       - discovery.type=single-node
       - xpack.security.enabled=false
