@@ -14,7 +14,7 @@ import { toast } from 'react-hot-toast';
 
 // Fields that don't need to be shown in the form (auto-generated)
 const HIDDEN_FIELDS = [
-  'id', 'ID', 'sku', 'date_created', 'date_modified', 'created_at', 'modified_at',
+  'id', 'ID', 'date_created', 'date_modified', 'created_at', 'modified_at',
   'date_created_gmt', 'date_modified_gmt', 'featured', 'bestseller', 'trending',
   'total_sales', 'views', 'ratings_count', 'average_rating', 'image_url', 'in_stock',
   'product_attributes', 'related_ids'
@@ -104,6 +104,7 @@ const NewProductForm = ({ onClose, onProductAdded, product = null, isEditing = f
     regular_price: product?.regular_price || product?.price || '',
     sale_price: product?.sale_price || '',
     cost_price: product?.cost_price || '',
+    sku: product?.sku || '',
     stock: product?.stock || product?.stock_quantity || '',
     stock_status: product?.stock_status || 'instock',
     backorders: product?.backorders || 'no',
@@ -223,6 +224,19 @@ const NewProductForm = ({ onClose, onProductAdded, product = null, isEditing = f
       return;
     }
     
+    // Special handling for SKU field - ensure numbers only
+    if (name === 'sku') {
+      // Only allow numbers in the SKU field
+      const numericValue = value.replace(/[^0-9]/g, '');
+      setFormData(prev => ({
+        ...prev,
+        [name]: numericValue,
+        // Also update ID to match SKU if needed (for Excel import consistency)
+        ...(isEditing && { id: numericValue, ID: numericValue })
+      }));
+      return;
+    }
+    
     setFormData(prev => ({
       ...prev,
       [name]: type === 'checkbox' 
@@ -319,7 +333,41 @@ const NewProductForm = ({ onClose, onProductAdded, product = null, isEditing = f
         'Continue with test upload?';
       
       if (window.confirm(confirmMessage)) {
-        const imageUrl = await uploadToMinIO(formData.image);
+        // Create a custom filename based on product name + SKU to ensure uniqueness and manageability
+        // This will help with 1000+ stores having consistently named images
+        let customFileName;
+        
+        // Format the product name for the filename - more professional format
+        const cleanName = formData.name 
+          ? formData.name
+              .toLowerCase()
+              .replace(/[']/g, '')        // Remove apostrophes
+              .replace(/[^a-z0-9\s-]/g, '-') // Replace special chars with single dash
+              .replace(/\s+/g, '-')       // Replace spaces with dashes
+              .replace(/-+/g, '-')        // Replace multiple dashes with single dash
+              .trim()                     // Remove whitespace from ends
+              .replace(/^-|-$/g, '')      // Remove dashes from start/end
+          : 'test-product';
+        
+        // Use SKU as a unique identifier
+        const sku = formData.sku || `test-${Date.now().toString()}`;
+        
+        // Create a clean, professional filename format
+        const originalExtension = formData.image.name.split('.').pop().toLowerCase();
+        customFileName = `${cleanName}-${sku}.${originalExtension}`;
+        
+        console.log(`Using professional filename for upload: ${customFileName}`);
+        
+        // Create a new file object with the custom name
+        const renamedFile = new File(
+          [formData.image], 
+          customFileName, 
+          { type: formData.image.type }
+        );
+        
+        // Upload the renamed file
+        const imageUrl = await uploadToMinIO(renamedFile);
+        
         console.log('Image uploaded to MinIO S3:', imageUrl);
         
         toast.success(`Upload successful!\n${imageUrl}`, {
@@ -357,6 +405,18 @@ const NewProductForm = ({ onClose, onProductAdded, product = null, isEditing = f
     if (!formData.category && !formData['tax:product_cat']) {
       setError('Product category is required');
       return { valid: false, message: 'Product category is required' };
+    }
+    
+    // SKU validation (only required when editing)
+    if (isEditing && !formData.sku) {
+      setError('SKU is required when editing a product');
+      return { valid: false, message: 'SKU is required when editing a product' };
+    }
+    
+    // SKU format validation - ensure it only contains numbers
+    if (formData.sku && !/^\d+$/.test(formData.sku)) {
+      setError('SKU must contain only numbers');
+      return { valid: false, message: 'SKU must contain only numbers' };
     }
     
     // Only require stock quantity if not out of stock
@@ -397,10 +457,50 @@ const NewProductForm = ({ onClose, onProductAdded, product = null, isEditing = f
       // Create a copy of the form data to prepare for submission
       const productData = { ...formData };
       
+      // When editing and SKU has changed, ensure ID fields are updated to match
+      if (isEditing && product && product.sku !== productData.sku) {
+        productData.id = productData.sku;
+        productData.ID = productData.sku;
+        console.log('Updated ID fields to match new SKU:', productData.sku);
+      }
+      
       // Upload image if provided
       if (formData.image) {
         console.log('Uploading product image to MinIO S3...');
-        const imageUrl = await uploadToMinIO(formData.image);
+        
+        // Create a custom filename based on product name + SKU to ensure uniqueness and manageability
+        // This will help with 1000+ stores having consistently named images
+        let customFileName;
+        
+        // Format the product name for the filename - more professional format
+        const cleanName = formData.name
+          .toLowerCase()
+          .replace(/[']/g, '')        // Remove apostrophes
+          .replace(/[^a-z0-9\s-]/g, '-') // Replace special chars with single dash
+          .replace(/\s+/g, '-')       // Replace spaces with dashes
+          .replace(/-+/g, '-')        // Replace multiple dashes with single dash
+          .trim()                     // Remove whitespace from ends
+          .replace(/^-|-$/g, '');     // Remove dashes from start/end
+        
+        // Use SKU as a unique identifier
+        const sku = formData.sku || Date.now().toString();
+        
+        // Create a clean, professional filename format
+        const originalExtension = formData.image.name.split('.').pop().toLowerCase();
+        customFileName = `${cleanName}-${sku}.${originalExtension}`;
+        
+        console.log(`Using professional filename for upload: ${customFileName}`);
+        
+        // Create a new file object with the custom name
+        const renamedFile = new File(
+          [formData.image], 
+          customFileName, 
+          { type: formData.image.type }
+        );
+        
+        // Upload the renamed file
+        const imageUrl = await uploadToMinIO(renamedFile);
+        
         productData.image = imageUrl;
         productData.image_url = imageUrl; // Add for compatibility
         productData.images = imageUrl; // Add for compatibility
@@ -557,6 +657,38 @@ const NewProductForm = ({ onClose, onProductAdded, product = null, isEditing = f
             rows={field === 'description' ? '4' : '2'}
             className="w-full p-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"
           ></textarea>
+        </div>
+      );
+    }
+    
+    // Handle SKU field specially
+    if (field === 'sku') {
+      return (
+        <div key={field}>
+          <label htmlFor={field} className="block text-sm font-medium text-gray-700 mb-1">
+            SKU {isEditing && <span className="text-red-500">*</span>}
+          </label>
+          <input
+            type="text"
+            id={field}
+            name={field}
+            value={formData[field] || ''}
+            onChange={handleInputChange}
+            required={isEditing}
+            placeholder={!isEditing ? "Auto-generated for new products" : ""}
+            className="w-full p-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"
+            pattern="\d*"
+            inputMode="numeric"
+          />
+          {!isEditing ? (
+            <p className="mt-1 text-xs text-gray-500">
+              Leave blank to auto-generate. SKU will be created when product is saved. Numbers only.
+            </p>
+          ) : (
+            <p className="mt-1 text-xs text-gray-500">
+              SKU must contain only numbers.
+            </p>
+          )}
         </div>
       );
     }
@@ -805,6 +937,7 @@ const NewProductForm = ({ onClose, onProductAdded, product = null, isEditing = f
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   {/* Core product fields */}
                   {renderField('name')}
+                  {renderField('sku')}
                   {renderField('regular_price')}
                   {renderField('sale_price')}
                   {renderField('stock')}
