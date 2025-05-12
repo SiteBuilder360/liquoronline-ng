@@ -81,8 +81,11 @@ services:
 
 networks:
   backend-network:
+    name: ${COMPOSE_PROJECT_NAME}_backend-network
     driver: bridge
   frontend-network:
+    name: ${COMPOSE_PROJECT_NAME}_frontend-network
     driver: bridge
   isolated-network:
+    name: ${COMPOSE_PROJECT_NAME}_isolated-network
     driver: bridge
