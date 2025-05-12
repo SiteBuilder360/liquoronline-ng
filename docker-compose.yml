@@ -5,8 +5,6 @@ services:
     # build:
     #   context: ./server
     #   dockerfile: Dockerfile
-    ports:
-      - "8081:8081"
     volumes:
       - ./.env.server:/app/.env
     restart: unless-stopped
@@ -14,6 +12,8 @@ services:
       - mongodb
     labels:
       - "com.centurylinklabs.watchtower.enable=true"
+    networks:
+      - app-network
 
   client:
     image: ghcr.io/sitebuilder360/liquoronline-client:dev
@@ -30,20 +30,22 @@ services:
     restart: unless-stopped
     labels:
       - "com.centurylinklabs.watchtower.enable=true"
+    networks:
+      - app-network
 
   mongodb:
     image: mongo:latest
     restart: always
     environment:
-      - MONGO_INITDB_ROOT_USERNAME=admin
-      - MONGO_INITDB_ROOT_PASSWORD=securepassword
-      - MONGO_INITDB_DATABASE=admin
-    ports:
-      - "27017:27017"
+      - MONGO_INITDB_ROOT_USERNAME=${MONGO_INITDB_ROOT_USERNAME}
+      - MONGO_INITDB_ROOT_PASSWORD=${MONGO_INITDB_ROOT_PASSWORD}
+      - MONGO_INITDB_DATABASE=${MONGO_INITDB_DATABASE}
     volumes:
       - ./mongodb:/data/db
     labels:
       - "com.centurylinklabs.watchtower.enable=true"
+    networks:
+      - app-network
 
   watchtower:
     image: containrrr/watchtower
@@ -59,3 +61,11 @@ services:
       - WATCHTOWER_LABEL_ENABLE=true
     depends_on:
       - client
+    networks:
+      - isolated-network
+
+networks:
+  app-network:
+    driver: bridge
+  isolated-network:
+    driver: bridge

@@ -19,14 +19,26 @@ Before you begin, ensure you have the following installed:
 
 ### Docker Compose
 
+#### Getting started
+
 Use the provided ``docker-compose.yml``.
 
-In the same directory, create the environment files with the required values.
+In the same directory, create the environment files for client and server with the required values.
 
 ```
 .env.client
 .env.server
 ```
+
+Also, create this ``.env`` file for docker.
+
+```
+MONGO_INITDB_ROOT_USERNAME=admin
+MONGO_INITDB_ROOT_PASSWORD=securepassword
+MONGO_INITDB_DATABASE=admin
+```
+
+#### Usage
 
 Now you can manage the docker compose stack:
 
