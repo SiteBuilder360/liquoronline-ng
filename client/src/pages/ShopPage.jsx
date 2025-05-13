@@ -462,7 +462,7 @@ const ShopPage = () => {
         </div>
       </div>
 
-      <div className="max-w-6xl mx-auto px-6 py-8">
+      <div className="w-full mx-auto px-6 sm:px-10 md:px-12 lg:px-16 py-8">
         {/* Active Filters */}
         {/* {totalActiveFilters > 0 && ( */}
         {/* <div className="mb-6"> */}
@@ -550,7 +550,7 @@ const ShopPage = () => {
 
         <div className="flex flex-col lg:flex-row gap-4 lg:gap-8">
           {/* Sidebar Filters - Desktop */}
-          <div className="hidden lg:block w-64 xl:w-72 flex-shrink-0">
+          <div className="hidden lg:block w-60 flex-shrink-0">
             <h2 className="text-lg font-medium mb-6 tracking-wide">Search...</h2>
             <div className="mb-8">
               <input
@@ -1117,10 +1117,10 @@ const ShopPage = () => {
 
             {/* Products Grid */}
             <div className={`
-              grid gap-4 sm:gap-6
+              grid gap-1 sm:gap-2
               ${viewMode === 'grid-2' ? 'grid-cols-1 sm:grid-cols-2' : 
-                viewMode === 'grid-3' ? 'grid-cols-1 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-3' :
-                viewMode === 'grid-4' ? 'grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-3 xl:grid-cols-4' :
+                viewMode === 'grid-3' ? 'grid-cols-1 sm:grid-cols-2 md:grid-cols-3' :
+                viewMode === 'grid-4' ? 'grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4' :
                 'grid-cols-1'}
               ${viewMode === 'list' ? 'list-view' : ''}
             `}>
@@ -1128,7 +1128,7 @@ const ShopPage = () => {
                 currentProducts.map((product) => (
                   <div key={product.id || product.sku} className={`group overflow-hidden ${viewMode === 'list' ? 'flex flex-col sm:flex-row' : ''}`}>
                     <Link to={`/product/${product.id || product.sku}`} className={`block ${viewMode === 'list' ? 'flex flex-col sm:flex-row w-full' : ''}`}>
-                      <div className={`relative bg-white border border-gray-200 flex items-center justify-center ${viewMode === 'list' ? 'w-full sm:w-1/3 h-[200px] sm:h-[150px]' : 'p-4 h-[200px] sm:h-[220px] md:h-[250px] lg:h-[280px]'}`}>
+                      <div className={`relative bg-white border border-gray-200 flex items-center justify-center ${viewMode === 'list' ? 'w-full sm:w-1/3 h-[320px] sm:h-[300px]' : 'h-[320px] sm:h-[350px] md:h-[380px] lg:h-[400px]'}`}>
                         {/* Watermark background */}
                         <div className="absolute inset-0 z-0 flex flex-col justify-center overflow-hidden opacity-5 w-full h-full">
                           {[...Array(5)].map((_, row) => (
@@ -1155,7 +1155,7 @@ const ShopPage = () => {
                         <OptimizedImage
                           src={product.image || (product.images && product.images.split(',')[0])}
                           alt={product.name || product.post_title}
-                          className="max-h-full object-contain mx-auto transition-transform group-hover:scale-105 relative z-10"
+                          className="max-h-[90%] max-w-[90%] w-auto h-auto object-contain mx-auto transition-transform group-hover:scale-105 relative z-10"
                           effect="blur"
                           placeholderSrc="/placeholder.png"
                         />
@@ -1173,11 +1173,11 @@ const ShopPage = () => {
                           </div>
                         )}
                       </div>
-                      <div className={`${viewMode === 'list' ? 'p-4 w-full sm:w-2/3 text-center sm:text-left' : 'p-4 text-center'}`}>
-                        <h3 className="uppercase text-black text-[12px] text-sm md:text-base mb-2 font-medium tracking-wide line-clamp-2">
+                      <div className={`${viewMode === 'list' ? 'p-4 w-full sm:w-2/3 text-center sm:text-left' : 'p-2 text-center'}`}>
+                        <h3 className="uppercase text-black text-xs md:text-sm mb-1 font-medium tracking-wide line-clamp-2">
                           {product.name || product.post_title}
                         </h3>
-                        <p className="text-[#a37e37] font-medium">
+                        <p className="text-[#a37e37] font-medium text-sm md:text-base">
                           ${(product.price || product.regular_price || 0).toFixed(2)}
                         </p>
                         {viewMode === 'list' && (
@@ -1325,7 +1325,7 @@ const ShopPage = () => {
           }
           .list-view .group a > div:first-child {
             width: 100%;
-            height: 200px;
+            height: 320px;
           }
           .list-view .group a > div:last-child {
             width: 100%;
@@ -1348,7 +1348,7 @@ const ShopPage = () => {
         /* Improved responsive styles */
         @media (min-width: 1024px) and (max-width: 1279px) {
           .lg\\:grid-cols-3 {
-            grid-template-columns: repeat(2, minmax(0, 1fr));
+            grid-template-columns: repeat(3, minmax(0, 1fr));
           }
         }
         
