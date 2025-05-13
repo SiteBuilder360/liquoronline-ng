@@ -1082,6 +1082,39 @@ app.delete('/api/products/:id', async (req, res) => {
     
     console.log(`MongoDB deletion result: ${result.deletedCount} product(s) deleted`);
     
+    // Also update the Excel file to maintain consistency
+    try {
+      // Read current products from Excel
+      const currentProducts = readProductsFromExcel();
+      
+      // Filter out the deleted product
+      const updatedProducts = currentProducts.filter(product => {
+        // Convert all possible ID fields to string for comparison
+        const productIdStr = String(productId).trim();
+        const pIdStr = product.id ? String(product.id).trim() : '';
+        const pIDStr = product.ID ? String(product.ID).trim() : '';
+        const pSkuStr = product.sku ? String(product.sku).trim() : '';
+        const pSKUStr = product.SKU ? String(product.SKU).trim() : '';
+        
+        // Check against all possible ID fields
+        return (pIdStr !== productIdStr && 
+                pIDStr !== productIdStr && 
+                pSkuStr !== productIdStr && 
+                pSKUStr !== productIdStr);
+      });
+      
+      // Write updated products back to Excel
+      if (updatedProducts.length !== currentProducts.length) {
+        await writeProductsToExcel(updatedProducts);
+        console.log(`Excel file updated, removed product ID: ${productId}`);
+      } else {
+        console.log(`Product ID ${productId} not found in Excel file, no update needed`);
+      }
+    } catch (excelError) {
+      // Log error but don't fail the request
+      console.error('Error updating Excel file after product deletion:', excelError);
+    }
+    
     // Emit socket event to notify clients of product deletion
     io.emit('productDeleted', { id: productId });
     io.emit('stockUpdated', await Product.find({}));
@@ -1955,20 +1988,52 @@ app.delete('/api/taxonomy/:type/:name', async (req, res) => {
       return res.status(404).json({ error: 'Taxonomy item not found' });
     }
     
-    // Read products from Excel to check if any are using this taxonomy item
-    const products = readProductsFromExcel();
+    // Create case-insensitive regex for MongoDB query
+    const itemNameRegex = new RegExp(`^${name}$`, 'i');
+    
+    // PRIMARY CHECK: Check if any products in MongoDB are using this taxonomy
+    const { Product } = require('./models');
+    
+    // Build query to check both primary and alternative fields
+    const query = {
+      $or: [
+        { [field]: itemNameRegex },
+        { [altField]: itemNameRegex }
+      ]
+    };
+    
+    const mongoProducts = await Product.find(query).limit(5);
+    
+    if (mongoProducts.length > 0) {
+      return res.status(409).json({ 
+        error: `Cannot delete this ${type.slice(0, -1)} because ${mongoProducts.length} products are using it`,
+        count: mongoProducts.length,
+        products: mongoProducts.map(p => ({ 
+          id: p.id, 
+          name: p.name
+        }))
+      });
+    }
+    
+    // SECONDARY CHECK: Also check Excel file as a backup
+    // Read products from Excel to double-check if any are using this taxonomy item
+    const excelProducts = readProductsFromExcel();
     
     // Check if any products are using this taxonomy item (case-insensitive)
     const itemNameLower = name.toLowerCase().trim();
-    const productsUsingItem = products.filter(product => {
+    const productsUsingItem = excelProducts.filter(product => {
       const fieldValue = product[field]?.toLowerCase().trim() || '';
       const altFieldValue = product[altField]?.toLowerCase().trim() || '';
       return fieldValue === itemNameLower || altFieldValue === itemNameLower;
     });
     
     if (productsUsingItem.length > 0) {
+      // Since we didn't find these products in MongoDB but they exist in Excel,
+      // let's log a warning about data inconsistency
+      console.warn(`Data inconsistency: Products found in Excel but not in MongoDB using ${type} "${name}"`);
+      
       return res.status(409).json({ 
-        error: `Cannot delete this ${type.slice(0, -1)} because ${productsUsingItem.length} products are using it`,
+        error: `Cannot delete this ${type.slice(0, -1)} because ${productsUsingItem.length} products are using it in Excel file`,
         count: productsUsingItem.length,
         products: productsUsingItem.map(p => ({ 
           id: p.id || p.ID, 
