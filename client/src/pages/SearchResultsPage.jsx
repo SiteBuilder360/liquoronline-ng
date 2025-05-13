@@ -67,13 +67,52 @@ const SearchResultsPage = () => {
 
     // Search query filter
     if (query) {
-      results = results.filter(product =>
-        product.name.toLowerCase().includes(query.toLowerCase()) ||
-        product.description.toLowerCase().includes(query.toLowerCase()) ||
-        product.brand.toLowerCase().includes(query.toLowerCase()) ||
-        product.type.toLowerCase().includes(query.toLowerCase()) ||
-        product.category.toLowerCase().includes(query.toLowerCase())
-      );
+      const lowerCaseQuery = query.toLowerCase();
+      results = results.filter(product => {
+        // Check for match in all relevant product fields
+        return (
+          // Basic fields
+          (product.name && product.name.toLowerCase().includes(lowerCaseQuery)) ||
+          (product.description && product.description.toLowerCase().includes(lowerCaseQuery)) ||
+          (product.post_title && product.post_title.toLowerCase().includes(lowerCaseQuery)) ||
+          (product.post_excerpt && product.post_excerpt.toLowerCase().includes(lowerCaseQuery)) ||
+          
+          // SKU (exact match or partial match)
+          (product.sku && product.sku.toString().toLowerCase().includes(lowerCaseQuery)) ||
+          
+          // Taxonomies
+          (product.brand && product.brand.toLowerCase().includes(lowerCaseQuery)) ||
+          (product.category && product.category.toLowerCase().includes(lowerCaseQuery)) ||
+          (product.type && product.type.toLowerCase().includes(lowerCaseQuery)) ||
+          (product.country && product.country.toLowerCase().includes(lowerCaseQuery)) ||
+          (product.varietal && product.varietal.toLowerCase().includes(lowerCaseQuery)) ||
+          (product.region && product.region.toLowerCase().includes(lowerCaseQuery)) ||
+          
+          // Alternative taxonomy fields
+          (product['tax:product_brand'] && product['tax:product_brand'].toLowerCase().includes(lowerCaseQuery)) ||
+          (product['tax:product_cat'] && product['tax:product_cat'].toLowerCase().includes(lowerCaseQuery)) ||
+          (product['tax:type'] && product['tax:type'].toLowerCase().includes(lowerCaseQuery)) ||
+          (product['tax:Country'] && product['tax:Country'].toLowerCase().includes(lowerCaseQuery)) ||
+          (product['tax:wine_varietal'] && product['tax:wine_varietal'].toLowerCase().includes(lowerCaseQuery)) ||
+          
+          // Tags
+          (product['tax:product_tag'] && product['tax:product_tag'].toLowerCase().includes(lowerCaseQuery)) ||
+          
+          // Tags array if it exists
+          (product.tags && Array.isArray(product.tags) && 
+            product.tags.some(tag => tag.toLowerCase().includes(lowerCaseQuery))) ||
+          
+          // Attributes
+          (product['attribute:pa_color'] && product['attribute:pa_color'].toLowerCase().includes(lowerCaseQuery)) ||
+          (product['attribute:pa_product-volume'] && product['attribute:pa_product-volume'].toLowerCase().includes(lowerCaseQuery)) ||
+          (product['attribute:pa_product-count'] && product['attribute:pa_product-count'].toLowerCase().includes(lowerCaseQuery)) ||
+          
+          // Size/volume/weight
+          (product.size && product.size.toLowerCase().includes(lowerCaseQuery)) ||
+          (product.weight && product.weight.toLowerCase().includes(lowerCaseQuery)) ||
+          (product.alcohol && product.alcohol.toLowerCase().includes(lowerCaseQuery))
+        );
+      });
     }
 
     // Category filter
