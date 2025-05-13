@@ -39,6 +39,56 @@ const ProductPage = () => {
           setProduct(foundProduct);
           setLoading(false);
           
+          // Process tags from tax:product_tag field 
+          if (foundProduct['tax:product_tag']) {
+            // Parse tags with taxonomy information
+            // Format: TAG1[taxonomy:category]|TAG2[taxonomy:brand]|TAG3[taxonomy:type]
+            const separator = foundProduct['tax:product_tag'].includes(' | ') ? ' | ' : ',';
+            
+            // Create a tags array and a tagsInfo object to store taxonomy info
+            foundProduct.tags = [];
+            foundProduct.tagsInfo = {};
+            
+            // Split by separator and process each tag
+            foundProduct['tax:product_tag'].split(separator).forEach(tagItem => {
+              // Check if tag has taxonomy info
+              const taxonomyMatch = tagItem.match(/(.+?)\[taxonomy:(.+?)\]/);
+              
+              if (taxonomyMatch) {
+                // Extract tag name and taxonomy type
+                const [, tagName, taxonomyType] = taxonomyMatch;
+                // Store clean tag name (without taxonomy info)
+                const cleanTagName = tagName.trim();
+                foundProduct.tags.push(cleanTagName);
+                // Store taxonomy type for this tag
+                foundProduct.tagsInfo[cleanTagName] = taxonomyType.trim();
+              } else {
+                // Handle old format tags without taxonomy info
+                const tagName = tagItem.trim();
+                foundProduct.tags.push(tagName);
+                
+                // Try to determine the taxonomy type from product fields
+                if (foundProduct.category && tagName.toUpperCase() === foundProduct.category.toUpperCase()) {
+                  foundProduct.tagsInfo[tagName] = 'category';
+                } else if (foundProduct.brand && tagName.toUpperCase() === foundProduct.brand.toUpperCase()) {
+                  foundProduct.tagsInfo[tagName] = 'brand';
+                } else if (foundProduct.type && tagName.toUpperCase() === foundProduct.type.toUpperCase()) {
+                  foundProduct.tagsInfo[tagName] = 'type';
+                } else if (foundProduct.country && tagName.toUpperCase() === foundProduct.country.toUpperCase()) {
+                  foundProduct.tagsInfo[tagName] = 'country';
+                } else if (foundProduct.varietal && tagName.toUpperCase() === foundProduct.varietal.toUpperCase()) {
+                  foundProduct.tagsInfo[tagName] = 'varietal';
+                } else {
+                  foundProduct.tagsInfo[tagName] = 'tag';
+                }
+              }
+            });
+          } else {
+            // Don't set default tags - allow empty tags array
+            foundProduct.tags = [];
+            foundProduct.tagsInfo = {};
+          }
+          
           // Set related products
           const category = foundProduct.category || foundProduct['tax:product_cat'];
           let relatedItems = products
@@ -357,22 +407,24 @@ const ProductPage = () => {
                 <div className='flex gap-2 col-span-2'>
                   <h3 className="font-semibold text-[#868686]">Tags:</h3>
                   <p className="text-dark flex flex-wrap gap-1">
-                    {product.tags ? (
-                      product.tags.map((tag, index) => (
-                        <Link 
-                          key={tag} 
-                          to={`/shop?tag=${tag}`}
-                          className="hover:text-[#c0a483]"
-                        >
-                          {tag}
-                          {index < product.tags.length - 1 ? ', ' : ''}
-                        </Link>
-                      ))
+                    {product.tags && product.tags.length > 0 ? (
+                      product.tags.map((tag, index) => {
+                        // Get the taxonomy type from the tagsInfo object
+                        const taxonomyType = product.tagsInfo?.[tag] || 'tag';
+                        
+                        return (
+                          <Link 
+                            key={tag} 
+                            to={`/shop?${taxonomyType}=${encodeURIComponent(tag)}`}
+                            className="hover:text-[#c0a483]"
+                          >
+                            {tag}
+                            {index < product.tags.length - 1 ? ', ' : ''}
+                          </Link>
+                        );
+                      })
                     ) : (
-                      <>
-                        <Link to="/shop?tag=CRACKLING" className="hover:text-[#c0a483]">CRACKLING</Link>,{' '}
-                        <Link to="/shop?tag=WINE" className="hover:text-[#c0a483]">WINE</Link>
-                      </>
+                      <span className="text-gray-500 italic">No tags to display</span>
                     )}
                   </p>
                 </div>

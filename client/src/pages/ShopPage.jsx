@@ -38,7 +38,17 @@ const ShopPage = () => {
     country: false
   });
 
-  // Store special filter state
+  // State for filters
+  const [activeFilters, setActiveFilters] = useState({
+    categories: [],
+    brands: [],
+    types: [],
+    colors: [],
+    countries: [],
+    tags: []  // Add tags filter
+  });
+
+  // State for other filter-related UI
   const [specialFilter, setSpecialFilter] = useState(null);
 
   const toggleSection = (section) => {
@@ -48,15 +58,6 @@ const ShopPage = () => {
     });
   };
 
-  // Unified filter system with different filter types
-  const [activeFilters, setActiveFilters] = useState({
-    categories: [],
-    brands: [],
-    types: [],
-    colors: [],
-    countries: []
-  });
-
   // Process URL parameters from navbar links
   useEffect(() => {
     if (!loading && products.length > 0) {
@@ -65,7 +66,8 @@ const ShopPage = () => {
         brands: [],
         types: [],
         colors: [],
-        countries: []
+        countries: [],
+        tags: []
       };
 
       // Get special parameter for special products first
@@ -133,6 +135,13 @@ const ShopPage = () => {
         // This would depend on how varietals are stored in your product data
       }
 
+      // Get tag from URL
+      const tag = searchParams.get('tag');
+      if (tag) {
+        // Add the tag to the filters
+        newFilters.tags.push(tag.toUpperCase());
+      }
+
       // Apply the collected filters only if we have any
       if (Object.values(newFilters).some(arr => arr.length > 0)) {
         setActiveFilters(newFilters);
@@ -173,7 +182,8 @@ const ShopPage = () => {
       brands: [],
       types: [],
       colors: [],
-      countries: []
+      countries: [],
+      tags: []
     });
     setSpecialFilter(null);
   };
@@ -303,6 +313,32 @@ const ShopPage = () => {
         );
       });
       console.log('After applying country filters:', filtered.length);
+    }
+
+    // Apply tag filters if any are active
+    if (activeFilters.tags.length > 0) {
+      filtered = filtered.filter(product => {
+        // Process product tags from tax:product_tag string if available
+        let productTags = [];
+        
+        if (product['tax:product_tag']) {
+          const separator = product['tax:product_tag'].includes(' | ') ? ' | ' : ',';
+          productTags = product['tax:product_tag'].split(separator).map(tag => tag.trim().toUpperCase());
+        } else if (product.tags) {
+          // Use pre-processed tags array if available
+          productTags = product.tags.map(tag => tag.toUpperCase());
+        } else {
+          // Fallback to category and type as tags
+          if (product.category) productTags.push(product.category.toUpperCase());
+          if (product.type) productTags.push(product.type.toUpperCase());
+        }
+        
+        // Check if any of the filter tags match any of the product tags
+        return productTags.length > 0 && activeFilters.tags.some(filterTag => 
+          productTags.includes(filterTag.toUpperCase())
+        );
+      });
+      console.log('After applying tag filters:', filtered.length);
     }
 
     console.log('Final filtered products count:', filtered.length);
