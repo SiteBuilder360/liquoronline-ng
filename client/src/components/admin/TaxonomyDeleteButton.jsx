@@ -10,6 +10,20 @@ const TaxonomyDeleteButton = ({ type, name, onSuccess }) => {
   const [productsUsing, setProductsUsing] = useState([]);
   const { refreshTaxonomies } = useTaxonomy();
 
+  // Function to get singular form of taxonomy type
+  const getSingularForm = (pluralType) => {
+    const singularForms = {
+      'categories': 'category',
+      'brands': 'brand',
+      'types': 'type',
+      'countries': 'country',
+      'varietals': 'varietal',
+      'colors': 'color'
+    };
+    
+    return singularForms[pluralType.toLowerCase()] || pluralType.slice(0, -1);
+  };
+
   const handleDelete = async () => {
     if (!name) return;
     
@@ -56,13 +70,16 @@ const TaxonomyDeleteButton = ({ type, name, onSuccess }) => {
     setProductsUsing([]);
   };
   
+  // Get singular form
+  const singularType = getSingularForm(type);
+  
   // Show delete confirmation dialog
   if (showDialog) {
     return (
       <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
         <div className="bg-white rounded-lg max-w-md w-full p-6 shadow-xl">
           <h3 className="text-lg font-medium text-gray-900 mb-4">
-            Delete {type.slice(0, -1)}: {name}
+            Delete {singularType}: {name}
           </h3>
           
           {error ? (
@@ -72,7 +89,7 @@ const TaxonomyDeleteButton = ({ type, name, onSuccess }) => {
               
               {productsUsing.length > 0 && (
                 <div className="mt-3">
-                  <p className="font-medium mb-1">Products using this {type.slice(0, -1)}:</p>
+                  <p className="font-medium mb-1">Products using this {singularType}:</p>
                   <ul className="list-disc pl-5 text-sm">
                     {productsUsing.map((product, index) => (
                       <li key={index}>{product.name || `Product ID: ${product.id}`}</li>
@@ -80,14 +97,14 @@ const TaxonomyDeleteButton = ({ type, name, onSuccess }) => {
                     {productsUsing.length === 5 && <li>... and more</li>}
                   </ul>
                   <p className="mt-2 text-sm italic">
-                    You must remove this {type.slice(0, -1)} from all products before deleting it.
+                    You must remove this {singularType} from all products before deleting it.
                   </p>
                 </div>
               )}
             </div>
           ) : (
             <p className="mb-4 text-gray-600">
-              Are you sure you want to delete this {type.slice(0, -1)}? This action cannot be undone.
+              Are you sure you want to delete this {singularType}? This action cannot be undone.
             </p>
           )}
           
