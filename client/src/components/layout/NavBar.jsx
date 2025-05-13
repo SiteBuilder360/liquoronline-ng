@@ -348,13 +348,53 @@ const NavBar = () => {
     
     // Filter products based on search term
     if (products && products.length > 0) {
+      const lowerCaseValue = value.toLowerCase();
       const filtered = products
-        .filter(product => 
-          product.name.toLowerCase().includes(value.toLowerCase()) ||
-          (product.description && product.description.toLowerCase().includes(value.toLowerCase())) ||
-          (product.brand && product.brand.toLowerCase().includes(value.toLowerCase())) ||
-          (product.type && product.type.toLowerCase().includes(value.toLowerCase()))
-        )
+        .filter(product => {
+          // Check for match in all relevant product fields
+          return (
+            // Basic fields
+            (product.name && product.name.toLowerCase().includes(lowerCaseValue)) ||
+            (product.description && product.description.toLowerCase().includes(lowerCaseValue)) ||
+            (product.post_title && product.post_title.toLowerCase().includes(lowerCaseValue)) ||
+            (product.post_excerpt && product.post_excerpt.toLowerCase().includes(lowerCaseValue)) ||
+            
+            // SKU (exact match or partial match)
+            (product.sku && product.sku.toString().toLowerCase().includes(lowerCaseValue)) ||
+            
+            // Taxonomies
+            (product.brand && product.brand.toLowerCase().includes(lowerCaseValue)) ||
+            (product.category && product.category.toLowerCase().includes(lowerCaseValue)) ||
+            (product.type && product.type.toLowerCase().includes(lowerCaseValue)) ||
+            (product.country && product.country.toLowerCase().includes(lowerCaseValue)) ||
+            (product.varietal && product.varietal.toLowerCase().includes(lowerCaseValue)) ||
+            (product.region && product.region.toLowerCase().includes(lowerCaseValue)) ||
+            
+            // Alternative taxonomy fields
+            (product['tax:product_brand'] && product['tax:product_brand'].toLowerCase().includes(lowerCaseValue)) ||
+            (product['tax:product_cat'] && product['tax:product_cat'].toLowerCase().includes(lowerCaseValue)) ||
+            (product['tax:type'] && product['tax:type'].toLowerCase().includes(lowerCaseValue)) ||
+            (product['tax:Country'] && product['tax:Country'].toLowerCase().includes(lowerCaseValue)) ||
+            (product['tax:wine_varietal'] && product['tax:wine_varietal'].toLowerCase().includes(lowerCaseValue)) ||
+            
+            // Tags
+            (product['tax:product_tag'] && product['tax:product_tag'].toLowerCase().includes(lowerCaseValue)) ||
+            
+            // Tags array if it exists
+            (product.tags && Array.isArray(product.tags) && 
+              product.tags.some(tag => tag.toLowerCase().includes(lowerCaseValue))) ||
+            
+            // Attributes
+            (product['attribute:pa_color'] && product['attribute:pa_color'].toLowerCase().includes(lowerCaseValue)) ||
+            (product['attribute:pa_product-volume'] && product['attribute:pa_product-volume'].toLowerCase().includes(lowerCaseValue)) ||
+            (product['attribute:pa_product-count'] && product['attribute:pa_product-count'].toLowerCase().includes(lowerCaseValue)) ||
+            
+            // Size/volume/weight
+            (product.size && product.size.toLowerCase().includes(lowerCaseValue)) ||
+            (product.weight && product.weight.toLowerCase().includes(lowerCaseValue)) ||
+            (product.alcohol && product.alcohol.toLowerCase().includes(lowerCaseValue))
+          );
+        })
         .slice(0, 5); // Limit to 5 results for performance
       setSearchResults(filtered);
     }
@@ -1835,7 +1875,7 @@ const NavBar = () => {
                     type="text"
                     value={searchTerm}
                     onChange={handleSearchChange}
-                    placeholder="Search..."
+                    placeholder="Search by name, SKU, brand, etc..."
                     className="w-full py-2 pl-9 pr-3 border border-gray-200 rounded-sm focus:outline-none focus:ring-0 focus:border-gray-300"
                     autoFocus
                   />
