@@ -92,6 +92,11 @@ const HomePage = () => {
   const [testimonialsLoading, setTestimonialsLoading] = useState(true);
   const testimonialsLoadedRef = useRef(false);
 
+  // Add state for newsletter email and submission
+  const [newsletterEmail, setNewsletterEmail] = useState('');
+  const [newsletterStatus, setNewsletterStatus] = useState({ type: '', message: '' });
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
   // Load filters when products are available
   useEffect(() => {
     const initFilters = async () => {
@@ -531,6 +536,54 @@ const HomePage = () => {
       window.removeEventListener('storage', checkForUpdates);
     };
   }, []);
+
+  // Function to handle newsletter form submission
+  const handleNewsletterSubmit = async (e) => {
+    e.preventDefault();
+    
+    // Basic validation
+    if (!newsletterEmail.trim()) {
+      setNewsletterStatus({
+        type: 'error',
+        message: 'Please enter your email address.'
+      });
+      return;
+    }
+    
+    try {
+      setIsSubmitting(true);
+      
+      const response = await axios.post('/api/newsletter/subscribe', {
+        email: newsletterEmail
+      });
+      
+      if (response.data.success) {
+        setNewsletterStatus({
+          type: 'success',
+          message: 'Thank you for subscribing! Please check your email for confirmation.'
+        });
+        setNewsletterEmail('');
+      } else {
+        setNewsletterStatus({
+          type: 'error',
+          message: response.data.message || 'Subscription failed. Please try again.'
+        });
+      }
+    } catch (error) {
+      console.error('Newsletter subscription error:', error);
+      const errorMessage = error.response?.data?.message || 'Failed to subscribe. Please try again later.';
+      setNewsletterStatus({
+        type: 'error',
+        message: errorMessage
+      });
+    } finally {
+      setIsSubmitting(false);
+      // Auto-clear status message after 5 seconds
+      setTimeout(() => {
+        setNewsletterStatus({ type: '', message: '' });
+      }, 5000);
+    }
+  };
 
   return (
     <div className="bg-white">
@@ -1417,26 +1470,40 @@ const HomePage = () => {
           <div className="max-w-4xl mx-auto text-center flex flex-col md:flex-row gap-6 md:gap-28 items-center justify-center">
             <div className="text-center md:text-left">
               <h2 className="text-2xl md:text-3xl font-serif font-bold text-white uppercase mb-1 md:mb-2 select-none">
-                {newsletterContent?.heading}
+                {newsletterContent?.heading || 'Sign Up For Newsletter'}
               </h2>
               <p className="text-[#817c75] mb-4 md:mb-6 text-xs md:text-sm font-[400] font-serif">
-                {newsletterContent?.subheading}
+                {newsletterContent?.subheading || 'Subscribe to get the latest updates about our store'}
               </p>
             </div>
-            <div className="flex flex-col sm:flex-row sm:items-stretch gap-0 max-w-xl mx-auto w-full md:w-auto">
-              <input
-                type="email"
-                placeholder="Your email address..."
-                className="flex-grow px-4 md:px-5 py-2 mb-4 md:mb-0 md:py-3 focus:outline-none text-gray-700 w-full sm:w-auto"
-                required
-              />
-              <button
-                type="submit"
-                className="bg-black text-white font-medium px-6 md:px-8 py-2 md:py-3 uppercase transition-colors"
-              >
-                Submit
-              </button>
-            </div>
+            <form onSubmit={handleNewsletterSubmit} className="flex flex-col w-full md:w-auto">
+              <div className="flex flex-col sm:flex-row sm:items-stretch gap-0 max-w-xl mx-auto w-full">
+                <input
+                  type="email"
+                  placeholder="Your email address..."
+                  className="flex-grow px-4 md:px-5 py-2 mb-4 md:mb-0 md:py-3 focus:outline-none text-gray-700 w-full sm:w-auto"
+                  value={newsletterEmail}
+                  onChange={(e) => setNewsletterEmail(e.target.value)}
+                  required
+                />
+                <button
+                  type="submit"
+                  className="bg-black text-white font-medium px-6 md:px-8 py-2 md:py-3 uppercase transition-colors"
+                  disabled={isSubmitting}
+                >
+                  {isSubmitting ? 'Submitting...' : 'Submit'}
+                </button>
+              </div>
+              
+              {/* Status message */}
+              {newsletterStatus.message && (
+                <div className={`text-sm mt-2 ${
+                  newsletterStatus.type === 'success' ? 'text-white' : 'text-red-100'
+                }`}>
+                  {newsletterStatus.message}
+                </div>
+              )}
+            </form>
           </div>
         </div>
       </section>

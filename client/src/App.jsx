@@ -96,6 +96,7 @@ const VerifyLoginPage = lazy(() => import('./pages/VerifyLoginPage'));
 const SalesRepManagement = lazy(() => import('./pages/admin/SalesRepManagement'));
 const SalesRepOrdersPage = lazy(() => import('./pages/admin/SalesRepOrdersPage'));
 const SalesRepOrderDetailPage = lazy(() => import('./pages/admin/SalesRepOrderDetailPage'));
+const NewsletterSubscribers = lazy(() => import('./pages/admin/NewsletterSubscribers'));
 
 // HOC to wrap pages with animation
 const withPageAnimation = (Component) => (props) => (
@@ -178,6 +179,7 @@ const AdminRoutes = () => (
       <Route path="top-brands" element={<BrandsManager />} />
       <Route path="contact-details" element={<ContactDetailsManager />} />
       <Route path="users" element={<AnimatedUserManagementPage />} />
+      <Route path="newsletter-subscribers" element={<NewsletterSubscribers />} />
     </Route>
   </Routes>
 );

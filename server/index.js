@@ -67,6 +67,10 @@ const carouselBrandRoutes = require('./routes/carouselBrandRoutes');
 const salesRepRoutes = require('./routes/salesRep');
 // Import sales representative management routes
 const salesRepManagementRoutes = require('./routes/salesRepManagement');
+// Import newsletter routes
+const newsletterRoutes = require('./routes/newsletterRoutes');
+// Import email templates loader script
+const ensureEmailTemplates = require('./scripts/loadEmailTemplatesOnStartup');
 
 const authenticateSalesRep = require('./middleware/salesRepAuth');
 
@@ -121,6 +125,9 @@ async function startServer() {
     // Clean up any duplicates in taxonomy collections on startup
     await cleanupTaxonomyDuplicates();
     
+    // Ensure all required email templates exist in the database
+    await ensureEmailTemplates();
+    
     // Validate critical services after database connection is established
     const { validateServices } = require('./config/validation');
     await validateServices();
@@ -165,6 +172,7 @@ app.use('/api/popular-categories', categoryRoutes);
 app.use('/api/client-testimonials', clientTestimonialRoutes);
 app.use('/api/brands', brandRoutes);
 app.use('/api/carousel-brands', carouselBrandRoutes);
+app.use('/api/newsletter', newsletterRoutes);
 
 // Configure multer for file uploads
 // const storage = multer.diskStorage({

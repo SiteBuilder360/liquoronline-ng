@@ -206,6 +206,42 @@ const generateItemsHtml = (items) => {
   ).join('');
 };
 
+/**
+ * Send a direct email without using templates
+ * @param {Object} options - Email options
+ * @param {string} options.to - Recipient email address
+ * @param {string} options.subject - Email subject
+ * @param {string} options.html - HTML content of the email
+ * @param {string} options.text - Plain text content (optional)
+ * @returns {Promise} - Promise that resolves when email is sent
+ */
+const sendEmail = async (options) => {
+  try {
+    const { to, subject, html, text } = options;
+    
+    if (!to || !subject || !html) {
+      throw new Error('Missing required email parameters');
+    }
+    
+    // Mail options
+    const mailOptions = {
+      from: EMAIL_SMTP_USER,
+      to,
+      subject,
+      html,
+      text
+    };
+    
+    // Send email
+    const info = await transporter.sendMail(mailOptions);
+    console.log(`Direct email sent to ${to}:`, info.messageId);
+    return info;
+  } catch (error) {
+    console.error('Error sending direct email:', error);
+    throw error;
+  }
+};
+
 // Function to send password reset email
 const sendPasswordResetEmail = async (email, resetToken) => {
   try {
@@ -265,5 +301,6 @@ module.exports = {
   sendPasswordResetEmail,
   sendTemplatedEmail,
   getEmailTemplate,
-  processTemplate
+  processTemplate,
+  sendEmail
 }; 
