@@ -30,6 +30,15 @@ const OptimizedImage = ({
     setImgSrc(src);
   }, [src]);
 
+  // Default style with better object-fit handling
+  const combinedStyle = {
+    maxWidth: '100%',
+    height: 'auto',
+    display: 'block',
+    margin: '0 auto',
+    ...style
+  };
+
   return (
     <LazyLoadImage
       ref={imgRef}
@@ -40,7 +49,7 @@ const OptimizedImage = ({
       width={width}
       height={height}
       onError={handleError}
-      style={style}
+      style={combinedStyle}
       placeholderSrc={placeholderSrc || '/placeholder.png'}
       {...props}
     />

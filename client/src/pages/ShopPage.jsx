@@ -20,6 +20,12 @@ const ShopPage = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const productsPerPage = 12;
 
+  // Search functionality for left sidebar
+  const [sidebarSearchTerm, setSidebarSearchTerm] = useState('');
+  const [sidebarSearchResults, setSidebarSearchResults] = useState([]);
+  const [showSidebarSearchResults, setShowSidebarSearchResults] = useState(false);
+  const sidebarSearchRef = useRef(null);
+  
   // Use the ProductContext to get products
   const { products, loading, error } = useProducts();
 
@@ -38,7 +44,17 @@ const ShopPage = () => {
     country: false
   });
 
-  // Store special filter state
+  // State for filters
+  const [activeFilters, setActiveFilters] = useState({
+    categories: [],
+    brands: [],
+    types: [],
+    colors: [],
+    countries: [],
+    tags: []  // Add tags filter
+  });
+
+  // State for other filter-related UI
   const [specialFilter, setSpecialFilter] = useState(null);
 
   const toggleSection = (section) => {
@@ -48,15 +64,6 @@ const ShopPage = () => {
     });
   };
 
-  // Unified filter system with different filter types
-  const [activeFilters, setActiveFilters] = useState({
-    categories: [],
-    brands: [],
-    types: [],
-    colors: [],
-    countries: []
-  });
-
   // Process URL parameters from navbar links
   useEffect(() => {
     if (!loading && products.length > 0) {
@@ -65,7 +72,8 @@ const ShopPage = () => {
         brands: [],
         types: [],
         colors: [],
-        countries: []
+        countries: [],
+        tags: []
       };
 
       // Get special parameter for special products first
@@ -133,6 +141,13 @@ const ShopPage = () => {
         // This would depend on how varietals are stored in your product data
       }
 
+      // Get tag from URL
+      const tag = searchParams.get('tag');
+      if (tag) {
+        // Add the tag to the filters
+        newFilters.tags.push(tag.toUpperCase());
+      }
+
       // Apply the collected filters only if we have any
       if (Object.values(newFilters).some(arr => arr.length > 0)) {
         setActiveFilters(newFilters);
@@ -173,7 +188,8 @@ const ShopPage = () => {
       brands: [],
       types: [],
       colors: [],
-      countries: []
+      countries: [],
+      tags: []
     });
     setSpecialFilter(null);
   };
@@ -305,6 +321,32 @@ const ShopPage = () => {
       console.log('After applying country filters:', filtered.length);
     }
 
+    // Apply tag filters if any are active
+    if (activeFilters.tags.length > 0) {
+      filtered = filtered.filter(product => {
+        // Process product tags from tax:product_tag string if available
+        let productTags = [];
+        
+        if (product['tax:product_tag']) {
+          const separator = product['tax:product_tag'].includes(' | ') ? ' | ' : ',';
+          productTags = product['tax:product_tag'].split(separator).map(tag => tag.trim().toUpperCase());
+        } else if (product.tags) {
+          // Use pre-processed tags array if available
+          productTags = product.tags.map(tag => tag.toUpperCase());
+        } else {
+          // Fallback to category and type as tags
+          if (product.category) productTags.push(product.category.toUpperCase());
+          if (product.type) productTags.push(product.type.toUpperCase());
+        }
+        
+        // Check if any of the filter tags match any of the product tags
+        return productTags.length > 0 && activeFilters.tags.some(filterTag => 
+          productTags.includes(filterTag.toUpperCase())
+        );
+      });
+      console.log('After applying tag filters:', filtered.length);
+    }
+
     console.log('Final filtered products count:', filtered.length);
 
     // Get the base set of products for filter options calculation
@@ -406,6 +448,80 @@ const ShopPage = () => {
     };
   }, [showFilters]);
 
+  // Handle sidebar search input changes
+  const handleSidebarSearchChange = (e) => {
+    const value = e.target.value;
+    setSidebarSearchTerm(value);
+    
+    // If search term is empty, clear results
+    if (!value.trim()) {
+      setSidebarSearchResults([]);
+      setShowSidebarSearchResults(false);
+      return;
+    }
+    
+    setShowSidebarSearchResults(true);
+    
+    // Filter products based on search term
+    if (products && products.length > 0) {
+      const lowerCaseValue = value.toLowerCase();
+      const filtered = products
+        .filter(product => {
+          // Check for match in all relevant product fields
+          return (
+            // Basic fields
+            (product.name && product.name.toLowerCase().includes(lowerCaseValue)) ||
+            (product.description && product.description.toLowerCase().includes(lowerCaseValue)) ||
+            (product.post_title && product.post_title.toLowerCase().includes(lowerCaseValue)) ||
+            (product.post_excerpt && product.post_excerpt.toLowerCase().includes(lowerCaseValue)) ||
+            
+            // SKU (exact match or partial match)
+            (product.sku && product.sku.toLowerCase().includes(lowerCaseValue)) ||
+            
+            // Taxonomy fields
+            (product.category && product.category.toLowerCase().includes(lowerCaseValue)) ||
+            (product.brand && product.brand.toLowerCase().includes(lowerCaseValue)) ||
+            (product.type && product.type.toLowerCase().includes(lowerCaseValue)) ||
+            (product.country && product.country.toLowerCase().includes(lowerCaseValue)) ||
+            
+            // WooCommerce taxonomy fields
+            (product['tax:product_cat'] && product['tax:product_cat'].toLowerCase().includes(lowerCaseValue)) ||
+            (product['tax:product_brand'] && product['tax:product_brand'].toLowerCase().includes(lowerCaseValue)) ||
+            (product['tax:type'] && product['tax:type'].toLowerCase().includes(lowerCaseValue)) ||
+            (product['tax:Country'] && product['tax:Country'].toLowerCase().includes(lowerCaseValue)) ||
+            
+            // Tags
+            (product.tags && product.tags.some(tag => tag.toLowerCase().includes(lowerCaseValue))) ||
+            (product['tax:product_tag'] && product['tax:product_tag'].toLowerCase().includes(lowerCaseValue))
+          );
+        })
+        .slice(0, 5); // Limit results to 5
+      
+      setSidebarSearchResults(filtered);
+    }
+  };
+
+  // Navigate to product page when clicking a search result
+  const handleSearchResultClick = (product) => {
+    setSidebarSearchTerm('');
+    setSidebarSearchResults([]);
+    setShowSidebarSearchResults(false);
+  };
+
+  // Handle clicks outside search component
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (sidebarSearchRef.current && !sidebarSearchRef.current.contains(event.target)) {
+        setShowSidebarSearchResults(false);
+      }
+    };
+
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, [sidebarSearchRef]);
+
   return (
     <div className="bg-white">
       {/* Banner Section */}
@@ -426,7 +542,7 @@ const ShopPage = () => {
         </div>
       </div>
 
-      <div className="max-w-6xl mx-auto px-6 py-8">
+      <div className="w-full mx-auto px-6 sm:px-10 md:px-12 lg:px-16 py-8">
         {/* Active Filters */}
         {/* {totalActiveFilters > 0 && ( */}
         {/* <div className="mb-6"> */}
@@ -514,109 +630,170 @@ const ShopPage = () => {
 
         <div className="flex flex-col lg:flex-row gap-4 lg:gap-8">
           {/* Sidebar Filters - Desktop */}
-          <div className="hidden lg:block w-64 xl:w-72 flex-shrink-0">
-            <h2 className="text-lg font-medium mb-6 tracking-wide">Search...</h2>
-            <div className="mb-8">
-              <input
-                type="text"
-                placeholder="Search"
-                className="w-full border border-gray-300 px-4 py-2 mb-8 font-['Open_Sans',sans-serif]"
-              />
+          <div className="hidden lg:block w-72 flex-shrink-0">
+            <h2 className="font-['Open_Sans',sans-serif] font-normal text-black text-[18px] mb-6">Search...</h2>
+            <div className="mb-8 relative" ref={sidebarSearchRef}>
+              <div className="relative">
+                <input
+                  type="text"
+                  placeholder="Search"
+                  value={sidebarSearchTerm}
+                  onChange={handleSidebarSearchChange}
+                  className="w-full border border-gray-300 px-4 py-1.5 h-9 mb-0 font-['Open_Sans',sans-serif] outline-none focus:outline-none focus:border-gray-300 focus:ring-0"
+                />
+                {sidebarSearchTerm && (
+                  <button 
+                    onClick={() => {
+                      setSidebarSearchTerm('');
+                      setSidebarSearchResults([]);
+                      setShowSidebarSearchResults(false);
+                    }}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                  >
+                    <XMarkIcon className="h-4 w-4" />
+                  </button>
+                )}
+              </div>
+              
+              {showSidebarSearchResults && (
+                <div className="absolute z-10 w-full bg-white border-l border-r border-b border-gray-300 shadow-md max-h-80 overflow-y-auto custom-scrollbar mt-0">
+                  {sidebarSearchResults.length > 0 ? (
+                    sidebarSearchResults.map((product) => (
+                      <Link 
+                        to={`/product/${product.id || product.sku}`} 
+                        key={product.id || product.sku}
+                        className="flex items-start p-3 border-b border-gray-100 hover:bg-gray-50"
+                        onClick={() => handleSearchResultClick(product)}
+                      >
+                        <div className="w-12 h-12 flex-shrink-0 mr-3">
+                          <OptimizedImage
+                            src={product.image || (product.images && product.images.split(',')[0])}
+                            alt={product.name || product.post_title}
+                            className="w-full h-full object-contain"
+                          />
+                        </div>
+                        <div className="flex-1">
+                          <p className="text-[#21759b] font-['Open_Sans',sans-serif] font-normal text-sm mb-0.5">
+                            {product.name || product.post_title}
+                          </p>
+                          <p className="text-black font-['Open_Sans',sans-serif] font-normal text-xs">
+                            SKU: {product.sku}
+                          </p>
+                          <p className="text-black font-['Open_Sans',sans-serif] font-normal text-xs mt-1.5">
+                            ${(product.price || product.regular_price || 0).toFixed(2)}
+                          </p>
+                        </div>
+                      </Link>
+                    ))
+                  ) : (
+                    <div className="p-4 text-center font-['Open_Sans',sans-serif] text-gray-500">
+                      Nothing found
+                    </div>
+                  )}
+                </div>
+              )}
             </div>
 
             {/* Dynamic Categories */}
             <div className="mb-8">
-              <h3 className="text-md border-b border-black pb-2 mb-6 tracking-wider">Categories</h3>
-              <div className="space-y-3 max-h-60 overflow-y-auto pr-2">
+              <h3 className="font-['Open_Sans',sans-serif] font-normal text-black text-[18px] border-b border-black pb-2 mb-6">Categories</h3>
+              <div className="space-y-5 max-h-60 overflow-y-auto pr-2 custom-scrollbar">
                 {categories.map(category => (
-                  <div key={category} className="flex items-center">
-                    <input
-                      type="checkbox"
-                      id={`cat-${category.toLowerCase()}`}
-                      className="mr-2 w-4 h-4 text-gray-500 border-gray-300 rounded focus:ring-gray-500 cursor-pointer"
-                      checked={isFilterActive('categories', category)}
-                      onChange={() => toggleFilter('categories', category)}
-                    />
-                    <label htmlFor={`cat-${category.toLowerCase()}`} className="cursor-pointer text-sm text-gray-700 hover:text-black truncate">
-                      {category.toUpperCase()} <span className="text-[#c0a483] ml-1">{categoryCount[category] || 0}</span>
-                    </label>
-                  </div>
+                  // Only display categories with products or if no filters are active
+                  (categoryCount[category] > 0 || totalActiveFilters === 0) && (
+                    <div key={category} className="flex items-center pl-1">
+                      <input
+                        type="checkbox"
+                        id={`cat-${category.toLowerCase()}`}
+                        className="w-4 h-4 text-gray-500 border-gray-300 rounded focus:ring-gray-500 cursor-pointer"
+                        checked={isFilterActive('categories', category)}
+                        onChange={() => toggleFilter('categories', category)}
+                      />
+                      <label htmlFor={`cat-${category.toLowerCase()}`} className="cursor-pointer pl-4 font-['Open_Sans',sans-serif] font-normal text-[15px] leading-[20px] text-[#868686] hover:text-black truncate">
+                        {category.toUpperCase()} <span className="text-[#c0a483] ml-1">{categoryCount[category] || 0}</span>
+                      </label>
+                    </div>
+                  )
                 ))}
               </div>
             </div>
 
-            {/* Color
-            <div className="mb-8">
-              <h3
-                className="text-sm font-bold uppercase border-b border-black pb-2 mb-6 flex items-center justify-between cursor-pointer"
-                onClick={() => toggleSection('color')}
-              >
-                Color
-                <ChevronDownIcon className={`h-4 w-4 transition-transform ${openSections.color ? 'rotate-180' : ''}`} />
-              </h3>
-              {openSections.color && (
-                <div className="space-y-3">
-                  {colorOptions.length > 0 ? (
-                    colorOptions.map((option) => (
-                      <div key={option.name} className="flex items-center">
-                        <input
-                          type="checkbox"
-                          id={`color-${option.name.toLowerCase()}`}
-                          className="mr-2 w-4 h-4 text-gray-500 border-gray-300 rounded focus:ring-gray-500 cursor-pointer"
-                          checked={isFilterActive('colors', option.name)}
-                          onChange={() => toggleFilter('colors', option.name)}
-                        />
-                        <label
-                          htmlFor={`color-${option.name.toLowerCase()}`}
-                          className="cursor-pointer flex items-center text-sm text-gray-700 hover:text-black"
-                        >
-                          <span
-                            className="inline-block w-3 h-3 rounded-full mr-2"
-                            style={{
-                              backgroundColor: option.name.toLowerCase() === 'red' ? '#8B0000' :
-                                option.name.toLowerCase() === 'white' ? '#F5F5DC' :
-                                  option.name.toLowerCase() === 'rosé' ? '#FFB6C1' :
-                                    option.name.toLowerCase() === 'orange' ? '#FFA500' : '#E5E7EB'
-                            }}
-                          ></span>
-                          {option.name.toUpperCase()} <span className="text-[#c0a483] ml-1">{option.count}</span>
-                        </label>
-                      </div>
-                    ))
-                  ) : (
-                    <div className="text-gray-500 text-sm">No color data available</div>
-                  )}
-                </div>
-              )}
-            </div> */}
+            {/* Color */}
+            {colorOptions.some(option => option.count > 0) || totalActiveFilters === 0 ? (
+              <div className="mb-8">
+                <h3
+                  className="font-['Open_Sans',sans-serif] font-normal text-black text-[18px] border-b border-black pb-2 mb-6 flex items-center justify-between cursor-pointer"
+                  onClick={() => toggleSection('color')}
+                >
+                  Color
+                  <ChevronDownIcon className={`h-4 w-4 transition-transform ${openSections.color ? 'rotate-180' : ''}`} />
+                </h3>
+                {openSections.color && (
+                  <div className="space-y-5 max-h-40 overflow-y-auto pr-2 custom-scrollbar">
+                    {colorOptions.map((option) => (
+                      // Only display colors with products or if no filters are active
+                      (option.count > 0 || totalActiveFilters === 0) && (
+                        <div key={option.name} className="flex items-center pl-1">
+                          <input
+                            type="checkbox"
+                            id={`color-${option.name.toLowerCase()}`}
+                            className="w-4 h-4 text-gray-500 border-gray-300 rounded focus:ring-gray-500 cursor-pointer"
+                            checked={isFilterActive('colors', option.name)}
+                            onChange={() => toggleFilter('colors', option.name)}
+                          />
+                          <label
+                            htmlFor={`color-${option.name.toLowerCase()}`}
+                            className="cursor-pointer pl-4 font-['Open_Sans',sans-serif] font-normal text-[15px] leading-[20px] text-[#868686] hover:text-black flex items-center"
+                          >
+                            <span
+                              className="inline-block w-3 h-3 rounded-full mr-2"
+                              style={{
+                                backgroundColor: option.name.toLowerCase() === 'red' ? '#8B0000' :
+                                  option.name.toLowerCase() === 'white' ? '#F5F5DC' :
+                                    option.name.toLowerCase() === 'rosé' ? '#FFB6C1' :
+                                      option.name.toLowerCase() === 'orange' ? '#FFA500' : '#E5E7EB'
+                              }}
+                            ></span>
+                            {option.name.toUpperCase()} <span className="text-[#c0a483] ml-1">{option.count}</span>
+                          </label>
+                        </div>
+                      )
+                    ))}
+                  </div>
+                )}
+              </div>
+            ) : null}
 
             {/* Brands */}
             <div className="mb-8">
               <h3
-                className="text-md border-b border-black pb-2 mb-6 tracking-wider flex items-center justify-between cursor-pointer"
+                className="font-['Open_Sans',sans-serif] font-normal text-black text-[18px] border-b border-black pb-2 mb-6 flex items-center justify-between cursor-pointer"
                 onClick={() => toggleSection('brands')}
               >
                 Brands
                 <ChevronDownIcon className={`h-4 w-4 transition-transform ${openSections.brands ? 'rotate-180' : ''}`} />
               </h3>
               {openSections.brands && (
-                <div className="space-y-3 max-h-40 overflow-y-auto">
+                <div className="space-y-5 max-h-40 overflow-y-auto pr-2 custom-scrollbar">
                   {brandOptions.map((brand) => (
-                    <div key={brand.name} className="flex items-center">
-                      <input
-                        type="checkbox"
-                        id={`brand-${brand.name.toLowerCase().replace(/\s+/g, '-')}`}
-                        className="mr-2 w-4 h-4 text-gray-500 border-gray-300 rounded focus:ring-gray-500 cursor-pointer"
-                        checked={isFilterActive('brands', brand.name)}
-                        onChange={() => toggleFilter('brands', brand.name)}
-                      />
-                      <label
-                        htmlFor={`brand-${brand.name.toLowerCase().replace(/\s+/g, '-')}`}
-                        className="cursor-pointer text-sm text-gray-700 hover:text-black"
-                      >
-                        {brand.name.toUpperCase()} <span className="text-[#c0a483] ml-1">{brand.count}</span>
-                      </label>
-                    </div>
+                    // Only display brands with products or if no filters are active
+                    (brand.count > 0 || totalActiveFilters === 0) && (
+                      <div key={brand.name} className="flex items-center pl-1">
+                        <input
+                          type="checkbox"
+                          id={`brand-${brand.name.toLowerCase().replace(/\s+/g, '-')}`}
+                          className="w-4 h-4 text-gray-500 border-gray-300 rounded focus:ring-gray-500 cursor-pointer"
+                          checked={isFilterActive('brands', brand.name)}
+                          onChange={() => toggleFilter('brands', brand.name)}
+                        />
+                        <label
+                          htmlFor={`brand-${brand.name.toLowerCase().replace(/\s+/g, '-')}`}
+                          className="cursor-pointer pl-4 font-['Open_Sans',sans-serif] font-normal text-[15px] leading-[20px] text-[#868686] hover:text-black"
+                        >
+                          {brand.name.toUpperCase()} <span className="text-[#c0a483] ml-1">{brand.count}</span>
+                        </label>
+                      </div>
+                    )
                   ))}
                 </div>
               )}
@@ -625,30 +802,33 @@ const ShopPage = () => {
             {/* Type */}
             <div className="mb-8">
               <h3
-                className="text-md border-b border-black pb-2 mb-6 tracking-wider flex items-center justify-between cursor-pointer"
+                className="font-['Open_Sans',sans-serif] font-normal text-black text-[18px] border-b border-black pb-2 mb-6 flex items-center justify-between cursor-pointer"
                 onClick={() => toggleSection('type')}
               >
                 Type
                 <ChevronDownIcon className={`h-4 w-4 transition-transform ${openSections.type ? 'rotate-180' : ''}`} />
               </h3>
               {openSections.type && (
-                <div className="space-y-3 max-h-40 overflow-y-auto">
+                <div className="space-y-5 max-h-40 overflow-y-auto pr-2 custom-scrollbar">
                   {typeOptions.map((option) => (
-                    <div key={option.name} className="flex items-center">
-                      <input
-                        type="checkbox"
-                        id={`type-${option.name.toLowerCase()}`}
-                        className="mr-2 w-4 h-4 text-gray-500 border-gray-300 rounded focus:ring-gray-500 cursor-pointer"
-                        checked={isFilterActive('types', option.name)}
-                        onChange={() => toggleFilter('types', option.name)}
-                      />
-                      <label
-                        htmlFor={`type-${option.name.toLowerCase()}`}
-                        className="cursor-pointer text-sm text-gray-700 hover:text-black"
-                      >
-                        {option.name.toUpperCase()} <span className="text-[#c0a483] ml-1">{option.count}</span>
-                      </label>
-                    </div>
+                    // Only display types with products or if no filters are active
+                    (option.count > 0 || totalActiveFilters === 0) && (
+                      <div key={option.name} className="flex items-center pl-1">
+                        <input
+                          type="checkbox"
+                          id={`type-${option.name.toLowerCase()}`}
+                          className="w-4 h-4 text-gray-500 border-gray-300 rounded focus:ring-gray-500 cursor-pointer"
+                          checked={isFilterActive('types', option.name)}
+                          onChange={() => toggleFilter('types', option.name)}
+                        />
+                        <label
+                          htmlFor={`type-${option.name.toLowerCase()}`}
+                          className="cursor-pointer pl-4 font-['Open_Sans',sans-serif] font-normal text-[15px] leading-[20px] text-[#868686] hover:text-black"
+                        >
+                          {option.name.toUpperCase()} <span className="text-[#c0a483] ml-1">{option.count}</span>
+                        </label>
+                      </div>
+                    )
                   ))}
                 </div>
               )}
@@ -657,30 +837,33 @@ const ShopPage = () => {
             {/* Country */}
             <div className="mb-8">
               <h3
-                className="text-md border-b border-black pb-2 mb-6 tracking-wider flex items-center justify-between cursor-pointer"
+                className="font-['Open_Sans',sans-serif] font-normal text-black text-[18px] border-b border-black pb-2 mb-6 flex items-center justify-between cursor-pointer"
                 onClick={() => toggleSection('country')}
               >
                 Country
                 <ChevronDownIcon className={`h-4 w-4 transition-transform ${openSections.country ? 'rotate-180' : ''}`} />
               </h3>
               {openSections.country && (
-                <div className="space-y-3 max-h-40 overflow-y-auto">
+                <div className="space-y-5 max-h-40 overflow-y-auto pr-2 custom-scrollbar">
                   {countryOptions.map((country) => (
-                    <div key={country.name} className="flex items-center">
-                      <input
-                        type="checkbox"
-                        id={`country-${country.name.toLowerCase().replace(/\s+/g, '-')}`}
-                        className="mr-2 w-4 h-4 text-gray-500 border-gray-300 rounded focus:ring-gray-500 cursor-pointer"
-                        checked={isFilterActive('countries', country.name)}
-                        onChange={() => toggleFilter('countries', country.name)}
-                      />
-                      <label
-                        htmlFor={`country-${country.name.toLowerCase().replace(/\s+/g, '-')}`}
-                        className="cursor-pointer text-sm text-gray-700 hover:text-black"
-                      >
-                        {country.name.toUpperCase()} <span className="text-[#c0a483] ml-1">{country.count}</span>
-                      </label>
-                    </div>
+                    // Only display countries with products or if no filters are active
+                    (country.count > 0 || totalActiveFilters === 0) && (
+                      <div key={country.name} className="flex items-center pl-1">
+                        <input
+                          type="checkbox"
+                          id={`country-${country.name.toLowerCase().replace(/\s+/g, '-')}`}
+                          className="w-4 h-4 text-gray-500 border-gray-300 rounded focus:ring-gray-500 cursor-pointer"
+                          checked={isFilterActive('countries', country.name)}
+                          onChange={() => toggleFilter('countries', country.name)}
+                        />
+                        <label
+                          htmlFor={`country-${country.name.toLowerCase().replace(/\s+/g, '-')}`}
+                          className="cursor-pointer pl-4 font-['Open_Sans',sans-serif] font-normal text-[15px] leading-[20px] text-[#868686] hover:text-black"
+                        >
+                          {country.name.toUpperCase()} <span className="text-[#c0a483] ml-1">{country.count}</span>
+                        </label>
+                      </div>
+                    )
                   ))}
                 </div>
               )}
@@ -739,49 +922,50 @@ const ShopPage = () => {
                   </div>
                   
                   {/* Color */}
-                  <div className="mb-6 border-t border-gray-100 pt-4">
-                    <h3
-                      className="text-sm font-bold uppercase border-b border-black pb-2 mb-6 flex items-center justify-between cursor-pointer"
-                      onClick={() => toggleSection('color')}
-                    >
-                      Color
-                      <ChevronDownIcon className={`h-4 w-4 transition-transform text-gray-500 ${openSections.color ? 'rotate-180' : ''}`} />
-                    </h3>
-                    {openSections.color && (
-                      <div className="space-y-3 mt-3">
-                        {colorOptions.length > 0 ? (
-                          colorOptions.map((option) => (
-                            <div key={option.name} className="flex items-center">
-                              <input
-                                type="checkbox"
-                                id={`mobile-color-${option.name.toLowerCase()}`}
-                                className="mr-2 w-4 h-4 text-gray-500 border-gray-300 rounded focus:ring-gray-500 cursor-pointer"
-                                checked={isFilterActive('colors', option.name)}
-                                onChange={() => toggleFilter('colors', option.name)}
-                              />
-                              <label
-                                htmlFor={`mobile-color-${option.name.toLowerCase()}`}
-                                className="cursor-pointer flex items-center text-sm text-gray-700 hover:text-black"
-                              >
-                                <span
-                                  className="inline-block w-3 h-3 rounded-full mr-2"
-                                  style={{
-                                    backgroundColor: option.name.toLowerCase() === 'red' ? '#8B0000' :
-                                      option.name.toLowerCase() === 'white' ? '#F5F5DC' :
-                                        option.name.toLowerCase() === 'rosé' ? '#FFB6C1' :
-                                          option.name.toLowerCase() === 'orange' ? '#FFA500' : '#E5E7EB'
-                                  }}
-                                ></span>
-                                {option.name.toUpperCase()} <span className="text-[#c0a483] ml-1">{option.count}</span>
-                              </label>
-                            </div>
-                          ))
-                        ) : (
-                          <div className="text-gray-500 text-sm">No color data available</div>
-                        )}
-                      </div>
-                    )}
-                  </div>
+                  {colorOptions.some(option => option.count > 0) || totalActiveFilters === 0 ? (
+                    <div className="mb-6 border-t border-gray-100 pt-4">
+                      <h3
+                        className="text-sm font-bold uppercase border-b border-black pb-2 mb-6 flex items-center justify-between cursor-pointer"
+                        onClick={() => toggleSection('color')}
+                      >
+                        Color
+                        <ChevronDownIcon className={`h-4 w-4 transition-transform text-gray-500 ${openSections.color ? 'rotate-180' : ''}`} />
+                      </h3>
+                      {openSections.color && (
+                        <div className="space-y-3 mt-3">
+                          {colorOptions.map((option) => (
+                            // Only display colors with products or if no filters are active
+                            (option.count > 0 || totalActiveFilters === 0) && (
+                              <div key={option.name} className="flex items-center">
+                                <input
+                                  type="checkbox"
+                                  id={`mobile-color-${option.name.toLowerCase()}`}
+                                  className="mr-2 w-4 h-4 text-gray-500 border-gray-300 rounded focus:ring-gray-500 cursor-pointer"
+                                  checked={isFilterActive('colors', option.name)}
+                                  onChange={() => toggleFilter('colors', option.name)}
+                                />
+                                <label
+                                  htmlFor={`mobile-color-${option.name.toLowerCase()}`}
+                                  className="cursor-pointer flex items-center text-sm text-gray-700 hover:text-black"
+                                >
+                                  <span
+                                    className="inline-block w-3 h-3 rounded-full mr-2"
+                                    style={{
+                                      backgroundColor: option.name.toLowerCase() === 'red' ? '#8B0000' :
+                                        option.name.toLowerCase() === 'white' ? '#F5F5DC' :
+                                          option.name.toLowerCase() === 'rosé' ? '#FFB6C1' :
+                                            option.name.toLowerCase() === 'orange' ? '#FFA500' : '#E5E7EB'
+                                    }}
+                                  ></span>
+                                  {option.name.toUpperCase()} <span className="text-[#c0a483] ml-1">{option.count}</span>
+                                </label>
+                              </div>
+                            )
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  ) : null}
                   
                   {/* Brands */}
                   <div className="mb-6 border-t border-gray-100 pt-4">
@@ -906,7 +1090,7 @@ const ShopPage = () => {
             {/* Sort and View Controls */}
             <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
               <div className="w-full md:w-auto">
-                <p className="text-gray-600 text-sm">
+                <p className="text-[#868686] font-normal text-[14px] leading-[25px] font-['Open_Sans',sans-serif]">
                   {totalActiveFilters > 0 && (
                     <div className="mb-6">
                       <div className="flex flex-wrap gap-2 items-center">
@@ -1081,10 +1265,10 @@ const ShopPage = () => {
 
             {/* Products Grid */}
             <div className={`
-              grid gap-4 sm:gap-6
+              grid gap-1 sm:gap-2
               ${viewMode === 'grid-2' ? 'grid-cols-1 sm:grid-cols-2' : 
-                viewMode === 'grid-3' ? 'grid-cols-1 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-3' :
-                viewMode === 'grid-4' ? 'grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-3 xl:grid-cols-4' :
+                viewMode === 'grid-3' ? 'grid-cols-1 sm:grid-cols-2 md:grid-cols-3' :
+                viewMode === 'grid-4' ? 'grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4' :
                 'grid-cols-1'}
               ${viewMode === 'list' ? 'list-view' : ''}
             `}>
@@ -1092,7 +1276,11 @@ const ShopPage = () => {
                 currentProducts.map((product) => (
                   <div key={product.id || product.sku} className={`group overflow-hidden ${viewMode === 'list' ? 'flex flex-col sm:flex-row' : ''}`}>
                     <Link to={`/product/${product.id || product.sku}`} className={`block ${viewMode === 'list' ? 'flex flex-col sm:flex-row w-full' : ''}`}>
-                      <div className={`relative bg-white border border-gray-200 flex items-center justify-center ${viewMode === 'list' ? 'w-full sm:w-1/3 h-[200px] sm:h-[150px]' : 'p-4 h-[200px] sm:h-[220px] md:h-[250px] lg:h-[280px]'}`}>
+                      <div className={`relative bg-white border border-gray-200 flex items-center justify-center ${
+                        viewMode === 'list' ? 'w-full sm:w-1/3 h-[320px] sm:h-[300px]' : 
+                        viewMode === 'grid-2' ? 'h-[300px] sm:h-[350px]' :
+                        'h-[320px] sm:h-[350px] md:h-[380px] lg:h-[400px]'
+                      }`}>
                         {/* Watermark background */}
                         <div className="absolute inset-0 z-0 flex flex-col justify-center overflow-hidden opacity-5 w-full h-full">
                           {[...Array(5)].map((_, row) => (
@@ -1119,7 +1307,12 @@ const ShopPage = () => {
                         <OptimizedImage
                           src={product.image || (product.images && product.images.split(',')[0])}
                           alt={product.name || product.post_title}
-                          className="max-h-full object-contain mx-auto transition-transform group-hover:scale-105 relative z-10"
+                          className={`${
+                            viewMode === 'grid-2' ? 'max-h-[70%] max-w-[80%] w-auto h-auto' : 
+                            viewMode === 'grid-3' ? 'max-h-[80%] max-w-[85%] w-auto h-auto' :
+                            viewMode === 'grid-4' ? 'max-h-[75%] max-w-[80%] w-auto h-auto' :
+                            'max-h-[90%] max-w-[90%] w-auto h-auto'
+                          } object-contain mx-auto transition-transform group-hover:scale-105 relative z-10`}
                           effect="blur"
                           placeholderSrc="/placeholder.png"
                         />
@@ -1137,11 +1330,19 @@ const ShopPage = () => {
                           </div>
                         )}
                       </div>
-                      <div className={`${viewMode === 'list' ? 'p-4 w-full sm:w-2/3 text-center sm:text-left' : 'p-4 text-center'}`}>
-                        <h3 className="uppercase text-black text-[12px] text-sm md:text-base mb-2 font-medium tracking-wide line-clamp-2">
+                      <div className={`${
+                        viewMode === 'list' ? 'p-4 w-full sm:w-2/3 text-center sm:text-left' : 
+                        viewMode === 'grid-2' ? 'p-4 text-center mt-4' :
+                        'p-2 text-center'
+                      }`}>
+                        <h3 className={`uppercase text-black mb-2 font-medium tracking-wide line-clamp-2 ${
+                          viewMode === 'grid-2' ? 'text-sm md:text-base' : 'text-xs md:text-sm'
+                        }`}>
                           {product.name || product.post_title}
                         </h3>
-                        <p className="text-[#a37e37] font-medium">
+                        <p className={`text-[#a37e37] font-medium ${
+                          viewMode === 'grid-2' ? 'text-base md:text-lg' : 'text-sm md:text-base'
+                        }`}>
                           ${(product.price || product.regular_price || 0).toFixed(2)}
                         </p>
                         {viewMode === 'list' && (
@@ -1255,6 +1456,71 @@ const ShopPage = () => {
           transform: scale(1.05);
         }
         
+        /* Grid-2 specific styling */
+        .grid-cols-1.sm\\:grid-cols-2 .group {
+          border: none;
+          margin-bottom: 2rem;
+        }
+        
+        .grid-cols-1.sm\\:grid-cols-2 .group a {
+          display: block;
+        }
+        
+        .grid-cols-1.sm\\:grid-cols-2 .group img {
+          max-height: 75%;
+          object-fit: contain;
+          margin-bottom: 1rem;
+        }
+        
+        .grid-cols-1.sm\\:grid-cols-2 .group .relative {
+          overflow: hidden;
+          margin-bottom: 1rem;
+        }
+        
+        /* Grid-3 and Grid-4 specific styling */
+        .grid-cols-1.sm\\:grid-cols-2.md\\:grid-cols-3 .group img,
+        .grid-cols-1.sm\\:grid-cols-2.md\\:grid-cols-3.lg\\:grid-cols-4 .group img {
+          max-width: 95%;
+          max-height: 75%;
+          object-fit: contain;
+        }
+        
+        /* Ensure all product containers maintain proper image boundaries */
+        .group .relative {
+          overflow: hidden;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+        }
+        
+        /* Ensure images don't overflow their containers */
+        .group img {
+          max-width: 100%;
+          max-height: 100%;
+          width: auto;
+          height: auto;
+          object-fit: contain;
+        }
+        
+        /* Custom scrollbar for filters */
+        .custom-scrollbar::-webkit-scrollbar {
+          width: 6px;
+        }
+        
+        .custom-scrollbar::-webkit-scrollbar-track {
+          background: #f1f1f1;
+          border-radius: 3px;
+        }
+        
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+          background: #d1d1d1;
+          border-radius: 3px;
+        }
+        
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+          background: #a0a0a0;
+        }
+        
         /* Pagination Styles */
         .pagination {
           margin: 2rem 0;
@@ -1289,7 +1555,7 @@ const ShopPage = () => {
           }
           .list-view .group a > div:first-child {
             width: 100%;
-            height: 200px;
+            height: 320px;
           }
           .list-view .group a > div:last-child {
             width: 100%;
@@ -1312,7 +1578,7 @@ const ShopPage = () => {
         /* Improved responsive styles */
         @media (min-width: 1024px) and (max-width: 1279px) {
           .lg\\:grid-cols-3 {
-            grid-template-columns: repeat(2, minmax(0, 1fr));
+            grid-template-columns: repeat(3, minmax(0, 1fr));
           }
         }
         
@@ -1365,8 +1631,8 @@ const ShopPage = () => {
         }
 
         input[type="checkbox"]:checked {
-          background-color: #868686;
-          border-color: #868686;
+          background-color: #d1d1d1;
+          border-color: #d1d1d1;
         }
 
         input[type="checkbox"]:checked::after {

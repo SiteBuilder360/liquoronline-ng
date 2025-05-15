@@ -6,7 +6,7 @@ const productSchema = new mongoose.Schema({
     required: true,
     unique: true
   },
-  sku: {
+  sku: {  
     type: String,
     required: true,
     unique: true

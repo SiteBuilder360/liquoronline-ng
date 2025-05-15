@@ -48,11 +48,11 @@ const ProductCard = ({ product }) => {
         )}
         
         <Link to={`/product/${product.id}`} className="block relative pt-4 pb-2 px-4 flex-grow">
-          <div className="h-48 flex items-center justify-center mb-2">
+          <div className="h-64 sm:h-72 md:h-80 flex items-center justify-center mb-2">
             <OptimizedImage 
               src={product.image} 
               alt={product.name}
-              className="max-h-full max-w-full object-contain transition-transform duration-300 group-hover:scale-105"
+              className="max-h-full max-w-full w-auto h-auto object-contain transition-transform duration-300 group-hover:scale-105"
               placeholderSrc="/placeholder.png"
               effect="blur"
             />
