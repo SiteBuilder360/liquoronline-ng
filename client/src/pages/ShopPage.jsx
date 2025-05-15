@@ -1308,7 +1308,10 @@ const ShopPage = () => {
                           src={product.image || (product.images && product.images.split(',')[0])}
                           alt={product.name || product.post_title}
                           className={`${
-                            viewMode === 'grid-2' ? 'max-h-[70%] max-w-[80%] w-auto h-auto' : 'max-h-[90%] max-w-[90%] w-auto h-auto'
+                            viewMode === 'grid-2' ? 'max-h-[70%] max-w-[80%] w-auto h-auto' : 
+                            viewMode === 'grid-3' ? 'max-h-[80%] max-w-[85%] w-auto h-auto' :
+                            viewMode === 'grid-4' ? 'max-h-[75%] max-w-[80%] w-auto h-auto' :
+                            'max-h-[90%] max-w-[90%] w-auto h-auto'
                           } object-contain mx-auto transition-transform group-hover:scale-105 relative z-10`}
                           effect="blur"
                           placeholderSrc="/placeholder.png"
@@ -1472,6 +1475,31 @@ const ShopPage = () => {
         .grid-cols-1.sm\\:grid-cols-2 .group .relative {
           overflow: hidden;
           margin-bottom: 1rem;
+        }
+        
+        /* Grid-3 and Grid-4 specific styling */
+        .grid-cols-1.sm\\:grid-cols-2.md\\:grid-cols-3 .group img,
+        .grid-cols-1.sm\\:grid-cols-2.md\\:grid-cols-3.lg\\:grid-cols-4 .group img {
+          max-width: 95%;
+          max-height: 75%;
+          object-fit: contain;
+        }
+        
+        /* Ensure all product containers maintain proper image boundaries */
+        .group .relative {
+          overflow: hidden;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+        }
+        
+        /* Ensure images don't overflow their containers */
+        .group img {
+          max-width: 100%;
+          max-height: 100%;
+          width: auto;
+          height: auto;
+          object-fit: contain;
         }
         
         /* Custom scrollbar for filters */
