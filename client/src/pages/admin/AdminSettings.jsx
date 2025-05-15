@@ -684,7 +684,7 @@ const AdminSettings = () => {
       {/* Settings Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mt-8">
         {/* Account Settings Card */}
-        <div className="bg-white rounded-lg shadow-md p-6">
+        {/* <div className="bg-white rounded-lg shadow-md p-6">
           <div className="flex items-center mb-4">
             <UserIcon className="h-8 w-8 text-[#c0a483] p-1.5 bg-[#f8f5f0] rounded-full mr-3" />
             <h2 className="text-xl font-semibold text-gray-800">Account</h2>
@@ -697,10 +697,10 @@ const AdminSettings = () => {
           >
             Manage Account
           </button>
-        </div>
+        </div> */}
         
         {/* User Management Card */}
-        <div className="bg-white rounded-lg shadow-md p-6">
+        {/* <div className="bg-white rounded-lg shadow-md p-6">
           <div className="flex items-center mb-4">
             <UsersIcon className="h-8 w-8 text-[#c0a483] p-1.5 bg-[#f8f5f0] rounded-full mr-3" />
             <h2 className="text-xl font-semibold text-gray-800">User Management</h2>
@@ -712,10 +712,10 @@ const AdminSettings = () => {
           >
             Manage Users
           </Link>
-        </div>
+        </div> */}
 
         {/* 2FA Settings Card */}
-        <div className="bg-white rounded-lg shadow-md p-6">
+        {/* <div className="bg-white rounded-lg shadow-md p-6">
           <div className="flex items-center mb-4">
             <ShieldCheckIcon className="h-8 w-8 text-[#c0a483] p-1.5 bg-[#f8f5f0] rounded-full mr-3" />
             <h2 className="text-xl font-semibold text-gray-800">Two-Factor Auth</h2>
@@ -728,7 +728,7 @@ const AdminSettings = () => {
           >
             Manage 2FA
           </button>
-        </div>
+        </div> */}
       </div>
     </div>
   );
