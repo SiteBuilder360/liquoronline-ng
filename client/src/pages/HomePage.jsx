@@ -1,4 +1,4 @@
-import { useEffect, useState, useRef } from 'react';
+import { useEffect, useState, useRef, lazy, Suspense } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Swiper, SwiperSlide } from 'swiper/react';
@@ -18,50 +18,54 @@ import OptimizedImage from '../components/common/OptimizedImage';
 import axios from 'axios';
 import BrandShowcase from '../components/home/BrandShowcase';
 
-// Import local images
-import bottleImage from '../assets/images/opus-1.png';
-import opus from '../assets/images/opus.png';
-import louisxllBottle from '../assets/images/louisxlll-1455T.png';
-import leChemin from '../assets/images/LeChemin1455.png';
-import scotchBottle from '../assets/images/scotch455.png';
-import dodhombBottle from '../assets/images/dodhomb455T.png';
-import vintageCollectionsBanner from '../assets/images/banner1.jpg';
-import winesBanner from '../assets/images/banner2.jpg';
-import redWineImg from '../assets/images/redwine.jpg';
-import cognacImg from '../assets/images/cognac.jpg';
-import tequilaImg from '../assets/images/tequila.jpg';
-import rumImg from '../assets/images/rum.jpg';
-import beerImg from '../assets/images/beercat1.jpg';
-import promoBanner from '../assets/images/banner11.jpg';
-import banner12 from '../assets/images/banner12.jpg';
-import banner13 from '../assets/images/banner13.jpg';
-import banner14 from '../assets/images/banner14.jpg';
-import banner15 from '../assets/images/banner15.jpg';
-import testimonyDF from '../assets/images/DF.jpg';
-import testimonyLK from '../assets/images/LK.jpg';
-import testimonyFS from '../assets/images/FS.jpg';
-import testimonyTH from '../assets/images/TH.jpg';
-import imgTitle from '../assets/images/img-title.png';
+// Remove direct imports and replace with constants for public image paths
+// This greatly improves load time by avoiding webpack processing
+const PUBLIC_IMG_PATH = '/images';
 
-// Import specific brand images 
-import krakenLogo from '../assets/images/kracken250x92u.jpg';
-import crownRoyalLogo from '../assets/images/crownroyal250x92u.jpg';
-import bushmillsLogo from '../assets/images/bushmills250x92u.jpg';
-import glenfiddichLogo from '../assets/images/glenfiddich250x92u.jpg';
-import budweiserLogo from '../assets/images/bud250x92u.jpg';
-import stellaLogo from '../assets/images/stella250x92u.jpg';
-import jackDanielsLogo from '../assets/images/jackdaniels250x92u.jpg';
-import macallanLogo from '../assets/images/macallun250x92u.jpg';
-import coronaLogo from '../assets/images/corona250x92u.jpg';
-import bacardiLogo from '../assets/images/Bacardi250x92u.jpg';
-import hennesyLogo from '../assets/images/heineken250x92u.jpg';
+// Define image paths using public folder paths
+const bottleImage = `${PUBLIC_IMG_PATH}/opus-1.png`;
+const opus = `${PUBLIC_IMG_PATH}/opus.png`;
+const louisxllBottle = `${PUBLIC_IMG_PATH}/louisxlll-1455T.png`;
+const leChemin = `${PUBLIC_IMG_PATH}/LeChemin1455.png`;
+const scotchBottle = `${PUBLIC_IMG_PATH}/scotch455.png`;
+const dodhombBottle = `${PUBLIC_IMG_PATH}/dodhomb455T.png`;
+const vintageCollectionsBanner = `${PUBLIC_IMG_PATH}/banner1.jpg`;
+const winesBanner = `${PUBLIC_IMG_PATH}/banner2.jpg`;
+const redWineImg = `${PUBLIC_IMG_PATH}/redwine.jpg`;
+const cognacImg = `${PUBLIC_IMG_PATH}/cognac.jpg`;
+const tequilaImg = `${PUBLIC_IMG_PATH}/tequila.jpg`;
+const rumImg = `${PUBLIC_IMG_PATH}/rum.jpg`;
+const beerImg = `${PUBLIC_IMG_PATH}/beercat1.jpg`;
+const promoBanner = `${PUBLIC_IMG_PATH}/banner11.jpg`;
+const banner12 = `${PUBLIC_IMG_PATH}/banner12.jpg`;
+const banner13 = `${PUBLIC_IMG_PATH}/banner13.jpg`;
+const banner14 = `${PUBLIC_IMG_PATH}/banner14.jpg`;
+const banner15 = `${PUBLIC_IMG_PATH}/banner15.jpg`;
+const testimonyDF = `${PUBLIC_IMG_PATH}/DF.jpg`;
+const testimonyLK = `${PUBLIC_IMG_PATH}/LK.jpg`;
+const testimonyFS = `${PUBLIC_IMG_PATH}/FS.jpg`;
+const testimonyTH = `${PUBLIC_IMG_PATH}/TH.jpg`;
+const imgTitle = `${PUBLIC_IMG_PATH}/img-title.png`;
 
-// Background slide images
-import slide1 from '../assets/images/Slide1.jpg';
-import slide2 from '../assets/images/Slide2697f.jpg';
-import slide3 from '../assets/images/slide3697f.jpg';
-import slide4 from '../assets/images/slide4697.jpg';
-import slide5 from '../assets/images/slide5697.jpg';
+// Brand logos using public folder paths
+const krakenLogo = `${PUBLIC_IMG_PATH}/kracken250x92u.jpg`;
+const crownRoyalLogo = `${PUBLIC_IMG_PATH}/crownroyal250x92u.jpg`;
+const bushmillsLogo = `${PUBLIC_IMG_PATH}/bushmills250x92u.jpg`;
+const glenfiddichLogo = `${PUBLIC_IMG_PATH}/glenfiddich250x92u.jpg`;
+const budweiserLogo = `${PUBLIC_IMG_PATH}/bud250x92u.jpg`;
+const stellaLogo = `${PUBLIC_IMG_PATH}/stella250x92u.jpg`;
+const jackDanielsLogo = `${PUBLIC_IMG_PATH}/jackdaniels250x92u.jpg`;
+const macallanLogo = `${PUBLIC_IMG_PATH}/macallun250x92u.jpg`;
+const coronaLogo = `${PUBLIC_IMG_PATH}/corona250x92u.jpg`;
+const bacardiLogo = `${PUBLIC_IMG_PATH}/Bacardi250x92u.jpg`;
+const hennesyLogo = `${PUBLIC_IMG_PATH}/heineken250x92u.jpg`;
+
+// Background slide images using public folder paths
+const slide1 = `${PUBLIC_IMG_PATH}/Slide1.jpg`;
+const slide2 = `${PUBLIC_IMG_PATH}/Slide2697f.jpg`;
+const slide3 = `${PUBLIC_IMG_PATH}/slide3697f.jpg`;
+const slide4 = `${PUBLIC_IMG_PATH}/slide4697.jpg`;
+const slide5 = `${PUBLIC_IMG_PATH}/slide5697.jpg`;
 
 const HomePage = () => {
   const { products, loading: productsLoading } = useProducts();
@@ -585,6 +589,16 @@ const HomePage = () => {
     }
   };
 
+  // Preload critical images on component mount
+  useEffect(() => {
+    // Preload hero carousel images
+    const preloadImages = [slide1, slide2, slide3, slide4, slide5, opus, louisxllBottle, leChemin, scotchBottle, dodhombBottle];
+    preloadImages.forEach(imageSrc => {
+      const img = new Image();
+      img.src = imageSrc;
+    });
+  }, []);
+
   return (
     <div className="bg-white">
 
@@ -683,8 +697,10 @@ const HomePage = () => {
                     <OptimizedImage 
                       src={category.image}
                       alt={category.title}
-                      className="h-[280px] sm:h-[320px] md:h-[400px] object-contain"
+                      className="h-[280px] sm:h-[320px] md:h-[400px] object-contain md:pl-52"
                       effect="blur"
+                      width={400}
+                      height={400}
                       style={{
                         opacity: activeIndex === index ? 1 : 0,
                         transition: 'opacity 0.5s ease-in-out'
@@ -725,6 +741,8 @@ const HomePage = () => {
               alt="Vintage Collections" 
               className="w-full h-full object-cover transition-all duration-300 group-hover:grayscale"
               effect="blur"
+              width={600}
+              height={240}
             />
             <div className="absolute inset-0 flex flex-col justify-center p-4 sm:p-8">
               <span className="text-white uppercase tracking-wide text-xs sm:text-sm font-medium">{customizations.vintage_collections.tagline}</span>
@@ -745,6 +763,8 @@ const HomePage = () => {
               alt="Fine Red & White Wines" 
               className="w-full h-full object-cover transition-all duration-300 group-hover:grayscale"
               effect="blur"
+              width={600}
+              height={240}
             />
             <div className="absolute inset-0 flex flex-col justify-center p-4 sm:p-8">
               <span className="text-white uppercase tracking-wide text-xs sm:text-sm font-medium">
@@ -769,7 +789,7 @@ const HomePage = () => {
         <div className="px-4 mb-6 md:mb-10 container mx-auto">
           <h2 className="text-center text-xl md:text-2xl uppercase mb-2">POPULAR CATEGORIES</h2>
           <div className="flex justify-center">
-            <img src={imgTitle} alt="decorative element" className="my-2 md:my-3" />
+            <img src={imgTitle} alt="decorative element" className="my-2 md:my-3" width="150" height="30" />
           </div>
         </div>
         
@@ -816,6 +836,16 @@ const HomePage = () => {
                       alt={category.name} 
                       className="h-64 object-contain mb-4"
                       effect="blur"
+                      width={200}
+                      height={256}
+                      loading="lazy"
+                      style={{ 
+                        height: '256px',
+                        width: '100%',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center'
+                      }}
                     />
                     <h4 className="uppercase text-lg font-medium tracking-wide">{category.name}</h4>
                   </Link>
@@ -833,6 +863,16 @@ const HomePage = () => {
                       alt="Cognac" 
                       className="h-64 object-contain mb-4"
                       effect="blur"
+                      width={200}
+                      height={256}
+                      loading="lazy"
+                      style={{ 
+                        height: '256px',
+                        width: '100%',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center'
+                      }}
                     />
                     <h4 className="uppercase text-lg font-medium tracking-wide">COGNAC</h4>
                   </div>
@@ -845,6 +885,16 @@ const HomePage = () => {
                       alt="Tequila" 
                       className="h-64 object-contain mb-4"
                       effect="blur"
+                      width={200}
+                      height={256}
+                      loading="lazy"
+                      style={{ 
+                        height: '256px',
+                        width: '100%',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center'
+                      }}
                     />
                     <h4 className="uppercase text-lg font-medium tracking-wide">TEQUILA</h4>
                   </div>
@@ -857,6 +907,16 @@ const HomePage = () => {
                       alt="Rum" 
                       className="h-64 object-contain mb-4"
                       effect="blur"
+                      width={200}
+                      height={256}
+                      loading="lazy"
+                      style={{ 
+                        height: '256px',
+                        width: '100%',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center'
+                      }}
                     />
                     <h4 className="uppercase text-lg font-medium tracking-wide">RUM</h4>
                   </div>
@@ -869,6 +929,16 @@ const HomePage = () => {
                       alt="Beer" 
                       className="h-64 object-contain mb-4"
                       effect="blur"
+                      width={200}
+                      height={256}
+                      loading="lazy"
+                      style={{ 
+                        height: '256px',
+                        width: '100%',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center'
+                      }}
                     />
                     <h4 className="uppercase text-lg font-medium tracking-wide">BEER</h4>
                   </div>
@@ -881,6 +951,16 @@ const HomePage = () => {
                       alt="Red Wine" 
                       className="h-64 object-contain mb-4"
                       effect="blur"
+                      width={200}
+                      height={256}
+                      loading="lazy"
+                      style={{ 
+                        height: '256px',
+                        width: '100%',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center'
+                      }}
                     />
                     <h4 className="uppercase text-lg font-medium tracking-wide">RED WINE</h4>
                   </div>
