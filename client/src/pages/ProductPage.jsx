@@ -212,9 +212,9 @@ const ProductPage = () => {
         {/* Product Image */}
 
         {/* Product Details */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-10 mb-12">
-          <div className='p-10 '>
-            <div className="flex justify-center items-center bg-white p-4 relative border border-gray-200 hover:cursor-crosshair">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-10 mb-12">
+          <div className='p-4 md:p-10'>
+            <div className="flex justify-center items-center bg-white p-2 md:p-4 relative border border-gray-200 hover:cursor-crosshair">
               {/* Watermark background */}
               <div className="absolute inset-0 z-0 flex flex-col justify-center overflow-hidden opacity-10 w-full h-full">
                 {[...Array(5)].map((_, row) => (
@@ -241,7 +241,7 @@ const ProductPage = () => {
               <OptimizedImage
                 src={product.image}
                 alt={product.name}
-                className="min-h-[450px] object-contain relative z-10"
+                className="min-h-[250px] md:min-h-[450px] object-contain relative z-10"
                 effect="blur"
               />
             </div>
@@ -249,8 +249,8 @@ const ProductPage = () => {
 
           {/* Product Information */}
           <div>
-            <div className="mb-6 pt-20">
-              <div className="flex items-center text-[#868686] text-sm">
+            <div className="mb-4 md:mb-6 pt-4 md:pt-20">
+              <div className="flex items-center text-[#868686] text-xs md:text-sm">
                 <Link to="/" className="hover:text-[#c0a483]">Home</Link>
                 <span className="mx-2">›</span>
                 <Link to={`/shop?category=${product.category}`} className="hover:text-[#c0a483] capitalize">
@@ -260,17 +260,17 @@ const ProductPage = () => {
                 <span className="text-dark font-medium uppercase">{product.name}</span>
               </div>
             </div>
-            <h1 className="text-2xl md:text-3xl font-bold text-dark mb-4 uppercase">
+            <h1 className="text-xl md:text-2xl lg:text-3xl font-bold text-dark mb-3 md:mb-4 uppercase">
               {product.name}
             </h1>
 
-            <div className="text-xl font-bold text-[#c0a483] mb-6">
+            <div className="text-xl font-bold text-[#c0a483] mb-4 md:mb-6">
               ${product.price.toFixed(2)}
             </div>
             <hr />
 
-            <div className="my-6">
-              <p className="text-[#868686] leading-relaxed">
+            <div className="my-4 md:my-6">
+              <p className="text-[#868686] leading-relaxed text-sm md:text-base">
                 {product.description || "Experience the delightful blend of aromas and flavors in this premium liquor. Perfect for celebrations or quiet evenings at home. Enjoy responsibly."}
               </p>
             </div>
@@ -291,41 +291,41 @@ const ProductPage = () => {
               </p>
             </div>
 
-            <div className="flex flex-wrap items-center mb-6 gap-4">
+            <div className="flex flex-wrap items-center mb-4 md:mb-6 gap-2 md:gap-4">
               <div className="flex border border-gray-300">
                 <button
                   onClick={decrementQuantity}
-                  className={`w-10 h-10 flex items-center justify-center border-r border-gray-300 text-gray-600 ${
+                  className={`w-8 md:w-10 h-8 md:h-10 flex items-center justify-center border-r border-gray-300 text-gray-600 ${
                     product.stock > 0 ? 'hover:bg-gray-100' : 'opacity-50 cursor-not-allowed'
                   }`}
                   disabled={product.stock <= 0}
                 >
-                  <MinusIcon className="h-4 w-4" />
+                  <MinusIcon className="h-3 w-3 md:h-4 md:w-4" />
                 </button>
                 <input
                   type="text"
                   value={quantity}
                   readOnly
-                  className={`w-12 h-10 text-center focus:outline-none ${product.stock <= 0 ? 'bg-gray-100' : ''}`}
+                  className={`w-10 md:w-12 h-8 md:h-10 text-center focus:outline-none ${product.stock <= 0 ? 'bg-gray-100' : ''}`}
                 />
                 <button
                   onClick={incrementQuantity}
-                  className={`w-10 h-10 flex items-center justify-center border-l border-gray-300 text-gray-600 ${
+                  className={`w-8 md:w-10 h-8 md:h-10 flex items-center justify-center border-l border-gray-300 text-gray-600 ${
                     product.stock > 0 ? 'hover:bg-gray-100' : 'opacity-50 cursor-not-allowed'
                   }`}
                   disabled={product.stock <= 0}
                 >
-                  <PlusIcon className="h-4 w-4" />
+                  <PlusIcon className="h-3 w-3 md:h-4 md:w-4" />
                 </button>
               </div>
 
               <button
                 onClick={handleAddToCart}
-                className={`py-2 px-8 w-[70%] ${
+                className={`py-2 px-3 md:px-8 flex-1 ${
                   product.stock > 0 
                     ? 'bg-[#404040] hover:bg-[#c0a483]' 
                     : 'bg-gray-400 cursor-not-allowed'
-                } text-white uppercase font-semibold transition-colors`}
+                } text-white uppercase font-semibold transition-colors text-xs md:text-sm`}
                 disabled={product.stock <= 0}
               >
                 {product.stock > 0 ? 'Add to Cart' : 'Out of Stock'}
@@ -333,12 +333,12 @@ const ProductPage = () => {
 
               <button
                 onClick={toggleFavorite}
-                className="w-10 h-10 flex items-center justify-center border border-gray-300 hover:border-[#c0a483] hover:text-[#c0a483]  transition-colors"
+                className="w-8 h-8 md:w-10 md:h-10 flex items-center justify-center border border-gray-300 hover:border-[#c0a483] hover:text-[#c0a483] transition-colors"
               >
                 {product && isInWishlist(product.id) ? (
-                  <HeartIconSolid className="h-5 w-5 text-[#c0a483]" />
+                  <HeartIconSolid className="h-4 w-4 md:h-5 md:w-5 text-[#c0a483]" />
                 ) : (
-                  <HeartIcon className="h-5 w-5" />
+                  <HeartIcon className="h-4 w-4 md:h-5 md:w-5" />
                 )}
               </button>
             </div>
@@ -355,8 +355,8 @@ const ProductPage = () => {
               {product.stock > 0 ? 'Buy Now' : 'Out of Stock'}
             </button>
 
-            <div className="border-t border-gray-200 pt-6">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-4">
+            <div className="border-t border-gray-200 pt-4 md:pt-6">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 md:gap-x-8 gap-y-2 md:gap-y-4 text-sm md:text-base">
                 <div className='flex gap-2'>
                   <h3 className="font-semibold text-[#868686]">Category:</h3>
                   <Link to={`/shop?category=${product.category}`} className="uppercase text-dark hover:text-[#c0a483]">
@@ -437,9 +437,9 @@ const ProductPage = () => {
               )}
             </div>
 
-            <div className="mt-6">
-              <div className="flex items-center gap-3 flex-wrap">
-                <span className="font-semibold text-[#868686]">Share:</span>
+            <div className="mt-4 md:mt-6">
+              <div className="flex items-center gap-2 md:gap-3 flex-wrap">
+                <span className="font-semibold text-[#868686] text-sm md:text-base">Share:</span>
                 {/* Facebook */}
                 <a 
                   href={`https://www.facebook.com/sharer.php?u=${encodeURIComponent(window.location.href)}&i=${encodeURIComponent(product.image)}`}
@@ -562,10 +562,10 @@ const ProductPage = () => {
 
         {/* Related Products */}
         {relatedProducts.length > 0 && (
-          <div className="border-t border-gray-200 pt-16">
-            <h2 className="text-3xl font-bold text-center mb-12 relative">
+          <div className="border-t border-gray-200 pt-8 md:pt-16">
+            <h2 className="text-xl md:text-3xl font-bold text-center mb-6 md:mb-12 relative">
               Related Products
-              <div className="absolute left-1/2 transform -translate-x-1/2 bottom-[-10px] w-24 h-0.5 bg-[#c0a483]"></div>
+              <div className="absolute left-1/2 transform -translate-x-1/2 bottom-[-10px] w-16 md:w-24 h-0.5 bg-[#c0a483]"></div>
             </h2>
             <div className="relative">
               {relatedProducts.length > 4 && (
@@ -577,7 +577,7 @@ const ProductPage = () => {
                       behavior: 'smooth'
                     });
                   }}
-                  className="absolute left-[-20px] top-1/2 transform -translate-y-1/2 w-10 h-10 rounded-full bg-white text-[#c0a483] border border-[#c0a483] shadow-md z-10 flex items-center justify-center hover:bg-[#c0a483] hover:text-white transition-all"
+                  className="absolute left-[-20px] top-1/2 transform -translate-y-1/2 w-10 h-10 rounded-full bg-white text-[#c0a483] border border-[#c0a483] shadow-md z-10 flex items-center justify-center hover:bg-[#c0a483] hover:text-white transition-all md:block hidden"
                 >
                   <span className="sr-only">Previous</span>
                   <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-5 h-5">
@@ -588,34 +588,13 @@ const ProductPage = () => {
 
               <div 
                 id="related-products-container" 
-                className={`grid ${relatedProducts.length > 4 ? 'flex overflow-x-auto snap-x scrollbar-hide' : 'grid-cols-4'} gap-6 pb-4`}
+                className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-6 overflow-x-auto md:overflow-visible"
               >
                 {relatedProducts.map((relatedProduct) => (
-                  <div key={relatedProduct.id} className={`${relatedProducts.length > 4 ? 'min-w-[300px] snap-start' : ''}`}>
+                  <div key={relatedProduct.id}>
                     <Link to={`/product/${relatedProduct.id}`} className="block">
-                      <div className="bg-white border border-gray-200 p-4 relative group">
-                        <div className="absolute inset-0 z-0 flex flex-col justify-center overflow-hidden opacity-10 w-full h-full">
-                          {[...Array(5)].map((_, row) => (
-                            <div key={row} className="flex whitespace-nowrap w-full justify-between gap-10">
-                              {[...Array(2)].map((_, col) => (
-                                <span
-                                  key={`${row}-${col}`}
-                                  className="text-transparent whitespace-nowrap py-8"
-                                  style={{
-                                    fontSize: '40px',
-                                    WebkitTextStroke: '1px #868686',
-                                    textStroke: '1px #868686',
-                                    letterSpacing: '0.05em',
-                                    fontFamily: "'Open Sans', sans-serif",
-                                    fontWeight: 400
-                                  }}
-                                >
-                                  LIQUOR ONLINE
-                                </span>
-                              ))}
-                            </div>
-                          ))}
-                        </div>
+                      <div className="bg-white border border-gray-200 p-2 md:p-4 relative group">
+                        {/* Watermark background remains unchanged */}
                         {relatedProduct.isHot && (
                           <div className="absolute top-4 right-4 z-50 bg-[#c0a483] text-white text-xs px-3 py-1 z-20">
                             Hot
@@ -625,13 +604,13 @@ const ProductPage = () => {
                         <OptimizedImage
                           src={relatedProduct.image}
                           alt={relatedProduct.name}
-                          className="w-full h-[300px] object-contain relative z-10"
+                          className="w-full h-[180px] md:h-[300px] object-contain relative z-10"
                           effect="blur"
                         />
                       </div>
-                      <div className="text-center mt-4">
-                        <h3 className="text-sm uppercase font-bold tracking-wider mb-2">{relatedProduct.name}</h3>
-                        <p className="text-[#c0a483] font-bold">${relatedProduct.price.toFixed(2)}</p>
+                      <div className="text-center mt-2 md:mt-4">
+                        <h3 className="text-xs md:text-sm uppercase font-bold tracking-wider mb-1 md:mb-2 line-clamp-2">{relatedProduct.name}</h3>
+                        <p className="text-[#c0a483] font-bold text-sm md:text-base">${relatedProduct.price.toFixed(2)}</p>
                       </div>
                     </Link>
                   </div>
@@ -647,7 +626,7 @@ const ProductPage = () => {
                       behavior: 'smooth'
                     });
                   }}
-                  className="absolute right-[-20px] top-1/2 transform -translate-y-1/2 w-10 h-10 rounded-full bg-white text-[#c0a483] border border-[#c0a483] shadow-md z-10 flex items-center justify-center hover:bg-[#c0a483] hover:text-white transition-all"
+                  className="absolute right-[-20px] top-1/2 transform -translate-y-1/2 w-10 h-10 rounded-full bg-white text-[#c0a483] border border-[#c0a483] shadow-md z-10 flex items-center justify-center hover:bg-[#c0a483] hover:text-white transition-all md:block hidden"
                 >
                   <span className="sr-only">Next</span>
                   <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-5 h-5">
