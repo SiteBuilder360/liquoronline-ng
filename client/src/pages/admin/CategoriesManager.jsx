@@ -25,10 +25,15 @@ const CategoriesManager = () => {
     image: null,
     imageUrl: '',
     link: '/shop',
-    order: 0
+    order: 0,
+    isImageDeleted: false
   });
   
   const fileInputRef = useRef(null);
+  
+  const [formValidation, setFormValidation] = useState({
+    imageError: false
+  });
   
   // Fetch categories on component mount
   useEffect(() => {
@@ -117,7 +122,8 @@ const CategoriesManager = () => {
       imageUrl: category.image,
       link: category.link || '/shop',
       image: null,
-      order: category.order
+      order: category.order,
+      isImageDeleted: false
     });
   };
   
@@ -130,8 +136,28 @@ const CategoriesManager = () => {
       image: null,
       imageUrl: '',
       link: '/shop',
-      order: 0
+      order: 0,
+      isImageDeleted: false
     });
+  };
+  
+  const validateForm = () => {
+    let isValid = true;
+    const errors = {
+      imageError: false
+    };
+
+    // Check if image is missing
+    if ((isAdding && !formData.image) || (isEditing && !formData.imageUrl && !formData.image)) {
+      errors.imageError = true;
+      isValid = false;
+      toast.error('Image is required');
+    } else {
+      errors.imageError = false;
+    }
+
+    setFormValidation(errors);
+    return isValid;
   };
   
   const handleSubmit = async (e) => {
@@ -143,8 +169,8 @@ const CategoriesManager = () => {
       return;
     }
     
-    if (isAdding && !formData.image) {
-      toast.error('Image is required');
+    // Use the validation function and return if not valid
+    if (!validateForm()) {
       return;
     }
     
@@ -158,6 +184,11 @@ const CategoriesManager = () => {
       
       if (formData.image) {
         apiFormData.append('image', formData.image);
+      }
+      
+      // Add flag to indicate if image was deleted during edit
+      if (isEditing && formData.isImageDeleted) {
+        apiFormData.append('isImageDeleted', 'true');
       }
       
       let response;
@@ -383,9 +414,9 @@ const CategoriesManager = () => {
                 
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">
-                    Category Image
+                    Category Image <span className="text-red-500">*</span>
                   </label>
-                  <div className="border border-gray-300 rounded-md p-4">
+                  <div className={`border ${formValidation.imageError ? 'border-red-500' : 'border-gray-300'} rounded-md p-4`}>
                     {formData.imageUrl ? (
                       <div className="relative mb-2">
                         <img 
@@ -396,14 +427,27 @@ const CategoriesManager = () => {
                         <button
                           type="button"
                           className="absolute top-2 right-2 bg-white rounded-full p-1 shadow-md hover:bg-gray-100"
-                          onClick={() => setFormData({...formData, image: null, imageUrl: isEditing ? formData.imageUrl : ''})}
+                          onClick={() => {
+                            // Allow removing image from UI in both add and edit modes
+                            setFormData({
+                              ...formData, 
+                              image: null, 
+                              imageUrl: '',
+                              isImageDeleted: isEditing ? true : false
+                            });
+                          }}
                         >
                           <XMarkIcon className="h-4 w-4 text-gray-500" />
                         </button>
                       </div>
                     ) : (
-                      <div className="w-full h-48 bg-gray-100 flex items-center justify-center rounded-md mb-2">
-                        <p className="text-gray-500 text-sm">No image selected</p>
+                      <div className={`w-full h-48 ${formValidation.imageError ? 'bg-red-50' : 'bg-gray-100'} flex flex-col items-center justify-center rounded-md mb-2`}>
+                        <p className={`${formValidation.imageError ? 'text-red-500' : 'text-gray-500'} text-sm`}>
+                          {formValidation.imageError ? 'Image is required' : 'No image selected'}
+                        </p>
+                        {formValidation.imageError && (
+                          <p className="text-red-500 text-xs mt-1">Please upload an image</p>
+                        )}
                       </div>
                     )}
                     

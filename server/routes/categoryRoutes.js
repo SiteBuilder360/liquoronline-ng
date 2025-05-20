@@ -187,7 +187,7 @@ router.post('/', authenticateAdmin, upload.single('image'), async (req, res) => 
 // Update category with image upload
 router.put('/:id', authenticateAdmin, upload.single('image'), async (req, res) => {
   try {
-    const { name, link, order, active } = req.body;
+    const { name, link, order, active, isImageDeleted } = req.body;
     
     // Find existing category
     const category = await PopularCategory.findById(req.params.id);
@@ -202,11 +202,29 @@ router.put('/:id', authenticateAdmin, upload.single('image'), async (req, res) =
     if (order !== undefined) category.order = order;
     if (active !== undefined) category.active = active === 'true' || active === true;
     
+    // Store old image URL in case we need to delete it
+    const oldImageUrl = category.image;
+    
+    // Check if image is being deleted (no new image uploaded, but isImageDeleted flag is set)
+    if (isImageDeleted === 'true' && !req.file) {
+      console.log('Deleting image without replacement');
+      // Remove the image reference from the category
+      category.image = '';
+      
+      // Save the category without an image
+      category.updatedAt = Date.now();
+      await category.save();
+      
+      // Delete the old image from S3
+      if (oldImageUrl) {
+        await deleteFromS3(oldImageUrl);
+      }
+      
+      return res.status(200).json(category);
+    }
+    
     // Update image if provided
     if (req.file) {
-      // Store old image URL to delete after successful update
-      const oldImageUrl = category.image;
-      
       // Upload new image
       const imageUrl = await uploadToMinIO(req.file);
       category.image = imageUrl;
