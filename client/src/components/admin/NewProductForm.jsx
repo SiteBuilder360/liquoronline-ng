@@ -759,7 +759,9 @@ const NewProductForm = ({ onClose, onProductAdded, product = null, isEditing = f
   
   // Render a boolean field as a checkbox
   const renderBooleanField = (field) => {
-    const displayName = field.replace(/^is/, '').replace(/([A-Z])/g, ' $1').trim();
+    // Change label for isSpecial to 'Rare Find'
+    let displayName = field.replace(/^is/, '').replace(/([A-Z])/g, ' $1').trim();
+    if (field === 'isSpecial') displayName = 'Rare Find';
     
     return (
       <div key={field} className="flex items-center">
