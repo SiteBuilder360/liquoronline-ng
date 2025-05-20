@@ -723,7 +723,7 @@ const ShopPage = () => {
                   placeholder="Search"
                   value={sidebarSearchTerm}
                   onChange={handleSidebarSearchChange}
-                  className="w-full border border-gray-300 px-4 py-1.5 h-9 mb-0 font-['Open_Sans',sans-serif] outline-none focus:outline-none focus:border-gray-300 focus:ring-0"
+                  className="w-full border border-gray-500 px-4 py-1.5 h-9 mb-0 font-['Open_Sans',sans-serif] focus:outline-none focus:border-gray-700 focus:ring-0"
                 />
                 {sidebarSearchTerm && (
                   <button 
@@ -753,7 +753,9 @@ const ShopPage = () => {
                           <OptimizedImage
                             src={product.image || (product.images && product.images.split(',')[0])}
                             alt={product.name || product.post_title}
-                            className="w-full h-full object-contain"
+                            className="max-w-[85%] max-h-[85%] w-auto h-auto object-contain mx-auto transition-transform group-hover:scale-105 relative z-10"
+                            effect="blur"
+                            placeholderSrc="/placeholder.png"
                           />
                         </div>
                         <div className="flex-1">
@@ -1391,12 +1393,7 @@ const ShopPage = () => {
                         <OptimizedImage
                           src={product.image || (product.images && product.images.split(',')[0])}
                           alt={product.name || product.post_title}
-                          className={`${
-                            viewMode === 'grid-2' ? 'max-h-[70%] max-w-[80%] w-auto h-auto' : 
-                            viewMode === 'grid-3' ? 'max-h-[80%] max-w-[85%] w-auto h-auto' :
-                            viewMode === 'grid-4' ? 'max-h-[75%] max-w-[80%] w-auto h-auto' :
-                            'max-h-[90%] max-w-[90%] w-auto h-auto'
-                          } object-contain mx-auto transition-transform group-hover:scale-105 relative z-10`}
+                          className="max-w-[85%] max-h-[85%] w-auto h-auto object-contain mx-auto transition-transform group-hover:scale-105 relative z-10"
                           effect="blur"
                           placeholderSrc="/placeholder.png"
                         />
@@ -1571,19 +1568,41 @@ const ShopPage = () => {
         
         /* Ensure all product containers maintain proper image boundaries */
         .group .relative {
-          overflow: hidden;
+          overflow: visible;
           display: flex;
           align-items: center;
           justify-content: center;
+          padding: 0.5rem;
+          background-position: center;
+          background-size: contain;
+          background-repeat: no-repeat;
         }
         
         /* Ensure images don't overflow their containers */
         .group img {
-          max-width: 100%;
-          max-height: 100%;
-          width: auto;
-          height: auto;
+          max-width: 85%;
+          max-height: 85%;
+          width: auto !important;
+          height: auto !important;
           object-fit: contain;
+          transition: transform 0.3s ease;
+          display: block;
+          margin: 0 auto;
+        }
+        
+        /* Force image aspect ratio to be maintained */
+        .lazy-load-image-background, 
+        .lazy-load-image-loaded {
+          width: 100% !important;
+          height: 100% !important;
+          display: flex !important;
+          align-items: center !important;
+          justify-content: center !important;
+        }
+        
+        /* Ensure image container has enough height */
+        .group .relative {
+          min-height: 250px;
         }
         
         /* Custom scrollbar for filters */
@@ -1706,7 +1725,7 @@ const ShopPage = () => {
           -webkit-appearance: none;
           width: 16px;
           height: 16px;
-          border: 1px solid #d1d5db;
+          border: 2px solid #868686;  /* Made border darker and thicker */
           border-radius: 2px;
           outline: none;
           cursor: pointer;
@@ -1715,8 +1734,8 @@ const ShopPage = () => {
         }
 
         input[type="checkbox"]:checked {
-          background-color: #d1d1d1;
-          border-color: #d1d1d1;
+          background-color: #868686;  /* Made checkbox darker when checked */
+          border-color: #868686;
         }
 
         input[type="checkbox"]:checked::after {
@@ -1727,7 +1746,7 @@ const ShopPage = () => {
           border-right: 2px solid white;
           border-bottom: 2px solid white;
           top: 1px;
-          left: 5px;
+          left: 4px;
           transform: rotate(45deg);
         }
       `}</style>
