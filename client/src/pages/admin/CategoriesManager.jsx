@@ -201,8 +201,16 @@ const CategoriesManager = () => {
     try {
       setLoading(true);
       
+      // Get the category to access its image URL before deletion
+      const categoryToDelete = categories.find(cat => cat._id === id);
+      const imageUrl = categoryToDelete?.image;
+      
       const response = await fetch(`/api/popular-categories/${id}`, {
-        method: 'DELETE'
+        method: 'DELETE',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ imageUrl }) // Pass the image URL to the backend for deletion
       });
       
       if (!response.ok) {
