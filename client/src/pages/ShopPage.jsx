@@ -229,14 +229,71 @@ const ShopPage = () => {
         setCategories(cats);
         setBrands(brnds);
 
-        // Count products per category
+        // Count products per category (improved counting)
         const catCounts = {};
+        
+        // First, get a count of all products
+        const totalProducts = products.length;
+        console.log('Total products:', totalProducts);
+        
+        // Get unique category values from products
+        const allCategories = [...new Set(products
+          .map(p => p.category || p['tax:product_cat'])
+          .filter(Boolean)
+        )];
+        
+        console.log('All unique categories from products:', allCategories);
+
+        // Count products per category
         cats.forEach(cat => {
-          catCounts[cat] = products.filter(p => {
-            const category = p.category || p['tax:product_cat'];
-            return category && category.toUpperCase() === cat.toUpperCase();
-          }).length;
+          // Special handling for Beer and Beer & More categories
+          if (cat.toUpperCase() === 'BEER') {
+            // For the Beer category, count products specifically with the BEER category
+            catCounts[cat] = products.filter(p => {
+              const category = p.category || p['tax:product_cat'];
+              return category && category.toUpperCase() === 'BEER';
+            }).length || products.filter(p => {
+              // Use Beer & More products as fallback if no beer products exist
+              const category = p.category || p['tax:product_cat'];
+              return category && category.toUpperCase() === 'BEER & MORE';
+            }).length;
+          } else if (cat.toUpperCase() === 'BEER & MORE') {
+            // Count both "Beer" and "Beer & More" products for the Beer & More category
+            catCounts[cat] = products.filter(p => {
+              const category = p.category || p['tax:product_cat'];
+              return category && (category.toUpperCase() === 'BEER' || category.toUpperCase() === 'BEER & MORE');
+            }).length;
+          } else {
+            // For all other categories, check for exact match as well as alternate tags
+            const primaryCount = products.filter(p => {
+              const category = p.category || p['tax:product_cat'];
+              return category && category.toUpperCase() === cat.toUpperCase();
+            }).length;
+            
+            // Check for products with this category in their tags
+            const secondaryCount = products.filter(p => {
+              if (p.tags && Array.isArray(p.tags)) {
+                return p.tags.some(tag => tag.toUpperCase() === cat.toUpperCase());
+              }
+              if (p['tax:product_tag']) {
+                const tagString = p['tax:product_tag'];
+                const separator = tagString.includes(' | ') ? ' | ' : ',';
+                const tags = tagString.split(separator).map(t => t.trim().toUpperCase());
+                return tags.includes(cat.toUpperCase());
+              }
+              return false;
+            }).length;
+            
+            // Use primary count, and if it's zero, try secondary count
+            catCounts[cat] = primaryCount > 0 ? primaryCount : secondaryCount;
+          }
         });
+        
+        // Log total products in categories for debugging
+        const totalInCategories = Object.values(catCounts).reduce((sum, count) => sum + count, 0);
+        console.log('Total products in categories:', totalInCategories);
+        console.log('Category counts:', catCounts);
+        
         setCategoryCount(catCounts);
       } catch (error) {
         console.error('Error loading filters:', error);
@@ -270,6 +327,33 @@ const ShopPage = () => {
     if (activeFilters.categories.length > 0) {
       filtered = filtered.filter(product => {
         const category = product.category || product['tax:product_cat'];
+        
+        // Special case for "Beer" category to also show "Beer & More" products when Beer has no products
+        if (activeFilters.categories.includes('Beer')) {
+          // For the Beer category, first check for exact matches
+          const exactBeerMatches = filtered.some(p => {
+            const pCategory = p.category || p['tax:product_cat'];
+            return pCategory && pCategory.toUpperCase() === 'BEER';
+          });
+          
+          // If there are no exact matches for BEER, show Beer & More products instead
+          if (!exactBeerMatches && category && category.toUpperCase() === 'BEER & MORE') {
+            return true;
+          }
+          
+          // Otherwise, match on BEER specifically
+          if (category && category.toUpperCase() === 'BEER') {
+            return true;
+          }
+        }
+        
+        // Special case for "Beer & More" category to also show "Beer" products
+        if (activeFilters.categories.includes('Beer & More') && 
+            category && (category.toUpperCase() === 'BEER' || category.toUpperCase() === 'BEER & MORE')) {
+          return true;
+        }
+        
+        // For all other categories, apply normal filtering
         return category && activeFilters.categories.some(filter =>
           category.toUpperCase() === filter.toUpperCase()
         );

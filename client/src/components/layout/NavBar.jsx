@@ -240,9 +240,10 @@ const NavBar = () => {
         return category && category.toLowerCase() === 'spirits';
       });
 
+      // Updated to include both "beer" and "beer & more" categories
       const beerProducts = products.filter(product => {
         const category = product.category || product['tax:product_cat'];
-        return category && category.toLowerCase() === 'beer';
+        return category && (category.toLowerCase() === 'beer' || category.toLowerCase() === 'beer & more');
       });
 
       // Extract unique types from filtered products
@@ -275,6 +276,35 @@ const NavBar = () => {
       console.log('Extracted beer brands from products:', beerBrandsList);
       console.log('Extracted beer countries from products:', beerCountriesList);
 
+      // Store the original category for each type, brand, and country for beer
+      // This will help generate the correct links that preserve the original category
+      const beerTypesByCategory = beerProducts.reduce((acc, product) => {
+        const type = product.type || product['tax:type'];
+        const category = product.category || product['tax:product_cat'];
+        if (type && category) {
+          if (!acc[type]) acc[type] = category;
+        }
+        return acc;
+      }, {});
+
+      const beerBrandsByCategory = beerProducts.reduce((acc, product) => {
+        const brand = product.brand || product['tax:product_brand'];
+        const category = product.category || product['tax:product_cat'];
+        if (brand && category) {
+          if (!acc[brand]) acc[brand] = category;
+        }
+        return acc;
+      }, {});
+
+      const beerCountriesByCategory = beerProducts.reduce((acc, product) => {
+        const country = product.country || product['tax:Country'];
+        const category = product.category || product['tax:product_cat'];
+        if (country && category) {
+          if (!acc[country]) acc[country] = category;
+        }
+        return acc;
+      }, {});
+
       setWineTypes(wineTypesList);
       setWineBrands(wineBrandsList);
       setWineCountries(wineCountriesList);
@@ -285,6 +315,11 @@ const NavBar = () => {
       setBeerTypes(beerTypesList);
       setBeerBrands(beerBrandsList);
       setBeerCountries(beerCountriesList);
+      
+      // Store the category mapping for beer items
+      window.beerTypesByCategory = beerTypesByCategory;
+      window.beerBrandsByCategory = beerBrandsByCategory;
+      window.beerCountriesByCategory = beerCountriesByCategory;
     }
   }, [products, productsLoading]);
 
@@ -942,16 +977,23 @@ const NavBar = () => {
                             // Sort alphabetically just like shop page
                             .sort((a, b) => a.toLowerCase().localeCompare(b.toLowerCase()))
                             .slice(0, 20)
-                            .map((type, index) => (
-                              <li key={index}>
-                                <Link 
-                                  to={`/shop?category=beer&type=${encodeURIComponent(type.toLowerCase())}`}
-                                  onClick={(e) => handleDropdownLinkClick(e, beerDropdownRef)}
-                                >
-                                  {type.toLowerCase()}
-                                </Link>
-                              </li>
-                            ))
+                            .map((type, index) => {
+                              // Get the correct category for this type
+                              const categoryForType = window.beerTypesByCategory && window.beerTypesByCategory[type] 
+                                ? window.beerTypesByCategory[type].toLowerCase() 
+                                : 'beer';
+                              
+                              return (
+                                <li key={index}>
+                                  <Link 
+                                    to={`/shop?category=${encodeURIComponent(categoryForType)}&type=${encodeURIComponent(type.toLowerCase())}`}
+                                    onClick={(e) => handleDropdownLinkClick(e, beerDropdownRef)}
+                                  >
+                                    {type.toLowerCase()}
+                                  </Link>
+                                </li>
+                              );
+                            })
                         ) : (
                           <>
                             <li>
@@ -1013,16 +1055,23 @@ const NavBar = () => {
                           beerBrands
                             .filter(brand => brand && brand.trim() !== '')
                             .slice(0, 15)
-                            .map((brand, index) => (
-                              <li key={index}>
-                                <Link 
-                                  to={`/shop?category=beer&brand=${encodeURIComponent(brand.toLowerCase())}`}
-                                  onClick={(e) => handleDropdownLinkClick(e, beerDropdownRef)}
-                                >
-                                  {brand.toLowerCase()}
-                                </Link>
-                              </li>
-                            ))
+                            .map((brand, index) => {
+                              // Get the correct category for this brand
+                              const categoryForBrand = window.beerBrandsByCategory && window.beerBrandsByCategory[brand] 
+                                ? window.beerBrandsByCategory[brand].toLowerCase() 
+                                : 'beer';
+                                
+                              return (
+                                <li key={index}>
+                                  <Link 
+                                    to={`/shop?category=${encodeURIComponent(categoryForBrand)}&brand=${encodeURIComponent(brand.toLowerCase())}`}
+                                    onClick={(e) => handleDropdownLinkClick(e, beerDropdownRef)}
+                                  >
+                                    {brand.toLowerCase()}
+                                  </Link>
+                                </li>
+                              );
+                            })
                         ) : (
                           // Fallback for when no brands are loaded
                           <>
@@ -1085,16 +1134,23 @@ const NavBar = () => {
                           beerCountries
                             .filter(country => country && country.trim() !== '')
                             .slice(0, 15)
-                            .map((country, index) => (
-                              <li key={index}>
-                                <Link 
-                                  to={`/shop?category=beer&country=${encodeURIComponent(country.toLowerCase())}`}
-                                  onClick={(e) => handleDropdownLinkClick(e, beerDropdownRef)}
-                                >
-                                  {country.toLowerCase()}
-                                </Link>
-                              </li>
-                            ))
+                            .map((country, index) => {
+                              // Get the correct category for this country
+                              const categoryForCountry = window.beerCountriesByCategory && window.beerCountriesByCategory[country] 
+                                ? window.beerCountriesByCategory[country].toLowerCase() 
+                                : 'beer';
+                                
+                              return (
+                                <li key={index}>
+                                  <Link 
+                                    to={`/shop?category=${encodeURIComponent(categoryForCountry)}&country=${encodeURIComponent(country.toLowerCase())}`}
+                                    onClick={(e) => handleDropdownLinkClick(e, beerDropdownRef)}
+                                  >
+                                    {country.toLowerCase()}
+                                  </Link>
+                                </li>
+                              );
+                            })
                         ) : (
                           // Fallback for when no countries are loaded
                           <>

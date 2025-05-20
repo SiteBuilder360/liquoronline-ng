@@ -268,7 +268,7 @@ const UserManagementPage = () => {
             <UserIcon className="h-6 w-6 mr-2 text-[#c0a483]" />
             User Management
           </h1>
-          {/* <button
+          <button
             type="button"
             onClick={(e) => {
               e.preventDefault();
@@ -280,7 +280,7 @@ const UserManagementPage = () => {
           >
             <PlusIcon className="h-5 w-5 mr-1" />
             Add User
-          </button> */}
+          </button>
         </div>
         
         {/* Search and Filter */}
@@ -540,12 +540,12 @@ const UserManagementPage = () => {
               >
                 Cancel
               </button>
-              <button
+              {/* <button
                 type="submit"
                 className="px-4 py-2 bg-[#c0a483] hover:bg-[#b59a7a] text-white rounded-md"
               >
                 Add User
-              </button>
+              </button> */}
             </div>
           </form>
         </div>
