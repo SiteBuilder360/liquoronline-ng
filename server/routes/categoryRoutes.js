@@ -4,7 +4,7 @@ const { PopularCategory } = require('../models');
 const multer = require('multer');
 const path = require('path');
 const fs = require('fs');
-const { S3Client, PutObjectCommand } = require('@aws-sdk/client-s3');
+const { S3Client, PutObjectCommand, DeleteObjectCommand } = require('@aws-sdk/client-s3');
 const { authenticateAdmin } = require('../middleware/auth');
 
 // Configure temporary storage for multer
@@ -81,6 +81,47 @@ async function uploadToMinIO(file) {
   }
 }
 
+// Helper function to extract key from S3 URL
+function getKeyFromUrl(url) {
+  if (!url) return null;
+  try {
+    // URL format: https://endpoint/bucket/key
+    const parts = url.split('/');
+    return parts[parts.length - 1]; // Extract the key (last part of URL)
+  } catch (error) {
+    console.error('Error extracting key from URL:', error);
+    return null;
+  }
+}
+
+// Delete image from S3
+async function deleteFromS3(url) {
+  try {
+    if (!url) return;
+    
+    const bucket = process.env.MINIO_BUCKET || 'liquoronline-ng-staging';
+    const key = getKeyFromUrl(url);
+    
+    if (!key) {
+      console.error('Could not extract key from URL:', url);
+      return;
+    }
+    
+    const params = {
+      Bucket: bucket,
+      Key: key
+    };
+    
+    const deleteCommand = new DeleteObjectCommand(params);
+    await s3Client.send(deleteCommand);
+    
+    console.log(`Deleted image from S3: ${key}`);
+  } catch (error) {
+    console.error('Error deleting image from S3:', error);
+    // Don't throw the error, just log it
+  }
+}
+
 // Get all popular categories
 router.get('/', async (req, res) => {
   try {
@@ -146,7 +187,7 @@ router.post('/', authenticateAdmin, upload.single('image'), async (req, res) => 
 // Update category with image upload
 router.put('/:id', authenticateAdmin, upload.single('image'), async (req, res) => {
   try {
-    const { name, link, order, active } = req.body;
+    const { name, link, order, active, isImageDeleted } = req.body;
     
     // Find existing category
     const category = await PopularCategory.findById(req.params.id);
@@ -161,15 +202,46 @@ router.put('/:id', authenticateAdmin, upload.single('image'), async (req, res) =
     if (order !== undefined) category.order = order;
     if (active !== undefined) category.active = active === 'true' || active === true;
     
-    // Update image if provided
-    if (req.file) {
-      const imageUrl = await uploadToMinIO(req.file);
-      category.image = imageUrl;
+    // Store old image URL in case we need to delete it
+    const oldImageUrl = category.image;
+    
+    // Check if image is being deleted (no new image uploaded, but isImageDeleted flag is set)
+    if (isImageDeleted === 'true' && !req.file) {
+      console.log('Deleting image without replacement');
+      // Remove the image reference from the category
+      category.image = '';
+      
+      // Save the category without an image
+      category.updatedAt = Date.now();
+      await category.save();
+      
+      // Delete the old image from S3
+      if (oldImageUrl) {
+        await deleteFromS3(oldImageUrl);
+      }
+      
+      return res.status(200).json(category);
     }
     
-    // Save updated category
-    category.updatedAt = Date.now();
-    await category.save();
+    // Update image if provided
+    if (req.file) {
+      // Upload new image
+      const imageUrl = await uploadToMinIO(req.file);
+      category.image = imageUrl;
+      
+      // Save updated category
+      category.updatedAt = Date.now();
+      await category.save();
+      
+      // Delete old image from S3 if it exists
+      if (oldImageUrl) {
+        await deleteFromS3(oldImageUrl);
+      }
+    } else {
+      // Save updated category without changing the image
+      category.updatedAt = Date.now();
+      await category.save();
+    }
     
     res.status(200).json(category);
   } catch (error) {
@@ -205,10 +277,19 @@ router.patch('/reorder', authenticateAdmin, async (req, res) => {
 // Delete category
 router.delete('/:id', authenticateAdmin, async (req, res) => {
   try {
-    const category = await PopularCategory.findByIdAndDelete(req.params.id);
+    // Find the category first to get the image URL
+    const category = await PopularCategory.findById(req.params.id);
     
     if (!category) {
       return res.status(404).json({ error: 'Category not found' });
+    }
+    
+    // Delete the category from the database
+    await PopularCategory.findByIdAndDelete(req.params.id);
+    
+    // Delete the associated image from S3
+    if (category.image) {
+      await deleteFromS3(category.image);
     }
     
     res.status(200).json({ message: 'Category deleted successfully' });
