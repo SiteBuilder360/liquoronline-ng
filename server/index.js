@@ -226,7 +226,8 @@ app.post('/api/products/upload', upload.single('excelFile'), async (req, res) =>
     
     console.log(`Processing Excel file: ${req.file.originalname} (${req.file.size} bytes)`);
     
-    // Create a backup of current file - using in-memory mode to avoid nodemon restarts
+    // Create a backup of current database state before replacing with new products
+    console.log('Creating backup of current database state before replacing products...');
     await backupExcelFile(true);
     
     // Replace the current Excel file with the uploaded one
@@ -516,31 +517,258 @@ const { uploadBackupToS3, listBackupsFromS3, getBackupFromS3, deleteBackupFromS3
 // Create a backup of the Excel file
 async function backupExcelFile(inMemoryMode = false) {
   try {
-    if (!fs.existsSync(EXCEL_FILE_PATH)) return null;
+    // We'll generate the backup from the current database state rather than the Excel file
+    // This ensures consistent format, columns, and up-to-date data
     
     const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
     const backupFilename = `products-backup-${timestamp}.xlsx`;
     
-    // Read the file data
-    const fileData = fs.readFileSync(EXCEL_FILE_PATH);
+    console.log('Creating database backup in memory...');
     
-    // Upload to MinIO S3 instead of storing locally
-    const uploadResult = await uploadBackupToS3(fileData, backupFilename);
-    console.log(`Backup created in MinIO S3: ${uploadResult.url}`);
+    // Get products from MongoDB
+    const { Product } = require('./models');
+    const products = await Product.find({});
     
-    // Keep only the most recent backups on S3 based on retention setting
-    const backupsList = await listBackupsFromS3();
-    
-    // If we have more than MAX_BACKUPS files, delete the oldest ones
-    if (backupsList.length > BACKUP_RETENTION_COUNT) {
-      console.log(`Removing ${backupsList.length - BACKUP_RETENTION_COUNT} old backup files from S3...`);
-      for (let i = BACKUP_RETENTION_COUNT; i < backupsList.length; i++) {
-        await deleteBackupFromS3(backupsList[i].name);
-        console.log(`Deleted old backup from S3: ${backupsList[i].name}`);
-      }
+    if (!products || products.length === 0) {
+      console.log('No products found in MongoDB database for backup');
+      return null;
     }
     
-    return uploadResult.url;
+    console.log(`Generating Excel backup from ${products.length} MongoDB products`);
+    
+    // Load the Excel template to ensure consistent formatting
+    let templateWorkbook;
+    const formatTemplatePath = path.join(__dirname, 'format', 'B Test Website Prod Import May 3 2025.xlsx');
+    
+    if (fs.existsSync(formatTemplatePath)) {
+      console.log('Using Excel format template for backup consistency');
+      // Use template if it exists
+      templateWorkbook = XLSX.readFile(formatTemplatePath);
+      
+      // Get the template headers to ensure exact column matching
+      const worksheetName = templateWorkbook.SheetNames[0];
+      const templateWorksheet = templateWorkbook.Sheets[worksheetName];
+      const templateData = XLSX.utils.sheet_to_json(templateWorksheet, { header: 1 });
+      const templateHeaders = templateData.length > 0 ? templateData[0] : [];
+      
+      console.log('Template has', templateHeaders.length, 'columns for backup');
+      
+      // Format products to exactly match the template columns
+      const formattedProducts = products.map(product => {
+        // Convert Mongoose object to plain object
+        const p = product.toObject ? product.toObject() : product;
+        
+        // Create object with only the columns from the template, in the same order
+        const result = {};
+        
+        // Set each column from the template, with appropriate defaults
+        templateHeaders.forEach(header => {
+          switch(header) {
+            case 'SKU':
+              result[header] = p.sku || p.id || '';
+              break;
+            case 'post_title':
+              result[header] = p.post_title || p.name || '';
+              break;
+            case 'post_excerpt':
+              result[header] = p.post_excerpt || p.description || '';
+              break;
+            case 'tax:Country':
+              result[header] = p['tax:Country'] || (p.country ? p.country.toUpperCase() : '');
+              break;
+            case 'tax:product_cat':
+              result[header] = p['tax:product_cat'] || (p.category ? p.category.toUpperCase() : '');
+              break;
+            case 'tax:type':
+              result[header] = p['tax:type'] || (p.type ? p.type.toUpperCase() : '');
+              break;
+            case 'ADD tax:wine_varietal':
+              result[header] = p['tax:wine_varietal'] || (p.varietal ? p.varietal.toUpperCase() : '');
+              break;
+            case 'TAX:PRODUCT_BRAND':
+              result[header] = p['tax:product_brand'] || (p.brand ? p.brand.toUpperCase() : '');
+              break;
+            case 'attribute:pa_color':
+              result[header] = p['attribute:pa_color'] || '';
+              break;
+            case 'cost_price':
+              result[header] = p.cost_price || (p.price ? parseFloat((p.price * 0.8).toFixed(2)) : 0);
+              break;
+            case 'regular_price':
+              result[header] = p.regular_price || p.price || 0;
+              break;
+            case 'stock':
+              result[header] = p.stock || p.stock_quantity || 0;
+              break;
+            case 'weight':
+              result[header] = p.weight || '3 LB';
+              break;
+            case 'tax:product_tag':
+              result[header] = p['tax:product_tag'] || '';
+              break;
+            case 'attribute:pa_product-count':
+              result[header] = p['attribute:pa_product-count'] || '';
+              break;
+            case 'images':
+              result[header] = p.images || p.image || '';
+              break;
+            case 'attribute:pa_product-volume':
+              result[header] = p['attribute:pa_product-volume'] || (p.size ? p.size.toUpperCase().replace('ml', ' ML') : '750 ML');
+              break;
+            case 'tax:product_visibility':
+              result[header] = p['tax:product_visibility'] || 'visible';
+              break;
+            case 'tax:product_type':
+              result[header] = p['tax:product_type'] || 'simple';
+              break;
+            case 'purchase_note':
+              result[header] = p.purchase_note || 'yes';
+              break;
+            case 'tax_status':
+              result[header] = p.tax_status || 'taxable';
+              break;
+            case 'sold_individually':
+              result[header] = p.sold_individually || 'no';
+              break;
+            case 'backorders':
+              result[header] = p.backorders || 'no';
+              break;
+            case 'stock_status':
+              result[header] = p.stock_status || 'instock';
+              break;
+            case 'visibility':
+              result[header] = p.visibility || 'visible';
+              break;
+            case 'post_status':
+              result[header] = p.post_status || 'publish';
+              break;
+            case 'comment_status':
+              result[header] = p.comment_status || 'open';
+              break;
+            default:
+              // For any unknown columns in the template, try to copy from product or set empty string
+              result[header] = p[header] || '';
+          }
+        });
+        
+        // Add status fields for filtering, ONLY if they're in the template
+        if (templateHeaders.includes('isHot')) {
+          result['isHot'] = p.isHot || false;
+        }
+        if (templateHeaders.includes('isLimitedEdition')) {
+          result['isLimitedEdition'] = p.isLimitedEdition || false;
+        }
+        if (templateHeaders.includes('isRecommended')) {
+          result['isRecommended'] = p.isRecommended || false;
+        }
+        if (templateHeaders.includes('isSpecial')) {
+          result['isSpecial'] = p.isSpecial || false;
+        }
+        if (templateHeaders.includes('isTrending')) {
+          result['isTrending'] = p.isTrending || false;
+        }
+        
+        return result;
+      });
+      
+      // Create a new workbook in memory
+      const workbook = XLSX.utils.book_new();
+      
+      // Convert formatted products array to worksheet
+      const outputWorksheet = XLSX.utils.json_to_sheet(formattedProducts);
+      
+      // Add the worksheet to the workbook
+      XLSX.utils.book_append_sheet(workbook, outputWorksheet, "Products");
+      
+      // Convert to buffer for upload to MinIO
+      const excelBuffer = XLSX.write(workbook, { type: 'buffer', bookType: 'xlsx' });
+      
+      // Upload to MinIO S3 instead of storing locally
+      const uploadResult = await uploadBackupToS3(excelBuffer, backupFilename);
+      console.log(`Backup created in MinIO S3: ${uploadResult.url}`);
+      
+      // Keep only the most recent backups on S3 based on retention setting
+      const backupsList = await listBackupsFromS3();
+      
+      // If we have more than MAX_BACKUPS files, delete the oldest ones
+      if (backupsList.length > BACKUP_RETENTION_COUNT) {
+        console.log(`Removing ${backupsList.length - BACKUP_RETENTION_COUNT} old backup files from S3...`);
+        for (let i = BACKUP_RETENTION_COUNT; i < backupsList.length; i++) {
+          await deleteBackupFromS3(backupsList[i].name);
+          console.log(`Deleted old backup from S3: ${backupsList[i].name}`);
+        }
+      }
+      
+      return uploadResult.url;
+    } else {
+      console.log('Format template not found, using basic backup format');
+      
+      // Create a simplified backup with basic product info
+      const formattedProducts = products.map(product => {
+        // Convert Mongoose object to plain object
+        const p = product.toObject ? product.toObject() : product;
+        
+        return {
+          'SKU': p.sku || p.id || '',
+          'post_title': p.post_title || p.name || '',
+          'post_excerpt': p.post_excerpt || p.description || '',
+          'tax:Country': p['tax:Country'] || (p.country ? p.country.toUpperCase() : ''),
+          'tax:product_cat': p['tax:product_cat'] || (p.category ? p.category.toUpperCase() : ''),
+          'tax:type': p['tax:type'] || (p.type ? p.type.toUpperCase() : ''),
+          'ADD tax:wine_varietal': p['tax:wine_varietal'] || (p.varietal ? p.varietal.toUpperCase() : ''),
+          'TAX:PRODUCT_BRAND': p['tax:product_brand'] || (p.brand ? p.brand.toUpperCase() : ''),
+          'attribute:pa_color': p['attribute:pa_color'] || '',
+          'cost_price': p.cost_price || (p.price ? parseFloat((p.price * 0.8).toFixed(2)) : 0),
+          'regular_price': p.regular_price || p.price || 0,
+          'stock': p.stock || p.stock_quantity || 0,
+          'weight': p.weight || '3 LB',
+          'tax:product_tag': p['tax:product_tag'] || '',
+          'attribute:pa_product-count': p['attribute:pa_product-count'] || '',
+          'images': p.images || p.image || '',
+          'attribute:pa_product-volume': p['attribute:pa_product-volume'] || (p.size ? p.size.toUpperCase().replace('ml', ' ML') : '750 ML'),
+          'tax:product_visibility': p['tax:product_visibility'] || 'visible',
+          'tax:product_type': p['tax:product_type'] || 'simple',
+          'purchase_note': p.purchase_note || 'yes',
+          'tax_status': p.tax_status || 'taxable',
+          'sold_individually': p.sold_individually || 'no',
+          'backorders': p.backorders || 'no',
+          'stock_status': p.stock_status || 'instock',
+          'visibility': p.visibility || 'visible',
+          'post_status': p.post_status || 'publish',
+          'comment_status': p.comment_status || 'open'
+        };
+      });
+      
+      // Create a new workbook in memory
+      const workbook = XLSX.utils.book_new();
+      
+      // Convert formatted products array to worksheet
+      const outputWorksheet = XLSX.utils.json_to_sheet(formattedProducts);
+      
+      // Add the worksheet to the workbook
+      XLSX.utils.book_append_sheet(workbook, outputWorksheet, "Products");
+      
+      // Convert to buffer for upload to MinIO
+      const excelBuffer = XLSX.write(workbook, { type: 'buffer', bookType: 'xlsx' });
+      
+      // Upload to MinIO S3 instead of storing locally
+      const uploadResult = await uploadBackupToS3(excelBuffer, backupFilename);
+      console.log(`Backup created in MinIO S3 with basic format: ${uploadResult.url}`);
+      
+      // Keep only the most recent backups on S3 based on retention setting
+      const backupsList = await listBackupsFromS3();
+      
+      // If we have more than MAX_BACKUPS files, delete the oldest ones
+      if (backupsList.length > BACKUP_RETENTION_COUNT) {
+        console.log(`Removing ${backupsList.length - BACKUP_RETENTION_COUNT} old backup files from S3...`);
+        for (let i = BACKUP_RETENTION_COUNT; i < backupsList.length; i++) {
+          await deleteBackupFromS3(backupsList[i].name);
+          console.log(`Deleted old backup from S3: ${backupsList[i].name}`);
+        }
+      }
+      
+      return uploadResult.url;
+    }
   } catch (error) {
     console.error('Error creating backup in S3:', error);
     return null;
@@ -4518,17 +4746,27 @@ app.post('/api/backups/retention', authenticateAdmin, (req, res) => {
 // Add endpoint to manually create a backup
 app.post('/api/backups/create', authenticateAdmin, async (req, res) => {
   try {
-    if (!fs.existsSync(EXCEL_FILE_PATH)) {
-      return res.status(404).json({ error: 'Excel file not found' });
+    // We'll create a backup based on the current database state, not the Excel file
+    const { Product } = require('./models');
+    const productCount = await Product.countDocuments();
+    
+    if (productCount === 0) {
+      return res.status(404).json({ error: 'No products found in database to backup' });
     }
     
-    const backupUrl = await backupExcelFile();
+    console.log(`Creating manual backup from ${productCount} products in database`);
+    const backupUrl = await backupExcelFile(true); // Use in-memory mode
     
     if (!backupUrl) {
       return res.status(500).json({ error: 'Failed to create backup' });
     }
     
-    res.json({ success: true, message: 'Backup created successfully', url: backupUrl });
+    res.json({ 
+      success: true, 
+      message: 'Backup created successfully from current database', 
+      url: backupUrl,
+      productCount 
+    });
   } catch (error) {
     console.error('Error creating manual backup:', error);
     res.status(500).json({ error: 'Failed to create backup', details: error.message });
@@ -4852,6 +5090,328 @@ app.put('/api/sales-rep/orders/:orderId/status', authenticateSalesRep, async (re
       success: false,
       message: 'Error updating order status',
       error: error.message
+    });
+  }
+});
+
+// Append products to existing database (instead of replacing)
+app.post('/api/products/append', upload.single('excelFile'), async (req, res) => {
+  // Add a longer timeout for this route
+  req.setTimeout(120000); // 120 seconds
+  
+  try {
+    if (!req.file) {
+      return res.status(400).json({ error: 'No file uploaded' });
+    }
+    
+    console.log(`Processing Excel file for appending: ${req.file.originalname} (${req.file.size} bytes)`);
+    
+    // Create a backup of current database state before appending - using in-memory mode
+    console.log('Creating backup of current database state before appending new products...');
+    await backupExcelFile(true);
+    
+    // Read the uploaded Excel file
+    const tempFilePath = req.file.path;
+    
+    // Statistics to return to client
+    let stats = {
+      totalProducts: 0,
+      appendedProducts: 0,
+      duplicateProducts: 0,
+      taxonomyCounts: {}
+    };
+    
+    try {
+      // Try to read the file to ensure it's valid
+      const workbook = XLSX.readFile(tempFilePath);
+      const worksheetName = workbook.SheetNames[0];
+      const worksheet = workbook.Sheets[worksheetName];
+      const uploadedProducts = XLSX.utils.sheet_to_json(worksheet);
+      
+      if (!Array.isArray(uploadedProducts)) {
+        throw new Error('Invalid Excel format');
+      }
+      
+      stats.totalProducts = uploadedProducts.length;
+      console.log(`Uploaded file contains ${uploadedProducts.length} products to append`);
+      
+      // Get current products from MongoDB for duplicate checking
+      const { Product } = require('./models');
+      const existingProducts = await Product.find({});
+      console.log(`Found ${existingProducts.length} existing products in database`);
+      
+      // Create a set of existing SKUs for quick duplicate checking
+      const existingSkus = new Set();
+      existingProducts.forEach(product => {
+        // Check all possible SKU/ID fields to avoid duplicates
+        if (product.sku) {
+          const skuValue = typeof product.sku === 'string' ? product.sku.toLowerCase() : String(product.sku).toLowerCase();
+          existingSkus.add(skuValue);
+        }
+        if (product.SKU) {
+          const skuValue = typeof product.SKU === 'string' ? product.SKU.toLowerCase() : String(product.SKU).toLowerCase();
+          existingSkus.add(skuValue);
+        }
+        if (product.id) {
+          const idValue = typeof product.id === 'string' ? product.id.toLowerCase() : String(product.id).toLowerCase();
+          existingSkus.add(idValue);
+        }
+        if (product.ID) {
+          const idValue = typeof product.ID === 'string' ? product.ID.toLowerCase() : String(product.ID).toLowerCase();
+          existingSkus.add(idValue);
+        }
+      });
+      
+      console.log(`Created index of ${existingSkus.size} unique SKUs/IDs for duplicate checking`);
+      
+      // Filter out products that already exist (based on SKU)
+      const newProducts = [];
+      const duplicates = [];
+      
+      // First normalize the products
+      const { normalizeProducts, validateProducts } = require('./utils/productNormalizer');
+      const normalizedProducts = normalizeProducts(uploadedProducts);
+      
+      // Check for duplicates
+      for (const product of normalizedProducts) {
+        let isDuplicate = false;
+        
+        // Check SKU, id, or other identifiers - safely handle non-string values
+        const checkSkuDuplicate = (field) => {
+          if (!product[field]) return false;
+          const fieldValue = typeof product[field] === 'string' 
+            ? product[field].toLowerCase() 
+            : String(product[field]).toLowerCase();
+          return existingSkus.has(fieldValue);
+        };
+        
+        if (checkSkuDuplicate('sku') || checkSkuDuplicate('SKU') || 
+            checkSkuDuplicate('id') || checkSkuDuplicate('ID')) {
+          isDuplicate = true;
+        }
+        
+        if (isDuplicate) {
+          duplicates.push(product);
+        } else {
+          newProducts.push(product);
+          
+          // Add this SKU to the set to prevent duplicates within the upload
+          const addToExistingSkus = (field) => {
+            if (!product[field]) return;
+            const fieldValue = typeof product[field] === 'string' 
+              ? product[field].toLowerCase() 
+              : String(product[field]).toLowerCase();
+            existingSkus.add(fieldValue);
+          };
+          
+          addToExistingSkus('sku');
+          addToExistingSkus('SKU');
+          addToExistingSkus('id');
+          addToExistingSkus('ID');
+        }
+      }
+      
+      stats.duplicateProducts = duplicates.length;
+      stats.appendedProducts = newProducts.length;
+      
+      console.log(`Found ${stats.duplicateProducts} duplicate products (will be skipped)`);
+      console.log(`Appending ${stats.appendedProducts} new products to database`);
+      
+      // Validate the new products before insertion
+      const validationResults = validateProducts(newProducts);
+      
+      // If there are validation errors, return them to the client
+      if (validationResults.errorCount > 0) {
+        console.log(`Found ${validationResults.errorCount} products with validation errors`);
+        
+        return res.status(400).json({
+          error: 'Excel file contains invalid product data',
+          details: {
+            message: 'Some products contain invalid data that cannot be saved to the database',
+            validationResults,
+            errorCount: validationResults.errorCount,
+            totalProducts: validationResults.totalProducts,
+            invalidProducts: validationResults.invalidProducts.slice(0, 10) // Limit to first 10 for reasonable response size
+          }
+        });
+      }
+      
+      // If there are no products to append, return success with 0 count
+      if (newProducts.length === 0) {
+        return res.json({
+          success: true,
+          message: 'All products already exist in the database',
+          stats: {
+            totalProducts: stats.totalProducts,
+            appendedProducts: 0,
+            duplicateProducts: stats.duplicateProducts,
+            totalInDatabase: existingProducts.length
+          }
+        });
+      }
+      
+      // Extract taxonomy data from new products
+      const { categories, brands, countries, varietals, types } = extractUniqueValues(newProducts);
+      
+      stats.taxonomyCounts = {
+        categories: categories.length,
+        brands: brands.length,
+        countries: countries.length,
+        varietals: varietals.length,
+        types: types.length
+      };
+      
+      console.log('Extracted taxonomy counts from new products:');
+      console.log(`- Categories: ${categories.length}`);
+      console.log(`- Brands: ${brands.length}`);
+      console.log(`- Countries: ${countries.length}`);
+      console.log(`- Varietals: ${varietals.length}`);
+      console.log(`- Types: ${types.length}`);
+      
+      try {
+        // First update all taxonomy collections
+        await Promise.all([
+          updateTaxonomyCollection(Category, categories),
+          updateTaxonomyCollection(Brand, brands),
+          updateTaxonomyCollection(Country, countries),
+          updateTaxonomyCollection(Varietal, varietals),
+          updateTaxonomyCollection(Type, types)
+        ]);
+        
+        // Insert the new products into MongoDB
+        if (newProducts.length > 0) {
+          await Product.insertMany(newProducts);
+          console.log(`Successfully appended ${newProducts.length} products to MongoDB database`);
+        }
+        
+        // Get updated product count
+        const updatedProductCount = await Product.countDocuments();
+        stats.totalInDatabase = updatedProductCount;
+        
+        // Write taxonomy files
+        const taxonomyDir = path.join(__dirname, 'public', 'taxonomy');
+        if (!fs.existsSync(taxonomyDir)) {
+          fs.mkdirSync(taxonomyDir, { recursive: true });
+        }
+        
+        // Get all taxonomy items (existing + new)
+        const allCategories = await Category.find().distinct('name');
+        const allBrands = await Brand.find().distinct('name');
+        const allCountries = await Country.find().distinct('name');
+        const allVarietals = await Varietal.find().distinct('name');
+        const allTypes = await Type.find().distinct('name');
+        
+        // Write updated taxonomy files
+        fs.writeFileSync(
+          path.join(taxonomyDir, 'categories.json'), 
+          JSON.stringify(allCategories, null, 2)
+        );
+        
+        fs.writeFileSync(
+          path.join(taxonomyDir, 'brands.json'), 
+          JSON.stringify(allBrands, null, 2)
+        );
+        
+        fs.writeFileSync(
+          path.join(taxonomyDir, 'countries.json'), 
+          JSON.stringify(allCountries, null, 2)
+        );
+        
+        fs.writeFileSync(
+          path.join(taxonomyDir, 'varietals.json'), 
+          JSON.stringify(allVarietals, null, 2)
+        );
+        
+        fs.writeFileSync(
+          path.join(taxonomyDir, 'types.json'), 
+          JSON.stringify(allTypes, null, 2)
+        );
+        
+        // Update combined taxonomy file
+        const combinedTaxonomy = {
+          categories: allCategories,
+          brands: allBrands,
+          countries: allCountries,
+          varietals: allVarietals,
+          types: allTypes
+        };
+        
+        fs.writeFileSync(
+          path.join(taxonomyDir, 'all_taxonomy.json'),
+          JSON.stringify(combinedTaxonomy, null, 2)
+        );
+        
+        // Emit socket event to notify clients of updated products
+        io.emit('stockUpdated', await Product.find({}));
+        
+        // Clean up the temp file
+        try {
+          if (fs.existsSync(tempFilePath)) {
+            fs.unlinkSync(tempFilePath);
+          }
+        } catch (cleanupError) {
+          console.error('Error cleaning up temp file:', cleanupError);
+          // Don't fail the request if cleanup fails
+        }
+        
+        // Send success response
+        return res.json({
+          success: true,
+          message: 'Products appended successfully',
+          stats: stats
+        });
+      } catch (dbError) {
+        console.error('Error updating database:', dbError);
+        
+        // Provide helpful error message
+        const errorMessage = dbError.name === 'ValidationError' 
+          ? 'Product validation failed: Some fields have invalid data types'
+          : dbError.message;
+        
+        // Extract validation errors if available
+        let validationDetails = {};
+        if (dbError.name === 'ValidationError' && dbError.errors) {
+          validationDetails = Object.keys(dbError.errors).reduce((acc, field) => {
+            acc[field] = dbError.errors[field].message;
+            return acc;
+          }, {});
+        }
+        
+        return res.status(500).json({ 
+          error: 'Database update failed', 
+          details: {
+            message: errorMessage,
+            validationErrors: validationDetails
+          }
+        });
+      }
+    } catch (err) {
+      console.error('Error processing Excel file:', err);
+      
+      // Remove temp file
+      try {
+        if (fs.existsSync(tempFilePath)) {
+          fs.unlinkSync(tempFilePath);
+        }
+      } catch (cleanupError) {
+        console.error('Error cleaning up temp file after error:', cleanupError);
+      }
+      
+      return res.status(400).json({ 
+        error: 'Invalid Excel file format',
+        details: {
+          message: err.message || 'Could not process the Excel file'
+        }
+      });
+    }
+  } catch (error) {
+    console.error('Error appending products:', error);
+    
+    res.status(500).json({ 
+      error: 'Failed to append products',
+      details: {
+        message: error.message || 'An unexpected error occurred'
+      }
     });
   }
 });
