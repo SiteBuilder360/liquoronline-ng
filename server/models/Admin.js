@@ -20,6 +20,11 @@ const adminSchema = new mongoose.Schema({
     type: String,
     required: true
   },
+  role: {
+    type: String,
+    enum: ['admin', 'superadmin'],
+    default: 'admin'
+  },
   resetCode: {
     type: String,
     default: null
@@ -91,6 +96,11 @@ adminSchema.pre('save', async function(next) {
     next(error);
   }
 });
+
+// Add method to check if admin is a superadmin
+adminSchema.methods.isSuperAdmin = function() {
+  return this.role === 'superadmin';
+};
 
 // Method to compare provided password with stored hash
 adminSchema.methods.comparePassword = async function(candidatePassword) {

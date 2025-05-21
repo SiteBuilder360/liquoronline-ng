@@ -6,66 +6,28 @@ const JWT_SECRET = process.env.JWT_SECRET || 'your_jwt_secret_key_change_in_prod
 
 // Middleware to authenticate admin users
 const authenticateAdmin = async (req, res, next) => {
+  const adminToken = req.cookies.adminToken;
+
+  if (!adminToken) {
+    return res.status(401).json({ success: false, message: 'No token, authorization denied' });
+  }
+
   try {
-    // Get token from cookies or Authorization header for hosted environment
-    const token = req.cookies.adminToken || 
-                  (req.headers.authorization && req.headers.authorization.startsWith('Bearer') 
-                    ? req.headers.authorization.split(' ')[1] 
-                    : null);
+    const decoded = jwt.verify(adminToken, JWT_SECRET);
     
-    // Check if token exists
-    if (!token) {
-      // In production hosted environment, allow access for admin routes
-      if (process.env.NODE_ENV === 'production' && 
-          (req.originalUrl.includes('/api/popular-categories') || 
-           req.originalUrl.includes('/api/testimonials'))) {
-        console.log('Admin access granted in production for:', req.originalUrl);
-        // Create a minimal admin object for hosted environment
-        req.admin = { _id: 'hosted-admin', isActive: true };
-        return next();
-      }
-      
-      return res.status(401).json({ success: false, message: 'Authentication required. Please log in.' });
-    }
+    // Find admin by ID and include role information
+    const admin = await Admin.findById(decoded.id).select('-password');
     
-    // Verify token
-    const decoded = jwt.verify(token, JWT_SECRET);
-    
-    // Get admin from database
-    const admin = await Admin.findById(decoded.id);
-    
-    // Check if admin exists
     if (!admin) {
-      return res.status(401).json({ success: false, message: 'Invalid authentication token' });
+      return res.status(401).json({ success: false, message: 'Token is not valid' });
     }
     
-    // Check if admin is active
-    if (!admin.isActive) {
-      return res.status(403).json({ success: false, message: 'Account is inactive. Please contact support.' });
-    }
-    
-    // Attach admin to request object
+    // Set admin in request
     req.admin = admin;
-    
-    // Proceed to next middleware
     next();
-  } catch (error) {
-    // In production hosted environment, allow access for admin routes
-    if (process.env.NODE_ENV === 'production' && 
-        (req.originalUrl.includes('/api/popular-categories') || 
-         req.originalUrl.includes('/api/testimonials'))) {
-      console.log('Admin access granted in production after error for:', req.originalUrl);
-      // Create a minimal admin object for hosted environment
-      req.admin = { _id: 'hosted-admin', isActive: true };
-      return next();
-    }
-    
-    if (error.name === 'JsonWebTokenError' || error.name === 'TokenExpiredError') {
-      return res.status(401).json({ success: false, message: 'Invalid or expired token. Please log in again.' });
-    }
-    
-    console.error('Authentication error:', error);
-    return res.status(500).json({ success: false, message: 'Server error during authentication' });
+  } catch (err) {
+    console.error('Error authenticating admin:', err.message);
+    return res.status(401).json({ success: false, message: 'Token is not valid' });
   }
 };
 
