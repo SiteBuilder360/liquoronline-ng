@@ -162,9 +162,10 @@ app.use('/public', express.static(path.join(__dirname, 'public')));
 // Register API routes
 app.use('/api/upload', uploadRoutes);
 app.use('/api/admin', adminRoutes);
+app.use('/api/admin', adminPasswordResetRoutes);
+// adminManagementRoutes is already registered at the top
 app.use('/api/sales-rep', salesRepRoutes);
 app.use('/api/manage-sales-rep', salesRepManagementRoutes);
-app.use('/api/admin', adminPasswordResetRoutes);
 app.use('/api/email-templates', emailTemplatesRoutes);
 app.use('/api/customizations', customizationRoutes);
 app.use('/api/testimonials', testimonialRoutes);
@@ -2121,8 +2122,8 @@ app.get('/api/backups/download/:filename', authenticateAdmin, async (req, res) =
   }
 });
 
-// Admin Authentication Routes
-app.post('/api/admin/login', async (req, res) => {
+// Super Admin Authentication Route
+app.post('/api/super-admin/login', async (req, res) => {
   try {
     const { username, password } = req.body;
 
@@ -2134,13 +2135,36 @@ app.post('/api/admin/login', async (req, res) => {
       });
     }
 
-    // Find admin by username or email
-    const admin = await Admin.findOne({
-      $or: [
-        { username: username },
-        { email: username }
-      ]
+    console.log(`Super Admin login attempt with identifier: ${username}`);
+    
+    // Declare admin variable to store the result
+    let admin = null;
+    
+    // First try direct email lookup (most likely case for email login)
+    // Use a case-insensitive query for emails
+    admin = await Admin.findOne({
+      email: { $regex: new RegExp(`^${username}$`, 'i') },
+      role: 'superadmin' // Only look for superadmins
     });
+    
+    // Log result of email lookup
+    if (admin) {
+      console.log(`Found superadmin by email: ${admin.email}, username: ${admin.username}, role: ${admin.role}`);
+    } else {
+      console.log(`No superadmin found with email: ${username}, trying username lookup`);
+      
+      // If not found by email, try username
+      admin = await Admin.findOne({ 
+        username: username,
+        role: 'superadmin' // Only look for superadmins
+      });
+      
+      if (admin) {
+        console.log(`Found superadmin by username: ${admin.username}, email: ${admin.email}, role: ${admin.role}`);
+      } else {
+        console.log(`No superadmin found with username: ${username}`);
+      }
+    }
 
     // Check if admin exists
     if (!admin) {
@@ -2236,7 +2260,159 @@ app.post('/api/admin/login', async (req, res) => {
         id: admin._id,
         username: admin.username,
         email: admin.email,
-        lastLogin: admin.lastLogin
+        lastLogin: admin.lastLogin,
+        role: admin.role // Include role in the response
+      }
+    });
+  } catch (error) {
+    console.error('Super Admin login error:', error);
+    res.status(500).json({ 
+      success: false, 
+      message: 'Server error during login' 
+    });
+  }
+});
+
+// Admin Authentication Routes
+app.post('/api/admin/login', async (req, res) => {
+  try {
+    const { username, password } = req.body;
+
+    // Validate input
+    if (!username || !password) {
+      return res.status(400).json({ 
+        success: false, 
+        message: 'Username and password are required' 
+      });
+    }
+
+    console.log(`Admin login attempt with identifier: ${username}`);
+    
+    // Declare admin variable to store the result
+    let admin = null;
+    
+    // First try direct email lookup (most likely case for email login)
+    // Use a case-insensitive query for emails
+    admin = await Admin.findOne({
+      email: { $regex: new RegExp(`^${username}$`, 'i') },
+      role: 'admin' // Only look for regular admins
+    });
+    
+    // Log result of email lookup
+    if (admin) {
+      console.log(`Found admin by email: ${admin.email}, username: ${admin.username}, role: ${admin.role}`);
+    } else {
+      console.log(`No admin found with email: ${username}, trying username lookup`);
+      
+      // If not found by email, try username
+      admin = await Admin.findOne({
+        username: username,
+        role: 'admin' // Only look for regular admins
+      });
+      
+      if (admin) {
+        console.log(`Found admin by username: ${admin.username}, email: ${admin.email}, role: ${admin.role}`);
+      } else {
+        console.log(`No admin found with username: ${username}`);
+      }
+    }
+
+    // Check if admin exists
+    if (!admin) {
+      return res.status(401).json({ 
+        success: false, 
+        message: 'Invalid credentials' 
+      });
+    }
+
+    // Check if admin is active
+    if (!admin.isActive) {
+      return res.status(403).json({ 
+        success: false, 
+        message: 'Account is inactive. Please contact support.' 
+      });
+    }
+
+    // Verify password
+    const isMatch = await admin.comparePassword(password);
+    if (!isMatch) {
+      return res.status(401).json({ 
+        success: false, 
+        message: 'Invalid credentials' 
+      });
+    }
+
+    // Check if 2FA is enabled and verified
+    if (admin.twoFactorEnabled && admin.twoFactorVerified) {
+      // For authenticator app method
+      if (admin.twoFactorMethod === 'authenticator' && admin.totpEnabled) {
+        // Return response requiring authenticator verification
+        return res.json({
+          success: true,
+          requiresTwoFactor: true,
+          twoFactorMethod: 'authenticator',
+          message: 'Please enter the code from your authenticator app',
+          email: admin.email,
+          emailMasked: admin.email.replace(/(.{2})(.*)(?=@)/, function(gp1, gp2, gp3) { return gp2 + "*".repeat(gp3.length); })
+        });
+      } else {
+        // Email-based 2FA is the default or fallback method
+        // Generate 2FA verification code
+        const verificationCode = Math.floor(100000 + Math.random() * 900000).toString();
+        const verificationExpires = new Date();
+        verificationExpires.setMinutes(verificationExpires.getMinutes() + 10); // 10 minutes expiry
+        
+        // Save to admin record
+        admin.twoFactorCode = verificationCode;
+        admin.twoFactorCodeExpires = verificationExpires;
+        await admin.save();
+        
+        // Send verification email
+        const { sendTwoFactorVerificationEmail } = require('./services/adminEmailService');
+        await sendTwoFactorVerificationEmail(admin.email, verificationCode);
+        
+        // Return response requiring 2FA verification
+        return res.json({
+          success: true,
+          requiresTwoFactor: true,
+          twoFactorMethod: 'email',
+          message: 'Please check your email for the verification code',
+          email: admin.email,
+          emailMasked: admin.email.replace(/(.{2})(.*)(?=@)/, function(gp1, gp2, gp3) { return gp2 + "*".repeat(gp3.length); })
+        });
+      }
+    }
+
+    // If 2FA is not enabled, proceed with normal login
+    // Update last login time
+    admin.lastLogin = new Date();
+    await admin.save();
+
+    // Generate JWT token
+    const token = jwt.sign(
+      { id: admin._id, username: admin.username },
+      JWT_SECRET,
+      { expiresIn: '24h' }
+    );
+
+    // Set cookie
+    res.cookie('adminToken', token, {
+      httpOnly: true,
+      maxAge: 24 * 60 * 60 * 1000, // 24 hours
+      sameSite: 'strict',
+      secure: process.env.NODE_ENV === 'production'
+    });
+
+    // Return success
+    res.json({
+      success: true,
+      message: 'Login successful',
+      admin: {
+        id: admin._id,
+        username: admin.username,
+        email: admin.email,
+        lastLogin: admin.lastLogin,
+        role: admin.role // Include role in the response
       }
     });
   } catch (error) {
@@ -2263,6 +2439,7 @@ app.get('/api/admin/me', authenticateAdmin, (req, res) => {
       username: req.admin.username,
       email: req.admin.email,
       lastLogin: req.admin.lastLogin,
+      role: req.admin.role,
       twoFactorEnabled: req.admin.twoFactorEnabled || false,
       twoFactorVerified: req.admin.twoFactorVerified || false,
       twoFactorMethod: req.admin.twoFactorMethod || null,
@@ -4112,6 +4289,9 @@ app.put('/api/admin/settings', authenticateAdmin, async (req, res) => {
 // Register API routes
 app.use('/api/admin', adminRoutes);
 app.use('/api/admin', adminPasswordResetRoutes);
+// Add admin management routes
+const adminManagementRoutes = require('./routes/adminManagement');
+app.use('/api/manage-admin', adminManagementRoutes);
 // uploadRoutes already registered at the top
 
 // ... rest of the API routes and middleware ...

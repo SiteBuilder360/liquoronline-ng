@@ -291,7 +291,7 @@ router.post('/2fa/verify', async (req, res) => {
       secure: process.env.NODE_ENV === 'production'
     });
     
-    // Return success
+    // Return success with role information
     res.json({
       success: true,
       message: 'Login successful',
@@ -299,7 +299,8 @@ router.post('/2fa/verify', async (req, res) => {
         id: admin._id,
         username: admin.username,
         email: admin.email,
-        lastLogin: admin.lastLogin
+        lastLogin: admin.lastLogin,
+        role: admin.role // Include role in response
       }
     });
   } catch (err) {
@@ -487,7 +488,7 @@ router.post('/2fa/verify-login-authenticator', async (req, res) => {
       secure: process.env.NODE_ENV === 'production'
     });
     
-    // Return success
+    // Return success with role information
     res.json({
       success: true,
       message: 'Login successful',
@@ -495,7 +496,8 @@ router.post('/2fa/verify-login-authenticator', async (req, res) => {
         id: admin._id,
         username: admin.username,
         email: admin.email,
-        lastLogin: admin.lastLogin
+        lastLogin: admin.lastLogin,
+        role: admin.role // Include role in response
       }
     });
   } catch (err) {
