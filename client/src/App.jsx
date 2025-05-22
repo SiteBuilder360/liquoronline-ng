@@ -51,6 +51,7 @@ const RegisterPage = lazy(() => import('./pages/RegisterPage'));
 const ContactInfoPage = lazy(() => import('./pages/ContactInfoPage'));
 const RegisterConfirmationPage = lazy(() => import('./pages/RegisterConfirmationPage'));
 const AdminLoginPage = lazy(() => import('./pages/admin/AdminLoginPage'));
+const SuperAdminLoginPage = lazy(() => import('./pages/admin/SuperAdminLoginPage'));
 const AdminDashboard = lazy(() => import('./pages/admin/AdminDashboard'));
 const DashboardHome = lazy(() => import('./pages/admin/DashboardHome'));
 const ProductsManagement = lazy(() => import('./pages/admin/ProductsManagement'));
@@ -97,6 +98,7 @@ const SalesRepManagement = lazy(() => import('./pages/admin/SalesRepManagement')
 const SalesRepOrdersPage = lazy(() => import('./pages/admin/SalesRepOrdersPage'));
 const SalesRepOrderDetailPage = lazy(() => import('./pages/admin/SalesRepOrderDetailPage'));
 const NewsletterSubscribers = lazy(() => import('./pages/admin/NewsletterSubscribers'));
+const AdminManagement = lazy(() => import('./pages/admin/AdminManagement'));
 
 // HOC to wrap pages with animation
 const withPageAnimation = (Component) => (props) => (
@@ -124,6 +126,7 @@ const AnimatedRegisterPage = withPageAnimation(RegisterPage);
 const AnimatedContactInfoPage = withPageAnimation(ContactInfoPage);
 const AnimatedRegisterConfirmationPage = withPageAnimation(RegisterConfirmationPage);
 const AnimatedAdminLoginPage = withPageAnimation(AdminLoginPage);
+const AnimatedSuperAdminLoginPage = withPageAnimation(SuperAdminLoginPage);
 const AnimatedFavoritesPage = withPageAnimation(FavoritesPage);
 const AnimatedProfilePage = withPageAnimation(ProfilePage);
 const AnimatedExcelDemoPage = withPageAnimation(ExcelDemoPage);
@@ -169,6 +172,7 @@ const AdminRoutes = () => (
       <Route path="discount-codes" element={<DiscountCodesPage />} />
       <Route path="settings" element={<AdminSettings />} />
       <Route path="sales-representatives" element={<SalesRepManagement />} />
+      <Route path="admin-management" element={<AdminManagement />} />
       <Route path="content-manager" element={<ContentManager />} />
       <Route path="testimonials" element={<TestimonialsManager />} />
       <Route path="email-templates" element={<EmailTemplatesPage />} />
@@ -245,6 +249,7 @@ function App() {
                                     
                                     {/* Admin Routes */}
                                     <Route path="/admin" element={<AnimatedAdminLoginPage />} />
+                                    <Route path="/super-admin" element={<AnimatedSuperAdminLoginPage />} />
                                     <Route path="/admin/dashboard/*" element={<ProtectedAdminRoute element={<AdminRoutes />} />} />
                                     
                                     {/* Sales Representative Routes */}

@@ -22,8 +22,9 @@ const AdminLoginPage = () => {
   const [verificationCode, setVerificationCode] = useState('');
   const [verificationError, setVerificationError] = useState(null);
   const [loginInProgress, setLoginInProgress] = useState(false);
-  const [activeTab, setActiveTab] = useState('admin');
-  const [userType, setUserType] = useState('admin'); // Track whether we're handling admin or sales rep
+  const [loginError, setLoginError] = useState(null);
+  const [userType, setUserType] = useState('admin'); // Default to admin tab
+  const [activeTab, setActiveTab] = useState('admin'); // Track the active tab
 
   useEffect(() => {
     document.title = 'Admin Login - Liquor Online';
@@ -52,34 +53,124 @@ const AdminLoginPage = () => {
     }));
   };
 
+  const handleTabChange = (tab) => {
+    setActiveTab(tab);
+    setUserType(tab);
+    setLoginError(null); // Clear any errors when switching tabs
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
+    
+    // Basic validation
+    if (!formData.username || !formData.password) {
+      setLoginError('Please enter both username/email and password');
+      return;
+    }
     
     try {
       setLoginInProgress(true);
       setVerificationError(null);
+      setLoginError(null);
       
-      // Use appropriate login function based on active tab
-      const loginFunction = activeTab === 'admin' ? adminLogin : salesRepLogin;
-      const result = await loginFunction({
-        username: formData.username,
-        password: formData.password
-      });
+      console.log(`Login attempt as ${activeTab} with:`, { username: formData.username, password: '*'.repeat(formData.password.length) });
       
-      if (result && result.requiresTwoFactor) {
-        // Set 2FA verification data and user type
-        setTwoFactorData(result);
-        setUserType(activeTab);
-      } else if (result && result.success) {
-        // Redirect to appropriate page
-        if (activeTab === 'admin') {
-          navigate('/admin/dashboard');
-        } else {
-          navigate('/admin/orders');
+      // Based on active tab, try the appropriate login
+      if (activeTab === 'admin') {
+        // Admin login
+        try {
+          console.log('Trying admin login with:', formData.username);
+          const adminResult = await adminLogin({
+            username: formData.username,
+            password: formData.password
+          });
+          
+          console.log('Admin login result:', adminResult);
+          
+          if (adminResult && adminResult.requiresTwoFactor) {
+            // Set 2FA verification data for admin
+            console.log('2FA required for admin login');
+            setTwoFactorData(adminResult);
+            setUserType('admin');
+            return;
+          } else if (adminResult && adminResult.success) {
+            // Admin login successful
+            console.log('Admin login successful for:', formData.username, 'Role:', adminResult.admin?.role);
+            
+            // Navigate to the dashboard
+            console.log('Navigating to admin dashboard');
+            navigate('/admin/dashboard');
+            return;
+          } else if (adminResult && adminResult.error) {
+            // Handle error from AdminAuthContext
+            console.log('Admin login error:', adminResult.error);
+            throw new Error(adminResult.error);
+          } else {
+            console.log('Admin login returned unexpected result:', adminResult);
+            throw new Error('An unexpected error occurred');
+          }
+        } catch (adminErr) {
+          console.error('Admin login error details:', adminErr);
+          
+          // Show appropriate error messages
+          if (adminErr.message.includes('inactive')) {
+            setLoginError('Your account is inactive. Please contact support for assistance.');
+          } else if (adminErr.message.includes('Invalid credentials')) {
+            setLoginError('Invalid username or password. Please double-check your credentials and try again.');
+          } else if (adminErr.message.includes('network') || adminErr.message.includes('server')) {
+            setLoginError(`Server error: ${adminErr.message}`);
+          } else {
+            setLoginError(`Error: ${adminErr.message || 'Login failed'}`);
+          }
+        }
+      } else if (activeTab === 'sales') {
+        // Sales rep login
+        try {
+          console.log('Trying sales rep login with:', formData.username);
+          const salesResult = await salesRepLogin({
+            username: formData.username,
+            password: formData.password
+          });
+          
+          console.log('Sales rep login result:', salesResult);
+          
+          if (salesResult && salesResult.requiresTwoFactor) {
+            // Set 2FA verification data for sales rep
+            console.log('2FA required for sales rep login');
+            setTwoFactorData(salesResult);
+            setUserType('sales');
+            return;
+          } else if (salesResult && salesResult.success) {
+            // Sales rep login successful
+            console.log('Sales rep login successful for:', formData.username);
+            navigate('/admin/orders');
+            return;
+          } else if (salesResult && salesResult.error) {
+            // Handle error from SalesRepAuthContext
+            console.log('Sales rep login error:', salesResult.error);
+            throw new Error(salesResult.error);
+          } else {
+            console.log('Sales rep login returned unexpected result:', salesResult);
+            throw new Error('An unexpected error occurred');
+          }
+        } catch (salesErr) {
+          console.error('Sales rep login error details:', salesErr);
+          
+          // Show appropriate error messages
+          if (salesErr.message.includes('inactive')) {
+            setLoginError('Your account is inactive. Please contact support for assistance.');
+          } else if (salesErr.message.includes('Invalid credentials')) {
+            setLoginError('Invalid username or password. Please double-check your credentials and try again.');
+          } else if (salesErr.message.includes('network') || salesErr.message.includes('server')) {
+            setLoginError(`Server error: ${salesErr.message}`);
+          } else {
+            setLoginError(`Error: ${salesErr.message || 'Login failed'}`);
+          }
         }
       }
     } catch (err) {
-      console.error('Login error:', err);
+      console.error('General login error:', err);
+      setLoginError(`Login error: ${err.message || 'Unknown error occurred'}`);
     } finally {
       setLoginInProgress(false);
     }
@@ -169,10 +260,6 @@ const AdminLoginPage = () => {
     setVerificationError(null);
   };
 
-  // Get the current error based on active tab
-  const currentError = activeTab === 'admin' ? adminError : salesRepError;
-  const isLoading = activeTab === 'admin' ? adminLoading : salesRepLoading;
-
   return (
     <div className="admin-page min-h-screen bg-gray-50">
       {/* Hero Banner */}
@@ -213,39 +300,6 @@ const AdminLoginPage = () => {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: 0.3 }}
         >
-          {/* Tabs Navigation */}
-          {!twoFactorData && (
-            <div className="flex border-b border-gray-200 mb-6">
-              <button
-                className={`flex-1 py-3 font-serif uppercase text-sm font-medium transition-colors relative ${
-                  activeTab === 'admin' ? 'text-[#c0a483]' : 'text-gray-500 hover:text-gray-700'
-                }`}
-                onClick={() => setActiveTab('admin')}
-              >
-                Administrator Access
-                {activeTab === 'admin' && (
-                  <motion.div 
-                    className="absolute bottom-0 left-0 h-0.5 w-full bg-[#c0a483]"
-                    layoutId="tabIndicator"
-                  />
-                )}
-              </button>
-              <button
-                className={`flex-1 py-3 font-serif uppercase text-sm font-medium transition-colors relative ${
-                  activeTab === 'sales' ? 'text-[#c0a483]' : 'text-gray-500 hover:text-gray-700'
-                }`}
-                onClick={() => setActiveTab('sales')}
-              >
-                Sales Representative Access
-                {activeTab === 'sales' && (
-                  <motion.div 
-                    className="absolute bottom-0 left-0 h-0.5 w-full bg-[#c0a483]"
-                    layoutId="tabIndicator"
-                  />
-                )}
-              </button>
-            </div>
-          )}
           
           {twoFactorData ? (
             <div>
@@ -316,30 +370,51 @@ const AdminLoginPage = () => {
             </div>
           ) : (
             <>
-              {/* Tab Content */}
               <motion.div
-                key={activeTab}
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 transition={{ duration: 0.3 }}
               >
+                {/* Login tabs */}
+                <div className="flex border-b border-gray-200 mb-8">
+                  <button
+                    onClick={() => handleTabChange('admin')}
+                    className={`flex-1 py-3 font-serif uppercase text-center transition-colors duration-300 ${
+                      activeTab === 'admin'
+                        ? 'text-[#c0a483] border-b-2 border-[#c0a483] font-medium'
+                        : 'text-gray-500 hover:text-[#c0a483]'
+                    }`}
+                  >
+                    Administrator
+                  </button>
+                  <button
+                    onClick={() => handleTabChange('sales')}
+                    className={`flex-1 py-3 font-serif uppercase text-center transition-colors duration-300 ${
+                      activeTab === 'sales'
+                        ? 'text-[#c0a483] border-b-2 border-[#c0a483] font-medium'
+                        : 'text-gray-500 hover:text-[#c0a483]'
+                    }`}
+                  >
+                    Sales Representative
+                  </button>
+                </div>
+                
                 <h2 className="text-2xl font-bold text-dark mb-6 text-center font-serif uppercase">
-                  {activeTab === 'admin' ? 'Administrator Access' : 'Sales Representative Access'}
+                  {activeTab === 'admin' ? 'Administrator Access' : 'Sales Rep Access'}
                 </h2>
                 
                 {/* Display error message if there is one */}
-                {currentError && (
+                {loginError && (
                   <motion.div 
                     className="mb-4 p-3 bg-red-100 border-l-4 border-red-500 text-red-700"
                     initial={{ opacity: 0, x: -20 }}
                     animate={{ opacity: 1, x: 0 }}
                     transition={{ duration: 0.3 }}
                   >
-                    <p className="font-serif">{currentError}</p>
+                    <p className="font-serif">{loginError}</p>
                   </motion.div>
                 )}
                 
-                {/* Login form - same for both tabs for now, can be customized later */}
                 <form onSubmit={handleSubmit}>
                   <div className="mb-4">
                     <label htmlFor="username" className="block text-gray-700 mb-2 font-serif">Username or Email</label>
@@ -389,7 +464,7 @@ const AdminLoginPage = () => {
                   
                   <motion.button 
                     type="submit"
-                    disabled={loginInProgress || isLoading}
+                    disabled={loginInProgress || (activeTab === 'admin' ? adminLoading : salesRepLoading)}
                     className="w-full bg-black text-white py-3 uppercase font-serif transition-all duration-300 hover:bg-[#c0a483] disabled:bg-gray-400 rounded-md hover:shadow-md hover:-translate-y-1 active:translate-y-0"
                     whileHover={{ scale: 1.01 }}
                     whileTap={{ scale: 0.98 }}
@@ -398,6 +473,20 @@ const AdminLoginPage = () => {
                   </motion.button>
                 </form>
               </motion.div>
+
+              <div className="mt-6">
+                <p className="text-center text-gray-600 font-serif text-sm">
+                  {activeTab === 'admin'
+                    ? 'Login with your administrator credentials to access the admin panel.'
+                    : 'Login with your sales representative credentials to access the sales portal.'}
+                </p>
+              </div>
+              
+              <div className="mt-4 text-center">
+                <Link to="/super-admin" className="text-[#c0a483] hover:text-black font-serif animated-link">
+                  Super Admin Login
+                </Link>
+              </div>
             </>
           )}
           
