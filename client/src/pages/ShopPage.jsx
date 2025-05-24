@@ -34,6 +34,7 @@ const ShopPage = () => {
   const [colorOptions, setColorOptions] = useState([]);
   const [brandOptions, setBrandOptions] = useState([]);
   const [countryOptions, setCountryOptions] = useState([]);
+  const [varietalOptions, setVarietalOptions] = useState([]);
 
   // Collapsible filter sections
   const [openSections, setOpenSections] = useState({
@@ -41,7 +42,8 @@ const ShopPage = () => {
     color: false,
     brands: false,
     type: false,
-    country: false
+    country: false,
+    varietal: false
   });
 
   // State for filters
@@ -51,6 +53,7 @@ const ShopPage = () => {
     types: [],
     colors: [],
     countries: [],
+    varietals: [],
     tags: []  // Add tags filter
   });
 
@@ -73,6 +76,7 @@ const ShopPage = () => {
         types: [],
         colors: [],
         countries: [],
+        varietals: [],
         tags: []
       };
 
@@ -137,8 +141,15 @@ const ShopPage = () => {
       // Get varietal from URL
       const varietal = searchParams.get('varietal');
       if (varietal) {
-        // Handle varietal filtering if needed
-        // This would depend on how varietals are stored in your product data
+        // Find the matching varietal with proper capitalization
+        const matchedVarietal = products
+          .map(p => p.varietal || p['tax:wine_varietal'])
+          .filter(Boolean)
+          .find(v => v.toLowerCase() === varietal.toLowerCase());
+        
+        if (matchedVarietal) {
+          newFilters.varietals.push(matchedVarietal);
+        }
       }
 
       // Get tag from URL
@@ -189,6 +200,7 @@ const ShopPage = () => {
       types: [],
       colors: [],
       countries: [],
+      varietals: [],
       tags: []
     });
     setSpecialFilter(null);
@@ -405,6 +417,17 @@ const ShopPage = () => {
       console.log('After applying country filters:', filtered.length);
     }
 
+    // Apply varietal filters if any are active
+    if (activeFilters.varietals.length > 0) {
+      filtered = filtered.filter(product => {
+        const varietal = product.varietal || product['tax:wine_varietal'];
+        return varietal && activeFilters.varietals.some(filter =>
+          varietal.toUpperCase() === filter.toUpperCase()
+        );
+      });
+      console.log('After applying varietal filters:', filtered.length);
+    }
+
     // Apply tag filters if any are active
     if (activeFilters.tags.length > 0) {
       filtered = filtered.filter(product => {
@@ -464,6 +487,13 @@ const ShopPage = () => {
     setCountryOptions(countries.map(country => ({
       name: country,
       count: filtered.filter(p => (p.country || p['tax:Country']) === country).length
+    })));
+
+    // Extract unique varietals
+    const varietals = [...new Set(baseProductsForFilters.map(product => product.varietal || product['tax:wine_varietal']).filter(Boolean))];
+    setVarietalOptions(varietals.map(varietal => ({
+      name: varietal.charAt(0).toUpperCase() + varietal.slice(1).toLowerCase(),
+      count: filtered.filter(p => (p.varietal || p['tax:wine_varietal']) === varietal).length
     })));
 
     // Apply sorting if needed
@@ -678,7 +708,7 @@ const ShopPage = () => {
                 >
                   <span 
                     className="inline-block w-3 h-3 rounded-full mr-1" 
-                    style={{ 
+                    style={{
                       backgroundColor: filter.toLowerCase() === 'red' ? '#8B0000' :
                         filter.toLowerCase() === 'white' ? '#F5F5DC' :
                         filter.toLowerCase() === 'rosé' ? '#FFB6C1' : 
@@ -803,6 +833,43 @@ const ShopPage = () => {
                 ))}
               </div>
             </div>
+
+            {/* Varietal - Only show when Wine category is selected */}
+            {activeFilters.categories.some(category => category.toUpperCase() === 'WINE') && (
+              <div className="mb-8">
+                <h3
+                  className="font-['Open_Sans',sans-serif] font-normal text-black text-[18px] border-b border-black pb-2 mb-6 flex items-center justify-between cursor-pointer"
+                  onClick={() => toggleSection('varietal')}
+                >
+                  Varietal
+                  <ChevronDownIcon className={`h-4 w-4 transition-transform ${openSections.varietal ? 'rotate-180' : ''}`} />
+                </h3>
+                {openSections.varietal && (
+                  <div className="space-y-5 max-h-40 overflow-y-auto pr-2 custom-scrollbar">
+                    {varietalOptions.map((varietal) => (
+                      // Only display varietals with products or if no filters are active
+                      (varietal.count > 0 || totalActiveFilters === 0) && (
+                        <div key={varietal.name} className="flex items-center pl-1">
+                          <input
+                            type="checkbox"
+                            id={`varietal-${varietal.name.toLowerCase().replace(/\s+/g, '-')}`}
+                            className="w-4 h-4 text-gray-500 border-gray-300 rounded focus:ring-gray-500 cursor-pointer"
+                            checked={isFilterActive('varietals', varietal.name)}
+                            onChange={() => toggleFilter('varietals', varietal.name)}
+                          />
+                          <label
+                            htmlFor={`varietal-${varietal.name.toLowerCase().replace(/\s+/g, '-')}`}
+                            className="cursor-pointer pl-4 font-['Open_Sans',sans-serif] font-normal text-[15px] leading-[20px] text-[#868686] hover:text-black"
+                          >
+                            {varietal.name.toUpperCase()} <span className="text-[#c0a483] ml-1">{varietal.count}</span>
+                          </label>
+                        </div>
+                      )
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
 
             {/* Color */}
             {colorOptions.some(option => option.count > 0) || totalActiveFilters === 0 ? (
@@ -1007,6 +1074,40 @@ const ShopPage = () => {
                     </div>
                   </div>
                   
+                  {/* Varietal - Only show when Wine category is selected */}
+                  {activeFilters.categories.some(category => category.toUpperCase() === 'WINE') && (
+                    <div className="mb-6 border-t border-gray-100 pt-4">
+                      <h3
+                        className="text-sm font-bold uppercase border-b border-black pb-2 mb-6 flex items-center justify-between cursor-pointer"
+                        onClick={() => toggleSection('varietal')}
+                      >
+                        Varietal
+                        <ChevronDownIcon className={`h-4 w-4 transition-transform text-gray-500 ${openSections.varietal ? 'rotate-180' : ''}`} />
+                      </h3>
+                      {openSections.varietal && (
+                        <div className="space-y-3 mt-3">
+                          {varietalOptions.map((varietal) => (
+                            <div key={varietal.name} className="flex items-center">
+                              <input
+                                type="checkbox"
+                                id={`mobile-varietal-${varietal.name.toLowerCase().replace(/\s+/g, '-')}`}
+                                className="mr-2 w-4 h-4 text-gray-500 border-gray-300 rounded focus:ring-gray-500 cursor-pointer"
+                                checked={isFilterActive('varietals', varietal.name)}
+                                onChange={() => toggleFilter('varietals', varietal.name)}
+                              />
+                              <label
+                                htmlFor={`mobile-varietal-${varietal.name.toLowerCase().replace(/\s+/g, '-')}`}
+                                className="cursor-pointer text-sm text-gray-700 hover:text-black"
+                              >
+                                {varietal.name.toUpperCase()} <span className="text-[#c0a483] ml-1">{varietal.count}</span>
+                              </label>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  )}
+
                   {/* Color */}
                   {colorOptions.some(option => option.count > 0) || totalActiveFilters === 0 ? (
                     <div className="mb-6 border-t border-gray-100 pt-4">
@@ -1244,6 +1345,18 @@ const ShopPage = () => {
                           <button
                             key={`country-${filter}`}
                             onClick={() => removeFilter('countries', filter)}
+                            className="inline-flex items-center bg-gray-100 px-3 py-1 rounded-full text-sm"
+                          >
+                            {filter}
+                            <XMarkIcon className="h-4 w-4 ml-1" />
+                          </button>
+                        ))}
+
+                        {/* Varietal filters */}
+                        {activeFilters.varietals.map(filter => (
+                          <button
+                            key={`varietal-${filter}`}
+                            onClick={() => removeFilter('varietals', filter)}
                             className="inline-flex items-center bg-gray-100 px-3 py-1 rounded-full text-sm"
                           >
                             {filter}

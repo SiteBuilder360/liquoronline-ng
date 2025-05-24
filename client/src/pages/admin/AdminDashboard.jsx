@@ -23,7 +23,8 @@ import {
   EnvelopeIcon,
   UserGroupIcon,
   Bars3Icon,
-  XMarkIcon
+  XMarkIcon,
+  KeyIcon
 } from '@heroicons/react/24/outline';
 import { useAdminAuth } from '../../contexts/AdminAuthContext';
 import { useSalesRepAuth } from '../../contexts/SalesRepAuthContext';
@@ -361,6 +362,18 @@ const AdminDashboard = () => {
                   icon={<UserGroupIcon className="h-5 w-5" />}
                   label="Sales Representatives"
                   active={activeMenu === 'sales-representatives'}
+                />
+                <NavItem 
+                  to="/admin/dashboard/admin-management"
+                  icon={<KeyIcon className="h-5 w-5" />}
+                  label="Admin Management"
+                  active={activeMenu === 'admin-management'}
+                />
+                <NavItem 
+                  to="/admin/dashboard/newsletter-subscribers"
+                  icon={<EnvelopeIcon className="h-5 w-5" />}
+                  label="Newsletter Subscribers"
+                  active={activeMenu === 'newsletter-subscribers'}
                 />
               </div>
               

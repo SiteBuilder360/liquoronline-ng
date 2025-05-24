@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import ExcelFileUploader from '../../components/admin/ExcelFileUploader';
+import ExcelFileAppender from '../../components/admin/ExcelFileAppender';
 import { getProducts } from '../../data/productLoader';
 import { DocumentTextIcon, TableCellsIcon, ArrowDownTrayIcon } from '@heroicons/react/24/outline';
 import { useTaxonomy } from '../../context/TaxonomyContext';
@@ -131,8 +132,11 @@ function ExcelManagement() {
           )}
         </div>
         
-        {/* Excel File Uploader Section */}
+        {/* Excel File Uploader Section (Replace) */}
         <ExcelFileUploader />
+        
+        {/* Excel File Appender Section (Append) */}
+        <ExcelFileAppender />
         
         {/* Excel File Naming Information */}
         <div className="bg-white p-4 sm:p-6 rounded-lg shadow-md">
@@ -159,9 +163,11 @@ function ExcelManagement() {
               extracts taxonomy data (categories, brands, countries, varietals) and updates the database.
             </p>
             <p className="bg-blue-50 p-2 rounded border border-blue-200 text-blue-800">
-              <span className="font-medium">MongoDB database sync:</span> When you upload an Excel file, all products are synced to the MongoDB database.
-              This means your website will immediately display the products from your Excel file after upload.
-              Similarly, when you download the Excel file, it will contain the current products from the MongoDB database.
+              <span className="font-medium">Two ways to update products:</span> 
+              <ul className="mt-1 ml-2 list-disc pl-3">
+                <li><span className="font-medium">Replace:</span> Use "Upload and Replace" to completely replace all products with new data.</li>
+                <li><span className="font-medium">Append:</span> Use "Upload and Append" to add new products while keeping existing ones (duplicates by SKU are skipped).</li>
+              </ul>
             </p>
           </div>
         </div>
