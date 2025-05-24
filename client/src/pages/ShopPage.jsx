@@ -8,6 +8,8 @@ import ProductCard from '../components/product/ProductCard';
 import OptimizedImage from '../components/common/OptimizedImage';
 import { getFilters } from '../data/productLoader';
 import { useProducts } from '../context/ProductContext';
+import SEOHead from '../components/common/SEOHead';
+import { generateCollectionSchema } from '../utils/seoHelpers';
 
 // No need for mock product data since we're importing from productLoader
 
@@ -638,6 +640,19 @@ const ShopPage = () => {
 
   return (
     <div className="bg-white">
+      <SEOHead
+        title={`Shop ${activeFilters.categories.length > 0 ? activeFilters.categories.join(', ') + ' - ' : ''}Premium Liquor Online | Liquor Online`}
+        description={`Shop premium ${activeFilters.categories.length > 0 ? activeFilters.categories.join(', ').toLowerCase() + ', ' : ''}wines, spirits, and beers online. ${filteredProducts.length} products available with fast delivery across Canada. Browse our extensive collection now.`}
+        keywords={`shop liquor online, ${activeFilters.categories.join(', ')}, ${activeFilters.brands.join(', ')}, ${activeFilters.types.join(', ')}, premium alcohol delivery Canada`}
+        url={`https://demo.liquoronline.ca/shop${location.search}`}
+        type="website"
+        structuredData={generateCollectionSchema(
+          filteredProducts,
+          `Liquor Online Shop${activeFilters.categories.length > 0 ? ' - ' + activeFilters.categories.join(', ') : ''}`,
+          `Browse our collection of premium liquor, wines, and spirits. ${filteredProducts.length} products available.`,
+          `https://demo.liquoronline.ca/shop${location.search}`
+        )}
+      />
       {/* Banner Section */}
       <div className="relative">
         <div
@@ -783,7 +798,7 @@ const ShopPage = () => {
                           <OptimizedImage
                             src={product.image || (product.images && product.images.split(',')[0])}
                             alt={product.name || product.post_title}
-                            className="max-w-[85%] max-h-[85%] w-auto h-auto object-contain mx-auto transition-transform group-hover:scale-105 relative z-10"
+                            className="max-w-[95%] max-h-[95%] w-auto h-auto object-contain mx-auto transition-transform group-hover:scale-105 relative z-10"
                             effect="blur"
                             placeholderSrc="/placeholder.png"
                           />
@@ -1464,7 +1479,7 @@ const ShopPage = () => {
 
             {/* Products Grid */}
             <div className={`
-              grid gap-1 sm:gap-2
+              grid gap-4
               ${viewMode === 'grid-2' ? 'grid-cols-1 sm:grid-cols-2' : 
                 viewMode === 'grid-3' ? 'grid-cols-1 sm:grid-cols-2 md:grid-cols-3' :
                 viewMode === 'grid-4' ? 'grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4' :
@@ -1506,7 +1521,7 @@ const ShopPage = () => {
                         <OptimizedImage
                           src={product.image || (product.images && product.images.split(',')[0])}
                           alt={product.name || product.post_title}
-                          className="max-w-[85%] max-h-[85%] w-auto h-auto object-contain mx-auto transition-transform group-hover:scale-105 relative z-10"
+                          className="max-w-[95%] max-h-[95%] w-auto h-auto object-contain mx-auto transition-transform group-hover:scale-105 relative z-10"
                           effect="blur"
                           placeholderSrc="/placeholder.png"
                         />
@@ -1685,7 +1700,7 @@ const ShopPage = () => {
           display: flex;
           align-items: center;
           justify-content: center;
-          padding: 0.5rem;
+          padding: 0.25rem;
           background-position: center;
           background-size: contain;
           background-repeat: no-repeat;
@@ -1693,8 +1708,8 @@ const ShopPage = () => {
         
         /* Ensure images don't overflow their containers */
         .group img {
-          max-width: 85%;
-          max-height: 85%;
+          max-width: 95%;
+          max-height: 95%;
           width: auto !important;
           height: auto !important;
           object-fit: contain;

@@ -117,6 +117,9 @@ const NavBar = () => {
   const beerDropdownRef = useRef(null);
   const specialDropdownRef = useRef(null);
   
+  // Add refs for the navbar and each dropdown
+  const navbarRef = useRef(null);
+  
   // Function to handle clicks on links inside dropdowns
   const handleDropdownLinkClick = (e, dropdownRef) => {
     // Don't apply this to mobile menu
@@ -677,8 +680,180 @@ const NavBar = () => {
     };
   }, [updateHeaderContent, updateLogoContent]);
 
+  // Update the submenu positioning code to handle mouse movement better
+  useEffect(() => {
+    // Set up specific elements to detect mouse exit on the sides of dropdown menus
+    const setupHorizontalCloseDetection = () => {
+      // Remove any existing close triggers first
+      document.querySelectorAll('.submenu-close-trigger').forEach(el => el.remove());
+      
+      const dropdowns = [
+        winesDropdownRef.current,
+        spiritsDropdownRef.current, 
+        beerDropdownRef.current,
+        specialDropdownRef.current
+      ].filter(Boolean);
+      
+      dropdowns.forEach((dropdown, index) => {
+        const dropdownId = `nav-dropdown-${index}`;
+        dropdown.id = dropdownId;
+        
+        // Create left and right side detectors
+        const leftTrigger = document.createElement('div');
+        leftTrigger.className = 'submenu-close-trigger submenu-left-trigger';
+        leftTrigger.id = `${dropdownId}-left-trigger`;
+        leftTrigger.style.cssText = 'position: fixed; width: 100px; z-index: 999; opacity: 0; pointer-events: none;';
+        
+        const rightTrigger = document.createElement('div');
+        rightTrigger.className = 'submenu-close-trigger submenu-right-trigger';
+        rightTrigger.id = `${dropdownId}-right-trigger`;
+        rightTrigger.style.cssText = 'position: fixed; width: 100px; z-index: 999; opacity: 0; pointer-events: none;';
+        
+        // Add to the document
+        document.body.appendChild(leftTrigger);
+        document.body.appendChild(rightTrigger);
+        
+        // Add mouseenter event handlers to close submenu
+        leftTrigger.addEventListener('mouseenter', () => {
+          dropdown.classList.remove('hover');
+          dropdown.classList.remove('fixed-submenu');
+          leftTrigger.style.pointerEvents = 'none';
+          rightTrigger.style.pointerEvents = 'none';
+        });
+        
+        rightTrigger.addEventListener('mouseenter', () => {
+          dropdown.classList.remove('hover');
+          dropdown.classList.remove('fixed-submenu');
+          leftTrigger.style.pointerEvents = 'none';
+          rightTrigger.style.pointerEvents = 'none';
+        });
+      });
+    };
+    
+    // Call setup function on load
+    setupHorizontalCloseDetection();
+    
+    const handleScroll = () => {
+      // Handle only on desktop
+      if (window.innerWidth < 768) return;
+      
+      // Skip if any of the refs aren't available yet
+      if (!navbarRef.current || !winesDropdownRef.current || !spiritsDropdownRef.current || 
+          !beerDropdownRef.current || !specialDropdownRef.current) return;
+      
+      const dropdowns = [
+        winesDropdownRef.current,
+        spiritsDropdownRef.current,
+        beerDropdownRef.current,
+        specialDropdownRef.current
+      ];
+      
+      const navbarRect = navbarRef.current.getBoundingClientRect();
+      
+      dropdowns.forEach((dropdown, index) => {
+        const dropdownRect = dropdown.getBoundingClientRect();
+        
+        if (dropdown.classList.contains('hover')) {
+          const megaMenu = dropdown.querySelector('.mega-menu');
+          if (megaMenu) {
+            megaMenu.style.top = `${dropdownRect.bottom}px`;
+            dropdown.classList.add('fixed-submenu');
+            
+            // Position the left and right triggers when menu is open
+            const container = megaMenu.querySelector('.container');
+            if (container) {
+              const containerRect = container.getBoundingClientRect();
+              const dropdownId = dropdown.id || `nav-dropdown-${index}`;
+              
+              const leftTrigger = document.getElementById(`${dropdownId}-left-trigger`);
+              const rightTrigger = document.getElementById(`${dropdownId}-right-trigger`);
+              
+              if (leftTrigger && rightTrigger) {
+                // Position and size the triggers
+                const triggerStyles = {
+                  top: `${dropdownRect.top}px`,
+                  height: `${containerRect.bottom - dropdownRect.top}px`,
+                  pointerEvents: 'auto'
+                };
+                
+                // Left trigger position
+                leftTrigger.style.top = triggerStyles.top;
+                leftTrigger.style.height = triggerStyles.height;
+                leftTrigger.style.right = `${window.innerWidth - containerRect.left + 5}px`; 
+                leftTrigger.style.pointerEvents = triggerStyles.pointerEvents;
+                
+                // Right trigger position
+                rightTrigger.style.top = triggerStyles.top;
+                rightTrigger.style.height = triggerStyles.height;
+                rightTrigger.style.left = `${containerRect.right + 5}px`;
+                rightTrigger.style.pointerEvents = triggerStyles.pointerEvents;
+              }
+            }
+          }
+        } else {
+          dropdown.classList.remove('fixed-submenu');
+          
+          // Disable triggers when menu is closed
+          const dropdownId = dropdown.id || `nav-dropdown-${index}`;
+          const leftTrigger = document.getElementById(`${dropdownId}-left-trigger`);
+          const rightTrigger = document.getElementById(`${dropdownId}-right-trigger`);
+          
+          if (leftTrigger) leftTrigger.style.pointerEvents = 'none';
+          if (rightTrigger) rightTrigger.style.pointerEvents = 'none';
+        }
+      });
+    };
+    
+    // Track hover state on dropdowns
+    const dropdowns = [
+      winesDropdownRef.current,
+      spiritsDropdownRef.current,
+      beerDropdownRef.current,
+      specialDropdownRef.current
+    ].filter(Boolean);
+    
+    const mouseEnterHandler = (e) => {
+      e.currentTarget.classList.add('hover');
+      handleScroll(); // Update position immediately on hover
+    };
+    
+    const mouseLeaveHandler = (e) => {
+      // Only close if the relatedTarget (element being entered) is not a submenu element
+      const relatedTarget = e.relatedTarget;
+      const isEnteringSubmenu = relatedTarget && (
+        relatedTarget.classList.contains('mega-menu') || 
+        relatedTarget.closest('.mega-menu')
+      );
+      
+      if (!isEnteringSubmenu) {
+        e.currentTarget.classList.remove('hover');
+      }
+    };
+    
+    dropdowns.forEach(dropdown => {
+      dropdown.addEventListener('mouseenter', mouseEnterHandler);
+      dropdown.addEventListener('mouseleave', mouseLeaveHandler);
+    });
+    
+    window.addEventListener('scroll', handleScroll);
+    window.addEventListener('resize', handleScroll);
+    
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+      window.removeEventListener('resize', handleScroll);
+      
+      dropdowns.forEach(dropdown => {
+        dropdown.removeEventListener('mouseenter', mouseEnterHandler);
+        dropdown.removeEventListener('mouseleave', mouseLeaveHandler);
+      });
+      
+      // Clean up the triggers
+      document.querySelectorAll('.submenu-close-trigger').forEach(el => el.remove());
+    };
+  }, []);
+
   return (
-    <header className="bg-white z-50 top-0 shadow-lg text-[14px]">
+    <header ref={navbarRef} className="bg-white z-50 top-0 shadow-lg text-[14px]">
       {/* Main Navigation */}
       <div className="container-fluid mx-auto px-2 sm:px-2 md:px-3 lg:px-6 py-1 md:py-1 lg:py-3">
         <div className="flex justify-between items-center py-2 md:py-2 lg:py-3">
