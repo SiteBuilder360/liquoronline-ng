@@ -35,6 +35,8 @@
   padding: 1.5rem 2rem;  
   background-color: #fff;
   box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+  position: relative;
+  width: 100%;
 }
 
 /* Grid layout for mega menu content */
@@ -473,4 +475,36 @@
 
 .navbar-icon:hover {
   transform: translateY(-2px);
+}
+
+/* Dropdown styling */
+.dropdown .mega-menu {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  width: 100%;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.2s, visibility 0.2s;
+  z-index: 51;
+}
+
+.dropdown:hover .mega-menu {
+  opacity: 1;
+  visibility: visible;
+}
+
+/* Fix for dropdown menu scroll issue */
+.dropdown.fixed-submenu .mega-menu {
+  position: fixed;
+  top: auto;
+  left: 0;
+  right: 0;
+  z-index: 1000;
+}
+
+/* Disable hover effect temporarily when navigating */
+.dropdown.disable-hover:hover .mega-menu {
+  opacity: 0;
+  visibility: hidden;
 } 
