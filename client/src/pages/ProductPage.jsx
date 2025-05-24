@@ -8,6 +8,8 @@ import { useWishlist } from '../context/WishlistContext';
 import ProductCard from '../components/product/ProductCard';
 import OptimizedImage from '../components/common/OptimizedImage';
 import { toast } from 'react-toastify';
+import SEOHead from '../components/common/SEOHead';
+import { generateProductSchema, generateSEOTitle, generateSEODescription, generateProductKeywords } from '../utils/seoHelpers';
 
 const ProductPage = () => {
   const { id: productSlug } = useParams();
@@ -17,6 +19,7 @@ const ProductPage = () => {
   const [loading, setLoading] = useState(true);
   const [notFound, setNotFound] = useState(false);
   const [error, setError] = useState(null);
+  const [selectedImage, setSelectedImage] = useState(0);
 
   const { addToCart } = useCart();
   const { products } = useProducts();
@@ -196,6 +199,15 @@ const ProductPage = () => {
 
   return (
     <div className="bg-white">
+      <SEOHead
+        title={generateSEOTitle(product.name, product.category, product.brand)}
+        description={generateSEODescription(product)}
+        keywords={generateProductKeywords(product)}
+        url={`https://demo.liquoronline.ca/product/${product.id}`}
+        image={product.image}
+        type="product"
+        structuredData={generateProductSchema(product)}
+      />
       <div className="container mx-auto px-4 py-8">
         {/* Breadcrumbs */}
         {/* <div className="mb-6">

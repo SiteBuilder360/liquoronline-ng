@@ -682,24 +682,24 @@ async function backupExcelFile(inMemoryMode = false) {
       
       // Convert to buffer for upload to MinIO
       const excelBuffer = XLSX.write(workbook, { type: 'buffer', bookType: 'xlsx' });
-      
-      // Upload to MinIO S3 instead of storing locally
+    
+    // Upload to MinIO S3 instead of storing locally
       const uploadResult = await uploadBackupToS3(excelBuffer, backupFilename);
-      console.log(`Backup created in MinIO S3: ${uploadResult.url}`);
-      
-      // Keep only the most recent backups on S3 based on retention setting
-      const backupsList = await listBackupsFromS3();
-      
-      // If we have more than MAX_BACKUPS files, delete the oldest ones
-      if (backupsList.length > BACKUP_RETENTION_COUNT) {
-        console.log(`Removing ${backupsList.length - BACKUP_RETENTION_COUNT} old backup files from S3...`);
-        for (let i = BACKUP_RETENTION_COUNT; i < backupsList.length; i++) {
-          await deleteBackupFromS3(backupsList[i].name);
-          console.log(`Deleted old backup from S3: ${backupsList[i].name}`);
-        }
+    console.log(`Backup created in MinIO S3: ${uploadResult.url}`);
+    
+    // Keep only the most recent backups on S3 based on retention setting
+    const backupsList = await listBackupsFromS3();
+    
+    // If we have more than MAX_BACKUPS files, delete the oldest ones
+    if (backupsList.length > BACKUP_RETENTION_COUNT) {
+      console.log(`Removing ${backupsList.length - BACKUP_RETENTION_COUNT} old backup files from S3...`);
+      for (let i = BACKUP_RETENTION_COUNT; i < backupsList.length; i++) {
+        await deleteBackupFromS3(backupsList[i].name);
+        console.log(`Deleted old backup from S3: ${backupsList[i].name}`);
       }
-      
-      return uploadResult.url;
+    }
+    
+    return uploadResult.url;
     } else {
       console.log('Format template not found, using basic backup format');
       
