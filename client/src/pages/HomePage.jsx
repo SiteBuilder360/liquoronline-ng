@@ -1552,7 +1552,7 @@ const HomePage = () => {
               <h2 className="text-2xl md:text-3xl font-serif font-bold text-white uppercase mb-1 md:mb-2 select-none">
                 {newsletterContent?.heading || 'Sign Up For Newsletter'}
               </h2>
-              <p className="text-[#817c75] mb-4 md:mb-6 text-xs md:text-sm font-[400] font-serif">
+              <p className="text-[#333333] mb-4 md:mb-6 text-xs md:text-sm font-[400] font-serif">
                 {newsletterContent?.subheading || 'Subscribe to get the latest updates about our store'}
               </p>
             </div>
@@ -1561,7 +1561,7 @@ const HomePage = () => {
                 <input
                   type="email"
                   placeholder="Your email address..."
-                  className="flex-grow px-4 md:px-5 py-2 mb-4 md:mb-0 md:py-3 focus:outline-none text-gray-700 w-full sm:w-auto"
+                  className="flex-grow px-4 md:px-5 py-2 mb-4 md:mb-0 md:py-3 focus:outline-none text-gray-700 w-full sm:w-[320px]"
                   value={newsletterEmail}
                   onChange={(e) => setNewsletterEmail(e.target.value)}
                   required
@@ -1574,6 +1574,15 @@ const HomePage = () => {
                   {isSubmitting ? 'Submitting...' : 'Submit'}
                 </button>
               </div>
+
+               {/* Checkbox for Data Protection */}
+        <label class="mt-4 text-xs text-left text-[#333333] flex items-start gap-2">
+          <input type="checkbox" required class="mt-0" />
+          <span>
+            I accept the
+            <a href="/privacy-policy" target="_blank" class="underline hover:text-black">data protection policy</a>.
+          </span>
+        </label>
               
               {/* Status message */}
               {newsletterStatus.message && (
