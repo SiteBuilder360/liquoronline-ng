@@ -1579,7 +1579,7 @@ const HomePage = () => {
         <label class="mt-4 text-xs text-left text-[#333333] flex items-start gap-2">
           <input type="checkbox" required class="mt-0" />
           <span>
-            I accept the
+            I accept the 
             <a href="/privacy-policy" target="_blank" class="underline hover:text-black">data protection policy</a>.
           </span>
         </label>
