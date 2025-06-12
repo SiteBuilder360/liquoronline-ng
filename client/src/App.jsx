@@ -99,6 +99,8 @@ const SalesRepOrdersPage = lazy(() => import('./pages/admin/SalesRepOrdersPage')
 const SalesRepOrderDetailPage = lazy(() => import('./pages/admin/SalesRepOrderDetailPage'));
 const NewsletterSubscribers = lazy(() => import('./pages/admin/NewsletterSubscribers'));
 const AdminManagement = lazy(() => import('./pages/admin/AdminManagement'));
+const PrivacyPolicyManager = lazy(() => import('./pages/admin/PrivacyPolicyManager'));
+const PrivacyPolicyPage = lazy(() => import('./pages/PrivacyPolicyPage'));
 
 // HOC to wrap pages with animation
 const withPageAnimation = (Component) => (props) => (
@@ -151,6 +153,7 @@ const AnimatedUserManagementPage = withPageAnimation(UserManagementPage);
 const AnimatedVerifyLoginPage = withPageAnimation(VerifyLoginPage);
 const AnimatedSalesRepOrdersPage = withPageAnimation(SalesRepOrdersPage);
 const AnimatedSalesRepOrderDetailPage = withPageAnimation(SalesRepOrderDetailPage);
+const AnimatedPrivacyPolicyPage = withPageAnimation(PrivacyPolicyPage);
 
 // Admin routes with authentication context
 const AdminRoutes = () => (
@@ -184,6 +187,7 @@ const AdminRoutes = () => (
       <Route path="contact-details" element={<ContactDetailsManager />} />
       <Route path="users" element={<AnimatedUserManagementPage />} />
       <Route path="newsletter-subscribers" element={<NewsletterSubscribers />} />
+      <Route path="privacy-policy" element={<PrivacyPolicyManager />} />
     </Route>
   </Routes>
 );
@@ -275,10 +279,11 @@ function App() {
                                     <Route path="/special-orders" element={<AnimatedSpecialOrdersPage />} />
                                     <Route path="/private-commercial" element={<AnimatedPrivateCommercialPage />} />
                                     <Route path="/free-draw" element={<AnimatedFreeDrawPage />} />
-                                    <Route path="/admin/forgot-password" element={<ForgotPassword />} />
-                                    <Route path="/admin/reset-password" element={<ResetPassword />} />
-                                    <Route path="/verify-login" element={<AnimatedVerifyLoginPage />} />
-                                    <Route path="*" element={<AnimatedNotFoundPage />} />
+                                                        <Route path="/admin/forgot-password" element={<ForgotPassword />} />
+                    <Route path="/admin/reset-password" element={<ResetPassword />} />
+                    <Route path="/verify-login" element={<AnimatedVerifyLoginPage />} />
+                    <Route path="/privacy-policy" element={<AnimatedPrivacyPolicyPage />} />
+                    <Route path="*" element={<AnimatedNotFoundPage />} />
                                   </Routes>
                                 </Layout>
                               </Suspense>

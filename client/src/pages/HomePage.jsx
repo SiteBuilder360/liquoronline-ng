@@ -545,11 +545,21 @@ const HomePage = () => {
   const handleNewsletterSubmit = async (e) => {
     e.preventDefault();
     
-    // Basic validation
+    // Email validation
     if (!newsletterEmail.trim()) {
       setNewsletterStatus({
         type: 'error',
         message: 'Please enter your email address.'
+      });
+      return;
+    }
+    
+    // Email format validation
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(newsletterEmail.trim())) {
+      setNewsletterStatus({
+        type: 'error',
+        message: 'Please enter a valid email address.'
       });
       return;
     }
@@ -1579,8 +1589,7 @@ const HomePage = () => {
         <label class="mt-4 text-xs text-left text-[#333333] flex items-start gap-2">
           <input type="checkbox" required class="mt-0" />
           <span>
-            I accept the 
-            <a href="/privacy-policy" target="_blank" class="underline hover:text-black">data protection policy</a>.
+            I accept the <a href="/privacy-policy" target="_blank" class="underline hover:text-black">data protection policy</a>.
           </span>
         </label>
               
