@@ -388,6 +388,16 @@ const AdminDashboard = () => {
               </div>
               
               <div className="py-4">
+                <p className="sidebar-heading px-5 text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2 font-serif">POLICIES</p>
+                <NavItem 
+                  to="/admin/dashboard/privacy-policy" 
+                  icon={<DocumentTextIcon className="h-5 w-5" />} 
+                  label="Privacy Policy" 
+                  active={activeMenu === 'privacy-policy'} 
+                />
+              </div>
+              
+              <div className="py-4">
                 <p className="sidebar-heading px-5 text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2 font-serif">SETTINGS</p>
                 <NavItem 
                   to="/admin/dashboard/email-templates" 

@@ -69,6 +69,8 @@ const salesRepRoutes = require('./routes/salesRep');
 const salesRepManagementRoutes = require('./routes/salesRepManagement');
 // Import newsletter routes
 const newsletterRoutes = require('./routes/newsletterRoutes');
+// Import privacy policy routes
+const privacyPolicyRoutes = require('./routes/privacyPolicyRoutes');
 // Import email templates loader script
 const ensureEmailTemplates = require('./scripts/loadEmailTemplatesOnStartup');
 
@@ -174,6 +176,7 @@ app.use('/api/client-testimonials', clientTestimonialRoutes);
 app.use('/api/brands', brandRoutes);
 app.use('/api/carousel-brands', carouselBrandRoutes);
 app.use('/api/newsletter', newsletterRoutes);
+app.use('/api/privacy-policy', privacyPolicyRoutes);
 
 // Configure multer for file uploads
 // const storage = multer.diskStorage({
