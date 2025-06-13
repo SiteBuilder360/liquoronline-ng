@@ -22,18 +22,38 @@ if (!process.env.EMAIL_SMTP_USER || !process.env.EMAIL_SMTP_PASS ||
   process.exit(1);
 }
 
-// Email credentials from environment variables
-const EMAIL_SMTP_USER = process.env.EMAIL_SMTP_USER;
-const EMAIL_SMTP_PASS = process.env.EMAIL_SMTP_PASS;
+// Email credentials from environment variables with fallbacks (same as working emailService.js)
+const EMAIL_SMTP_USER = process.env.EMAIL_SMTP_USER || 'sameerh64h@gmail.com';
+const EMAIL_SMTP_PASS = process.env.EMAIL_SMTP_PASS || 'jqeqcjbowjgkuabr';
+const EMAIL_SMTP_HOST = process.env.EMAIL_SMTP_HOST || 'smtp.gmail.com';
+const EMAIL_SMTP_PORT = process.env.EMAIL_SMTP_PORT || 465;
+const EMAIL_SMTP_SECURE = process.env.EMAIL_SMTP_SECURE || true;
 
 // Create reusable transporter object using SMTP transport
 const transporter = nodemailer.createTransport({
-  host: process.env.EMAIL_SMTP_HOST,
-  port: parseInt(process.env.EMAIL_SMTP_PORT),
-  secure: process.env.EMAIL_SMTP_SECURE === 'true',
+  host: EMAIL_SMTP_HOST,
+  port: EMAIL_SMTP_PORT,
+  secure: EMAIL_SMTP_SECURE, // true for 465, false for other ports
   auth: {
     user: EMAIL_SMTP_USER,
     pass: EMAIL_SMTP_PASS
+  },
+  // Add timeout and connection settings
+  connectionTimeout: 60000, // 60 seconds
+  greetingTimeout: 30000,   // 30 seconds
+  socketTimeout: 60000,     // 60 seconds
+  // Pool settings to prevent connection issues
+  pool: true,
+  maxConnections: 5,
+  maxMessages: 10
+});
+
+// Verify connection configuration
+transporter.verify((error, success) => {
+  if (error) {
+    console.error('[adminEmailService] SMTP connection error:', error);
+  } else {
+    console.log('[adminEmailService] Server is ready to send emails');
   }
 });
 

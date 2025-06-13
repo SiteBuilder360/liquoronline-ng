@@ -4519,7 +4519,6 @@ app.put('/api/admin/settings', authenticateAdmin, async (req, res) => {
 
 // Register API routes
 app.use('/api/admin', adminRoutes);
-app.use('/api/admin', adminPasswordResetRoutes);
 // Add admin management routes
 const adminManagementRoutes = require('./routes/adminManagement');
 app.use('/api/manage-admin', adminManagementRoutes);
