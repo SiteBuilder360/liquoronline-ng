@@ -51,7 +51,6 @@ const RegisterPage = lazy(() => import('./pages/RegisterPage'));
 const ContactInfoPage = lazy(() => import('./pages/ContactInfoPage'));
 const RegisterConfirmationPage = lazy(() => import('./pages/RegisterConfirmationPage'));
 const AdminLoginPage = lazy(() => import('./pages/admin/AdminLoginPage'));
-const SuperAdminLoginPage = lazy(() => import('./pages/admin/SuperAdminLoginPage'));
 const AdminDashboard = lazy(() => import('./pages/admin/AdminDashboard'));
 const DashboardHome = lazy(() => import('./pages/admin/DashboardHome'));
 const ProductsManagement = lazy(() => import('./pages/admin/ProductsManagement'));
@@ -128,7 +127,6 @@ const AnimatedRegisterPage = withPageAnimation(RegisterPage);
 const AnimatedContactInfoPage = withPageAnimation(ContactInfoPage);
 const AnimatedRegisterConfirmationPage = withPageAnimation(RegisterConfirmationPage);
 const AnimatedAdminLoginPage = withPageAnimation(AdminLoginPage);
-const AnimatedSuperAdminLoginPage = withPageAnimation(SuperAdminLoginPage);
 const AnimatedFavoritesPage = withPageAnimation(FavoritesPage);
 const AnimatedProfilePage = withPageAnimation(ProfilePage);
 const AnimatedExcelDemoPage = withPageAnimation(ExcelDemoPage);
@@ -251,10 +249,11 @@ function App() {
                                       element={<ProtectedRegistrationRoute element={<AnimatedRegisterConfirmationPage />} />}
                                     />
                                     
-                                    {/* Admin Routes */}
-                                    <Route path="/admin" element={<AnimatedAdminLoginPage />} />
-                                    <Route path="/super-admin" element={<AnimatedSuperAdminLoginPage />} />
-                                    <Route path="/admin/dashboard/*" element={<ProtectedAdminRoute element={<AdminRoutes />} />} />
+                                                        {/* Admin Routes */}
+                    <Route path="/admin" element={<AnimatedAdminLoginPage />} />
+                    {/* Redirect super-admin to admin for consolidated login */}
+                    <Route path="/super-admin" element={<Navigate to="/admin?tab=superadmin" replace />} />
+                    <Route path="/admin/dashboard/*" element={<ProtectedAdminRoute element={<AdminRoutes />} />} />
                                     
                                     {/* Sales Representative Routes */}
                                     <Route path="/admin/orders/*" element={<ProtectedSalesRepRoute element={<SalesRepRoutes />} />} />

@@ -33,6 +33,11 @@ const adminSchema = new mongoose.Schema({
     type: Date,
     default: null
   },
+  resetRequestRole: {
+    type: String,
+    enum: ['admin', 'superadmin', null],
+    default: null
+  },
   twoFactorEnabled: {
     type: Boolean,
     default: false

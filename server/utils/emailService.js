@@ -34,7 +34,15 @@ const transporter = nodemailer.createTransport({
   auth: {
     user: EMAIL_SMTP_USER,
     pass: EMAIL_SMTP_PASS
-  }
+  },
+  // Add timeout and connection settings
+  connectionTimeout: 60000, // 60 seconds
+  greetingTimeout: 30000,   // 30 seconds
+  socketTimeout: 60000,     // 60 seconds
+  // Pool settings to prevent connection issues
+  pool: true,
+  maxConnections: 5,
+  maxMessages: 10
 });
 
 // Verify connection configuration

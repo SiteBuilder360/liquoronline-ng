@@ -5,11 +5,44 @@ const SalesRepresentative = require('../models/SalesRepresentative');
 const authenticateSalesRep = require('../middleware/salesRepAuth');
 const speakeasy = require('speakeasy');
 const QRCode = require('qrcode');
+const { sendPasswordResetEmail } = require('../services/adminEmailService');
 
 // Generate a 6-digit numeric code
 const generateResetCode = () => {
   return Math.floor(100000 + Math.random() * 900000).toString();
 };
+
+// @route   POST /api/sales-rep/check-user-exists
+// @desc    Check if sales rep user exists (for forgot password validation)
+// @access  Public
+router.post('/check-user-exists', async (req, res) => {
+  try {
+    const { email } = req.body;
+    console.log('Checking sales rep existence for email:', email);
+
+    if (!email) {
+      return res.status(400).json({ 
+        exists: false, 
+        message: 'Email is required' 
+      });
+    }
+
+    const salesRep = await SalesRepresentative.findOne({ email });
+    
+    console.log('Sales rep found:', salesRep ? `${salesRep.email}` : 'None');
+
+    res.json({ 
+      exists: !!salesRep,
+      message: salesRep ? 'User found' : 'User not found'
+    });
+  } catch (err) {
+    console.error('Error checking sales rep existence:', err.message);
+    res.status(500).json({ 
+      exists: false, 
+      message: 'Server error' 
+    });
+  }
+});
 
 // @route   POST /api/sales-rep/login
 // @desc    Login sales representative
@@ -357,6 +390,128 @@ router.get('/profile', authenticateSalesRep, async (req, res) => {
       success: false, 
       message: 'Server error fetching profile' 
     });
+  }
+});
+
+// @route   POST /api/sales-rep/forgot-password
+// @desc    Request password reset for sales rep
+// @access  Public
+router.post('/forgot-password', async (req, res) => {
+  try {
+    const { email } = req.body;
+    console.log('Sales rep password reset requested for email:', email);
+
+    const salesRep = await SalesRepresentative.findOne({ email });
+    if (!salesRep) {
+      console.log('Sales rep not found for email:', email);
+      return res.status(404).json({ message: 'Sales representative not found' });
+    }
+
+    // Generate reset code and set expiration
+    const resetCode = generateResetCode();
+    // Set expiration to 24 hours from now
+    const resetCodeExpires = new Date();
+    resetCodeExpires.setHours(resetCodeExpires.getHours() + 24);
+
+    console.log('\n============== SALES REP RESET CODE DETAILS ==============');
+    console.log(`RESET CODE FOR ${email}: ${resetCode}`);
+    console.log(`CODE EXPIRES: ${resetCodeExpires}`);
+    console.log(`CURRENT TIME: ${new Date()}`);
+    console.log('=========================================================\n');
+
+    salesRep.resetCode = resetCode;
+    salesRep.resetCodeExpires = resetCodeExpires;
+    await salesRep.save();
+
+    // Send reset email
+    try {
+      await sendPasswordResetEmail(salesRep.email, resetCode);
+      console.log('Reset email sent successfully to sales rep:', email);
+    } catch (emailError) {
+      console.error('Failed to send reset email to sales rep:', emailError);
+      // Continue since salesRep record is already updated
+    }
+
+    res.json({ message: 'Reset code sent to email' });
+  } catch (err) {
+    console.error('Error in sales rep forgot-password route:', err.message);
+    res.status(500).send('Server error');
+  }
+});
+
+// @route   POST /api/sales-rep/reset-password
+// @desc    Reset password with code for sales rep
+// @access  Public
+router.post('/reset-password', async (req, res) => {
+  try {
+    console.log('\n========== SALES REP RESET PASSWORD REQUEST ==========');
+    console.log('Request body:', req.body);
+    const { email, code, password, newPassword } = req.body;
+    
+    // Support both password and newPassword fields for backward compatibility
+    const passwordToSet = newPassword || password;
+
+    console.log(`Email: ${email}`);
+    console.log(`Reset code provided: ${code}`);
+    console.log(`Password provided: ${passwordToSet ? '********' : 'missing'}`);
+
+    const salesRep = await SalesRepresentative.findOne({ email });
+    if (!salesRep) {
+      console.log('ERROR: Sales rep not found for email:', email);
+      console.log('====================================================\n');
+      return res.status(404).json({ message: 'Sales representative not found' });
+    }
+
+    console.log(`Sales rep found: ${salesRep.email}`);
+    console.log(`Stored reset code: ${salesRep.resetCode}`);
+    console.log(`Code expiration: ${salesRep.resetCodeExpires}`);
+
+    const currentTime = new Date();
+    const isExpired = salesRep.resetCodeExpires ? salesRep.resetCodeExpires < currentTime : true;
+    const timeDiffMinutes = salesRep.resetCodeExpires ? 
+      Math.round((salesRep.resetCodeExpires - currentTime) / 1000 / 60) : 'N/A';
+
+    console.log(`Current time: ${currentTime}`);
+    console.log(`Is code expired: ${isExpired}`);
+    console.log(`Time until expiration: ${timeDiffMinutes} minutes`);
+    
+    console.log(`Code match check: ${code === salesRep.resetCode ? 'MATCH' : 'NO MATCH'}`);
+
+    // Check if code matches
+    if (!salesRep.resetCode || salesRep.resetCode !== code) {
+      console.log('ERROR: Invalid reset code');
+      console.log('====================================================\n');
+      return res.status(400).json({ message: 'Invalid reset code' });
+    }
+
+    // Check if code is expired
+    if (isExpired) {
+      console.log('ERROR: Reset code has expired');
+      console.log('====================================================\n');
+      return res.status(400).json({ message: 'Reset code has expired' });
+    }
+
+    // Validate password
+    if (!passwordToSet || passwordToSet.length < 6) {
+      console.log('ERROR: Password must be at least 6 characters');
+      console.log('====================================================\n');
+      return res.status(400).json({ message: 'Password must be at least 6 characters long' });
+    }
+
+    // Update password
+    salesRep.password = passwordToSet; // Will be hashed by pre-save hook
+    salesRep.resetCode = null;
+    salesRep.resetCodeExpires = null;
+    await salesRep.save();
+
+    console.log('SUCCESS: Password reset successful for sales rep:', email);
+    console.log('====================================================\n');
+
+    res.json({ message: 'Password reset successful' });
+  } catch (err) {
+    console.error('Error in sales rep reset-password route:', err.message);
+    console.log('====================================================\n');
+    res.status(500).send('Server error');
   }
 });
 
