@@ -2,6 +2,7 @@ const express = require('express');
 const router = express.Router();
 const PrivacyPolicy = require('../models/PrivacyPolicy');
 
+
 // Public route to get privacy policy content
 router.get('/', async (req, res) => {
   try {
