@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
+import Captcha from '../../components/common/Captcha';
 import axios from "axios";
 
 const ForgotPassword = () => {
@@ -10,22 +11,59 @@ const ForgotPassword = () => {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [userType, setUserType] = useState("admin"); // admin, sales, superadmin
+  
+  // CAPTCHA states
+  const [showCaptcha, setShowCaptcha] = useState(false);
+  const [captchaValue, setCaptchaValue] = useState('');
+  const [captchaError, setCaptchaError] = useState('');
 
   // Get email and userType from location state (passed from login page)
   useEffect(() => {
+    console.log('ForgotPassword - location.state:', location.state);
     if (location.state?.email) {
       setEmail(location.state.email);
+      console.log('ForgotPassword - setting email:', location.state.email);
     }
     if (location.state?.userType) {
       setUserType(location.state.userType);
+      console.log('ForgotPassword - setting userType:', location.state.userType);
+    } else {
+      console.log('ForgotPassword - no userType in location.state, keeping default:', userType);
     }
   }, [location.state]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setLoading(true);
     setError("");
     setMessage("");
+    setCaptchaError('');
+
+    // Show CAPTCHA if not already shown
+    if (!showCaptcha) {
+      setShowCaptcha(true);
+      setCaptchaError('');
+      // Track when CAPTCHA was shown
+      window.captchaShownTime = Date.now();
+      return;
+    }
+
+    // Add a small delay to ensure CAPTCHA is loaded
+    if (showCaptcha && !captchaValue.trim()) {
+      // If CAPTCHA just appeared, wait a moment for it to load
+      const timeSinceShown = Date.now() - (window.captchaShownTime || 0);
+      if (timeSinceShown < 1000) {
+        setCaptchaError('Please wait for CAPTCHA to load completely, then enter the verification code.');
+        return;
+      }
+    }
+
+    // Validate CAPTCHA
+    if (!captchaValue.trim()) {
+      setCaptchaError('Please complete the CAPTCHA verification');
+      return;
+    }
+
+    setLoading(true);
 
     try {
       // First validate that the user exists in the appropriate system
@@ -38,9 +76,14 @@ const ForgotPassword = () => {
       }
 
       // Check if user exists in the appropriate system
+      const roleToSend = userType === 'superadmin' ? 'superadmin' : userType === 'admin' ? 'admin' : undefined;
+      console.log('Checking user existence for userType:', userType, 'sending role:', roleToSend);
+      
       const checkResponse = await axios.post(checkEndpoint, {
         email,
-        role: userType === 'superadmin' ? 'superadmin' : undefined
+        role: roleToSend
+      }, {
+        withCredentials: true
       });
 
       if (!checkResponse.data.exists) {
@@ -66,14 +109,17 @@ const ForgotPassword = () => {
         apiEndpoint = import.meta.env.VITE_API_BASE_URL + '/api/admin/forgot-password';
       }
 
-      const requestPayload = { email };
+      const requestPayload = { email, captcha: captchaValue };
       
       // For admin endpoints, include role information
       if (userType !== 'sales') {
         requestPayload.role = userType === 'superadmin' ? 'superadmin' : 'admin';
+        console.log('Sending forgot-password request for userType:', userType, 'with role:', requestPayload.role);
       }
 
-      const response = await axios.post(apiEndpoint, requestPayload);
+      const response = await axios.post(apiEndpoint, requestPayload, {
+        withCredentials: true
+      });
 
       setMessage(response.data.message || response.data.msg || "Reset code sent to your email");
       // Navigate to reset password page after successful code sending
@@ -98,7 +144,14 @@ const ForgotPassword = () => {
         }
         setError(errorMessage);
       } else {
-        setError(err.response?.data?.message || err.response?.data?.msg || "An error occurred. Please try again.");
+        const errorMessage = err.response?.data?.message || err.response?.data?.msg || "An error occurred. Please try again.";
+        if (errorMessage.includes('CAPTCHA')) {
+          setCaptchaError(errorMessage);
+          // Reset CAPTCHA on error
+          setCaptchaValue('');
+        } else {
+          setError(errorMessage);
+        }
       }
     } finally {
       setLoading(false);
@@ -166,13 +219,20 @@ const ForgotPassword = () => {
             </div>
           </div>
 
+          {/* CAPTCHA Component */}
+          <Captcha
+            show={showCaptcha}
+            onCaptchaChange={setCaptchaValue}
+            error={captchaError}
+          />
+
           <div>
             <button
               type="submit"
               disabled={loading}
               className="group relative w-full flex justify-center py-2 px-4 border border-transparent text-sm font-medium rounded-md text-white bg-black hover:bg-[#c0a483] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#c0a483] transition-colors duration-300"
             >
-              {loading ? "Sending..." : "Send Reset Code"}
+              {loading ? "Sending..." : showCaptcha ? "Verify & Send Reset Code" : "Send Reset Code"}
             </button>
           </div>
         </form>

@@ -9,6 +9,8 @@ import {
 import AnimatedSection from '../components/common/AnimatedSection';
 import { FaMapMarked, FaMapMarker, FaMapMarkerAlt, FaPhoneVolume } from 'react-icons/fa';
 import { PhoneXMarkIcon } from '@heroicons/react/24/solid';
+import Captcha from '../components/common/Captcha';
+import axios from 'axios';
 
 const ContactPage = () => {
   const [formData, setFormData] = useState({
@@ -19,6 +21,11 @@ const ContactPage = () => {
     message: ''
   });
   const [submitStatus, setSubmitStatus] = useState(null);
+  
+  // Add CAPTCHA state
+  const [showCaptcha, setShowCaptcha] = useState(false);
+  const [captchaValue, setCaptchaValue] = useState('');
+  const [captchaError, setCaptchaError] = useState('');
   
   useEffect(() => {
     document.title = 'Contact Us | Liquor Store';
@@ -32,21 +39,56 @@ const ContactPage = () => {
     }));
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    setSubmitStatus('submitting');
     
-    // Simulate API call
-    setTimeout(() => {
-      setSubmitStatus('success');
-      setFormData({
-        name: '',
-        email: '',
-        phone: '',
-        subject: '',
-        message: ''
+    // Show CAPTCHA if not already shown
+    if (!showCaptcha) {
+      setShowCaptcha(true);
+      setCaptchaError('');
+      return;
+    }
+    
+    // CAPTCHA validation
+    if (!captchaValue.trim()) {
+      setCaptchaError('Please complete the CAPTCHA verification.');
+      return;
+    }
+    
+    setSubmitStatus('submitting');
+    setCaptchaError('');
+    
+    try {
+      const response = await axios.post('/api/contact/submit', {
+        ...formData,
+        captcha: captchaValue
       });
-    }, 1500);
+      
+      if (response.data.success) {
+        setSubmitStatus('success');
+        setFormData({
+          name: '',
+          email: '',
+          phone: '',
+          subject: '',
+          message: ''
+        });
+        setShowCaptcha(false);
+        setCaptchaValue('');
+      } else {
+        setSubmitStatus('error');
+      }
+    } catch (error) {
+      console.error('Contact form submission error:', error);
+      setSubmitStatus('error');
+      
+      // If CAPTCHA error, refresh CAPTCHA
+      const errorMessage = error.response?.data?.message || '';
+      if (errorMessage.includes('CAPTCHA') || errorMessage.includes('captcha')) {
+        setCaptchaError(errorMessage);
+        setCaptchaValue('');
+      }
+    }
   };
 
   return (
@@ -187,8 +229,17 @@ const ContactPage = () => {
                   </button>
                 </motion.div>
               ) : (
-                <form onSubmit={handleSubmit}>
-                  <div className="flex flex-col gap-6 mb-6">
+                <>
+                  {submitStatus === 'error' && (
+                    <div className="bg-red-50 border border-red-200 rounded-lg p-4 mb-6">
+                      <p className="text-red-800 text-sm">
+                        There was an error sending your message. Please try again.
+                      </p>
+                    </div>
+                  )}
+                  
+                  <form onSubmit={handleSubmit}>
+                    <div className="flex flex-col gap-6 mb-6">
                     <div>
                       <label htmlFor="name" className="block text-[#868686] font-['Roboto',sans-serif] text-sm mb-1">
                       Your name
@@ -259,6 +310,15 @@ const ContactPage = () => {
                       ></textarea>
                     </div>
                   </div>
+
+                  {/* CAPTCHA Component */}
+                  <Captcha 
+                    show={showCaptcha}
+                    onCaptchaChange={setCaptchaValue}
+                    error={captchaError}
+                    onRefresh={() => setCaptchaValue('')}
+                  />
+
                   <button
                     type="submit"
                     disabled={submitStatus === 'submitting'}
@@ -277,6 +337,7 @@ const ContactPage = () => {
                     )}
                   </button>
                 </form>
+                </>
               )}
             </div>
           </AnimatedSection>

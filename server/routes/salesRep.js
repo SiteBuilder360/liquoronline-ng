@@ -3,6 +3,7 @@ const router = express.Router();
 const jwt = require('jsonwebtoken');
 const SalesRepresentative = require('../models/SalesRepresentative');
 const authenticateSalesRep = require('../middleware/salesRepAuth');
+const { verifyCaptcha } = require('../middleware/captcha');
 const speakeasy = require('speakeasy');
 const QRCode = require('qrcode');
 const { sendPasswordResetEmail } = require('../services/adminEmailService');
@@ -47,7 +48,7 @@ router.post('/check-user-exists', async (req, res) => {
 // @route   POST /api/sales-rep/login
 // @desc    Login sales representative
 // @access  Public
-router.post('/login', async (req, res) => {
+router.post('/login', verifyCaptcha, async (req, res) => {
   try {
     const { username, password } = req.body;
     
@@ -396,7 +397,7 @@ router.get('/profile', authenticateSalesRep, async (req, res) => {
 // @route   POST /api/sales-rep/forgot-password
 // @desc    Request password reset for sales rep
 // @access  Public
-router.post('/forgot-password', async (req, res) => {
+router.post('/forgot-password', verifyCaptcha, async (req, res) => {
   try {
     const { email } = req.body;
     console.log('Sales rep password reset requested for email:', email);
@@ -442,7 +443,7 @@ router.post('/forgot-password', async (req, res) => {
 // @route   POST /api/sales-rep/reset-password
 // @desc    Reset password with code for sales rep
 // @access  Public
-router.post('/reset-password', async (req, res) => {
+router.post('/reset-password', verifyCaptcha, async (req, res) => {
   try {
     console.log('\n========== SALES REP RESET PASSWORD REQUEST ==========');
     console.log('Request body:', req.body);
