@@ -26,6 +26,7 @@ import NotificationBell from './NotificationBell';
 import { GoogleLogin } from '@react-oauth/google';
 import { useTaxonomy } from '../../context/TaxonomyContext';
 import { useProducts } from '../../context/ProductContext';
+import Captcha from '../common/Captcha';
 
 // Import styles
 import '../../styles/navbar.css';
@@ -466,6 +467,11 @@ const NavBar = () => {
     rememberMe: false
   });
 
+  // CAPTCHA state for navbar login
+  const [showNavbarCaptcha, setShowNavbarCaptcha] = useState(false);
+  const [navbarCaptchaValue, setNavbarCaptchaValue] = useState('');
+  const [navbarCaptchaError, setNavbarCaptchaError] = useState('');
+
   // Handle login form change
   const handleLoginFormChange = (e) => {
     const { name, value, checked, type } = e.target;
@@ -479,10 +485,27 @@ const NavBar = () => {
   const handleLoginSubmit = async (e) => {
     e.preventDefault();
     
+    // Show CAPTCHA if not already shown
+    if (!showNavbarCaptcha) {
+      setShowNavbarCaptcha(true);
+      setNavbarCaptchaError('');
+      return;
+    }
+
+    // Validate CAPTCHA
+    if (!navbarCaptchaValue.trim()) {
+      setNavbarCaptchaError('Please complete the CAPTCHA verification');
+      return;
+    }
+
+    // Clear CAPTCHA error
+    setNavbarCaptchaError('');
+    
     try {
       const success = await userLogin({
         username: loginForm.username,
-        password: loginForm.password
+        password: loginForm.password,
+        captcha: navbarCaptchaValue
       });
       
       if (success) {
@@ -492,9 +515,18 @@ const NavBar = () => {
           password: '',
           rememberMe: false
         });
+        // Reset CAPTCHA state
+        setShowNavbarCaptcha(false);
+        setNavbarCaptchaValue('');
+        setNavbarCaptchaError('');
       }
     } catch (err) {
       console.error('Login error:', err);
+      // If CAPTCHA error, refresh CAPTCHA
+      if (userAuthError && (userAuthError.includes('CAPTCHA') || userAuthError.includes('captcha'))) {
+        setNavbarCaptchaError(userAuthError);
+        setNavbarCaptchaValue('');
+      }
       // Error is already handled by context
     }
   };
@@ -1539,12 +1571,19 @@ const NavBar = () => {
                           </Link> */}
                         </div>
                         
+                        {/* CAPTCHA Component */}
+                        <Captcha
+                          show={showNavbarCaptcha}
+                          onCaptchaChange={setNavbarCaptchaValue}
+                          error={navbarCaptchaError}
+                        />
+                        
                         <button
                           type="submit"
                           disabled={userAuthLoading}
                           className="w-full bg-black text-white py-3 uppercase font-serif transition-colors hover:bg-[#c0a483] disabled:bg-gray-400"
                         >
-                          {userAuthLoading ? 'LOGGING IN...' : 'LOGIN'}
+                          {userAuthLoading ? 'LOGGING IN...' : showNavbarCaptcha ? 'VERIFY & LOGIN' : 'LOGIN'}
                         </button>
                       </form>
                     </div>

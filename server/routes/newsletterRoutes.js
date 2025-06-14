@@ -3,12 +3,42 @@ const router = express.Router();
 const { NewsletterSubscriber, EmailTemplate } = require('../models');
 const { sendEmail } = require('../utils/emailService');
 
+// CAPTCHA verification middleware
+const verifyCaptcha = (req, res, next) => {
+  const { captcha } = req.body;
+  
+  if (!captcha) {
+    return res.status(400).json({ 
+      success: false, 
+      message: 'CAPTCHA is required' 
+    });
+  }
+  
+  if (!req.session.captcha) {
+    return res.status(400).json({ 
+      success: false, 
+      message: 'CAPTCHA session expired. Please refresh and try again.' 
+    });
+  }
+  
+  if (captcha.toLowerCase() !== req.session.captcha) {
+    return res.status(400).json({ 
+      success: false, 
+      message: 'Invalid CAPTCHA. Please try again.' 
+    });
+  }
+  
+  // Clear CAPTCHA after successful verification
+  req.session.captcha = null;
+  next();
+};
+
 /**
  * @route POST /api/newsletter/subscribe
  * @desc Subscribe to newsletter and send confirmation email
  * @access Public
  */
-router.post('/subscribe', async (req, res) => {
+router.post('/subscribe', verifyCaptcha, async (req, res) => {
   try {
     const { email } = req.body;
 

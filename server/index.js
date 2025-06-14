@@ -32,6 +32,8 @@ const copyFile = promisify(fs.copyFile);
 const multer = require('multer');
 const cookieParser = require('cookie-parser');
 const jwt = require('jsonwebtoken');
+const session = require('express-session');
+const svgCaptcha = require('svg-captcha');
 const connectDB = require('./config/db');
 const { Category, Brand, Country, Varietal, Type, Admin } = require('./models');
 const { authenticateAdmin, JWT_SECRET } = require('./middleware/auth');
@@ -71,6 +73,8 @@ const salesRepManagementRoutes = require('./routes/salesRepManagement');
 const newsletterRoutes = require('./routes/newsletterRoutes');
 // Import privacy policy routes
 const privacyPolicyRoutes = require('./routes/privacyPolicyRoutes');
+// Import contact routes
+const contactRoutes = require('./routes/contactRoutes');
 // Import email templates loader script
 const ensureEmailTemplates = require('./scripts/loadEmailTemplatesOnStartup');
 
@@ -159,6 +163,21 @@ app.use(cors({
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
+
+// Session configuration for CAPTCHA
+app.use(session({
+  secret: process.env.SESSION_SECRET || 'your-session-secret-key-change-in-production',
+  resave: false,
+  saveUninitialized: true, // Changed to true to ensure session is created
+  name: 'captcha.sid', // Custom session name
+  cookie: {
+    secure: false, // Set to false for development (localhost)
+    httpOnly: true,
+    maxAge: 10 * 60 * 1000, // 10 minutes
+    sameSite: 'lax' // Add sameSite for better compatibility
+  }
+}));
+
 app.use('/public', express.static(path.join(__dirname, 'public')));
 
 // Register API routes
@@ -177,6 +196,82 @@ app.use('/api/brands', brandRoutes);
 app.use('/api/carousel-brands', carouselBrandRoutes);
 app.use('/api/newsletter', newsletterRoutes);
 app.use('/api/privacy-policy', privacyPolicyRoutes);
+app.use('/api/contact', contactRoutes);
+
+// CAPTCHA Routes
+app.get('/api/captcha', (req, res) => {
+  try {
+    console.log('CAPTCHA Generation Debug:');
+    console.log('- Session exists:', req.session ? 'Yes' : 'No');
+    console.log('- Session ID:', req.sessionID || 'None');
+    
+    const captcha = svgCaptcha.create({
+      size: 4, // 4 characters
+      noise: 2, // noise lines
+      color: true, // colorful
+      background: '#f8f9fa', // light background
+      fontSize: 50,
+      width: 150,
+      height: 60
+    });
+    
+    // Ensure session exists
+    if (!req.session) {
+      console.log('- Error: No session available for CAPTCHA');
+      return res.status(500).json({ success: false, message: 'Session error' });
+    }
+    
+    req.session.captcha = captcha.text.toLowerCase();
+    console.log('- Generated CAPTCHA:', captcha.text);
+    console.log('- Stored in session:', req.session.captcha);
+    
+    // Force session save and add response headers for session persistence
+    req.session.save((err) => {
+      if (err) {
+        console.error('- Session save error:', err);
+      } else {
+        console.log('- Session saved successfully');
+        console.log('- Session will be sent with Set-Cookie header');
+      }
+    });
+    
+    res.type('svg');
+    res.status(200).send(captcha.data);
+  } catch (error) {
+    console.error('Error generating CAPTCHA:', error);
+    res.status(500).json({ success: false, message: 'Error generating CAPTCHA' });
+  }
+});
+
+// CAPTCHA verification middleware
+const verifyCaptcha = (req, res, next) => {
+  const { captcha } = req.body;
+  
+  if (!captcha) {
+    return res.status(400).json({ 
+      success: false, 
+      message: 'CAPTCHA is required' 
+    });
+  }
+  
+  if (!req.session.captcha) {
+    return res.status(400).json({ 
+      success: false, 
+      message: 'CAPTCHA session expired. Please refresh and try again.' 
+    });
+  }
+  
+  if (captcha.toLowerCase() !== req.session.captcha) {
+    return res.status(400).json({ 
+      success: false, 
+      message: 'Invalid CAPTCHA. Please try again.' 
+    });
+  }
+  
+  // Clear CAPTCHA after successful verification
+  req.session.captcha = null;
+  next();
+};
 
 // Configure multer for file uploads
 // const storage = multer.diskStorage({
@@ -2505,7 +2600,7 @@ app.post('/api/super-admin/login', async (req, res) => {
 });
 
 // Admin Authentication Routes
-app.post('/api/admin/login', async (req, res) => {
+app.post('/api/admin/login', verifyCaptcha, async (req, res) => {
   try {
     const { username, password } = req.body;
 
@@ -2682,7 +2777,7 @@ app.get('/api/admin/me', authenticateAdmin, (req, res) => {
 // User Authentication Routes
 
 // Register User
-app.post('/api/users/register', validateRegistration, async (req, res) => {
+app.post('/api/users/register', validateRegistration, verifyCaptcha, async (req, res) => {
   try {
     const { username, email, password } = req.body;
     
@@ -2755,7 +2850,7 @@ app.post('/api/users/register', validateRegistration, async (req, res) => {
 });
 
 // Login User
-app.post('/api/users/login', validateLogin, async (req, res) => {
+app.post('/api/users/login', validateLogin, verifyCaptcha, async (req, res) => {
   try {
     const { username, email, password } = req.body;
     
@@ -3512,7 +3607,7 @@ app.delete('/api/wishlist', authenticateUser, async (req, res) => {
 
 // Order API Endpoints
 // Create a new order (works for both logged-in and guest users)
-app.post('/api/orders', async (req, res) => {
+app.post('/api/orders', verifyCaptcha, async (req, res) => {
   try {
     const orderData = req.body;
     

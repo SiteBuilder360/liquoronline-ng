@@ -6,6 +6,7 @@ import { useSalesRepAuth } from '../../contexts/SalesRepAuthContext';
 import { useUserAuth } from '../../contexts/UserAuthContext';
 import { EnvelopeIcon, QrCodeIcon } from '@heroicons/react/24/outline';
 import { loginSuperAdmin } from '../../utils/adminAuth';
+import Captcha from '../../components/common/Captcha';
 import '../../styles/admin.css';
 import axios from 'axios';
 
@@ -30,6 +31,11 @@ const AdminLoginPage = () => {
   const initialTab = searchParams.get('tab') || 'admin';
   const [userType, setUserType] = useState(initialTab);
   const [activeTab, setActiveTab] = useState(initialTab);
+
+  // CAPTCHA states
+  const [showCaptcha, setShowCaptcha] = useState(false);
+  const [captchaValue, setCaptchaValue] = useState('');
+  const [captchaError, setCaptchaError] = useState('');
 
   useEffect(() => {
     document.title = 'Admin Login - Liquor Online';
@@ -73,10 +79,25 @@ const AdminLoginPage = () => {
       return;
     }
     
+    // Clear previous errors
+    setLoginError(null);
+    setCaptchaError('');
+    
+    // Show CAPTCHA if not already shown
+    if (!showCaptcha) {
+      setShowCaptcha(true);
+      return;
+    }
+    
+    // Validate CAPTCHA
+    if (!captchaValue.trim()) {
+      setCaptchaError('Please complete the CAPTCHA verification');
+      return;
+    }
+    
     try {
       setLoginInProgress(true);
       setVerificationError(null);
-      setLoginError(null);
       
       console.log(`Login attempt as ${activeTab} with:`, { username: formData.username, password: '*'.repeat(formData.password.length) });
       
@@ -87,7 +108,8 @@ const AdminLoginPage = () => {
           console.log('Trying admin login with:', formData.username);
           const adminResult = await adminLogin({
             username: formData.username,
-            password: formData.password
+            password: formData.password,
+            captcha: captchaValue
           });
           
           console.log('Admin login result:', adminResult);
@@ -134,7 +156,8 @@ const AdminLoginPage = () => {
           console.log('Trying sales rep login with:', formData.username);
           const salesResult = await salesRepLogin({
             username: formData.username,
-            password: formData.password
+            password: formData.password,
+            captcha: captchaValue
           });
           
           console.log('Sales rep login result:', salesResult);
@@ -178,7 +201,8 @@ const AdminLoginPage = () => {
           console.log('Trying super admin login with:', formData.username);
           const superAdminResult = await loginSuperAdmin({
             username: formData.username,
-            password: formData.password
+            password: formData.password,
+            captcha: captchaValue
           });
           
           console.log('Super Admin login result:', superAdminResult);
@@ -227,7 +251,13 @@ const AdminLoginPage = () => {
       }
     } catch (err) {
       console.error('General login error:', err);
+      if (err.message && err.message.includes('CAPTCHA')) {
+        setCaptchaError(err.message);
+        // Reset CAPTCHA on error
+        setCaptchaValue('');
+      } else {
       setLoginError(`Login error: ${err.message || 'Unknown error occurred'}`);
+      }
     } finally {
       setLoginInProgress(false);
     }
@@ -258,11 +288,11 @@ const AdminLoginPage = () => {
           code: verificationCode
         });
       } else {
-        const verifyFunction = userType === 'admin' ? adminVerify2FA : salesRepVerify2FA;
+      const verifyFunction = userType === 'admin' ? adminVerify2FA : salesRepVerify2FA;
         result = await verifyFunction({
-          email: twoFactorData.email,
-          code: verificationCode
-        });
+        email: twoFactorData.email,
+        code: verificationCode
+      });
       }
       
       if (result && result.success) {
@@ -314,11 +344,11 @@ const AdminLoginPage = () => {
           token: verificationCode
         });
       } else {
-        const verifyFunction = userType === 'admin' ? adminVerifyAuthenticator : salesRepVerifyAuthenticator;
+      const verifyFunction = userType === 'admin' ? adminVerifyAuthenticator : salesRepVerifyAuthenticator;
         result = await verifyFunction({
-          email: twoFactorData.email,
-          token: verificationCode
-        });
+        email: twoFactorData.email,
+        token: verificationCode
+      });
       }
       
       if (result && result.success) {
@@ -367,11 +397,13 @@ const AdminLoginPage = () => {
     try {
       // Determine user type based on active tab
       let userType = "admin";
-      if (activeTab === "super-admin") {
+      if (activeTab === "superadmin") {
         userType = "superadmin";
       } else if (activeTab === "sales") {
         userType = "sales";
       }
+      
+      console.log('AdminLoginPage - activeTab:', activeTab, 'determined userType:', userType);
 
       // Check if user exists in the appropriate system
       let checkEndpoint = '';
@@ -389,6 +421,7 @@ const AdminLoginPage = () => {
 
       if (checkResponse.data.exists) {
         // User exists, navigate to forgot password page
+        console.log('AdminLoginPage - navigating to forgot-password with userType:', userType);
         navigate("/admin/forgot-password", { 
           state: { 
             email, 
@@ -637,6 +670,13 @@ const AdminLoginPage = () => {
                     </button>
                   </div>
                   
+                  {/* CAPTCHA Component */}
+                  <Captcha
+                    show={showCaptcha}
+                    onCaptchaChange={setCaptchaValue}
+                    error={captchaError}
+                  />
+                  
                   <motion.button 
                     type="submit"
                     disabled={loginInProgress || (activeTab === 'admin' ? adminLoading : salesRepLoading)}
@@ -644,7 +684,7 @@ const AdminLoginPage = () => {
                     whileHover={{ scale: 1.01 }}
                     whileTap={{ scale: 0.98 }}
                   >
-                    {loginInProgress ? 'PROCESSING...' : 'LOGIN'}
+                    {loginInProgress ? 'PROCESSING...' : showCaptcha ? 'VERIFY & LOGIN' : 'LOGIN'}
                   </motion.button>
                 </form>
               </motion.div>

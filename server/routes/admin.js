@@ -4,6 +4,7 @@ const jwt = require('jsonwebtoken');
 const Admin = require('../models/Admin');
 const { sendPasswordResetEmail, sendTwoFactorVerificationEmail } = require('../services/adminEmailService');
 const { authenticateAdmin } = require('../middleware/auth');
+const { verifyCaptcha } = require('../middleware/captcha');
 const speakeasy = require('speakeasy');
 const QRCode = require('qrcode');
 
@@ -30,10 +31,14 @@ router.post('/check-user-exists', async (req, res) => {
     // Build query based on role requirement
     let query = { email };
     
-    // If role is specified (for superadmin), add role filter
+    // If role is specified (for specific admin vs superadmin), add role filter
     if (role === 'superadmin') {
       query.role = 'superadmin';
+    } else if (role === 'admin') {
+      // For regular admin requests, look for admin role specifically
+      query.role = 'admin';
     }
+    // If no role specified, search without role filter (for backward compatibility)
 
     const admin = await Admin.findOne(query);
     
@@ -55,7 +60,7 @@ router.post('/check-user-exists', async (req, res) => {
 // @route   POST /api/admin/forgot-password
 // @desc    Request password reset
 // @access  Public
-router.post('/forgot-password', async (req, res) => {
+router.post('/forgot-password', verifyCaptcha, async (req, res) => {
   try {
     const { email, role } = req.body;
     console.log('Password reset requested for email:', email, 'role:', role);
@@ -114,7 +119,7 @@ router.post('/forgot-password', async (req, res) => {
 // @route   POST /api/admin/reset-password
 // @desc    Reset password with code
 // @access  Public
-router.post('/reset-password', async (req, res) => {
+router.post('/reset-password', verifyCaptcha, async (req, res) => {
   try {
     console.log('\n========== RESET PASSWORD REQUEST ==========');
     console.log('Request body:', req.body);

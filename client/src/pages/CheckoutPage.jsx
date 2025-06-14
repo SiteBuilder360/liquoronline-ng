@@ -19,6 +19,7 @@ import { createOrder } from '../utils/orderService';
 import { useUserAuth } from '../contexts/UserAuthContext';
 import { toast } from 'react-toastify';
 import { useProducts } from '../context/ProductContext';
+import Captcha from '../components/common/Captcha';
 
 // Banner image
 import bannerImg from '../assets/images/Slide1.jpg';
@@ -35,6 +36,11 @@ const CheckoutPage = () => {
   const [discount, setDiscount] = useState(0);
   const [discountDetails, setDiscountDetails] = useState(null);
   const [isProcessingOrder, setIsProcessingOrder] = useState(false); // Flag to prevent redirect during order processing
+
+  // CAPTCHA states
+  const [showCaptcha, setShowCaptcha] = useState(false);
+  const [captchaValue, setCaptchaValue] = useState('');
+  const [captchaError, setCaptchaError] = useState('');
 
   // Customer information
   const [customerInfo, setCustomerInfo] = useState({
@@ -359,6 +365,22 @@ const CheckoutPage = () => {
   // Place order
   const placeOrder = async () => {
     if (isProcessingOrder) return; // Prevent multiple clicks
+    
+    // Show CAPTCHA if not already shown
+    if (!showCaptcha) {
+      setShowCaptcha(true);
+      setCaptchaError('');
+      return;
+    }
+
+    // Validate CAPTCHA
+    if (!captchaValue.trim()) {
+      setCaptchaError('Please complete the CAPTCHA verification');
+      return;
+    }
+
+    // Clear CAPTCHA error
+    setCaptchaError('');
     setIsProcessingOrder(true);
     
     try {
@@ -414,7 +436,8 @@ const CheckoutPage = () => {
         discount: discount,
         discountCode: couponApplied ? couponCode : null,
         total: total,
-        paymentMethod: paymentInfo.method
+        paymentMethod: paymentInfo.method,
+        captcha: captchaValue
       };
       
       console.log('Sending order data:', orderData);
@@ -446,6 +469,10 @@ const CheckoutPage = () => {
         setTimeout(() => {
           clearCart();
           setIsProcessingOrder(false);
+          // Reset CAPTCHA state
+          setShowCaptcha(false);
+          setCaptchaValue('');
+          setCaptchaError('');
         }, 500);
       } else {
         setIsProcessingOrder(false);
@@ -453,7 +480,15 @@ const CheckoutPage = () => {
       }
     } catch (error) {
       console.error('Error placing order:', error);
-      toast.error('There was a problem placing your order. Please try again.');
+      const errorMessage = error.response?.data?.message || error.message || 'There was a problem placing your order. Please try again.';
+      
+      // If CAPTCHA error, refresh CAPTCHA
+      if (errorMessage.includes('CAPTCHA') || errorMessage.includes('captcha')) {
+        setCaptchaError(errorMessage);
+        setCaptchaValue('');
+      } else {
+        toast.error(errorMessage);
+      }
       setIsProcessingOrder(false);
     } finally {
       setLoading(false);
@@ -961,6 +996,24 @@ const CheckoutPage = () => {
                 </div>
               )}
               
+              {/* CAPTCHA Section - Only show on step 3 and when showCaptcha is true */}
+              {step === 3 && showCaptcha && (
+                <div className="mt-6 p-4 border border-gray-200 bg-gray-50">
+                  <h4 className="font-medium mb-3">Security Verification</h4>
+                  <Captcha
+                    show={true}
+                    onCaptchaChange={(value) => {
+                      setCaptchaValue(value);
+                      setCaptchaError('');
+                    }}
+                    onError={(error) => setCaptchaError(error)}
+                  />
+                  {captchaError && (
+                    <p className="text-red-500 text-sm mt-2">{captchaError}</p>
+                  )}
+                </div>
+              )}
+              
               <div className="mt-8">
                       <button
                   type="button"
@@ -980,7 +1033,7 @@ const CheckoutPage = () => {
                             </svg>
                             Processing...
                     </span>
-                  ) : step === 3 ? 'Place Order' : step === 2 ? 'Continue to Payment' : 'Continue to Shipping'}
+                  ) : step === 3 ? (showCaptcha ? 'VERIFY & PLACE ORDER' : 'Place Order') : step === 2 ? 'Continue to Payment' : 'Continue to Shipping'}
                       </button>
                     </div>
             </div>

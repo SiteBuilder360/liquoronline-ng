@@ -17,6 +17,7 @@ import ProductCard from '../components/product/ProductCard';
 import OptimizedImage from '../components/common/OptimizedImage';
 import axios from 'axios';
 import BrandShowcase from '../components/home/BrandShowcase';
+import Captcha from '../components/common/Captcha';
 
 // Remove direct imports and replace with constants for public image paths
 // This greatly improves load time by avoiding webpack processing
@@ -100,6 +101,11 @@ const HomePage = () => {
   const [newsletterEmail, setNewsletterEmail] = useState('');
   const [newsletterStatus, setNewsletterStatus] = useState({ type: '', message: '' });
   const [isSubmitting, setIsSubmitting] = useState(false);
+  
+  // Add CAPTCHA state
+  const [showCaptcha, setShowCaptcha] = useState(false);
+  const [captchaValue, setCaptchaValue] = useState('');
+  const [captchaError, setCaptchaError] = useState('');
 
   // Load filters when products are available
   useEffect(() => {
@@ -564,11 +570,26 @@ const HomePage = () => {
       return;
     }
     
+    // Show CAPTCHA if not already shown
+    if (!showCaptcha) {
+      setShowCaptcha(true);
+      setCaptchaError('');
+      return;
+    }
+    
+    // CAPTCHA validation
+    if (!captchaValue.trim()) {
+      setCaptchaError('Please complete the CAPTCHA verification.');
+      return;
+    }
+    
     try {
       setIsSubmitting(true);
+      setCaptchaError('');
       
       const response = await axios.post('/api/newsletter/subscribe', {
-        email: newsletterEmail
+        email: newsletterEmail,
+        captcha: captchaValue
       });
       
       if (response.data.success) {
@@ -577,6 +598,8 @@ const HomePage = () => {
           message: 'Thank you for subscribing! Please check your email for confirmation.'
         });
         setNewsletterEmail('');
+        setShowCaptcha(false);
+        setCaptchaValue('');
       } else {
         setNewsletterStatus({
           type: 'error',
@@ -590,6 +613,12 @@ const HomePage = () => {
         type: 'error',
         message: errorMessage
       });
+      
+      // If CAPTCHA error, refresh CAPTCHA
+      if (errorMessage.includes('CAPTCHA') || errorMessage.includes('captcha')) {
+        setCaptchaError(errorMessage);
+        setCaptchaValue('');
+      }
     } finally {
       setIsSubmitting(false);
       // Auto-clear status message after 5 seconds
@@ -1586,12 +1615,20 @@ const HomePage = () => {
               </div>
 
                {/* Checkbox for Data Protection */}
-        <label class="mt-4 text-xs text-left text-[#333333] flex items-start gap-2">
-          <input type="checkbox" required class="mt-0" />
+        <label className="mt-4 text-xs text-left text-[#333333] flex items-start gap-2">
+          <input type="checkbox" required className="mt-0" />
           <span>
-            I accept the <a href="/privacy-policy" target="_blank" class="underline hover:text-black">data protection policy</a>.
+            I accept the <a href="/privacy-policy" target="_blank" className="underline hover:text-black">data protection policy</a>.
           </span>
         </label>
+
+              {/* CAPTCHA Component */}
+              <Captcha 
+                show={showCaptcha}
+                onCaptchaChange={setCaptchaValue}
+                error={captchaError}
+                onRefresh={() => setCaptchaValue('')}
+              />
               
               {/* Status message */}
               {newsletterStatus.message && (
