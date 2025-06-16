@@ -18,7 +18,7 @@
     "react-snap": "^1.23.0"
   },
   "dependencies": {
-    "@aws-sdk/client-s3": "^3.817.0",
+    "@aws-sdk/client-s3": "^3.828.0",
     "@aws-sdk/s3-request-presigner": "^3.817.0",
     "express-rate-limit": "^7.5.0",
     "recharts": "^2.15.3",
