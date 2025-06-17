@@ -1580,9 +1580,88 @@ const ShopPage = () => {
                           ${(product.price || product.regular_price || 0).toFixed(2)}
                         </p>
                         {viewMode === 'list' && (
-                          <p className="text-gray-600 mt-2 text-sm line-clamp-2">
-                            {product.description || product.post_excerpt || 'No description available.'}
-                          </p>
+                          <div className="mt-3 space-y-2">
+                            {/* Product Description */}
+                            <p className="text-gray-600 text-sm line-clamp-2">
+                              {product.description || product.post_excerpt || 'No description available.'}
+                            </p>
+                            
+                            {/* Product Details Grid */}
+                            <div className="grid grid-cols-2 gap-2 mt-3 text-xs font-['Open_Sans',sans-serif]">
+                              {(product.brand || product['tax:product_brand']) && (
+                                <div>
+                                  <span className="text-gray-500 font-medium">Brand:</span>
+                                  <span className="text-gray-700 ml-1">{product.brand || product['tax:product_brand']}</span>
+                                </div>
+                              )}
+                              
+                              {(product.country || product['tax:Country']) && (
+                                <div>
+                                  <span className="text-gray-500 font-medium">Country:</span>
+                                  <span className="text-gray-700 ml-1">{product.country || product['tax:Country']}</span>
+                                </div>
+                              )}
+                              
+                              {(product.type || product['tax:type']) && (
+                                <div>
+                                  <span className="text-gray-500 font-medium">Type:</span>
+                                  <span className="text-gray-700 ml-1">{product.type || product['tax:type']}</span>
+                                </div>
+                              )}
+                              
+                              {product.sku && (
+                                <div>
+                                  <span className="text-gray-500 font-medium">SKU:</span>
+                                  <span className="text-gray-700 ml-1">{product.sku}</span>
+                                </div>
+                              )}
+                              
+                              {(product.varietal || product['tax:wine_varietal']) && (
+                                <div>
+                                  <span className="text-gray-500 font-medium">Varietal:</span>
+                                  <span className="text-gray-700 ml-1">{product.varietal || product['tax:wine_varietal']}</span>
+                                </div>
+                              )}
+                              
+                              {product['attribute:pa_color'] && (
+                                <div>
+                                  <span className="text-gray-500 font-medium">Color:</span>
+                                  <span className="text-gray-700 ml-1">{product['attribute:pa_color']}</span>
+                                </div>
+                              )}
+                              
+                              {product.volume && (
+                                <div>
+                                  <span className="text-gray-500 font-medium">Volume:</span>
+                                  <span className="text-gray-700 ml-1">{product.volume}</span>
+                                </div>
+                              )}
+                              
+                              {product.alcohol_content && (
+                                <div>
+                                  <span className="text-gray-500 font-medium">Alcohol:</span>
+                                  <span className="text-gray-700 ml-1">{product.alcohol_content}%</span>
+                                </div>
+                              )}
+                            </div>
+                            
+                            {/* Stock Status */}
+                            {product.stock_status && (
+                              <div className="mt-2">
+                                <span className={`inline-block px-2 py-1 rounded-full text-xs font-medium ${
+                                  product.stock_status === 'instock' 
+                                    ? 'bg-green-100 text-green-800' 
+                                    : product.stock_status === 'outofstock'
+                                    ? 'bg-red-100 text-red-800'
+                                    : 'bg-yellow-100 text-yellow-800'
+                                }`}>
+                                  {product.stock_status === 'instock' ? 'In Stock' : 
+                                   product.stock_status === 'outofstock' ? 'Out of Stock' : 
+                                   'Limited Stock'}
+                                </span>
+                              </div>
+                            )}
+                          </div>
                         )}
                       </div>
                     </Link>
