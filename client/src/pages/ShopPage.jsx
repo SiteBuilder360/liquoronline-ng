@@ -20,7 +20,8 @@ const ShopPage = () => {
   const [sortOrder, setSortOrder] = useState('default');
   const [viewMode, setViewMode] = useState('grid-3');
   const [currentPage, setCurrentPage] = useState(1);
-  const productsPerPage = 12;
+  const [itemsPerPage, setItemsPerPage] = useState(12);
+  const productsPerPage = itemsPerPage;
 
   // Search functionality for left sidebar
   const [sidebarSearchTerm, setSidebarSearchTerm] = useState('');
@@ -516,6 +517,10 @@ const ShopPage = () => {
     setSortOrder(e.target.value);
   };
 
+  const handleItemsPerPageChange = (e) => {
+    setItemsPerPage(parseInt(e.target.value));
+  };
+
   const toggleFilters = () => {
     setShowFilters(!showFilters);
   };
@@ -530,6 +535,11 @@ const ShopPage = () => {
   useEffect(() => {
     setCurrentPage(1);
   }, [activeFilters]);
+
+  // Update page when items per page changes
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [itemsPerPage]);
 
   // Count total active filters
   const totalActiveFilters = Object.values(activeFilters).reduce(
@@ -1460,6 +1470,21 @@ const ShopPage = () => {
                       <rect width="20" height="4" fill="currentColor" y="16"></rect>
                     </svg>
                   </button>
+                </div>
+
+                {/* Items per Page */}
+                <div className="flex items-center gap-2">
+                  <span className="text-sm text-gray-600 font-['Open_Sans',sans-serif]">Show:</span>
+                  <select
+                    className="border border-gray-300 p-2 bg-white appearance-none pr-8 relative font-['Open_Sans',sans-serif]"
+                    value={itemsPerPage}
+                    onChange={handleItemsPerPageChange}
+                  >
+                    <option value={12}>12</option>
+                    <option value={24}>24</option>
+                    <option value={36}>36</option>
+                    <option value={48}>48</option>
+                  </select>
                 </div>
 
                 {/* Sorting */}
