@@ -16,6 +16,7 @@ import { useCart } from '../context/CartContext';
 import { useWishlist } from '../context/WishlistContext';
 import ProductCard from '../components/product/ProductCard';
 import AnimatedSection from '../components/common/AnimatedSection';
+import SEOHead from '../components/common/SEOHead';
 
 // Mock products data
 const mockProducts = [
@@ -159,7 +160,79 @@ const ProductDetailPage = () => {
     );
   }
 
+  // Helper function to generate structured data for SEO
+  const generateProductSchema = (product) => {
+    if (!product) return null;
+    
+    return {
+      "@context": "https://schema.org/",
+      "@type": "Product",
+      "name": product.name,
+      "description": product.description,
+      "image": product.image,
+      "brand": {
+        "@type": "Brand",
+        "name": product.details?.origin || "Liquor Online"
+      },
+      "category": product.category,
+      "offers": {
+        "@type": "Offer",
+        "url": `https://demo.liquoronline.ca/product/${product.id}`,
+        "priceCurrency": "CAD",
+        "price": product.salePrice || product.price,
+        "availability": "https://schema.org/InStock",
+        "seller": {
+          "@type": "Organization",
+          "name": "Liquor Online Canada"
+        }
+      },
+      "aggregateRating": product.rating ? {
+        "@type": "AggregateRating",
+        "ratingValue": product.rating,
+        "reviewCount": product.reviewCount || 1,
+        "bestRating": "5",
+        "worstRating": "1"
+      } : undefined,
+      "additionalProperty": [
+        {
+          "@type": "PropertyValue",
+          "name": "Alcohol Content",
+          "value": product.details?.abv
+        },
+        {
+          "@type": "PropertyValue", 
+          "name": "Volume",
+          "value": product.details?.volume
+        },
+        {
+          "@type": "PropertyValue",
+          "name": "Origin",
+          "value": product.details?.origin
+        }
+      ].filter(prop => prop.value)
+    };
+  };
+
   return (
+    <>
+      <SEOHead
+        title={`Buy ${product.name} | Liquor Online Canada`}
+        description={`${product.description?.substring(0, 150)}... Shop premium ${product.category.toLowerCase()} online with fast delivery across Canada. ${product.details?.abv} ABV, ${product.details?.volume}. Best price guaranteed.`}
+        keywords={`${product.name}, ${product.category}, buy ${product.category.toLowerCase()}, liquor online, ${product.details?.origin}, ${product.details?.abv}, alcohol delivery Canada, premium spirits`}
+        url={`https://demo.liquoronline.ca/product/${product.id}`}
+        type="product"
+        image={product.image}
+        structuredData={generateProductSchema(product)}
+        product={{
+          name: product.name,
+          price: product.salePrice || product.price,
+          currency: 'CAD',
+          brand: product.details?.origin || 'Liquor Online',
+          category: product.category,
+          availability: 'InStock',
+          condition: 'NewCondition'
+        }}
+      />
     <div className="container mx-auto px-4 py-10">
       {/* Breadcrumbs */}
       <nav className="mb-6">
@@ -435,6 +508,7 @@ const ProductDetailPage = () => {
         </div>
       )}
     </div>
+    </>
   );
 };
 
