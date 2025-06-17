@@ -10,6 +10,7 @@ import OptimizedImage from '../components/common/OptimizedImage';
 import { toast } from 'react-toastify';
 import SEOHead from '../components/common/SEOHead';
 import { generateProductSchema, generateSEOTitle, generateSEODescription, generateProductKeywords } from '../utils/seoHelpers';
+import { InlineBrandLogo } from '../components/common/BrandLogo';
 
 const ProductPage = () => {
   const { id: productSlug } = useParams();
@@ -397,10 +398,15 @@ const ProductPage = () => {
                 )}
                 {console.log("product", product)}
                     
-                <div className='flex gap-2'>
+                <div className='flex gap-2 items-center'>
                   <h3 className="font-semibold text-[#868686]">Brand:</h3>
-                  <Link to={`/shop?brand=${product.brand}`} className="uppercase text-dark hover:text-[#c0a483]">
-                    {product.brand}
+                  <Link to={`/shop?brand=${product.brand}`} className="text-dark hover:text-[#c0a483] flex items-center">
+                    <InlineBrandLogo 
+                      brandName={product.brand}
+                      logoSize="sm"
+                      showName={true}
+                      className="uppercase"
+                    />
                   </Link>
                 </div>
                 <div className='flex gap-2'>

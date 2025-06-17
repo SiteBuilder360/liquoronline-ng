@@ -2,11 +2,13 @@ import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { getProducts, deleteProduct } from '../../data/productLoader';
 import { useTaxonomy } from '../../context/TaxonomyContext';
-import { BookmarkIcon, PencilIcon, TrashIcon } from '@heroicons/react/24/outline';
+import { BookmarkIcon, PencilIcon, TrashIcon, PhotoIcon } from '@heroicons/react/24/outline';
 import TaxonomyAddForm from '../../components/admin/TaxonomyAddForm';
 import TaxonomyDeleteButton from '../../components/admin/TaxonomyDeleteButton';
 import { useProducts } from '../../context/ProductContext';
 import NewProductForm from '../../components/admin/NewProductForm';
+import { useCarouselBrands } from '../../hooks/useBrandLogo';
+import BrandLogo from '../../components/common/BrandLogo';
 
 function BrandsPage() {
   const [products, setProducts] = useState([]);
@@ -18,6 +20,7 @@ function BrandsPage() {
   const navigate = useNavigate();
   const [selectedProduct, setSelectedProduct] = useState(null);
   const [isEditing, setIsEditing] = useState(false);
+  const { carouselBrands } = useCarouselBrands();
 
   useEffect(() => {
     document.title = 'Brands - Admin Dashboard';
@@ -51,6 +54,18 @@ function BrandsPage() {
   };
 
   const filteredProducts = selectedBrand ? getProductsByBrand() : [];
+
+  // Helper function to check if a brand has a logo
+  const getBrandWithLogo = (brandName) => {
+    if (!Array.isArray(carouselBrands) || !brandName) return null;
+    
+    const normalizedBrandName = brandName.trim().toLowerCase();
+    return carouselBrands.find(carouselBrand => 
+      carouselBrand.name && 
+      carouselBrand.active && 
+      carouselBrand.name.trim().toLowerCase() === normalizedBrandName
+    );
+  };
 
   // Function to handle product edit
   const handleEdit = (productId) => {
@@ -160,32 +175,57 @@ function BrandsPage() {
           {/* Brands list */}
           <div className="bg-white rounded-lg shadow-md p-3 sm:p-4 h-fit">
             <h2 className="text-base sm:text-lg font-semibold mb-3 sm:mb-4">All Brands</h2>
+            
+            {/* Logo Info */}
+            <div className="bg-blue-50 border-l-4 border-blue-400 p-2 mb-3 text-xs">
+              <div className="flex items-center">
+                <PhotoIcon className="h-4 w-4 text-green-500 mr-1" />
+                <span className="text-blue-700">= Logo available in Top Brands</span>
+              </div>
+              <p className="text-blue-600 mt-1">
+                Products will show brand logos when available. Manage logos in 
+                <Link to="/admin/dashboard/top-brands" className="underline font-medium ml-1">
+                  Top Brands
+                </Link>
+              </p>
+            </div>
             <div className="space-y-1 max-h-[300px] sm:max-h-[600px] overflow-y-auto">
-              {brands.map((brand, index) => (
-                <div key={index} className="flex items-center justify-between">
-                  <button
-                    onClick={() => setSelectedBrand(brand)}
-                    className={`flex-grow text-left px-2 sm:px-3 py-1.5 sm:py-2 rounded-md text-xs sm:text-sm ${
-                      selectedBrand === brand
-                        ? 'bg-blue-100 text-blue-700'
-                        : 'hover:bg-gray-100'
-                    }`}
-                  >
-                    {brand}
-                  </button>
-                  <div className="flex items-center space-x-1 px-1 sm:px-2">
-                    <TaxonomyDeleteButton 
-                      type="brands" 
-                      name={brand} 
-                      onSuccess={() => {
-                        if (selectedBrand === brand) {
-                          setSelectedBrand(null);
-                        }
-                      }}
-                    />
+              {brands.map((brand, index) => {
+                const brandWithLogo = getBrandWithLogo(brand);
+                return (
+                  <div key={index} className="flex items-center justify-between">
+                    <button
+                      onClick={() => setSelectedBrand(brand)}
+                      className={`flex-grow text-left px-2 sm:px-3 py-1.5 sm:py-2 rounded-md text-xs sm:text-sm ${
+                        selectedBrand === brand
+                          ? 'bg-blue-100 text-blue-700'
+                          : 'hover:bg-gray-100'
+                      }`}
+                    >
+                      <div className="flex items-center justify-between">
+                        <span className="truncate">{brand}</span>
+                        {brandWithLogo && (
+                          <PhotoIcon 
+                            className="h-4 w-4 text-green-500 ml-1 flex-shrink-0" 
+                            title="Logo available"
+                          />
+                        )}
+                      </div>
+                    </button>
+                    <div className="flex items-center space-x-1 px-1 sm:px-2">
+                      <TaxonomyDeleteButton 
+                        type="brands" 
+                        name={brand} 
+                        onSuccess={() => {
+                          if (selectedBrand === brand) {
+                            setSelectedBrand(null);
+                          }
+                        }}
+                      />
+                    </div>
                   </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
             
             {/* Add Brand Form */}
@@ -262,12 +302,17 @@ function BrandsPage() {
                                         }}
                                       />
                                     </div>
-                                    <div className="ml-2 sm:ml-4">
+                                    <div className="ml-2 sm:ml-4 flex-grow">
                                       <div className="text-xs sm:text-sm font-medium text-gray-900 truncate max-w-[140px] sm:max-w-none">
                                         {product.name || product.post_title}
                                       </div>
-                                      <div className="text-xs text-gray-500 hidden sm:block">
-                                        {product.brand || 'Unknown Brand'}
+                                      <div className="hidden sm:flex items-center space-x-2 mt-1">
+                                        <BrandLogo 
+                                          brandName={product.brand}
+                                          size="xs"
+                                          showFallback={true}
+                                          fallbackClassName="text-xs text-gray-500"
+                                        />
                                       </div>
                                     </div>
                                   </div>

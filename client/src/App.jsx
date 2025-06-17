@@ -19,6 +19,7 @@ import { UserAuthProvider } from './contexts/UserAuthContext';
 import { NotificationProvider } from './contexts/NotificationContext';
 import { AdminNotificationProvider } from './contexts/AdminNotificationContext';
 import { SocketProvider } from './context/SocketContext';
+import { LoadingBarProvider } from './contexts/LoadingBarContext';
 
 // Components
 import Layout from './components/layout/Layout';
@@ -210,16 +211,17 @@ function App() {
       
       <Router>
         <div className="font-sans text-gray-800">
-          <AdminAuthProvider>
-            <SalesRepAuthProvider>
-              <UserAuthProvider>
-                <NotificationProvider>
-                  <AdminNotificationProvider>
-                    <ProductProvider>
-                      <SocketProvider>
-                        <TaxonomyProvider>
-                          <CartProvider>
-                            <WishlistProvider>
+          <LoadingBarProvider>
+            <AdminAuthProvider>
+              <SalesRepAuthProvider>
+                <UserAuthProvider>
+                  <NotificationProvider>
+                    <AdminNotificationProvider>
+                      <ProductProvider>
+                        <SocketProvider>
+                          <TaxonomyProvider>
+                            <CartProvider>
+                              <WishlistProvider>
                               <ScrollToTop />
                               <Suspense fallback={<Loader />}>
                                 <Layout>
@@ -286,16 +288,17 @@ function App() {
                                   </Routes>
                                 </Layout>
                               </Suspense>
-                            </WishlistProvider>
-                          </CartProvider>
-                        </TaxonomyProvider>
-                      </SocketProvider>
-                    </ProductProvider>
-                  </AdminNotificationProvider>
-                </NotificationProvider>
-              </UserAuthProvider>
-            </SalesRepAuthProvider>
-          </AdminAuthProvider>
+                              </WishlistProvider>
+                            </CartProvider>
+                          </TaxonomyProvider>
+                        </SocketProvider>
+                      </ProductProvider>
+                    </AdminNotificationProvider>
+                  </NotificationProvider>
+                </UserAuthProvider>
+              </SalesRepAuthProvider>
+            </AdminAuthProvider>
+          </LoadingBarProvider>
         </div>
       </Router>
     </>
