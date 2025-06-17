@@ -103,11 +103,12 @@ const Captcha = ({ onCaptchaChange, error, show = false, onRefresh }) => {
               <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-gray-900"></div>
             </div>
           )}
-          <img 
+          <img
             src={captchaImageUrl}
-            alt="CAPTCHA"
-            className="border rounded bg-white"
-            style={{ width: '150px', height: '60px' }}
+            alt="CAPTCHA security verification image"
+            className="border border-gray-300 rounded"
+            onClick={refreshCaptcha}
+            style={{ cursor: 'pointer' }}
           />
         </div>
         <button 

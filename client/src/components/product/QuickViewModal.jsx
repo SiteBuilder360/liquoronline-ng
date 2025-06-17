@@ -75,7 +75,7 @@ const QuickViewModal = ({ product, isOpen, onClose }) => {
                 <div className="flex items-center justify-center bg-neutral-50 rounded-lg p-6">
                   <img 
                     src={product.image} 
-                    alt={product.name} 
+                    alt={`Image of ${product.name}`} 
                     className="max-h-80 object-contain"
                   />
                 </div>

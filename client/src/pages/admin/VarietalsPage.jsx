@@ -283,7 +283,7 @@ function VarietalsPage() {
                                       <img 
                                         className="h-8 w-8 sm:h-10 sm:w-10 rounded-md object-cover" 
                                         src={product.image || product.image_url || product.images} 
-                                        alt={product.name || product.post_title}
+                                        alt={`Image of ${product.name || product.post_title}`}
                                         onError={(e) => {
                                           e.target.onerror = null;
                                           e.target.src = '/placeholder.png';

@@ -1062,8 +1062,8 @@ const NewProductForm = ({ onClose, onProductAdded, product = null, isEditing = f
                     {formData.imagePreview ? (
                       <img 
                         src={formData.imagePreview} 
-                        alt="Preview" 
-                        className="max-h-full max-w-full object-contain"
+                        alt="Product image preview" 
+                        className="max-h-48 object-contain mx-auto"
                       />
                     ) : (
                       <>

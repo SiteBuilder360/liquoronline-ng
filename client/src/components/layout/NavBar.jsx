@@ -895,7 +895,7 @@ const NavBar = () => {
               {logoContent.logoType === 'image' ? (
                 <img 
                   src={logoContent.imageUrl || logoGif} 
-                  alt="Liquor Online" 
+                  alt="Liquor Online company logo" 
                   className="h-7 w-auto sm:h-6 md:h-6 lg:h-10 object-contain" 
                 />
               ) : (

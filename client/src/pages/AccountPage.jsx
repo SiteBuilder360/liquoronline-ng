@@ -366,9 +366,9 @@ const WishlistTab = () => (
         <div key={item} className="flex flex-col md:flex-row border border-gray-200 rounded-lg overflow-hidden">
           <div className="md:w-1/4 p-4 flex items-center justify-center bg-gray-50">
             <img 
-              src={`https://ext.same-assets.com/1701767421/${Math.floor(Math.random() * 10000000)}.png`} 
-              alt="Product" 
-              className="h-32 object-contain"
+              src="/api/placeholder/150/150"
+              alt="Product image"
+              className="w-32 h-32 object-contain"
             />
           </div>
           <div className="md:w-3/4 p-4 flex flex-col md:flex-row md:items-center justify-between">

@@ -75,7 +75,7 @@ const TrackOrderPage = () => {
         <div className="absolute inset-0">
           <img
             src={bannerImg}
-            alt="Track Order Banner"
+            alt="Order tracking page banner image"
             className="w-full h-full object-cover opacity-50"
           />
         </div>

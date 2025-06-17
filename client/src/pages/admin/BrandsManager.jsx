@@ -415,7 +415,7 @@ const BrandsManager = () => {
                       <div className="relative mb-2 flex justify-center">
                         <img 
                           src={formData.imageUrl} 
-                          alt="Brand Logo Preview" 
+                          alt="Brand logo preview image" 
                           className="max-h-40 object-contain mx-auto"
                         />
                         <button
@@ -558,8 +558,8 @@ const BrandsManager = () => {
                         <td className="px-6 py-4 whitespace-nowrap">
                           <img 
                             src={brand.image} 
-                            alt={`${brand.name} Logo`} 
-                            className="h-12 w-auto object-contain"
+                            alt={`Image of ${brand.name} brand logo`} 
+                            className="h-16 w-16 object-cover rounded-md border border-gray-200"
                           />
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap">

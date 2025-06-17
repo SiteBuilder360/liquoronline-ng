@@ -421,7 +421,7 @@ const CategoriesManager = () => {
                       <div className="relative mb-2">
                         <img 
                           src={formData.imageUrl} 
-                          alt="Category Preview" 
+                          alt="Category preview image" 
                           className="w-full h-48 object-contain rounded-md"
                         />
                         <button
@@ -560,8 +560,8 @@ const CategoriesManager = () => {
                         <td className="px-6 py-4 whitespace-nowrap">
                           <img 
                             src={category.image} 
-                            alt={`${category.name}`} 
-                            className="h-16 w-16 object-contain rounded-md border border-gray-200"
+                            alt={`Image of ${category.name} category`} 
+                            className="h-16 w-16 object-cover rounded-md border border-gray-200"
                           />
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap">

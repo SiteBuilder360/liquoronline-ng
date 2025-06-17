@@ -110,7 +110,7 @@ const Testimonials = () => {
                       <div className="w-12 h-12 rounded-full overflow-hidden mr-4">
                         <img
                           src={testimonial.image}
-                          alt={testimonial.name}
+                          alt={`Image of ${testimonial.name} testimonial`}
                           className="w-full h-full object-cover"
                         />
                       </div>
