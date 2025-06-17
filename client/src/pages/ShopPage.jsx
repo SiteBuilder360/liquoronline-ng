@@ -1461,13 +1461,83 @@ const ShopPage = () => {
                   </button>
                   <button 
                     onClick={() => handleViewModeChange('list')}
-                    className={`p-2 ${viewMode === 'list' ? 'bg-black text-white' : ''}`}
+                    className={`p-2 border-r border-gray-300 ${viewMode === 'list' ? 'bg-black text-white' : ''}`}
                     title="List View"
                   >
                     <svg width="16" height="16" viewBox="0 0 20 20" className="w-4 h-4">
                       <rect width="20" height="4" fill="currentColor"></rect>
                       <rect width="20" height="4" fill="currentColor" y="8"></rect>
                       <rect width="20" height="4" fill="currentColor" y="16"></rect>
+                    </svg>
+                  </button>
+                  <button 
+                    onClick={() => handleViewModeChange('grid-8')}
+                    className={`p-2 border-r border-gray-300 ${viewMode === 'grid-8' ? 'bg-black text-white' : ''}`}
+                    title="8-Column Grid"
+                  >
+                    <svg width="16" height="16" viewBox="0 0 16 16" className="w-4 h-4 mx-auto">
+                      <rect width="1.5" height="1.5" fill="currentColor" x="0" y="3"></rect>
+                      <rect width="1.5" height="1.5" fill="currentColor" x="2" y="3"></rect>
+                      <rect width="1.5" height="1.5" fill="currentColor" x="4" y="3"></rect>
+                      <rect width="1.5" height="1.5" fill="currentColor" x="6" y="3"></rect>
+                      <rect width="1.5" height="1.5" fill="currentColor" x="8" y="3"></rect>
+                      <rect width="1.5" height="1.5" fill="currentColor" x="10" y="3"></rect>
+                      <rect width="1.5" height="1.5" fill="currentColor" x="12" y="3"></rect>
+                      <rect width="1.5" height="1.5" fill="currentColor" x="14" y="3"></rect>
+                      <rect width="1.5" height="1.5" fill="currentColor" x="0" y="6"></rect>
+                      <rect width="1.5" height="1.5" fill="currentColor" x="2" y="6"></rect>
+                      <rect width="1.5" height="1.5" fill="currentColor" x="4" y="6"></rect>
+                      <rect width="1.5" height="1.5" fill="currentColor" x="6" y="6"></rect>
+                      <rect width="1.5" height="1.5" fill="currentColor" x="8" y="6"></rect>
+                      <rect width="1.5" height="1.5" fill="currentColor" x="10" y="6"></rect>
+                      <rect width="1.5" height="1.5" fill="currentColor" x="12" y="6"></rect>
+                      <rect width="1.5" height="1.5" fill="currentColor" x="14" y="6"></rect>
+                      <rect width="1.5" height="1.5" fill="currentColor" x="0" y="9"></rect>
+                      <rect width="1.5" height="1.5" fill="currentColor" x="2" y="9"></rect>
+                      <rect width="1.5" height="1.5" fill="currentColor" x="4" y="9"></rect>
+                      <rect width="1.5" height="1.5" fill="currentColor" x="6" y="9"></rect>
+                      <rect width="1.5" height="1.5" fill="currentColor" x="8" y="9"></rect>
+                      <rect width="1.5" height="1.5" fill="currentColor" x="10" y="9"></rect>
+                      <rect width="1.5" height="1.5" fill="currentColor" x="12" y="9"></rect>
+                      <rect width="1.5" height="1.5" fill="currentColor" x="14" y="9"></rect>
+                    </svg>
+                  </button>
+                  <button 
+                    onClick={() => handleViewModeChange('grid-10')}
+                    className={`p-2 ${viewMode === 'grid-10' ? 'bg-black text-white' : ''}`}
+                    title="10-Column Grid"
+                  >
+                    <svg width="16" height="16" viewBox="0 0 16 16" className="w-4 h-4 mx-auto">
+                      <rect width="1.2" height="1.2" fill="currentColor" x="0" y="3"></rect>
+                      <rect width="1.2" height="1.2" fill="currentColor" x="1.6" y="3"></rect>
+                      <rect width="1.2" height="1.2" fill="currentColor" x="3.2" y="3"></rect>
+                      <rect width="1.2" height="1.2" fill="currentColor" x="4.8" y="3"></rect>
+                      <rect width="1.2" height="1.2" fill="currentColor" x="6.4" y="3"></rect>
+                      <rect width="1.2" height="1.2" fill="currentColor" x="8" y="3"></rect>
+                      <rect width="1.2" height="1.2" fill="currentColor" x="9.6" y="3"></rect>
+                      <rect width="1.2" height="1.2" fill="currentColor" x="11.2" y="3"></rect>
+                      <rect width="1.2" height="1.2" fill="currentColor" x="12.8" y="3"></rect>
+                      <rect width="1.2" height="1.2" fill="currentColor" x="14.4" y="3"></rect>
+                      <rect width="1.2" height="1.2" fill="currentColor" x="0" y="6"></rect>
+                      <rect width="1.2" height="1.2" fill="currentColor" x="1.6" y="6"></rect>
+                      <rect width="1.2" height="1.2" fill="currentColor" x="3.2" y="6"></rect>
+                      <rect width="1.2" height="1.2" fill="currentColor" x="4.8" y="6"></rect>
+                      <rect width="1.2" height="1.2" fill="currentColor" x="6.4" y="6"></rect>
+                      <rect width="1.2" height="1.2" fill="currentColor" x="8" y="6"></rect>
+                      <rect width="1.2" height="1.2" fill="currentColor" x="9.6" y="6"></rect>
+                      <rect width="1.2" height="1.2" fill="currentColor" x="11.2" y="6"></rect>
+                      <rect width="1.2" height="1.2" fill="currentColor" x="12.8" y="6"></rect>
+                      <rect width="1.2" height="1.2" fill="currentColor" x="14.4" y="6"></rect>
+                      <rect width="1.2" height="1.2" fill="currentColor" x="0" y="9"></rect>
+                      <rect width="1.2" height="1.2" fill="currentColor" x="1.6" y="9"></rect>
+                      <rect width="1.2" height="1.2" fill="currentColor" x="3.2" y="9"></rect>
+                      <rect width="1.2" height="1.2" fill="currentColor" x="4.8" y="9"></rect>
+                      <rect width="1.2" height="1.2" fill="currentColor" x="6.4" y="9"></rect>
+                      <rect width="1.2" height="1.2" fill="currentColor" x="8" y="9"></rect>
+                      <rect width="1.2" height="1.2" fill="currentColor" x="9.6" y="9"></rect>
+                      <rect width="1.2" height="1.2" fill="currentColor" x="11.2" y="9"></rect>
+                      <rect width="1.2" height="1.2" fill="currentColor" x="12.8" y="9"></rect>
+                      <rect width="1.2" height="1.2" fill="currentColor" x="14.4" y="9"></rect>
                     </svg>
                   </button>
                 </div>
@@ -1508,6 +1578,8 @@ const ShopPage = () => {
               ${viewMode === 'grid-2' ? 'grid-cols-1 sm:grid-cols-2' : 
                 viewMode === 'grid-3' ? 'grid-cols-1 sm:grid-cols-2 md:grid-cols-3' :
                 viewMode === 'grid-4' ? 'grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4' :
+                viewMode === 'grid-8' ? 'grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 xl:grid-cols-8' :
+                viewMode === 'grid-10' ? 'grid-cols-2 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-8 xl:grid-cols-10' :
                 'grid-cols-1'}
               ${viewMode === 'list' ? 'list-view' : ''}
             `}>
@@ -1518,6 +1590,8 @@ const ShopPage = () => {
                       <div className={`relative bg-white border border-gray-200 flex items-center justify-center ${
                         viewMode === 'list' ? 'w-full sm:w-1/3 h-[320px] sm:h-[300px]' : 
                         viewMode === 'grid-2' ? 'h-[300px] sm:h-[350px]' :
+                        viewMode === 'grid-8' ? 'h-[180px] sm:h-[200px] md:h-[220px] lg:h-[240px] xl:h-[260px]' :
+                        viewMode === 'grid-10' ? 'h-[140px] sm:h-[160px] md:h-[180px] lg:h-[200px] xl:h-[220px]' :
                         'h-[320px] sm:h-[350px] md:h-[380px] lg:h-[400px]'
                       }`}>
                         {/* Watermark background */}
@@ -1570,12 +1644,18 @@ const ShopPage = () => {
                         'p-2 text-center'
                       }`}>
                         <h3 className={`uppercase text-black mb-2 font-medium tracking-wide line-clamp-2 ${
-                          viewMode === 'grid-2' ? 'text-sm md:text-base' : 'text-xs md:text-sm'
+                          viewMode === 'grid-2' ? 'text-sm md:text-base' : 
+                          viewMode === 'grid-8' ? 'text-xs' :
+                          viewMode === 'grid-10' ? 'text-xs' :
+                          'text-xs md:text-sm'
                         }`}>
                           {product.name || product.post_title}
                         </h3>
                         <p className={`text-[#a37e37] font-medium ${
-                          viewMode === 'grid-2' ? 'text-base md:text-lg' : 'text-sm md:text-base'
+                          viewMode === 'grid-2' ? 'text-base md:text-lg' : 
+                          viewMode === 'grid-8' ? 'text-xs' :
+                          viewMode === 'grid-10' ? 'text-xs' :
+                          'text-sm md:text-base'
                         }`}>
                           ${(product.price || product.regular_price || 0).toFixed(2)}
                         </p>
@@ -1796,6 +1876,20 @@ const ShopPage = () => {
           max-width: 95%;
           max-height: 75%;
           object-fit: contain;
+        }
+        
+        /* Grid-8 and Grid-10 specific styling */
+        .grid-cols-2.sm\\:grid-cols-3.md\\:grid-cols-4.lg\\:grid-cols-6.xl\\:grid-cols-8 .group img,
+        .grid-cols-2.sm\\:grid-cols-4.md\\:grid-cols-5.lg\\:grid-cols-8.xl\\:grid-cols-10 .group img {
+          max-width: 90%;
+          max-height: 80%;
+          object-fit: contain;
+        }
+        
+        /* Compact grid padding */
+        .grid-cols-2.sm\\:grid-cols-3.md\\:grid-cols-4.lg\\:grid-cols-6.xl\\:grid-cols-8 .group > a > div:last-child,
+        .grid-cols-2.sm\\:grid-cols-4.md\\:grid-cols-5.lg\\:grid-cols-8.xl\\:grid-cols-10 .group > a > div:last-child {
+          padding: 0.75rem 0.5rem;
         }
         
         /* Ensure all product containers maintain proper image boundaries */
