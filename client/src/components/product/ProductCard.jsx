@@ -6,6 +6,7 @@ import { useCart } from '../../context/CartContext';
 import { useWishlist } from '../../context/WishlistContext';
 import QuickViewModal from './QuickViewModal';
 import OptimizedImage from '../common/OptimizedImage';
+import BrandLogo from '../common/BrandLogo';
 
 const ProductCard = ({ product }) => {
   const [isQuickViewOpen, setIsQuickViewOpen] = useState(false);
@@ -62,6 +63,18 @@ const ProductCard = ({ product }) => {
           <div className="text-xs font-medium text-primary mb-1 uppercase">
             {product.category}
           </div>
+          
+          {/* Brand Logo */}
+          {product.brand && (
+            <div className="mb-2 min-h-[1.5rem] flex items-center">
+              <BrandLogo 
+                brandName={product.brand}
+                size="sm"
+                showFallback={false}
+                className="max-h-6"
+              />
+            </div>
+          )}
           
           {/* Product Title */}
           <h3 className="text-dark font-medium text-base mb-1 line-clamp-2 min-h-[2.5rem]">

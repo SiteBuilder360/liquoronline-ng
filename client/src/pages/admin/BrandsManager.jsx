@@ -13,6 +13,7 @@ import {
 } from '@heroicons/react/24/outline';
 import Loader from '../../components/common/Loader';
 import axios from 'axios';
+import { clearBrandCache } from '../../utils/brandLogoMatcher';
 
 const BrandsManager = () => {
   const [carouselBrands, setCarouselBrands] = useState([]);
@@ -173,6 +174,7 @@ const BrandsManager = () => {
         
         if (response.status === 201) {
           toast.success('Carousel brand added successfully');
+          clearBrandCache(); // Clear cache so product logos update
           await fetchCarouselBrands();
           handleCancelEdit();
         }
@@ -186,6 +188,7 @@ const BrandsManager = () => {
         
         if (response.status === 200) {
           toast.success('Carousel brand updated successfully');
+          clearBrandCache(); // Clear cache so product logos update
           await fetchCarouselBrands();
           handleCancelEdit();
         }
@@ -220,6 +223,7 @@ const BrandsManager = () => {
       
       if (response.status === 200) {
         toast.success('Carousel brand deleted successfully');
+        clearBrandCache(); // Clear cache so product logos update
         await fetchCarouselBrands();
       } else {
         throw new Error('Failed to delete carousel brand');
@@ -371,7 +375,10 @@ const BrandsManager = () => {
           </div>
           <div className="ml-3">
             <p className="text-sm text-yellow-700">
-              Note: These brands are <strong>only</strong> for the TOP BRANDS carousel on the homepage and are separate from the shop brands.
+              Note: These brands are for the <strong>TOP BRANDS carousel</strong> on the homepage and are separate from shop brands.
+            </p>
+            <p className="text-sm text-blue-700 mt-2">
+              Product brands that match these top brand names (case-insensitive) will automatically display their logos throughout the site!
             </p>
           </div>
         </div>
