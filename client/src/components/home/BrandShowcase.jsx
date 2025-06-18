@@ -113,8 +113,12 @@ const BrandShowcase = () => {
               <div className="flex items-center justify-center h-20">
                 <OptimizedImage
                   src={brand.image}
-                  alt={brand.name}
-                  className="max-h-16 object-contain"
+                  alt={`Image of ${brand.name} brand logo`}
+                  className="h-16 sm:h-20 md:h-24 object-contain mx-auto"
+                  effect="blur"
+                  width={150}
+                  height={96}
+                  loading="lazy"
                 />
               </div>
             </SwiperSlide>

@@ -68,7 +68,7 @@ const SpecialOrdersPage = () => {
         <div className="absolute inset-0">
           <img
             src={bannerImg}
-            alt="Special Orders Banner"
+            alt="Special orders service banner image"
             className="relative h-[300px] md:h-[250px] md:w-[100%] w-full overflow-hidden bg-center bg-cover bg-no-repeat"
           />
         </div>
@@ -89,7 +89,7 @@ const SpecialOrdersPage = () => {
         <div className="mb-10 pt-5 flex justify-center">
           <img 
             src={bottleimages} 
-            alt="Premium Liquor Bottles" 
+            alt="Special liquor orders service image"
             className="max-w-full h-auto" 
           />
         </div>

@@ -158,7 +158,7 @@ const WishlistPage = () => {
                     <div className="w-24 h-24 flex-shrink-0 mr-4">
                       <img 
                         src={item.image} 
-                        alt={item.name}
+                        alt={`Image of ${item.name || item.title}`}
                         className="w-full h-full object-contain" 
                       />
                     </div>

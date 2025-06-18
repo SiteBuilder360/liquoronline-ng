@@ -534,7 +534,7 @@ const LogoSection = ({ content, onSubmit, isLoading }) => {
               <div className="relative">
                 <img 
                   src={formData.imageUrl} 
-                  alt="Logo" 
+                  alt="Logo preview image" 
                   className="h-12 sm:h-16 object-contain mx-auto mb-3 sm:mb-4"
                 />
                 <button
@@ -843,7 +843,7 @@ const BannerSection = ({ content, onSubmit, isLoading, title }) => {
           {formData.imageUrl ? (
             <img 
               src={formData.imageUrl} 
-              alt="Banner Preview" 
+              alt="Banner preview image" 
               className="w-full h-full object-cover transition-all duration-300"
             />
           ) : (
@@ -1049,7 +1049,7 @@ const TestimonialBgSection = ({ content, onSubmit, isLoading }) => {
             <div className="relative w-full max-w-md">
               <img 
                 src={formData.imageUrl} 
-                alt="Testimonial Background" 
+                alt="Testimonial background preview image" 
                 className="w-full object-cover rounded-md max-h-40 sm:max-h-52 mx-auto mb-3 sm:mb-4"
               />
               <button
@@ -1314,7 +1314,7 @@ const FeaturePanelsSection = ({ content, onSubmit, isLoading }) => {
                   <div className="relative">
                     <img 
                       src={formData.panel1.imageUrl} 
-                      alt="Feature Panel 1" 
+                      alt="Feature panel 1 preview image" 
                       className="h-12 sm:h-16 object-contain mx-auto mb-3 sm:mb-4"
                     />
                     <button
@@ -1418,7 +1418,7 @@ const FeaturePanelsSection = ({ content, onSubmit, isLoading }) => {
                   <div className="relative">
                     <img 
                       src={formData.panel2.imageUrl} 
-                      alt="Feature Panel 2" 
+                      alt="Feature panel 2 preview image" 
                       className="h-12 sm:h-16 object-contain mx-auto mb-3 sm:mb-4"
                     />
                     <button
@@ -1522,7 +1522,7 @@ const FeaturePanelsSection = ({ content, onSubmit, isLoading }) => {
                   <div className="relative">
                     <img 
                       src={formData.panel3.imageUrl} 
-                      alt="Feature Panel 3" 
+                      alt="Feature panel 3 preview image" 
                       className="h-12 sm:h-16 object-contain mx-auto mb-3 sm:mb-4"
                     />
                     <button

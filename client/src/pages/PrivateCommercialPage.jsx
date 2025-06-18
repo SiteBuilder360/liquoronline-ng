@@ -49,7 +49,7 @@ const PrivateCommercialPage = () => {
         <div className="absolute inset-0">
           <img
             src={bannerImg}
-            alt="Private & Commercial Banner"
+            alt="Private functions and commercial services banner image"
             className="relative h-[300px] md:h-[250px] md:w-[100%] w-full overflow-hidden bg-center bg-cover bg-no-repeat"
           />
         </div>
@@ -70,7 +70,7 @@ const PrivateCommercialPage = () => {
         <div className="mb-10 pt-5 flex justify-center">
           <img
             src={WeddingImg}
-            alt="Wedding Celebration"
+            alt="Private event catering service image"
             className="max-w-6xl w-full h-auto"
           />
         </div>

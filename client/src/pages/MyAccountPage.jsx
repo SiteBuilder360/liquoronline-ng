@@ -497,7 +497,7 @@ const MyAccountPage = () => {
         <div className="absolute inset-0">
           <img
             src={bannerImg}
-            alt="Account Banner"
+            alt="My account page banner image"
             className="w-full h-full object-cover opacity-50"
           />
         </div>

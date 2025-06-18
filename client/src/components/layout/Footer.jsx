@@ -310,7 +310,7 @@ const Footer = () => {
           <div className="mt-4 md:mt-0">
             <img
               src={paymentIcons}
-              alt="Payment Methods"
+              alt="Accepted payment methods including Visa, Mastercard, American Express, and PayPal"
               className="h-8"
             />
           </div>

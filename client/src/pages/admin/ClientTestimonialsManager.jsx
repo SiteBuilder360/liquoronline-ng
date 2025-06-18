@@ -418,7 +418,7 @@ const ClientTestimonialsManager = () => {
                       <div className="relative mb-2">
                         <img 
                           src={formData.imageUrl} 
-                          alt="Client Preview" 
+                          alt={`Image of ${formData.name || 'client testimonial'}`} 
                           className="w-36 h-36 object-cover rounded-full mx-auto"
                         />
                         <button
@@ -547,7 +547,7 @@ const ClientTestimonialsManager = () => {
                         <td className="px-6 py-4 whitespace-nowrap">
                           <img 
                             src={testimonial.image} 
-                            alt={`${testimonial.name}`} 
+                            alt={`Image of ${testimonial.name}`} 
                             className="h-16 w-16 object-cover rounded-full border border-gray-200"
                           />
                         </td>

@@ -252,7 +252,7 @@ const ProductPage = () => {
               </div>
               <OptimizedImage
                 src={product.image}
-                alt={product.name}
+                alt={`Image of ${product.name}`}
                 className="min-h-[250px] md:min-h-[450px] object-contain relative z-10"
                 effect="blur"
               />
@@ -615,7 +615,7 @@ const ProductPage = () => {
 
                         <OptimizedImage
                           src={relatedProduct.image}
-                          alt={relatedProduct.name}
+                          alt={`Image of ${relatedProduct.name}`}
                           className="w-full h-[180px] md:h-[300px] object-contain relative z-10"
                           effect="blur"
                         />

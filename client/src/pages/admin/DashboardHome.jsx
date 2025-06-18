@@ -354,7 +354,7 @@ const DashboardHome = () => {
                               <div className="w-8 h-8 sm:w-10 sm:h-10 flex-shrink-0 mr-3">
                                 <img 
                                   src={product.image_url || product.image || (product.images && product.images.split(',')[0]) || '/placeholder.png'} 
-                                  alt={product.name}
+                                  alt={`Image of ${product.name}`}
                                   className="w-8 h-8 sm:w-10 sm:h-10 object-cover rounded-md border border-gray-200" 
                                 />
                               </div>
@@ -390,7 +390,7 @@ const DashboardHome = () => {
                               <div className="w-8 h-8 sm:w-10 sm:h-10 flex-shrink-0 mr-3">
                                 <img 
                                   src={product.image_url || product.image || (product.images && product.images.split(',')[0]) || '/placeholder.png'} 
-                                  alt={product.name}
+                                  alt={`Image of ${product.name}`}
                                   className="w-8 h-8 sm:w-10 sm:h-10 object-cover rounded-md border border-gray-200" 
                                 />
                               </div>

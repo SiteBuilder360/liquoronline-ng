@@ -108,7 +108,7 @@ const FeaturedProducts = () => {
         >
           <img
             src="https://ext.same-assets.com/1701767421/3754063653.jpeg"
-            alt="Special Products"
+            alt="New releases and special allocations collection banner image"
             className="w-full h-full object-cover"
           />
           <div className="absolute inset-0 bg-gradient-to-r from-black/60 via-black/40 to-transparent flex flex-col justify-center items-start px-8 md:px-12">

@@ -26,7 +26,7 @@ const AboutPage = () => {
               <div className="mb-8">
                 <img 
                   src="https://images.unsplash.com/photo-1569529465841-dfecdab7503b?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1470&q=80" 
-                  alt="Our store" 
+                  alt="About us page banner image" 
                   className="rounded-lg w-full h-auto mb-4"
                 />
                 <p className="text-sm text-gray-500 text-center">Our flagship store located in downtown</p>

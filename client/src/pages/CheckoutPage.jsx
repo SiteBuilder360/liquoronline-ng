@@ -558,7 +558,7 @@ const CheckoutPage = () => {
         <div className="absolute inset-0">
           <img
             src={bannerImg}
-            alt="Checkout Banner"
+            alt="Checkout process banner image"
             className="w-full h-full object-cover opacity-50"
           />
         </div>
@@ -1053,7 +1053,7 @@ const CheckoutPage = () => {
                     <div className="relative w-16 h-16 border border-gray-200 flex-shrink-0">
                       <img 
                         src={item.image} 
-                        alt={item.name} 
+                        alt={`Image of ${item.name}`} 
                         className="w-full h-full object-contain"
                       />
                       <span className="absolute -top-2 -right-2 w-5 h-5 bg-[#c0a483] text-white text-xs rounded-full flex items-center justify-center">

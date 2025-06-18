@@ -452,11 +452,11 @@ const AdminLoginPage = () => {
       {/* Hero Banner */}
       <div className="relative h-48 sm:h-56 md:h-64 lg:h-72 bg-black flex items-center justify-center overflow-hidden">
         <div className="absolute inset-0">
-          <img
-            src="https://ext.same-assets.com/1701767421/4224202088.png"
-            alt="Admin Login Banner"
-            className="w-full h-full object-cover opacity-30"
-          />
+          {/* <img
+            src="/assets/admin-logo.png"
+            alt="Admin portal logo"
+            className="h-16 mx-auto mb-6"
+          /> */}
         </div>
         <div className="relative z-10 text-center px-4">
           <motion.h1

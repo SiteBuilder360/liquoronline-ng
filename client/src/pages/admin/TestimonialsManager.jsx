@@ -429,7 +429,7 @@ const TestimonialsManager = () => {
                         <div className="relative mb-2">
                           <img 
                             src={formData.backgroundImageUrl} 
-                            alt="Background Preview" 
+                            alt="Testimonial client photo preview" 
                             className="w-full h-48 object-cover rounded-md"
                           />
                           <button
@@ -473,7 +473,7 @@ const TestimonialsManager = () => {
                         <div className="relative mb-2">
                           <img 
                             src={formData.bottleImageUrl} 
-                            alt="Bottle Preview" 
+                            alt="Testimonial client photo preview" 
                             className="w-full h-48 object-contain rounded-md"
                           />
                           <button
@@ -601,14 +601,14 @@ const TestimonialsManager = () => {
                         <td className="px-6 py-4 whitespace-nowrap">
                           <img 
                             src={testimonial.backgroundImage} 
-                            alt={`${testimonial.title} Background`} 
+                            alt={`Image of ${testimonial.title} testimonial`} 
                             className="h-16 w-24 object-cover rounded-md border border-gray-200"
                           />
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap">
                           <img 
                             src={testimonial.bottleImage} 
-                            alt={`${testimonial.title} Bottle`} 
+                            alt={`Image of ${testimonial.title} testimonial`} 
                             className="h-16 w-auto object-contain rounded-md border border-gray-200"
                           />
                         </td>

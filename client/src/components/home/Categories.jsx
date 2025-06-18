@@ -110,8 +110,8 @@ const Categories = () => {
                 <div className="h-32 flex items-center justify-center mb-4">
                   <img
                     src={category.image}
-                    alt={category.name}
-                    className="h-full object-contain"
+                    alt={`Image of ${category.name} category`}
+                    className="w-full h-full object-contain"
                   />
                 </div>
                 <h3 className="text-lg font-semibold text-center text-dark">{category.name}</h3>

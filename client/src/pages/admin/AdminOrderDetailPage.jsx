@@ -235,7 +235,7 @@ const AdminOrderDetailPage = () => {
                           <div className="flex items-center">
                             {item.image && (
                               <div className="flex-shrink-0 h-8 w-8 sm:h-10 sm:w-10 mr-2 sm:mr-3">
-                                <img className="h-8 w-8 sm:h-10 sm:w-10 rounded-md object-cover" src={item.image} alt={item.name} />
+                                <img className="h-8 w-8 sm:h-10 sm:w-10 rounded-md object-cover" src={item.image} alt={`Image of ${item.name}`} />
                               </div>
                             )}
                             <div>

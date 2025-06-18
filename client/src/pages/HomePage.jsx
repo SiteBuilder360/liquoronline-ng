@@ -735,7 +735,7 @@ const HomePage = () => {
                   >
                     <OptimizedImage 
                       src={category.image}
-                      alt={category.title}
+                      alt={`Image of ${category.title}`}
                       className="h-[280px] sm:h-[320px] md:h-[400px] object-contain md:pl-52"
                       effect="blur"
                       width={400}
@@ -777,7 +777,7 @@ const HomePage = () => {
           <div className="relative h-[200px] sm:h-[240px] overflow-hidden group">
             <OptimizedImage 
               src={customizations.vintage_collections.imageUrl || vintageCollectionsBanner} 
-              alt="Vintage Collections" 
+              alt="Image of Vintage Collections" 
               className="w-full h-full object-cover transition-all duration-300 group-hover:grayscale"
               effect="blur"
               width={600}
@@ -799,7 +799,7 @@ const HomePage = () => {
           <div className="relative h-[200px] sm:h-[240px] overflow-hidden group">
             <OptimizedImage 
               src={customizations.fine_wines.imageUrl || winesBanner} 
-              alt="Fine Red & White Wines" 
+              alt="Image of Fine Red & White Wines" 
               className="w-full h-full object-cover transition-all duration-300 group-hover:grayscale"
               effect="blur"
               width={600}
@@ -872,7 +872,7 @@ const HomePage = () => {
                   <Link to={category.link} className="flex flex-col items-center">
                     <OptimizedImage 
                       src={category.image} 
-                      alt={category.name} 
+                      alt={`Image of ${category.name}`} 
                       className="h-64 object-contain mb-4"
                       effect="blur"
                       width={200}
@@ -899,7 +899,7 @@ const HomePage = () => {
                   <div className="flex flex-col items-center">
                     <OptimizedImage 
                       src={cognacImg} 
-                      alt="Cognac" 
+                      alt="Image of Cognac" 
                       className="h-64 object-contain mb-4"
                       effect="blur"
                       width={200}
@@ -921,7 +921,7 @@ const HomePage = () => {
                   <div className="flex flex-col items-center">
                     <OptimizedImage 
                       src={tequilaImg} 
-                      alt="Tequila" 
+                      alt="Image of Tequila" 
                       className="h-64 object-contain mb-4"
                       effect="blur"
                       width={200}
@@ -943,7 +943,7 @@ const HomePage = () => {
                   <div className="flex flex-col items-center">
                     <OptimizedImage 
                       src={rumImg} 
-                      alt="Rum" 
+                      alt="Image of Rum" 
                       className="h-64 object-contain mb-4"
                       effect="blur"
                       width={200}
@@ -965,7 +965,7 @@ const HomePage = () => {
                   <div className="flex flex-col items-center">
                     <OptimizedImage 
                       src={beerImg} 
-                      alt="Beer" 
+                      alt="Image of Beer" 
                       className="h-64 object-contain mb-4"
                       effect="blur"
                       width={200}
@@ -987,7 +987,7 @@ const HomePage = () => {
                   <div className="flex flex-col items-center">
                     <OptimizedImage 
                       src={redWineImg} 
-                      alt="Red Wine" 
+                      alt="Image of Red Wine" 
                       className="h-64 object-contain mb-4"
                       effect="blur"
                       width={200}
@@ -1157,7 +1157,7 @@ const HomePage = () => {
                           {/* Product image */}
                           <img
                             src={product.image}
-                            alt={product.name}
+                            alt={`Image of ${product.name}`}
                             className="max-h-full max-w-full object-contain relative z-10"
                           />
                         </div>
@@ -1213,7 +1213,7 @@ const HomePage = () => {
               <div className="absolute inset-[15px] border border-white z-10 pointer-events-none"></div>
               <img
                 src={featurePanels?.panel1?.imageUrl || banner13}
-                alt="Wine In Time Club"
+                alt="Image of Wine In Time Club feature panel"
                 className="w-full h-[300px] md:h-[400px] object-cover transition-all duration-500 group-hover:grayscale"
               />
               <div className="absolute inset-0 flex flex-col items-center justify-end text-center p-6 md:p-10">
@@ -1238,7 +1238,7 @@ const HomePage = () => {
               <div className="absolute inset-[15px] border border-white z-10 pointer-events-none"></div>
               <img
                 src={featurePanels?.panel2?.imageUrl || banner14}
-                alt="Liquor Online"
+                alt="Image of Liquor Online feature panel"
                 className="w-full h-[300px] md:h-[400px] object-cover transition-all duration-500 group-hover:grayscale"
               />
               <div className="absolute inset-0 flex flex-col items-center justify-end text-center p-6 md:p-10">
@@ -1264,7 +1264,7 @@ const HomePage = () => {
               <div className="absolute inset-[15px] border border-white z-10 pointer-events-none"></div>
               <img
                 src={featurePanels?.panel3?.imageUrl || banner15}
-                alt="Virtual Tasting & Events"
+                alt="Image of Virtual Tasting & Events feature panel"
                 className="w-full h-[300px] md:h-[400px] object-cover transition-all duration-500 group-hover:grayscale"
               />
               <div className="absolute inset-0 flex flex-col items-center justify-end text-center p-6 md:p-10">
@@ -1364,7 +1364,7 @@ const HomePage = () => {
                           {/* Product image */}
                           <img
                             src={product.image}
-                            alt={product.name}
+                            alt={`Image of ${product.name}`}
                             className="max-h-full max-w-full object-contain relative z-10"
                           />
                         </div>
@@ -1416,7 +1416,7 @@ const HomePage = () => {
         <div className="absolute inset-0 z-0 w-full h-full">
           <img 
             src={testimonialBackground?.imageUrl || banner12} 
-            alt="Background" 
+            alt="Background image for testimonials section" 
             className="w-full h-full object-cover" 
           />
           <div className="absolute inset-0"></div>
@@ -1458,7 +1458,7 @@ const HomePage = () => {
                       <div className="flex flex-col items-center">
                         <img
                           src={testimonial.image}
-                          alt={testimonial.name}
+                          alt={`Image of ${testimonial.name}`}
                           className="w-12 h-12 md:w-16 md:h-16 rounded-full mb-2 md:mb-3 border-2 border-[#c0a483]"
                         />
                         <h4 className="font-serif text-gray-800 uppercase font-bold text-sm md:text-base">{testimonial.name}</h4>
@@ -1485,7 +1485,7 @@ const HomePage = () => {
                       <div className="flex flex-col items-center">
                         <img
                           src={testimonyDF}
-                          alt="Darrell Forbes"
+                          alt="Image of Darrell Forbes"
                           className="w-12 h-12 md:w-16 md:h-16 rounded-full mb-2 md:mb-3 border-2 border-[#c0a483]"
                         />
                         <h4 className="font-serif text-gray-800 uppercase font-bold text-sm md:text-base">Darrell Forbes</h4>
@@ -1509,7 +1509,7 @@ const HomePage = () => {
                       <div className="flex flex-col items-center">
                         <img
                           src={testimonyLK}
-                          alt="Lyndsey Kletchco"
+                          alt="Image of Lyndsey Kletchco"
                           className="w-12 h-12 md:w-16 md:h-16 rounded-full mb-2 md:mb-3 border-2 border-[#c0a483]"
                         />
                         <h4 className="font-serif text-gray-800 uppercase font-bold text-sm md:text-base">Lyndsey Kletchco</h4>
@@ -1533,7 +1533,7 @@ const HomePage = () => {
                       <div className="flex flex-col items-center">
                         <img
                           src={testimonyFS}
-                          alt="Frank Sommers"
+                          alt="Image of Frank Sommers"
                           className="w-12 h-12 md:w-16 md:h-16 rounded-full mb-2 md:mb-3 border-2 border-[#c0a483]"
                         />
                         <h4 className="font-serif text-gray-800 uppercase font-bold text-sm md:text-base">Frank Sommers</h4>
@@ -1557,7 +1557,7 @@ const HomePage = () => {
                       <div className="flex flex-col items-center">
                         <img
                           src={testimonyTH}
-                          alt="ted houston"
+                          alt="Image of Ted Houston"
                           className="w-12 h-12 md:w-16 md:h-16 rounded-full mb-2 md:mb-3 border-2 border-[#c0a483]"
                         />
                         <h4 className="font-serif text-gray-800 uppercase font-bold text-sm md:text-base">ted houston</h4>
