@@ -219,6 +219,21 @@ const AdminLoginPage = () => {
             
             if (superAdminResult.admin && superAdminResult.admin.role === 'superadmin') {
               console.log('Navigating to superadmin dashboard');
+              
+              // Update AdminAuthContext state for SuperAdmin without 2FA
+              // This ensures the dashboard authentication check passes
+              try {
+                const adminAuthResult = await adminLogin({
+                  username: formData.username,
+                  password: formData.password,
+                  captcha: captchaValue
+                });
+                console.log('AdminAuthContext updated for SuperAdmin:', adminAuthResult);
+              } catch (authContextError) {
+                console.warn('Could not update AdminAuthContext for SuperAdmin:', authContextError);
+                // Continue with navigation even if context update fails
+              }
+              
               navigate('/admin/dashboard');
             } else {
               // Not a superadmin
