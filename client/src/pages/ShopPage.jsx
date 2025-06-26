@@ -1403,15 +1403,15 @@ const ShopPage = () => {
                 </p>
               </div>
 
-              <div className="flex items-center gap-2 w-full md:w-auto justify-end flex-shrink-0">
+              <div className="flex flex-col sm:flex-row items-start sm:items-center gap-2 w-full md:w-auto justify-end flex-shrink-0">
                 {/* Grid View Options */}
-                <div className="flex border border-gray-300">
+                <div className="inline-flex border border-gray-300 overflow-x-auto max-w-full">
                   <button 
                     onClick={() => handleViewModeChange('grid-2')}
-                    className={`p-2 border-r border-gray-300 ${viewMode === 'grid-2' ? 'bg-black text-white' : ''}`}
+                    className={`p-1.5 sm:p-2 border-r border-gray-300 flex-shrink-0 ${viewMode === 'grid-2' ? 'bg-black text-white' : ''}`}
                     title="2-Column Grid"
                   >
-                    <svg width="16" height="16" viewBox="0 0 20 20" className="w-4 h-4">
+                    <svg width="14" height="14" viewBox="0 0 20 20" className="w-3.5 h-3.5 sm:w-4 sm:h-4">
                       <rect width="8" height="8" fill="currentColor"></rect>
                       <rect width="8" height="8" fill="currentColor" x="12"></rect>
                       <rect width="8" height="8" fill="currentColor" y="12"></rect>
@@ -1420,10 +1420,10 @@ const ShopPage = () => {
                   </button>
                   <button 
                     onClick={() => handleViewModeChange('grid-3')}
-                    className={`p-2 border-r border-gray-300 ${viewMode === 'grid-3' ? 'bg-black text-white' : ''}`}
+                    className={`p-1.5 sm:p-2 border-r border-gray-300 flex-shrink-0 ${viewMode === 'grid-3' ? 'bg-black text-white' : ''}`}
                     title="3-Column Grid"
                   >
-                    <svg width="16" height="16" viewBox="0 0 20 20" className="w-4 h-4">
+                    <svg width="14" height="14" viewBox="0 0 20 20" className="w-3.5 h-3.5 sm:w-4 sm:h-4">
                       <rect width="5" height="5" fill="currentColor" x="0" y="0"></rect>
                       <rect width="5" height="5" fill="currentColor" x="7" y="0"></rect>
                       <rect width="5" height="5" fill="currentColor" x="14" y="0"></rect>
@@ -1437,10 +1437,10 @@ const ShopPage = () => {
                   </button>
                   <button 
                     onClick={() => handleViewModeChange('grid-4')}
-                    className={`p-2 border-r border-gray-300 ${viewMode === 'grid-4' ? 'bg-black text-white' : ''}`}
+                    className={`p-1.5 sm:p-2 border-r border-gray-300 flex-shrink-0 ${viewMode === 'grid-4' ? 'bg-black text-white' : ''}`}
                     title="4-Column Grid"
                   >
-                    <svg width="16" height="16" viewBox="0 0 20 20" className="w-4 h-4">
+                    <svg width="14" height="14" viewBox="0 0 20 20" className="w-3.5 h-3.5 sm:w-4 sm:h-4">
                       <rect width="4" height="4" fill="currentColor" x="0" y="0"></rect>
                       <rect width="4" height="4" fill="currentColor" x="5" y="0"></rect>
                       <rect width="4" height="4" fill="currentColor" x="10" y="0"></rect>
@@ -1461,10 +1461,10 @@ const ShopPage = () => {
                   </button>
                   <button 
                     onClick={() => handleViewModeChange('list')}
-                    className={`p-2 border-r border-gray-300 ${viewMode === 'list' ? 'bg-black text-white' : ''}`}
+                    className={`p-1.5 sm:p-2 border-r border-gray-300 flex-shrink-0 ${viewMode === 'list' ? 'bg-black text-white' : ''}`}
                     title="List View"
                   >
-                    <svg width="16" height="16" viewBox="0 0 20 20" className="w-4 h-4">
+                    <svg width="14" height="14" viewBox="0 0 20 20" className="w-3.5 h-3.5 sm:w-4 sm:h-4">
                       <rect width="20" height="4" fill="currentColor"></rect>
                       <rect width="20" height="4" fill="currentColor" y="8"></rect>
                       <rect width="20" height="4" fill="currentColor" y="16"></rect>
@@ -1472,10 +1472,10 @@ const ShopPage = () => {
                   </button>
                   <button 
                     onClick={() => handleViewModeChange('grid-8')}
-                    className={`p-2 border-r border-gray-300 ${viewMode === 'grid-8' ? 'bg-black text-white' : ''}`}
+                    className={`p-1.5 sm:p-2 border-r border-gray-300 flex-shrink-0 ${viewMode === 'grid-8' ? 'bg-black text-white' : ''}`}
                     title="8-Column Grid"
                   >
-                    <svg width="16" height="16" viewBox="0 0 16 16" className="w-4 h-4 mx-auto">
+                    <svg width="14" height="14" viewBox="0 0 16 16" className="w-3.5 h-3.5 sm:w-4 sm:h-4 mx-auto">
                       <rect width="1.5" height="1.5" fill="currentColor" x="0" y="3"></rect>
                       <rect width="1.5" height="1.5" fill="currentColor" x="2" y="3"></rect>
                       <rect width="1.5" height="1.5" fill="currentColor" x="4" y="3"></rect>
@@ -1504,10 +1504,10 @@ const ShopPage = () => {
                   </button>
                   <button 
                     onClick={() => handleViewModeChange('grid-10')}
-                    className={`p-2 ${viewMode === 'grid-10' ? 'bg-black text-white' : ''}`}
+                    className={`p-1.5 sm:p-2 flex-shrink-0 ${viewMode === 'grid-10' ? 'bg-black text-white' : ''}`}
                     title="10-Column Grid"
                   >
-                    <svg width="16" height="16" viewBox="0 0 16 16" className="w-4 h-4 mx-auto">
+                    <svg width="14" height="14" viewBox="0 0 16 16" className="w-3.5 h-3.5 sm:w-4 sm:h-4 mx-auto">
                       <rect width="1.2" height="1.2" fill="currentColor" x="0" y="3"></rect>
                       <rect width="1.2" height="1.2" fill="currentColor" x="1.6" y="3"></rect>
                       <rect width="1.2" height="1.2" fill="currentColor" x="3.2" y="3"></rect>
@@ -1543,10 +1543,10 @@ const ShopPage = () => {
                 </div>
 
                 {/* Items per Page */}
-                <div className="flex items-center gap-2">
-                  <span className="text-sm text-gray-600 font-['Open_Sans',sans-serif]">Show:</span>
+                <div className="flex items-center gap-1 sm:gap-2">
+                  <span className="text-xs sm:text-sm text-gray-600 font-['Open_Sans',sans-serif] whitespace-nowrap">Show:</span>
                   <select
-                    className="border border-gray-300 p-2 bg-white appearance-none pr-8 relative font-['Open_Sans',sans-serif]"
+                    className="border border-gray-300 p-1 sm:p-2 bg-white appearance-none pr-6 sm:pr-8 relative font-['Open_Sans',sans-serif] text-xs sm:text-sm min-w-[50px]"
                     value={itemsPerPage}
                     onChange={handleItemsPerPageChange}
                   >
@@ -1559,7 +1559,7 @@ const ShopPage = () => {
 
                 {/* Sorting */}
                 <select
-                  className="border border-gray-300 p-2 bg-white appearance-none pr-8 relative"
+                  className="border border-gray-300 p-1 sm:p-2 bg-white appearance-none pr-6 sm:pr-8 relative text-xs sm:text-sm min-w-[120px] max-w-[140px] sm:max-w-none"
                   value={sortOrder}
                   onChange={handleSortChange}
                 >
@@ -1574,9 +1574,10 @@ const ShopPage = () => {
 
             {/* Products Grid */}
             <div className={`
-              grid gap-4
-              ${viewMode === 'grid-2' ? 'grid-cols-1 sm:grid-cols-2' : 
-                viewMode === 'grid-3' ? 'grid-cols-1 sm:grid-cols-2 md:grid-cols-3' :
+              grid
+              ${viewMode === 'grid-2' ? 'grid-cols-1 sm:grid-cols-2 gap-6 justify-items-center' : 
+                viewMode === 'grid-3' ? 'grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 justify-items-center' : 'gap-4'}
+              ${viewMode === 'grid-3' ? '' :
                 viewMode === 'grid-4' ? 'grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4' :
                 viewMode === 'grid-8' ? 'grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 xl:grid-cols-8' :
                 viewMode === 'grid-10' ? 'grid-cols-2 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-8 xl:grid-cols-10' :
@@ -1585,13 +1586,21 @@ const ShopPage = () => {
             `}>
               {currentProducts.length > 0 ? (
                 currentProducts.map((product) => (
-                  <div key={product.id || product.sku} className={`group overflow-hidden ${viewMode === 'list' ? 'flex flex-col sm:flex-row' : ''}`}>
+                  <div key={product.id || product.sku} className={`group overflow-hidden ${
+                    viewMode === 'list' ? 'flex flex-col sm:flex-row' : 
+                    viewMode === 'grid-2' ? 'w-full max-w-[280px] sm:max-w-[320px]' : 
+                    viewMode === 'grid-3' ? 'w-full max-w-[240px] sm:max-w-[260px] md:max-w-[280px]' : ''
+                  }`}>
                     <Link to={`/product/${product.id || product.sku}`} className={`block ${viewMode === 'list' ? 'flex flex-col sm:flex-row w-full' : ''}`}>
-                      <div className={`relative bg-white border border-gray-200 flex items-center justify-center ${
+                      <div className={`relative bg-white flex items-center justify-center ${
+                        viewMode === 'grid-4' ? 'border border-gray-300' : 'border border-gray-300'
+                      } ${
                         viewMode === 'list' ? 'w-full sm:w-1/3 h-[320px] sm:h-[300px]' : 
-                        viewMode === 'grid-2' ? 'h-[300px] sm:h-[350px]' :
-                        viewMode === 'grid-8' ? 'h-[180px] sm:h-[200px] md:h-[220px] lg:h-[240px] xl:h-[260px]' :
-                        viewMode === 'grid-10' ? 'h-[140px] sm:h-[160px] md:h-[180px] lg:h-[200px] xl:h-[220px]' :
+                        viewMode === 'grid-2' ? 'h-[260px] sm:h-[300px] md:h-[320px]' :
+                        viewMode === 'grid-3' ? 'h-[220px] sm:h-[240px] md:h-[260px] lg:h-[280px]' :
+                        viewMode === 'grid-4' ? 'h-[200px] sm:h-[220px] md:h-[240px] lg:h-[260px]' :
+                        viewMode === 'grid-8' ? 'h-[120px] sm:h-[140px] md:h-[160px] lg:h-[180px] xl:h-[200px]' :
+                        viewMode === 'grid-10' ? 'h-[100px] sm:h-[120px] md:h-[140px] lg:h-[160px] xl:h-[180px]' :
                         'h-[320px] sm:h-[350px] md:h-[380px] lg:h-[400px]'
                       }`}>
                         {/* Watermark background */}
@@ -1620,7 +1629,9 @@ const ShopPage = () => {
                         <OptimizedImage
                           src={product.image || (product.images && product.images.split(',')[0])}
                           alt={product.name || product.post_title}
-                          className="max-w-[95%] max-h-[95%] w-auto h-auto object-contain mx-auto transition-transform group-hover:scale-105 relative z-10"
+                          className={`w-auto h-auto object-contain mx-auto relative z-10 ${
+                            viewMode === 'grid-4' ? 'max-w-[98%] max-h-[98%]' : 'max-w-[95%] max-h-[95%]'
+                          }`}
                           effect="blur"
                           placeholderSrc="/placeholder.png"
                         />
@@ -1898,10 +1909,64 @@ const ShopPage = () => {
           display: flex;
           align-items: center;
           justify-content: center;
-          padding: 0.25rem;
           background-position: center;
           background-size: contain;
           background-repeat: no-repeat;
+        }
+        
+        /* Grid-2 specific styling for tighter borders */
+        .grid-cols-1.sm\\:grid-cols-2 .group .relative {
+          padding: 0.0625rem;
+        }
+        
+        /* Grid-3 specific styling for tighter borders */
+        .grid-cols-1.sm\\:grid-cols-2.md\\:grid-cols-3 .group .relative {
+          padding: 0.125rem;
+        }
+        
+        /* Grid-4 specific styling for tighter borders */
+        .grid-cols-1.sm\\:grid-cols-2.md\\:grid-cols-3.lg\\:grid-cols-4 .group .relative {
+          padding: 0.125rem;
+        }
+        
+        /* Grid-2 specific image sizing for optimal border distance */
+        .grid-cols-1.sm\\:grid-cols-2 .group img {
+          max-width: 99% !important;
+          max-height: 99% !important;
+        }
+        
+        /* Grid-3 specific image sizing for optimal border distance */
+        .grid-cols-1.sm\\:grid-cols-2.md\\:grid-cols-3 .group img {
+          max-width: 98% !important;
+          max-height: 98% !important;
+        }
+        
+        /* Grid-4 specific image sizing for optimal border distance */
+        .grid-cols-1.sm\\:grid-cols-2.md\\:grid-cols-3.lg\\:grid-cols-4 .group img {
+          max-width: 98% !important;
+          max-height: 98% !important;
+        }
+        
+        /* Grid-8 specific styling for tighter borders */
+        .grid-cols-2.sm\\:grid-cols-3.md\\:grid-cols-4.lg\\:grid-cols-6.xl\\:grid-cols-8 .group .relative {
+          padding: 0.0625rem;
+        }
+        
+        /* Grid-8 specific image sizing for optimal border distance */
+        .grid-cols-2.sm\\:grid-cols-3.md\\:grid-cols-4.lg\\:grid-cols-6.xl\\:grid-cols-8 .group img {
+          max-width: 98% !important;
+          max-height: 98% !important;
+        }
+        
+        /* Grid-10 specific styling for tighter borders */
+        .grid-cols-2.sm\\:grid-cols-4.md\\:grid-cols-5.lg\\:grid-cols-8.xl\\:grid-cols-10 .group .relative {
+          padding: 0.0625rem;
+        }
+        
+        /* Grid-10 specific image sizing for optimal border distance */
+        .grid-cols-2.sm\\:grid-cols-4.md\\:grid-cols-5.lg\\:grid-cols-8.xl\\:grid-cols-10 .group img {
+          max-width: 98% !important;
+          max-height: 98% !important;
         }
         
         /* Ensure images don't overflow their containers */
@@ -1924,6 +1989,22 @@ const ShopPage = () => {
           display: flex !important;
           align-items: center !important;
           justify-content: center !important;
+          padding: 0 !important;
+          margin: 0 !important;
+        }
+        
+        /* Remove padding from lazy loading span wrapper */
+        .group .relative .lazy-load-image-background {
+          padding: 0 !important;
+          margin: 0 !important;
+        }
+        
+        /* Ensure the lazy loading wrapper doesn't add extra space */
+        .lazy-load-image-background.blur,
+        .lazy-load-image-background.lazy-load-image-loaded {
+          padding: 0 !important;
+          margin: 0 !important;
+          border: none !important;
         }
         
         /* Ensure image container has enough height */
