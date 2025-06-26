@@ -24,7 +24,7 @@
     "@elastic/elasticsearch": "^8.18.2",
 
     "@aws-sdk/client-s3": "^3.832.0",
-    "@aws-sdk/s3-request-presigner": "^3.832.0",
+    "@aws-sdk/s3-request-presigner": "^3.837.0",
 
     "express-rate-limit": "^7.5.0",
     "recharts": "^2.15.3",
