@@ -1914,19 +1914,19 @@ const ShopPage = () => {
           background-repeat: no-repeat;
         }
         
-        /* Grid-2 specific styling for tighter borders */
+        /* Grid-2 specific styling for tighter borders with hover padding */
         .grid-cols-1.sm\\:grid-cols-2 .group .relative {
-          padding: 0.0625rem;
+          padding: 0.25rem 0.0625rem;
         }
         
-        /* Grid-3 specific styling for tighter borders */
+        /* Grid-3 specific styling for tighter borders with hover padding */
         .grid-cols-1.sm\\:grid-cols-2.md\\:grid-cols-3 .group .relative {
-          padding: 0.125rem;
+          padding: 0.25rem 0.125rem;
         }
         
-        /* Grid-4 specific styling for tighter borders */
+        /* Grid-4 specific styling for tighter borders with hover padding */
         .grid-cols-1.sm\\:grid-cols-2.md\\:grid-cols-3.lg\\:grid-cols-4 .group .relative {
-          padding: 0.125rem;
+          padding: 0.25rem 0.125rem;
         }
         
         /* Grid-2 specific image sizing for optimal border distance */
@@ -1947,9 +1947,9 @@ const ShopPage = () => {
           max-height: 98% !important;
         }
         
-        /* Grid-8 specific styling for tighter borders */
+        /* Grid-8 specific styling for tighter borders with hover padding */
         .grid-cols-2.sm\\:grid-cols-3.md\\:grid-cols-4.lg\\:grid-cols-6.xl\\:grid-cols-8 .group .relative {
-          padding: 0.0625rem;
+          padding: 0.1875rem 0.0625rem;
         }
         
         /* Grid-8 specific image sizing for optimal border distance */
@@ -1958,9 +1958,9 @@ const ShopPage = () => {
           max-height: 98% !important;
         }
         
-        /* Grid-10 specific styling for tighter borders */
+        /* Grid-10 specific styling for tighter borders with hover padding */
         .grid-cols-2.sm\\:grid-cols-4.md\\:grid-cols-5.lg\\:grid-cols-8.xl\\:grid-cols-10 .group .relative {
-          padding: 0.0625rem;
+          padding: 0.1875rem 0.0625rem;
         }
         
         /* Grid-10 specific image sizing for optimal border distance */
@@ -1979,6 +1979,11 @@ const ShopPage = () => {
           transition: transform 0.3s ease;
           display: block;
           margin: 0 auto;
+        }
+        
+        /* Hover effects for all grid views */
+        .group:hover img {
+          transform: scale(1.05);
         }
         
         /* Force image aspect ratio to be maintained */
