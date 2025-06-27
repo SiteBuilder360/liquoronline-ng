@@ -445,7 +445,12 @@ const HomePage = () => {
         const response = await fetch('/api/customizations/special_deal');
         if (response.ok) {
           const data = await response.json();
-          setSpecialDeals(data.content);
+          // Include image size requirements in the content
+          const contentWithSizeRequirements = {
+            ...data.content,
+            imageSizeRequirements: data.imageSizeRequirements || data.content.imageSizeRequirements
+          };
+          setSpecialDeals(contentWithSizeRequirements);
         }
       } catch (error) {
         console.error('Error fetching special deal content:', error);
@@ -462,7 +467,12 @@ const HomePage = () => {
         const response = await fetch('/api/customizations/testimonial_background');
         if (response.ok) {
           const data = await response.json();
-          setTestimonialBackground(data.content);
+          // Include image size requirements in the content
+          const contentWithSizeRequirements = {
+            ...data.content,
+            imageSizeRequirements: data.imageSizeRequirements || data.content.imageSizeRequirements
+          };
+          setTestimonialBackground(contentWithSizeRequirements);
         }
       } catch (error) {
         console.error('Error fetching testimonial background content:', error);
@@ -626,6 +636,59 @@ const HomePage = () => {
         setNewsletterStatus({ type: '', message: '' });
       }, 5000);
     }
+  };
+
+  // Helper function to get banner styles based on image size requirements
+  const getBannerStyles = (imageSizeRequirements) => {
+    if (!imageSizeRequirements) {
+      return {}; // Return empty object to use existing CSS classes
+    }
+
+    const { width, height, aspectRatio } = imageSizeRequirements;
+    const styles = {};
+    
+    // Apply width if provided
+    if (width) {
+      styles.width = `${width}px`;
+      styles.maxWidth = '100%'; // Ensure it doesn't overflow container
+    }
+    
+    // Apply height if provided
+    if (height) {
+      styles.height = `${height}px`;
+    }
+    
+    // If aspect ratio is provided along with width, calculate height
+    if (aspectRatio && width && !height) {
+      const [ratioWidth, ratioHeight] = aspectRatio.split(':').map(Number);
+      if (ratioWidth && ratioHeight) {
+        const calculatedHeight = (width * ratioHeight) / ratioWidth;
+        styles.height = `${calculatedHeight}px`;
+      }
+    }
+    
+    // If aspect ratio is provided along with height, calculate width
+    if (aspectRatio && height && !width) {
+      const [ratioWidth, ratioHeight] = aspectRatio.split(':').map(Number);
+      if (ratioWidth && ratioHeight) {
+        const calculatedWidth = (height * ratioWidth) / ratioHeight;
+        styles.width = `${calculatedWidth}px`;
+        styles.maxWidth = '100%';
+      }
+    }
+    
+    // If only aspect ratio is provided, use responsive calculations
+    if (aspectRatio && !width && !height) {
+      const [ratioWidth, ratioHeight] = aspectRatio.split(':').map(Number);
+      if (ratioWidth && ratioHeight) {
+        // Use CSS aspect-ratio property for modern browsers
+        styles.aspectRatio = `${ratioWidth} / ${ratioHeight}`;
+        // Fallback for older browsers
+        styles.paddingBottom = `${(ratioHeight / ratioWidth) * 100}%`;
+      }
+    }
+    
+    return styles;
   };
 
   // Preload critical images on component mount
@@ -1052,29 +1115,47 @@ const HomePage = () => {
       {/* Special Deal Banner */}
       <section className="py-0 bg-white w-full animate-from-bottom">
         <div className="w-full">
-          <div className="relative overflow-hidden bg-cover bg-center h-[300px] md:h-[400px] lg:h-[500px]" 
-               style={{ backgroundImage: `url(${specialDeals?.imageUrl || promoBanner})` }}>
-            <div className="absolute inset-0"></div>
-            <div className="relative z-10 container mx-auto h-full flex flex-col justify-center items-end px-4 sm:px-8 md:px-16">
-              <AnimatedSection>
-                <h3 className="text-base sm:text-lg md:text-xl font-medium text-black uppercase mb-1 md:mb-2 tracking-widest">
-                  {specialDeals?.tagline || "LIQUOR ONLINE"}
-                </h3>
-                <div className="py-1 md:py-2 mb-2 md:mb-4 ">
-                  <h2 className="text-xl sm:text-2xl md:text-4xl text-black tracking-wide">
-                    {specialDeals?.title || "FINE WINE, SPIRITS & BEER SINCE 2021"}
-                  </h2>
-                </div>
-                <p className="text-sm md:text-base text-[#868686] mb-4 md:mb-8 max-w-xl">
-                  {specialDeals?.description || "Liquor Online provides over 1600 Alberta Retailers with up to date SKUs, Images, Descriptions, and Customized Pricing to match specific Inventories."}
-                </p>
-                <Link
-                  to={specialDeals?.buttonLink || "/shop?special=true"}
-                  className="bg-black hover:bg-[#c0a483] text-white font-medium py-2 md:py-3 px-6 md:px-8 inline-flex items-center transition-all duration-300"
-                >
-                  {specialDeals?.buttonText || "DISCOVERY"} <ArrowRightIcon className="h-4 w-4 md:h-5 md:w-5 ml-2" />
-                </Link>
-              </AnimatedSection>
+          <div className="relative overflow-hidden">
+            {/* Background image container - separate from content */}
+            <div 
+              className={`absolute inset-0 bg-cover bg-center ${
+                specialDeals?.imageSizeRequirements ? '' : 'h-[300px] md:h-[400px] lg:h-[500px]'
+              }`}
+              style={{ 
+                backgroundImage: `url(${specialDeals?.imageUrl || promoBanner})`,
+                ...getBannerStyles(specialDeals?.imageSizeRequirements)
+              }}
+            ></div>
+            {/* Ensure minimum height for content even with custom image size requirements */}
+            <div 
+              className="relative z-10"
+              style={{
+                minHeight: specialDeals?.imageSizeRequirements ? '250px' : '',
+                paddingTop: specialDeals?.imageSizeRequirements ? '80px' : '',
+                paddingBottom: specialDeals?.imageSizeRequirements ? '80px' : ''
+              }}
+            >
+              <div className="container mx-auto h-full flex flex-col justify-center items-end px-4 sm:px-8 md:px-16">
+                <AnimatedSection>
+                  <h3 className="text-base sm:text-lg md:text-xl font-medium text-black uppercase mb-1 md:mb-2 tracking-widest">
+                    {specialDeals?.tagline || "LIQUOR ONLINE"}
+                  </h3>
+                  <div className="py-1 md:py-2 mb-2 md:mb-4 ">
+                    <h2 className="text-xl sm:text-2xl md:text-4xl text-black tracking-wide">
+                      {specialDeals?.title || "FINE WINE, SPIRITS & BEER SINCE 2021"}
+                    </h2>
+                  </div>
+                  <p className="text-sm md:text-base text-[#868686] mb-4 md:mb-8 max-w-xl">
+                    {specialDeals?.description || "Liquor Online provides over 1600 Alberta Retailers with up to date SKUs, Images, Descriptions, and Customized Pricing to match specific Inventories."}
+                  </p>
+                  <Link
+                    to={specialDeals?.buttonLink || "/shop?special=true"}
+                    className="bg-black hover:bg-[#c0a483] text-white font-medium py-2 md:py-3 px-6 md:px-8 inline-flex items-center transition-all duration-300"
+                  >
+                    {specialDeals?.buttonText || "DISCOVERY"} <ArrowRightIcon className="h-4 w-4 md:h-5 md:w-5 ml-2" />
+                  </Link>
+                </AnimatedSection>
+              </div>
             </div>
           </div>
         </div>
@@ -1413,7 +1494,14 @@ const HomePage = () => {
 
       {/* Testimonials */}
       <section className="py-8 md:py-16 relative animate-from-bottom">
-        <div className="absolute inset-0 z-0 w-full h-full">
+        {/* Background image container - applies size requirements only to background */}
+        <div 
+          className="absolute inset-0 z-0 w-full"
+          style={{
+            minHeight: '500px', // Ensure minimum height for good content display
+            ...getBannerStyles(testimonialBackground?.imageSizeRequirements)
+          }}
+        >
           <img 
             src={testimonialBackground?.imageUrl || banner12} 
             alt="Background image for testimonials section" 
