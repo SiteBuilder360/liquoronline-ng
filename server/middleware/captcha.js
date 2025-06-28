@@ -1,73 +1,107 @@
-// CAPTCHA verification middleware
-const verifyCaptcha = (req, res, next) => {
+// Cloudflare Turnstile verification middleware
+const verifyTurnstile = async (req, res, next) => {
   try {
-    const { captcha } = req.body;
+    const { 'cf-turnstile-response': turnstileResponse } = req.body;
     
-    console.log('CAPTCHA Verification Debug:');
-    console.log('- Captcha provided:', captcha ? 'Yes' : 'No');
-    console.log('- Session exists:', req.session ? 'Yes' : 'No');
-    console.log('- Session captcha:', req.session?.captcha || 'None');
-    console.log('- Session ID:', req.sessionID || 'None');
+    console.log('Turnstile Verification Debug:');
+    console.log('- Turnstile response provided:', turnstileResponse ? 'Yes' : 'No');
+    console.log('- Request IP:', req.ip || req.connection.remoteAddress);
     
-    // Check if CAPTCHA is provided
-    if (!captcha) {
-      console.log('- Error: No CAPTCHA provided');
+    // Check if Turnstile response is provided
+    if (!turnstileResponse) {
+      console.log('- Error: No Turnstile response provided');
       return res.status(400).json({
         success: false,
-        message: 'CAPTCHA verification is required'
+        message: 'Security verification is required'
       });
     }
     
-    // Check if session exists
-    if (!req.session) {
-      console.log('- Error: No session found');
-      return res.status(400).json({
+    // Get secret key from environment variable
+    const secretKey = process.env.TURNSTILE_SECRET_KEY || '1x0000000000000000000000000000000AA';
+    
+    if (!secretKey) {
+      console.log('- Error: Turnstile secret key not configured');
+      return res.status(500).json({
         success: false,
-        message: 'CAPTCHA session expired. Please refresh the page and try again.'
+        message: 'Server configuration error'
       });
     }
     
-    // Check if CAPTCHA text exists in session
-    if (!req.session.captcha) {
-      console.log('- Error: No CAPTCHA in session');
-      return res.status(400).json({
+    // Prepare verification data
+    const verificationData = new URLSearchParams({
+      secret: secretKey,
+      response: turnstileResponse,
+      remoteip: req.ip || req.connection.remoteAddress || ''
+    });
+    
+    console.log('- Making Turnstile verification request...');
+    
+    // Verify with Cloudflare Turnstile API
+    const verificationResponse = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/x-www-form-urlencoded',
+      },
+      body: verificationData
+    });
+    
+    if (!verificationResponse.ok) {
+      console.log('- Error: Failed to reach Turnstile verification API');
+      return res.status(500).json({
         success: false,
-        message: 'CAPTCHA session expired. Please refresh the CAPTCHA and try again.'
+        message: 'Verification service unavailable. Please try again.'
       });
     }
     
-    // Verify CAPTCHA (case-insensitive)
-    const providedCaptcha = captcha.toLowerCase().trim();
-    const sessionCaptcha = req.session.captcha.toLowerCase().trim();
+    const verificationResult = await verificationResponse.json();
     
-    console.log('- Provided CAPTCHA (normalized):', providedCaptcha);
-    console.log('- Session CAPTCHA (normalized):', sessionCaptcha);
-    console.log('- Match:', providedCaptcha === sessionCaptcha);
+    console.log('- Turnstile verification result:', verificationResult);
     
-    if (providedCaptcha !== sessionCaptcha) {
-      console.log('- Error: CAPTCHA mismatch');
-      // Clear the CAPTCHA from session after failed attempt
-      delete req.session.captcha;
+    if (!verificationResult.success) {
+      console.log('- Error: Turnstile verification failed');
+      console.log('- Error codes:', verificationResult['error-codes']);
+      
+      let errorMessage = 'Security verification failed. Please try again.';
+      
+      // Handle specific error codes
+      if (verificationResult['error-codes']) {
+        const errorCodes = verificationResult['error-codes'];
+        if (errorCodes.includes('timeout-or-duplicate')) {
+          errorMessage = 'Verification expired. Please refresh and try again.';
+        } else if (errorCodes.includes('invalid-input-response')) {
+          errorMessage = 'Invalid verification. Please refresh and try again.';
+        }
+      }
+      
       return res.status(400).json({
         success: false,
-        message: 'CAPTCHA verification failed. Please refresh and try again.'
+        message: errorMessage
       });
     }
     
-    // CAPTCHA is valid, clear it from session and proceed
-    console.log('- Success: CAPTCHA verified');
-    delete req.session.captcha;
+    // Verification successful
+    console.log('- Success: Turnstile verification passed');
+    console.log('- Challenge timestamp:', verificationResult.challenge_ts);
+    console.log('- Hostname:', verificationResult.hostname);
+    
+    // Add verification details to request for potential use in routes
+    req.turnstileVerification = verificationResult;
+    
     next();
     
   } catch (error) {
-    console.error('CAPTCHA verification error:', error);
+    console.error('Turnstile verification error:', error);
     return res.status(500).json({
       success: false,
-      message: 'CAPTCHA verification error. Please try again.'
+      message: 'Security verification error. Please try again.'
     });
   }
 };
 
+// Backward compatibility alias
+const verifyCaptcha = verifyTurnstile;
+
 module.exports = {
-  verifyCaptcha
+  verifyTurnstile,
+  verifyCaptcha // Keep for backward compatibility
 }; 

@@ -26,7 +26,7 @@ import NotificationBell from './NotificationBell';
 import { GoogleLogin } from '@react-oauth/google';
 import { useTaxonomy } from '../../context/TaxonomyContext';
 import { useProducts } from '../../context/ProductContext';
-import Captcha from '../common/Captcha';
+import Turnstile from '../common/Turnstile';
 
 // Import styles
 import '../../styles/navbar.css';
@@ -467,10 +467,10 @@ const NavBar = () => {
     rememberMe: false
   });
 
-  // CAPTCHA state for navbar login
-  const [showNavbarCaptcha, setShowNavbarCaptcha] = useState(false);
-  const [navbarCaptchaValue, setNavbarCaptchaValue] = useState('');
-  const [navbarCaptchaError, setNavbarCaptchaError] = useState('');
+  // Turnstile state for navbar login
+  const [showNavbarTurnstile, setShowNavbarTurnstile] = useState(false);
+  const [navbarTurnstileToken, setNavbarTurnstileToken] = useState('');
+  const [navbarTurnstileError, setNavbarTurnstileError] = useState('');
 
   // Handle login form change
   const handleLoginFormChange = (e) => {
@@ -485,27 +485,27 @@ const NavBar = () => {
   const handleLoginSubmit = async (e) => {
     e.preventDefault();
     
-    // Show CAPTCHA if not already shown
-    if (!showNavbarCaptcha) {
-      setShowNavbarCaptcha(true);
-      setNavbarCaptchaError('');
+    // Show Turnstile if not already shown
+    if (!showNavbarTurnstile) {
+      setShowNavbarTurnstile(true);
+      setNavbarTurnstileError('');
       return;
     }
 
-    // Validate CAPTCHA
-    if (!navbarCaptchaValue.trim()) {
-      setNavbarCaptchaError('Please complete the CAPTCHA verification');
+    // Validate Turnstile
+    if (!navbarTurnstileToken.trim()) {
+      setNavbarTurnstileError('Please complete the security verification');
       return;
     }
 
-    // Clear CAPTCHA error
-    setNavbarCaptchaError('');
+    // Clear Turnstile error
+    setNavbarTurnstileError('');
     
     try {
       const success = await userLogin({
         username: loginForm.username,
         password: loginForm.password,
-        captcha: navbarCaptchaValue
+        'cf-turnstile-response': navbarTurnstileToken
       });
       
       if (success) {
@@ -515,17 +515,17 @@ const NavBar = () => {
           password: '',
           rememberMe: false
         });
-        // Reset CAPTCHA state
-        setShowNavbarCaptcha(false);
-        setNavbarCaptchaValue('');
-        setNavbarCaptchaError('');
+        // Reset Turnstile state
+        setShowNavbarTurnstile(false);
+        setNavbarTurnstileToken('');
+        setNavbarTurnstileError('');
       }
     } catch (err) {
       console.error('Login error:', err);
-      // If CAPTCHA error, refresh CAPTCHA
-      if (userAuthError && (userAuthError.includes('CAPTCHA') || userAuthError.includes('captcha'))) {
-        setNavbarCaptchaError(userAuthError);
-        setNavbarCaptchaValue('');
+          // If Turnstile error, refresh Turnstile
+    if (userAuthError && (userAuthError.includes('verification') || userAuthError.includes('Security'))) {
+      setNavbarTurnstileError(userAuthError);
+      setNavbarTurnstileToken('');
       }
       // Error is already handled by context
     }
@@ -1571,19 +1571,19 @@ const NavBar = () => {
                           </Link> */}
                         </div>
                         
-                        {/* CAPTCHA Component */}
-                        <Captcha
-                          show={showNavbarCaptcha}
-                          onCaptchaChange={setNavbarCaptchaValue}
-                          error={navbarCaptchaError}
-                        />
+                                          {/* Turnstile Component */}
+                  <Turnstile
+                    show={showNavbarTurnstile}
+                    onCaptchaChange={setNavbarTurnstileToken}
+                    error={navbarTurnstileError}
+                  />
                         
                         <button
                           type="submit"
                           disabled={userAuthLoading}
                           className="w-full bg-black text-white py-3 uppercase font-serif transition-colors hover:bg-[#c0a483] disabled:bg-gray-400"
                         >
-                          {userAuthLoading ? 'LOGGING IN...' : showNavbarCaptcha ? 'VERIFY & LOGIN' : 'LOGIN'}
+                          {userAuthLoading ? 'LOGGING IN...' : showNavbarTurnstile ? 'VERIFY & LOGIN' : 'LOGIN'}
                         </button>
                       </form>
                     </div>

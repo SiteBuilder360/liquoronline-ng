@@ -6,14 +6,14 @@ import { useSalesRepAuth } from '../../contexts/SalesRepAuthContext';
 import { useUserAuth } from '../../contexts/UserAuthContext';
 import { EnvelopeIcon, QrCodeIcon } from '@heroicons/react/24/outline';
 import { loginSuperAdmin } from '../../utils/adminAuth';
-import Captcha from '../../components/common/Captcha';
+import Turnstile from '../../components/common/Turnstile';
 import '../../styles/admin.css';
 import axios from 'axios';
 
 const AdminLoginPage = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const { login: adminLogin, verify2FA: adminVerify2FA, verifyAuthenticator: adminVerifyAuthenticator, isAuthenticated: isAdminAuthenticated, loading: adminLoading, error: adminError } = useAdminAuth();
+  const { login: adminLogin, verify2FA: adminVerify2FA, verifyAuthenticator: adminVerifyAuthenticator, isAuthenticated: isAdminAuthenticated, loading: adminLoading, error: adminError, refreshAdmin } = useAdminAuth();
   const { login: salesRepLogin, verify2FA: salesRepVerify2FA, verifyAuthenticator: salesRepVerifyAuthenticator, isAuthenticated: isSalesRepAuthenticated, loading: salesRepLoading, error: salesRepError } = useSalesRepAuth();
   const { isAuthenticated: isUserAuthenticated } = useUserAuth();
   
@@ -32,10 +32,10 @@ const AdminLoginPage = () => {
   const [userType, setUserType] = useState(initialTab);
   const [activeTab, setActiveTab] = useState(initialTab);
 
-  // CAPTCHA states
-  const [showCaptcha, setShowCaptcha] = useState(false);
-  const [captchaValue, setCaptchaValue] = useState('');
-  const [captchaError, setCaptchaError] = useState('');
+  // Turnstile states
+  const [showTurnstile, setShowTurnstile] = useState(false);
+  const [turnstileToken, setTurnstileToken] = useState('');
+  const [turnstileError, setTurnstileError] = useState('');
 
   useEffect(() => {
     document.title = 'Admin Login - Liquor Online';
@@ -81,17 +81,17 @@ const AdminLoginPage = () => {
     
     // Clear previous errors
     setLoginError(null);
-    setCaptchaError('');
+    setTurnstileError('');
     
-    // Show CAPTCHA if not already shown
-    if (!showCaptcha) {
-      setShowCaptcha(true);
+    // Show Turnstile if not already shown
+    if (!showTurnstile) {
+      setShowTurnstile(true);
       return;
     }
     
-    // Validate CAPTCHA
-    if (!captchaValue.trim()) {
-      setCaptchaError('Please complete the CAPTCHA verification');
+    // Validate Turnstile
+    if (!turnstileToken.trim()) {
+      setTurnstileError('Please complete the security verification');
       return;
     }
     
@@ -109,7 +109,7 @@ const AdminLoginPage = () => {
           const adminResult = await adminLogin({
             username: formData.username,
             password: formData.password,
-            captcha: captchaValue
+            'cf-turnstile-response': turnstileToken
           });
           
           console.log('Admin login result:', adminResult);
@@ -157,7 +157,7 @@ const AdminLoginPage = () => {
           const salesResult = await salesRepLogin({
             username: formData.username,
             password: formData.password,
-            captcha: captchaValue
+            'cf-turnstile-response': turnstileToken
           });
           
           console.log('Sales rep login result:', salesResult);
@@ -202,7 +202,7 @@ const AdminLoginPage = () => {
           const superAdminResult = await loginSuperAdmin({
             username: formData.username,
             password: formData.password,
-            captcha: captchaValue
+            'cf-turnstile-response': turnstileToken
           });
           
           console.log('Super Admin login result:', superAdminResult);
@@ -220,18 +220,12 @@ const AdminLoginPage = () => {
             if (superAdminResult.admin && superAdminResult.admin.role === 'superadmin') {
               console.log('Navigating to superadmin dashboard');
               
-              // Update AdminAuthContext state for SuperAdmin without 2FA
-              // This ensures the dashboard authentication check passes
+              // Refresh AdminAuthContext to recognize superadmin authentication
               try {
-                const adminAuthResult = await adminLogin({
-                  username: formData.username,
-                  password: formData.password,
-                  captcha: captchaValue
-                });
-                console.log('AdminAuthContext updated for SuperAdmin:', adminAuthResult);
-              } catch (authContextError) {
-                console.warn('Could not update AdminAuthContext for SuperAdmin:', authContextError);
-                // Continue with navigation even if context update fails
+                await refreshAdmin();
+                console.log('AdminAuthContext refreshed for superadmin');
+              } catch (refreshError) {
+                console.warn('Could not refresh AdminAuthContext:', refreshError);
               }
               
               navigate('/admin/dashboard');
@@ -266,10 +260,10 @@ const AdminLoginPage = () => {
       }
     } catch (err) {
       console.error('General login error:', err);
-      if (err.message && err.message.includes('CAPTCHA')) {
-        setCaptchaError(err.message);
-        // Reset CAPTCHA on error
-        setCaptchaValue('');
+      if (err.message && err.message.includes('verification')) {
+        setTurnstileError(err.message);
+        // Reset Turnstile on error
+        setTurnstileToken('');
       } else {
       setLoginError(`Login error: ${err.message || 'Unknown error occurred'}`);
       }
@@ -320,6 +314,15 @@ const AdminLoginPage = () => {
           // Check the role directly from the API response
           if (result.admin && result.admin.role === 'superadmin') {
             console.log('Successfully verified as superadmin, navigating to dashboard');
+            
+            // Refresh AdminAuthContext to recognize superadmin authentication
+            try {
+              await refreshAdmin();
+              console.log('AdminAuthContext refreshed for superadmin after 2FA');
+            } catch (refreshError) {
+              console.warn('Could not refresh AdminAuthContext after 2FA:', refreshError);
+            }
+            
             navigate('/admin/dashboard');
           } else {
             console.log('User is not a superadmin:', result.admin?.role);
@@ -376,6 +379,15 @@ const AdminLoginPage = () => {
           // Check the role directly from the API response
           if (result.admin && result.admin.role === 'superadmin') {
             console.log('Successfully verified as superadmin, navigating to dashboard');
+            
+            // Refresh AdminAuthContext to recognize superadmin authentication
+            try {
+              await refreshAdmin();
+              console.log('AdminAuthContext refreshed for superadmin after authenticator');
+            } catch (refreshError) {
+              console.warn('Could not refresh AdminAuthContext after authenticator:', refreshError);
+            }
+            
             navigate('/admin/dashboard');
           } else {
             console.log('User is not a superadmin:', result.admin?.role);
@@ -685,11 +697,11 @@ const AdminLoginPage = () => {
                     </button>
                   </div>
                   
-                  {/* CAPTCHA Component */}
-                  <Captcha
-                    show={showCaptcha}
-                    onCaptchaChange={setCaptchaValue}
-                    error={captchaError}
+                  {/* Turnstile Component */}
+                  <Turnstile
+                    show={showTurnstile}
+                    onCaptchaChange={setTurnstileToken}
+                    error={turnstileError}
                   />
                   
                   <motion.button 
@@ -699,7 +711,7 @@ const AdminLoginPage = () => {
                     whileHover={{ scale: 1.01 }}
                     whileTap={{ scale: 0.98 }}
                   >
-                    {loginInProgress ? 'PROCESSING...' : showCaptcha ? 'VERIFY & LOGIN' : 'LOGIN'}
+                    {loginInProgress ? 'PROCESSING...' : showTurnstile ? 'VERIFY & LOGIN' : 'LOGIN'}
                   </motion.button>
                 </form>
               </motion.div>

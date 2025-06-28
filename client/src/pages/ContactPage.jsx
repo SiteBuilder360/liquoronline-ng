@@ -9,7 +9,7 @@ import {
 import AnimatedSection from '../components/common/AnimatedSection';
 import { FaMapMarked, FaMapMarker, FaMapMarkerAlt, FaPhoneVolume } from 'react-icons/fa';
 import { PhoneXMarkIcon } from '@heroicons/react/24/solid';
-import Captcha from '../components/common/Captcha';
+import Turnstile from '../components/common/Turnstile';
 import axios from 'axios';
 
 const ContactPage = () => {
@@ -22,10 +22,10 @@ const ContactPage = () => {
   });
   const [submitStatus, setSubmitStatus] = useState(null);
   
-  // Add CAPTCHA state
-  const [showCaptcha, setShowCaptcha] = useState(false);
-  const [captchaValue, setCaptchaValue] = useState('');
-  const [captchaError, setCaptchaError] = useState('');
+  // Add Turnstile state
+  const [showTurnstile, setShowTurnstile] = useState(false);
+  const [turnstileToken, setTurnstileToken] = useState('');
+  const [turnstileError, setTurnstileError] = useState('');
   
   useEffect(() => {
     document.title = 'Contact Us | Liquor Store';
@@ -42,26 +42,26 @@ const ContactPage = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     
-    // Show CAPTCHA if not already shown
-    if (!showCaptcha) {
-      setShowCaptcha(true);
-      setCaptchaError('');
+    // Show Turnstile if not already shown
+    if (!showTurnstile) {
+      setShowTurnstile(true);
+      setTurnstileError('');
       return;
     }
     
-    // CAPTCHA validation
-    if (!captchaValue.trim()) {
-      setCaptchaError('Please complete the CAPTCHA verification.');
+    // Turnstile validation
+    if (!turnstileToken.trim()) {
+      setTurnstileError('Please complete the security verification.');
       return;
     }
     
     setSubmitStatus('submitting');
-    setCaptchaError('');
+    setTurnstileError('');
     
     try {
       const response = await axios.post('/api/contact/submit', {
         ...formData,
-        captcha: captchaValue
+        'cf-turnstile-response': turnstileToken
       });
       
       if (response.data.success) {
@@ -73,8 +73,8 @@ const ContactPage = () => {
           subject: '',
           message: ''
         });
-        setShowCaptcha(false);
-        setCaptchaValue('');
+        setShowTurnstile(false);
+        setTurnstileToken('');
       } else {
         setSubmitStatus('error');
       }
@@ -82,11 +82,11 @@ const ContactPage = () => {
       console.error('Contact form submission error:', error);
       setSubmitStatus('error');
       
-      // If CAPTCHA error, refresh CAPTCHA
+      // If Turnstile error, refresh Turnstile
       const errorMessage = error.response?.data?.message || '';
-      if (errorMessage.includes('CAPTCHA') || errorMessage.includes('captcha')) {
-        setCaptchaError(errorMessage);
-        setCaptchaValue('');
+      if (errorMessage.includes('verification') || errorMessage.includes('Security')) {
+        setTurnstileError(errorMessage);
+        setTurnstileToken('');
       }
     }
   };
@@ -311,12 +311,12 @@ const ContactPage = () => {
                     </div>
                   </div>
 
-                  {/* CAPTCHA Component */}
-                  <Captcha 
-                    show={showCaptcha}
-                    onCaptchaChange={setCaptchaValue}
-                    error={captchaError}
-                    onRefresh={() => setCaptchaValue('')}
+                  {/* Turnstile Component */}
+                  <Turnstile 
+                    show={showTurnstile}
+                    onCaptchaChange={setTurnstileToken}
+                    error={turnstileError}
+                    onRefresh={() => setTurnstileToken('')}
                   />
 
                   <button

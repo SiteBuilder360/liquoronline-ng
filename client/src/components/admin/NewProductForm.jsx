@@ -551,10 +551,10 @@ const NewProductForm = ({ onClose, onProductAdded, product = null, isEditing = f
       return { valid: false, message: 'Product category is required' };
     }
     
-    // SKU validation (only required when editing)
-    if (isEditing && !formData.sku) {
-      setError('SKU is required when editing a product');
-      return { valid: false, message: 'SKU is required when editing a product' };
+    // SKU validation (always required)
+    if (!formData.sku) {
+      setError('SKU is required');
+      return { valid: false, message: 'SKU is required' };
     }
     
     // SKU format validation - ensure it only contains numbers
@@ -821,7 +821,7 @@ const NewProductForm = ({ onClose, onProductAdded, product = null, isEditing = f
       return (
         <div key={field}>
           <label htmlFor={field} className="block text-sm font-medium text-gray-700 mb-1">
-            SKU {isEditing && <span className="text-red-500">*</span>}
+            SKU <span className="text-red-500">*</span>
           </label>
           <input
             type="text"
@@ -829,23 +829,17 @@ const NewProductForm = ({ onClose, onProductAdded, product = null, isEditing = f
             name={field}
             value={formData[field] || ''}
             onChange={handleInputChange}
-            required={isEditing}
-            placeholder={!isEditing ? "Auto-generated for new products" : ""}
+            required={true}
+            placeholder="Enter SKU (numbers only)"
             className={`w-full p-2 border rounded-md focus:ring-blue-500 focus:border-blue-500 ${
               duplicateSKUProduct ? 'border-red-500 bg-red-50' : 'border-gray-300'
             }`}
             pattern="\d*"
             inputMode="numeric"
           />
-          {!isEditing ? (
-            <p className="mt-1 text-xs text-gray-500">
-              Leave blank to auto-generate. SKU will be created when product is saved. Numbers only.
-            </p>
-          ) : (
-            <p className="mt-1 text-xs text-gray-500">
-              SKU must contain only numbers.
-            </p>
-          )}
+          <p className="mt-1 text-xs text-gray-500">
+            SKU is required and must contain only numbers.
+          </p>
           
           {duplicateSKUProduct && (
             <p className="mt-1 text-xs text-red-500">
@@ -969,7 +963,7 @@ const NewProductForm = ({ onClose, onProductAdded, product = null, isEditing = f
     
     // Default to regular input
     const type = getInputType(field);
-    const isRequired = ['name', 'post_title', 'price', 'regular_price', 'size'].includes(field) || 
+    const isRequired = ['name', 'post_title', 'price', 'regular_price', 'size', 'sku'].includes(field) || 
       (['stock', 'stock_quantity'].includes(field) && formData.stock_status !== 'outofstock');
     
     // Set step value based on field type
