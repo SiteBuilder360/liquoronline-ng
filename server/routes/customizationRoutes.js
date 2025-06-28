@@ -86,7 +86,17 @@ async function uploadToMinIO(file) {
 router.get('/', async (req, res) => {
   try {
     const customizations = await SiteCustomization.find();
-    res.status(200).json(customizations);
+    
+    // Include image size requirements in the content for each customization
+    const customizationsWithImageSizeRequirements = customizations.map(customization => ({
+      ...customization.toObject(),
+      content: {
+        ...customization.content,
+        imageSizeRequirements: customization.imageSizeRequirements
+      }
+    }));
+    
+    res.status(200).json(customizationsWithImageSizeRequirements);
   } catch (error) {
     console.error('Error fetching customizations:', error);
     res.status(500).json({ error: error.message });
@@ -103,7 +113,16 @@ router.get('/:section', async (req, res) => {
       return res.status(404).json({ error: 'Customization not found' });
     }
     
-    res.status(200).json(customization);
+    // Include image size requirements in the content
+    const responseData = {
+      ...customization.toObject(),
+      content: {
+        ...customization.content,
+        imageSizeRequirements: customization.imageSizeRequirements
+      }
+    };
+    
+    res.status(200).json(responseData);
   } catch (error) {
     console.error('Error fetching customization:', error);
     res.status(500).json({ error: error.message });
@@ -143,10 +162,11 @@ router.post('/:section', (req, res, next) => {
 }, async (req, res) => {
   try {
     const { section } = req.params;
-    const { content } = req.body;
+    const { content, imageSizeRequirements } = req.body;
 
     console.log('Received update request for section:', section);
     console.log('Content received:', content);
+    console.log('Image size requirements received:', imageSizeRequirements);
     
     // Define allowed customization sections
     const allowedSections = ['logo', 'header', 'vintage_collections', 'fine_wines', 'special_deal', 'testimonial_background', 'feature_panels', 'newsletter', 'contact_details'];
@@ -252,6 +272,18 @@ router.post('/:section', (req, res, next) => {
         customization.content = parsedContent;
         customization.active = true;
         
+        // Handle image size requirements if provided
+        if (imageSizeRequirements) {
+          let parsedImageSizeRequirements;
+          try {
+            parsedImageSizeRequirements = typeof imageSizeRequirements === 'string' ? JSON.parse(imageSizeRequirements) : imageSizeRequirements;
+            customization.imageSizeRequirements = parsedImageSizeRequirements;
+            console.log('Updated image size requirements:', JSON.stringify(parsedImageSizeRequirements));
+          } catch (error) {
+            console.error('Error parsing image size requirements JSON:', error);
+          }
+        }
+        
         // Debug: print what's being saved
         console.log('About to save customization with content:', JSON.stringify(customization.content));
         
@@ -269,6 +301,18 @@ router.post('/:section', (req, res, next) => {
             content: parsedContent,
             active: true
           });
+          
+          // Handle image size requirements if provided
+          if (imageSizeRequirements) {
+            let parsedImageSizeRequirements;
+            try {
+              parsedImageSizeRequirements = typeof imageSizeRequirements === 'string' ? JSON.parse(imageSizeRequirements) : imageSizeRequirements;
+              customization.imageSizeRequirements = parsedImageSizeRequirements;
+              console.log('Created with image size requirements:', JSON.stringify(parsedImageSizeRequirements));
+            } catch (error) {
+              console.error('Error parsing image size requirements JSON:', error);
+            }
+          }
           
           // Debug: print what's being created
           console.log('About to create customization with content:', JSON.stringify(customization.content));
@@ -341,6 +385,18 @@ router.post('/:section', (req, res, next) => {
                   content: parsedContent,
                   active: true
                 });
+                
+                // Handle image size requirements if provided
+                if (imageSizeRequirements) {
+                  let parsedImageSizeRequirements;
+                  try {
+                    parsedImageSizeRequirements = typeof imageSizeRequirements === 'string' ? JSON.parse(imageSizeRequirements) : imageSizeRequirements;
+                    customization.imageSizeRequirements = parsedImageSizeRequirements;
+                    console.log('Created after cleanup with image size requirements:', JSON.stringify(parsedImageSizeRequirements));
+                  } catch (error) {
+                    console.error('Error parsing image size requirements JSON after cleanup:', error);
+                  }
+                }
                 
                 // Debug: print what's being created in cleanup
                 console.log('About to create customization after cleanup with content:', JSON.stringify(parsedContent));

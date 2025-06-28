@@ -62,11 +62,23 @@ const ContentManager = () => {
       title: 'FINE WINE, SPIRITS & BEER SINCE 2021',
       description: 'Liquor Online provides over 1600 Alberta Retailers with up to date SKUs, Images, Descriptions, and Customized Pricing to match specific Inventories.',
       buttonText: 'DISCOVERY',
-      buttonLink: '/shop?special=true'
+      buttonLink: '/shop?special=true',
+      imageSizeRequirements: {
+        width: 1920,
+        height: 1080,
+        aspectRatio: '16:9',
+        description: 'For best resolution on all devices'
+      }
     },
     testimonial_background: {
       imageUrl: testimonialBg,
-      title: 'Testimonial Background'
+      title: 'Testimonial Background',
+      imageSizeRequirements: {
+        width: 1920,
+        height: 1080,
+        aspectRatio: '16:9',
+        description: 'Choose a darker image that allows white text to be easily readable'
+      }
     },
     feature_panels: {
       panel1: {
@@ -149,13 +161,18 @@ const ContentManager = () => {
   };
 
   // Handle form submit for updating a section
-  const handleSubmit = async (section, formData) => {
+  const handleSubmit = async (section, data) => {
     setIsLoading(true);
     setError(null);
     setSuccess(null);
     
     try {
+      // Handle different data structures - some sections send { formData, imageSizeRequirements }
+      const formData = data.formData || data;
+      const imageSizeRequirements = data.imageSizeRequirements || null;
+      
       console.log(`Submitting ${section} update with data:`, formData);
+      console.log(`Image size requirements:`, imageSizeRequirements);
       
       // Create form data for API request
       const apiFormData = new FormData();
@@ -193,6 +210,11 @@ const ContentManager = () => {
         }
       }
       
+      // Add image size requirements if provided
+      if (imageSizeRequirements) {
+        apiFormData.append('imageSizeRequirements', JSON.stringify(imageSizeRequirements));
+      }
+      
       // Send to the API
       const response = await fetch(`/api/customizations/${section}`, {
         method: 'POST',
@@ -207,10 +229,15 @@ const ContentManager = () => {
       const updatedCustomization = await response.json();
       console.log(`Received updated ${section} data:`, updatedCustomization);
       
-      // Update local state
+      // Update local state - ensure image size requirements are included
+      const updatedContent = {
+        ...updatedCustomization.content,
+        imageSizeRequirements: updatedCustomization.imageSizeRequirements || updatedCustomization.content.imageSizeRequirements
+      };
+      
       setCustomizations({
         ...customizations,
-        [section]: updatedCustomization.content
+        [section]: updatedContent
       });
       
       // If updating header, trigger an immediate update to NavBar
@@ -777,6 +804,13 @@ const BannerSection = ({ content, onSubmit, isLoading, title }) => {
     imageUrl: content.imageUrl || null,
     image: null
   });
+
+  const [imageSizeRequirements, setImageSizeRequirements] = useState({
+    width: content.imageSizeRequirements?.width || '',
+    height: content.imageSizeRequirements?.height || '',
+    aspectRatio: content.imageSizeRequirements?.aspectRatio || '',
+    description: content.imageSizeRequirements?.description || ''
+  });
   
   const fileInputRef = useRef(null);
 
@@ -788,6 +822,13 @@ const BannerSection = ({ content, onSubmit, isLoading, title }) => {
       buttonLink: content.buttonLink || '/shop',
       imageUrl: content.imageUrl || null,
       image: null
+    });
+
+    setImageSizeRequirements({
+      width: content.imageSizeRequirements?.width || '',
+      height: content.imageSizeRequirements?.height || '',
+      aspectRatio: content.imageSizeRequirements?.aspectRatio || '',
+      description: content.imageSizeRequirements?.description || ''
     });
   }, [content]);
 
@@ -830,9 +871,17 @@ const BannerSection = ({ content, onSubmit, isLoading, title }) => {
     fileInputRef.current.click();
   };
 
+  const handleImageSizeRequirementsChange = (e) => {
+    const { name, value } = e.target;
+    setImageSizeRequirements({
+      ...imageSizeRequirements,
+      [name]: value,
+    });
+  };
+
   const handleSubmit = (e) => {
     e.preventDefault();
-    onSubmit(formData);
+    onSubmit({ formData, imageSizeRequirements });
   };
 
   return (
@@ -867,7 +916,7 @@ const BannerSection = ({ content, onSubmit, isLoading, title }) => {
           </div>
         </div>
 
-        <div className="mt-4 flex items-center justify-center">
+        <div className="mt-4 flex flex-col items-center">
           <input
             type="file"
             ref={fileInputRef}
@@ -878,11 +927,27 @@ const BannerSection = ({ content, onSubmit, isLoading, title }) => {
           <button
             type="button"
             onClick={triggerFileInput}
-            className="flex items-center px-4 py-2 bg-gray-200 rounded-md hover:bg-gray-300 transition-colors"
+            className="flex items-center px-4 py-2 bg-gray-200 rounded-md hover:bg-gray-300 transition-colors mb-3"
           >
             <ArrowUpTrayIcon className="h-5 w-5 mr-2" />
             {formData.imageUrl ? 'Change Banner Image' : 'Upload Banner Image'}
           </button>
+          
+          {/* Display image size requirements if set */}
+          {(imageSizeRequirements.width || imageSizeRequirements.height || imageSizeRequirements.aspectRatio || imageSizeRequirements.description) && (
+            <div className="text-center text-xs text-gray-600 max-w-sm">
+              <p className="font-medium text-gray-700 mb-1">Recommended Image Specifications:</p>
+              {imageSizeRequirements.width && imageSizeRequirements.height && (
+                <p>Size: {imageSizeRequirements.width} x {imageSizeRequirements.height} pixels</p>
+              )}
+              {imageSizeRequirements.aspectRatio && (
+                <p>Aspect Ratio: {imageSizeRequirements.aspectRatio}</p>
+              )}
+              {imageSizeRequirements.description && (
+                <p className="italic">{imageSizeRequirements.description}</p>
+              )}
+            </div>
+          )}
         </div>
       </div>
 
@@ -959,6 +1024,87 @@ const BannerSection = ({ content, onSubmit, isLoading, title }) => {
         </div>
       </div>
 
+      {/* Image Size Requirements Section */}
+      <div className="border-b border-gray-200 pb-6">
+        <h2 className="text-lg font-medium text-gray-800 font-serif mb-4">Image Size Requirements</h2>
+        <p className="text-sm text-gray-600 mb-4">
+          Set the recommended image dimensions for end users when uploading banner images. Leave all fields empty to restore default banner dimensions.
+        </p>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div>
+            <label htmlFor="width" className="block text-sm font-medium text-gray-700 font-serif">
+              Recommended Width (px)
+            </label>
+            <input
+              type="number"
+              name="width"
+              id="width"
+              value={imageSizeRequirements.width}
+              onChange={handleImageSizeRequirementsChange}
+              className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-[#c0a483] focus:border-[#c0a483] sm:text-sm"
+              placeholder="e.g., 1920"
+            />
+            <p className="mt-1 text-sm text-gray-500">
+              Recommended width in pixels for optimal display quality.
+            </p>
+          </div>
+          
+          <div>
+            <label htmlFor="height" className="block text-sm font-medium text-gray-700 font-serif">
+              Recommended Height (px)
+            </label>
+            <input
+              type="number"
+              name="height"
+              id="height"
+              value={imageSizeRequirements.height}
+              onChange={handleImageSizeRequirementsChange}
+              className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-[#c0a483] focus:border-[#c0a483] sm:text-sm"
+              placeholder="e.g., 1080"
+            />
+            <p className="mt-1 text-sm text-gray-500">
+              Recommended height in pixels for optimal display quality.
+            </p>
+          </div>
+          
+          <div>
+            <label htmlFor="aspectRatio" className="block text-sm font-medium text-gray-700 font-serif">
+              Aspect Ratio
+            </label>
+            <input
+              type="text"
+              name="aspectRatio"
+              id="aspectRatio"
+              value={imageSizeRequirements.aspectRatio}
+              onChange={handleImageSizeRequirementsChange}
+              className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-[#c0a483] focus:border-[#c0a483] sm:text-sm"
+              placeholder="e.g., 16:9"
+            />
+            <p className="mt-1 text-sm text-gray-500">
+              Recommended aspect ratio (e.g., 16:9, 4:3, 1:1).
+            </p>
+          </div>
+          
+          <div>
+            <label htmlFor="description" className="block text-sm font-medium text-gray-700 font-serif">
+              Additional Notes
+            </label>
+            <input
+              type="text"
+              name="description"
+              id="description"
+              value={imageSizeRequirements.description}
+              onChange={handleImageSizeRequirementsChange}
+              className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-[#c0a483] focus:border-[#c0a483] sm:text-sm"
+              placeholder="e.g., For best resolution on all devices"
+            />
+            <p className="mt-1 text-sm text-gray-500">
+              Additional guidance for users uploading images.
+            </p>
+          </div>
+        </div>
+      </div>
+
       <div className="flex justify-end">
         <button
           type="submit"
@@ -983,6 +1129,13 @@ const TestimonialBgSection = ({ content, onSubmit, isLoading }) => {
     imageUrl: content.imageUrl || null,
     image: null
   });
+
+  const [imageSizeRequirements, setImageSizeRequirements] = useState({
+    width: content.imageSizeRequirements?.width || '',
+    height: content.imageSizeRequirements?.height || '',
+    aspectRatio: content.imageSizeRequirements?.aspectRatio || '',
+    description: content.imageSizeRequirements?.description || ''
+  });
   
   const fileInputRef = useRef(null);
 
@@ -990,6 +1143,13 @@ const TestimonialBgSection = ({ content, onSubmit, isLoading }) => {
     setFormData({
       imageUrl: content.imageUrl || null,
       image: null
+    });
+
+    setImageSizeRequirements({
+      width: content.imageSizeRequirements?.width || '',
+      height: content.imageSizeRequirements?.height || '',
+      aspectRatio: content.imageSizeRequirements?.aspectRatio || '',
+      description: content.imageSizeRequirements?.description || ''
     });
   }, [content]);
 
@@ -1032,9 +1192,17 @@ const TestimonialBgSection = ({ content, onSubmit, isLoading }) => {
     fileInputRef.current.click();
   };
 
+  const handleImageSizeRequirementsChange = (e) => {
+    const { name, value } = e.target;
+    setImageSizeRequirements({
+      ...imageSizeRequirements,
+      [name]: value,
+    });
+  };
+
   const handleSubmit = (e) => {
     e.preventDefault();
-    onSubmit(formData);
+    onSubmit({ formData, imageSizeRequirements });
   };
 
   return (
@@ -1064,7 +1232,7 @@ const TestimonialBgSection = ({ content, onSubmit, isLoading }) => {
             <div className="text-xs sm:text-sm text-gray-500 mb-3 sm:mb-4">No background image selected</div>
           )}
           
-          <div className="flex items-center justify-center w-full mt-2 sm:mt-3">
+          <div className="flex flex-col items-center w-full mt-2 sm:mt-3">
             <input
               type="file"
               ref={fileInputRef}
@@ -1075,17 +1243,114 @@ const TestimonialBgSection = ({ content, onSubmit, isLoading }) => {
             <button
               type="button"
               onClick={triggerFileInput}
-              className="flex items-center px-3 sm:px-4 py-1.5 sm:py-2 text-xs sm:text-sm bg-gray-200 rounded-md hover:bg-gray-300 transition-colors"
+              className="flex items-center px-3 sm:px-4 py-1.5 sm:py-2 text-xs sm:text-sm bg-gray-200 rounded-md hover:bg-gray-300 transition-colors mb-3"
             >
               <ArrowUpTrayIcon className="h-4 w-4 sm:h-5 sm:w-5 mr-1 sm:mr-2" />
               {formData.imageUrl ? 'Change Background Image' : 'Upload Background Image'}
             </button>
+            
+            {/* Display image size requirements if set */}
+            {(imageSizeRequirements.width || imageSizeRequirements.height || imageSizeRequirements.aspectRatio || imageSizeRequirements.description) && (
+              <div className="text-center text-xs text-gray-600 max-w-sm">
+                <p className="font-medium text-gray-700 mb-1">Recommended Image Specifications:</p>
+                {imageSizeRequirements.width && imageSizeRequirements.height && (
+                  <p>Size: {imageSizeRequirements.width} x {imageSizeRequirements.height} pixels</p>
+                )}
+                {imageSizeRequirements.aspectRatio && (
+                  <p>Aspect Ratio: {imageSizeRequirements.aspectRatio}</p>
+                )}
+                {imageSizeRequirements.description && (
+                  <p className="italic">{imageSizeRequirements.description}</p>
+                )}
+              </div>
+            )}
           </div>
         </div>
         <div className="mt-3 sm:mt-4">
           <p className="text-xs sm:text-sm text-gray-600">
             This image will be displayed behind the testimonials section. For best results, choose a darker image that allows white text to be easily readable.
           </p>
+        </div>
+      </div>
+
+      {/* Image Size Requirements Section */}
+      <div className="border-b border-gray-200 pb-4 sm:pb-6">
+        <h2 className="text-base sm:text-lg font-medium text-gray-800 font-serif mb-3 sm:mb-4">Image Size Requirements</h2>
+        <p className="text-xs sm:text-sm text-gray-600 mb-3 sm:mb-4">
+          Set the recommended image dimensions for end users when uploading testimonial background images. Leave all fields empty to restore default banner dimensions.
+        </p>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
+          <div>
+            <label htmlFor="testimonial-width" className="block text-xs sm:text-sm font-medium text-gray-700 font-serif">
+              Recommended Width (px)
+            </label>
+            <input
+              type="number"
+              name="width"
+              id="testimonial-width"
+              value={imageSizeRequirements.width}
+              onChange={handleImageSizeRequirementsChange}
+              className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-1.5 sm:py-2 px-2 sm:px-3 focus:outline-none focus:ring-[#c0a483] focus:border-[#c0a483] text-xs sm:text-sm"
+              placeholder="e.g., 1920"
+            />
+            <p className="mt-1 text-xs text-gray-500">
+              Recommended width in pixels for optimal display quality.
+            </p>
+          </div>
+          
+          <div>
+            <label htmlFor="testimonial-height" className="block text-xs sm:text-sm font-medium text-gray-700 font-serif">
+              Recommended Height (px)
+            </label>
+            <input
+              type="number"
+              name="height"
+              id="testimonial-height"
+              value={imageSizeRequirements.height}
+              onChange={handleImageSizeRequirementsChange}
+              className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-1.5 sm:py-2 px-2 sm:px-3 focus:outline-none focus:ring-[#c0a483] focus:border-[#c0a483] text-xs sm:text-sm"
+              placeholder="e.g., 1080"
+            />
+            <p className="mt-1 text-xs text-gray-500">
+              Recommended height in pixels for optimal display quality.
+            </p>
+          </div>
+          
+          <div>
+            <label htmlFor="testimonial-aspectRatio" className="block text-xs sm:text-sm font-medium text-gray-700 font-serif">
+              Aspect Ratio
+            </label>
+            <input
+              type="text"
+              name="aspectRatio"
+              id="testimonial-aspectRatio"
+              value={imageSizeRequirements.aspectRatio}
+              onChange={handleImageSizeRequirementsChange}
+              className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-1.5 sm:py-2 px-2 sm:px-3 focus:outline-none focus:ring-[#c0a483] focus:border-[#c0a483] text-xs sm:text-sm"
+              placeholder="e.g., 16:9"
+            />
+            <p className="mt-1 text-xs text-gray-500">
+              Recommended aspect ratio (e.g., 16:9, 4:3, 1:1).
+            </p>
+          </div>
+          
+          <div>
+            <label htmlFor="testimonial-description" className="block text-xs sm:text-sm font-medium text-gray-700 font-serif">
+              Additional Notes
+            </label>
+            <input
+              type="text"
+              name="description"
+              id="testimonial-description"
+              value={imageSizeRequirements.description}
+              onChange={handleImageSizeRequirementsChange}
+              className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-1.5 sm:py-2 px-2 sm:px-3 focus:outline-none focus:ring-[#c0a483] focus:border-[#c0a483] text-xs sm:text-sm"
+              placeholder="e.g., For best resolution on all devices"
+            />
+            <p className="mt-1 text-xs text-gray-500">
+              Additional guidance for users uploading images.
+            </p>
+          </div>
         </div>
       </div>
 
