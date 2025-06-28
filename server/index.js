@@ -2150,7 +2150,7 @@ async function cleanupCollectionDuplicates(Model) {
 }
 
 // Add a new taxonomy item
-app.post('/api/taxonomy/:type', async (req, res) => {
+app.post('/api/taxonomy/:type', authenticateAdmin, async (req, res) => {
   try {
     const { type } = req.params;
     const { name } = req.body;
@@ -2185,7 +2185,14 @@ app.post('/api/taxonomy/:type', async (req, res) => {
     }
     
     // Create and save the new item
-    const newItem = new Model({ name: name.trim() });
+    let itemData = { name: name.trim() };
+    
+    // Handle special case for Brand model which requires image field
+    if (type === 'brands') {
+      itemData.image = '/images/brand-placeholder.jpg'; // Default placeholder image for taxonomy-added brands
+    }
+    
+    const newItem = new Model(itemData);
     await newItem.save();
     
     // Also update the JSON file
@@ -2216,7 +2223,7 @@ app.post('/api/taxonomy/:type', async (req, res) => {
 });
 
 // Delete a taxonomy item (only if no products are using it)
-app.delete('/api/taxonomy/:type/:name', async (req, res) => {
+app.delete('/api/taxonomy/:type/:name', authenticateAdmin, async (req, res) => {
   try {
     const { type, name } = req.params;
     

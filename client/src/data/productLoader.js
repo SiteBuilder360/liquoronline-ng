@@ -293,7 +293,9 @@ export const getTaxonomyData = async (type) => {
   try {
     console.log(`Fetching ${type} data`);
     
-    const response = await fetch(`${API_URL}/taxonomy/${type}`);
+    const response = await fetch(`${API_URL}/taxonomy/${type}`, {
+      credentials: 'include'
+    });
     
     if (!response.ok) {
       const errorData = await response.json();
@@ -320,6 +322,7 @@ export const addTaxonomyItem = async (type, name) => {
     
     const response = await fetch(`${API_URL}/taxonomy/${type}`, {
       method: 'POST',
+      credentials: 'include',
       headers: {
         'Content-Type': 'application/json',
       },
@@ -352,7 +355,8 @@ export const deleteTaxonomyItem = async (type, name) => {
     console.log(`Deleting ${type.slice(0, -1)}: ${name}`);
     
     const response = await fetch(`${API_URL}/taxonomy/${type}/${encodeURIComponent(name)}`, {
-      method: 'DELETE'
+      method: 'DELETE',
+      credentials: 'include'
     });
     
     const result = await response.json();
