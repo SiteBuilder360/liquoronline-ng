@@ -6,7 +6,7 @@ import AnimatedSection from '../components/home/AnimatedSection';
 import { useUserAuth } from '../contexts/UserAuthContext';
 import { GoogleLogin } from '@react-oauth/google';
 import EmailOnlyLogin from '../components/auth/EmailOnlyLogin';
-import Captcha from '../components/common/Captcha';
+import Turnstile from '../components/common/Turnstile';
 
 // Import banner image
 import bannerImg from '../assets/images/Slide1.jpg';
@@ -51,13 +51,13 @@ const MyAccountPage = () => {
     color: 'bg-red-500'
   });
   
-  // CAPTCHA states
-  const [showLoginCaptcha, setShowLoginCaptcha] = useState(false);
-  const [showRegisterCaptcha, setShowRegisterCaptcha] = useState(false);
-  const [loginCaptchaValue, setLoginCaptchaValue] = useState('');
-  const [registerCaptchaValue, setRegisterCaptchaValue] = useState('');
-  const [loginCaptchaError, setLoginCaptchaError] = useState('');
-  const [registerCaptchaError, setRegisterCaptchaError] = useState('');
+  // Turnstile states
+  const [showLoginTurnstile, setShowLoginTurnstile] = useState(false);
+  const [showRegisterTurnstile, setShowRegisterTurnstile] = useState(false);
+  const [loginTurnstileToken, setLoginTurnstileToken] = useState('');
+  const [registerTurnstileToken, setRegisterTurnstileToken] = useState('');
+  const [loginTurnstileError, setLoginTurnstileError] = useState('');
+  const [registerTurnstileError, setRegisterTurnstileError] = useState('');
   
   // Refs to track previous values and prevent unnecessary re-renders
   const prevErrorRef = useRef(null);
@@ -321,7 +321,7 @@ const MyAccountPage = () => {
     
     // Clear previous errors
     setLoginError(null);
-    setLoginCaptchaError('');
+    setLoginTurnstileError('');
     
     // Validate form before submission
     const isValid = validateLoginForm();
@@ -330,15 +330,15 @@ const MyAccountPage = () => {
       return;
     }
     
-    // Show CAPTCHA if not already shown
-    if (!showLoginCaptcha) {
-      setShowLoginCaptcha(true);
+    // Show Turnstile if not already shown
+    if (!showLoginTurnstile) {
+      setShowLoginTurnstile(true);
       return;
     }
     
-    // Validate CAPTCHA
-    if (!loginCaptchaValue.trim()) {
-      setLoginCaptchaError('Please complete the CAPTCHA verification');
+    // Validate Turnstile
+    if (!loginTurnstileToken.trim()) {
+      setLoginTurnstileError('Please complete the security verification');
       return;
     }
     
@@ -346,7 +346,7 @@ const MyAccountPage = () => {
       const success = await login({
         username: loginForm.username,
         password: loginForm.password,
-        captcha: loginCaptchaValue
+        'cf-turnstile-response': loginTurnstileToken
       });
       
       if (success) {
@@ -358,10 +358,10 @@ const MyAccountPage = () => {
       }
     } catch (err) {
       console.error('Login error:', err);
-      if (err.message && err.message.includes('CAPTCHA')) {
-        setLoginCaptchaError(err.message);
-        // Reset CAPTCHA on error
-        setLoginCaptchaValue('');
+      if (err.message && err.message.includes('verification')) {
+        setLoginTurnstileError(err.message);
+        // Reset Turnstile on error
+        setLoginTurnstileToken('');
       } else {
         setLoginError(err.message || 'Login failed');
       }
@@ -374,7 +374,7 @@ const MyAccountPage = () => {
     
     // Clear previous errors
     setRegisterError(null);
-    setRegisterCaptchaError('');
+    setRegisterTurnstileError('');
     
     // Reset form errors
     setFormErrors(prev => ({
@@ -398,15 +398,15 @@ const MyAccountPage = () => {
       return;
     }
     
-    // Show CAPTCHA if not already shown
-    if (!showRegisterCaptcha) {
-      setShowRegisterCaptcha(true);
+    // Show Turnstile if not already shown
+    if (!showRegisterTurnstile) {
+      setShowRegisterTurnstile(true);
       return;
     }
     
-    // Validate CAPTCHA
-    if (!registerCaptchaValue.trim()) {
-      setRegisterCaptchaError('Please complete the CAPTCHA verification');
+    // Validate Turnstile
+    if (!registerTurnstileToken.trim()) {
+      setRegisterTurnstileError('Please complete the security verification');
       return;
     }
     
@@ -420,7 +420,7 @@ const MyAccountPage = () => {
         username: registerForm.username,
         email: registerForm.email,
         password: registerForm.password,
-        captcha: registerCaptchaValue
+        'cf-turnstile-response': registerTurnstileToken
       });
       
       if (success) {
@@ -453,10 +453,10 @@ const MyAccountPage = () => {
       }
     } catch (err) {
       console.error('Registration error:', err);
-      if (err.message && err.message.includes('CAPTCHA')) {
-        setRegisterCaptchaError(err.message);
-        // Reset CAPTCHA on error
-        setRegisterCaptchaValue('');
+      if (err.message && err.message.includes('verification')) {
+        setRegisterTurnstileError(err.message);
+        // Reset Turnstile on error
+        setRegisterTurnstileToken('');
       } else {
         setRegisterError(err.message || 'Registration failed');
       }
@@ -588,11 +588,11 @@ const MyAccountPage = () => {
                 </Link> */}
               </div>
               
-              {/* CAPTCHA Component */}
-              <Captcha
-                show={showLoginCaptcha}
-                onCaptchaChange={setLoginCaptchaValue}
-                error={loginCaptchaError}
+              {/* Turnstile Component */}
+              <Turnstile
+                show={showLoginTurnstile}
+                onCaptchaChange={setLoginTurnstileToken}
+                error={loginTurnstileError}
               />
               
               <button
@@ -600,7 +600,7 @@ const MyAccountPage = () => {
                 disabled={loading}
                 className="w-full bg-black hover:bg-gray-800 text-white py-3 uppercase font-medium transition-colors disabled:bg-gray-400"
               >
-                {loading ? 'LOGGING IN...' : showLoginCaptcha ? 'VERIFY & LOGIN' : 'LOGIN'}
+                {loading ? 'LOGGING IN...' : showLoginTurnstile ? 'VERIFY & LOGIN' : 'LOGIN'}
               </button>
             </form>
             
@@ -774,11 +774,11 @@ const MyAccountPage = () => {
                 )}
               </div>
               
-              {/* CAPTCHA Component */}
-              <Captcha
-                show={showRegisterCaptcha}
-                onCaptchaChange={setRegisterCaptchaValue}
-                error={registerCaptchaError}
+              {/* Turnstile Component */}
+              <Turnstile
+                show={showRegisterTurnstile}
+                onCaptchaChange={setRegisterTurnstileToken}
+                error={registerTurnstileError}
               />
               
               <button 
@@ -786,7 +786,7 @@ const MyAccountPage = () => {
                 disabled={loading}
                 className="w-full bg-[#c0a483] text-white py-3 px-4 hover:bg-[#a38b6c] transition-colors"
               >
-                {loading ? 'Creating account...' : showRegisterCaptcha ? 'Verify & Register' : 'Register'}
+                {loading ? 'Creating account...' : showRegisterTurnstile ? 'Verify & Register' : 'Register'}
               </button>
             </form>
             

@@ -19,7 +19,7 @@ import { createOrder } from '../utils/orderService';
 import { useUserAuth } from '../contexts/UserAuthContext';
 import { toast } from 'react-toastify';
 import { useProducts } from '../context/ProductContext';
-import Captcha from '../components/common/Captcha';
+import Turnstile from '../components/common/Turnstile';
 
 // Banner image
 import bannerImg from '../assets/images/Slide1.jpg';
@@ -37,10 +37,10 @@ const CheckoutPage = () => {
   const [discountDetails, setDiscountDetails] = useState(null);
   const [isProcessingOrder, setIsProcessingOrder] = useState(false); // Flag to prevent redirect during order processing
 
-  // CAPTCHA states
-  const [showCaptcha, setShowCaptcha] = useState(false);
-  const [captchaValue, setCaptchaValue] = useState('');
-  const [captchaError, setCaptchaError] = useState('');
+  // Turnstile states
+  const [showTurnstile, setShowTurnstile] = useState(false);
+  const [turnstileToken, setTurnstileToken] = useState('');
+  const [turnstileError, setTurnstileError] = useState('');
 
   // Customer information
   const [customerInfo, setCustomerInfo] = useState({
@@ -366,21 +366,21 @@ const CheckoutPage = () => {
   const placeOrder = async () => {
     if (isProcessingOrder) return; // Prevent multiple clicks
     
-    // Show CAPTCHA if not already shown
-    if (!showCaptcha) {
-      setShowCaptcha(true);
-      setCaptchaError('');
+    // Show Turnstile if not already shown
+    if (!showTurnstile) {
+      setShowTurnstile(true);
+      setTurnstileError('');
       return;
     }
 
-    // Validate CAPTCHA
-    if (!captchaValue.trim()) {
-      setCaptchaError('Please complete the CAPTCHA verification');
+    // Validate Turnstile
+    if (!turnstileToken.trim()) {
+      setTurnstileError('Please complete the security verification');
       return;
     }
 
-    // Clear CAPTCHA error
-    setCaptchaError('');
+    // Clear Turnstile error
+    setTurnstileError('');
     setIsProcessingOrder(true);
     
     try {
@@ -437,7 +437,7 @@ const CheckoutPage = () => {
         discountCode: couponApplied ? couponCode : null,
         total: total,
         paymentMethod: paymentInfo.method,
-        captcha: captchaValue
+        'cf-turnstile-response': turnstileToken
       };
       
       console.log('Sending order data:', orderData);
@@ -469,10 +469,10 @@ const CheckoutPage = () => {
         setTimeout(() => {
           clearCart();
           setIsProcessingOrder(false);
-          // Reset CAPTCHA state
-          setShowCaptcha(false);
-          setCaptchaValue('');
-          setCaptchaError('');
+                  // Reset Turnstile state
+        setShowTurnstile(false);
+        setTurnstileToken('');
+        setTurnstileError('');
         }, 500);
       } else {
         setIsProcessingOrder(false);
@@ -482,10 +482,10 @@ const CheckoutPage = () => {
       console.error('Error placing order:', error);
       const errorMessage = error.response?.data?.message || error.message || 'There was a problem placing your order. Please try again.';
       
-      // If CAPTCHA error, refresh CAPTCHA
-      if (errorMessage.includes('CAPTCHA') || errorMessage.includes('captcha')) {
-        setCaptchaError(errorMessage);
-        setCaptchaValue('');
+              // If Turnstile error, refresh Turnstile
+        if (errorMessage.includes('verification') || errorMessage.includes('Security')) {
+          setTurnstileError(errorMessage);
+          setTurnstileToken('');
       } else {
         toast.error(errorMessage);
       }
@@ -996,20 +996,20 @@ const CheckoutPage = () => {
                 </div>
               )}
               
-              {/* CAPTCHA Section - Only show on step 3 and when showCaptcha is true */}
-              {step === 3 && showCaptcha && (
+              {/* Turnstile Section - Only show on step 3 and when showTurnstile is true */}
+              {step === 3 && showTurnstile && (
                 <div className="mt-6 p-4 border border-gray-200 bg-gray-50">
                   <h4 className="font-medium mb-3">Security Verification</h4>
-                  <Captcha
+                  <Turnstile
                     show={true}
                     onCaptchaChange={(value) => {
-                      setCaptchaValue(value);
-                      setCaptchaError('');
+                      setTurnstileToken(value);
+                      setTurnstileError('');
                     }}
-                    onError={(error) => setCaptchaError(error)}
+                    onError={(error) => setTurnstileError(error)}
                   />
-                  {captchaError && (
-                    <p className="text-red-500 text-sm mt-2">{captchaError}</p>
+                  {turnstileError && (
+                    <p className="text-red-500 text-sm mt-2">{turnstileError}</p>
                   )}
                 </div>
               )}
@@ -1033,7 +1033,7 @@ const CheckoutPage = () => {
                             </svg>
                             Processing...
                     </span>
-                  ) : step === 3 ? (showCaptcha ? 'VERIFY & PLACE ORDER' : 'Place Order') : step === 2 ? 'Continue to Payment' : 'Continue to Shipping'}
+                  ) : step === 3 ? (showTurnstile ? 'VERIFY & PLACE ORDER' : 'Place Order') : step === 2 ? 'Continue to Payment' : 'Continue to Shipping'}
                       </button>
                     </div>
             </div>

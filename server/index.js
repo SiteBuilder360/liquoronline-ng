@@ -33,7 +33,8 @@ const multer = require('multer');
 const cookieParser = require('cookie-parser');
 const jwt = require('jsonwebtoken');
 const session = require('express-session');
-const svgCaptcha = require('svg-captcha');
+// Import Turnstile verification middleware
+const { verifyCaptcha } = require('./middleware/captcha');
 const connectDB = require('./config/db');
 const { Category, Brand, Country, Varietal, Type, Admin } = require('./models');
 const { authenticateAdmin, JWT_SECRET } = require('./middleware/auth');
@@ -164,17 +165,17 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
 
-// Session configuration for CAPTCHA
+// Session configuration (simplified - no longer needed for captcha)
 app.use(session({
   secret: process.env.SESSION_SECRET || 'your-session-secret-key-change-in-production',
   resave: false,
-  saveUninitialized: true, // Changed to true to ensure session is created
-  name: 'captcha.sid', // Custom session name
+  saveUninitialized: false,
+  name: 'app.sid',
   cookie: {
     secure: false, // Set to false for development (localhost)
     httpOnly: true,
-    maxAge: 10 * 60 * 1000, // 10 minutes
-    sameSite: 'lax' // Add sameSite for better compatibility
+    maxAge: 30 * 60 * 1000, // 30 minutes
+    sameSite: 'lax'
   }
 }));
 
@@ -198,80 +199,7 @@ app.use('/api/newsletter', newsletterRoutes);
 app.use('/api/privacy-policy', privacyPolicyRoutes);
 app.use('/api/contact', contactRoutes);
 
-// CAPTCHA Routes
-app.get('/api/captcha', (req, res) => {
-  try {
-    console.log('CAPTCHA Generation Debug:');
-    console.log('- Session exists:', req.session ? 'Yes' : 'No');
-    console.log('- Session ID:', req.sessionID || 'None');
-    
-    const captcha = svgCaptcha.create({
-      size: 4, // 4 characters
-      noise: 2, // noise lines
-      color: true, // colorful
-      background: '#f8f9fa', // light background
-      fontSize: 50,
-      width: 150,
-      height: 60
-    });
-    
-    // Ensure session exists
-    if (!req.session) {
-      console.log('- Error: No session available for CAPTCHA');
-      return res.status(500).json({ success: false, message: 'Session error' });
-    }
-    
-    req.session.captcha = captcha.text.toLowerCase();
-    console.log('- Generated CAPTCHA:', captcha.text);
-    console.log('- Stored in session:', req.session.captcha);
-    
-    // Force session save and add response headers for session persistence
-    req.session.save((err) => {
-      if (err) {
-        console.error('- Session save error:', err);
-      } else {
-        console.log('- Session saved successfully');
-        console.log('- Session will be sent with Set-Cookie header');
-      }
-    });
-    
-    res.type('svg');
-    res.status(200).send(captcha.data);
-  } catch (error) {
-    console.error('Error generating CAPTCHA:', error);
-    res.status(500).json({ success: false, message: 'Error generating CAPTCHA' });
-  }
-});
-
-// CAPTCHA verification middleware
-const verifyCaptcha = (req, res, next) => {
-  const { captcha } = req.body;
-  
-  if (!captcha) {
-    return res.status(400).json({ 
-      success: false, 
-      message: 'CAPTCHA is required' 
-    });
-  }
-  
-  if (!req.session.captcha) {
-    return res.status(400).json({ 
-      success: false, 
-      message: 'CAPTCHA session expired. Please refresh and try again.' 
-    });
-  }
-  
-  if (captcha.toLowerCase() !== req.session.captcha) {
-    return res.status(400).json({ 
-      success: false, 
-      message: 'Invalid CAPTCHA. Please try again.' 
-    });
-  }
-  
-  // Clear CAPTCHA after successful verification
-  req.session.captcha = null;
-  next();
-};
+// Cloudflare Turnstile verification (captcha routes removed - using middleware only)
 
 // Configure multer for file uploads
 // const storage = multer.diskStorage({
