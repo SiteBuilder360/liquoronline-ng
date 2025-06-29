@@ -33,7 +33,7 @@ const AdminLoginPage = () => {
   const [activeTab, setActiveTab] = useState(initialTab);
 
   // Turnstile states
-  const [showTurnstile, setShowTurnstile] = useState(false);
+  const [showTurnstile, setShowTurnstile] = useState(true);
   const [turnstileToken, setTurnstileToken] = useState('');
   const [turnstileError, setTurnstileError] = useState('');
 
@@ -82,12 +82,6 @@ const AdminLoginPage = () => {
     // Clear previous errors
     setLoginError(null);
     setTurnstileError('');
-    
-    // Show Turnstile if not already shown
-    if (!showTurnstile) {
-      setShowTurnstile(true);
-      return;
-    }
     
     // Validate Turnstile
     if (!turnstileToken.trim()) {
@@ -711,7 +705,7 @@ const AdminLoginPage = () => {
                     whileHover={{ scale: 1.01 }}
                     whileTap={{ scale: 0.98 }}
                   >
-                    {loginInProgress ? 'PROCESSING...' : showTurnstile ? 'VERIFY & LOGIN' : 'LOGIN'}
+                    {loginInProgress ? 'PROCESSING...' : 'LOGIN'}
                   </motion.button>
                 </form>
               </motion.div>

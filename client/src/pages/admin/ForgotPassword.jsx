@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
-import Captcha from '../../components/common/Captcha';
+import Turnstile from '../../components/common/Turnstile';
 import axios from "axios";
 
 const ForgotPassword = () => {
@@ -11,11 +11,11 @@ const ForgotPassword = () => {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [userType, setUserType] = useState("admin"); // admin, sales, superadmin
-  
-  // CAPTCHA states
-  const [showCaptcha, setShowCaptcha] = useState(false);
-  const [captchaValue, setCaptchaValue] = useState('');
-  const [captchaError, setCaptchaError] = useState('');
+
+  // Turnstile states
+  const [showTurnstile, setShowTurnstile] = useState(true); // Show immediately
+  const [turnstileToken, setTurnstileToken] = useState('');
+  const [turnstileError, setTurnstileError] = useState('');
 
   // Get email and userType from location state (passed from login page)
   useEffect(() => {
@@ -36,30 +36,21 @@ const ForgotPassword = () => {
     e.preventDefault();
     setError("");
     setMessage("");
-    setCaptchaError('');
+    setTurnstileError('');
 
-    // Show CAPTCHA if not already shown
-    if (!showCaptcha) {
-      setShowCaptcha(true);
-      setCaptchaError('');
-      // Track when CAPTCHA was shown
-      window.captchaShownTime = Date.now();
-      return;
-    }
-
-    // Add a small delay to ensure CAPTCHA is loaded
-    if (showCaptcha && !captchaValue.trim()) {
-      // If CAPTCHA just appeared, wait a moment for it to load
-      const timeSinceShown = Date.now() - (window.captchaShownTime || 0);
+    // Add a small delay to ensure Turnstile is loaded
+    if (showTurnstile && !turnstileToken.trim()) {
+      // If Turnstile just appeared, wait a moment for it to load
+      const timeSinceShown = Date.now() - (window.turnstileShownTime || 0);
       if (timeSinceShown < 1000) {
-        setCaptchaError('Please wait for CAPTCHA to load completely, then enter the verification code.');
+        setTurnstileError('Please wait for security verification to load completely, then complete it.');
         return;
       }
     }
 
-    // Validate CAPTCHA
-    if (!captchaValue.trim()) {
-      setCaptchaError('Please complete the CAPTCHA verification');
+    // Validate Turnstile
+    if (!turnstileToken.trim()) {
+      setTurnstileError('Please complete the security verification');
       return;
     }
 
@@ -109,7 +100,7 @@ const ForgotPassword = () => {
         apiEndpoint = import.meta.env.VITE_API_BASE_URL + '/api/admin/forgot-password';
       }
 
-      const requestPayload = { email, captcha: captchaValue };
+      const requestPayload = { email, 'cf-turnstile-response': turnstileToken };
       
       // For admin endpoints, include role information
       if (userType !== 'sales') {
@@ -145,10 +136,10 @@ const ForgotPassword = () => {
         setError(errorMessage);
       } else {
         const errorMessage = err.response?.data?.message || err.response?.data?.msg || "An error occurred. Please try again.";
-        if (errorMessage.includes('CAPTCHA')) {
-          setCaptchaError(errorMessage);
-          // Reset CAPTCHA on error
-          setCaptchaValue('');
+        if (errorMessage.includes('verification') || errorMessage.includes('Security')) {
+          setTurnstileError(errorMessage);
+          // Reset Turnstile on error
+          setTurnstileToken('');
         } else {
           setError(errorMessage);
         }
@@ -219,11 +210,11 @@ const ForgotPassword = () => {
             </div>
           </div>
 
-          {/* CAPTCHA Component */}
-          <Captcha
-            show={showCaptcha}
-            onCaptchaChange={setCaptchaValue}
-            error={captchaError}
+          {/* Turnstile Component */}
+          <Turnstile
+            show={showTurnstile}
+            onCaptchaChange={setTurnstileToken}
+            error={turnstileError}
           />
 
           <div>
@@ -232,7 +223,7 @@ const ForgotPassword = () => {
               disabled={loading}
               className="group relative w-full flex justify-center py-2 px-4 border border-transparent text-sm font-medium rounded-md text-white bg-black hover:bg-[#c0a483] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#c0a483] transition-colors duration-300"
             >
-              {loading ? "Sending..." : showCaptcha ? "Verify & Send Reset Code" : "Send Reset Code"}
+              {loading ? "Sending..." : "Send Reset Code"}
             </button>
           </div>
         </form>

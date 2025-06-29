@@ -17,7 +17,7 @@ import ProductCard from '../components/product/ProductCard';
 import OptimizedImage from '../components/common/OptimizedImage';
 import axios from 'axios';
 import BrandShowcase from '../components/home/BrandShowcase';
-import Captcha from '../components/common/Captcha';
+import Turnstile from '../components/common/Turnstile';
 
 // Remove direct imports and replace with constants for public image paths
 // This greatly improves load time by avoiding webpack processing
@@ -102,10 +102,10 @@ const HomePage = () => {
   const [newsletterStatus, setNewsletterStatus] = useState({ type: '', message: '' });
   const [isSubmitting, setIsSubmitting] = useState(false);
   
-  // Add CAPTCHA state
-  const [showCaptcha, setShowCaptcha] = useState(false);
-  const [captchaValue, setCaptchaValue] = useState('');
-  const [captchaError, setCaptchaError] = useState('');
+  // Add Turnstile state
+  const [showTurnstile, setShowTurnstile] = useState(true);
+  const [turnstileToken, setTurnstileToken] = useState('');
+  const [turnstileError, setTurnstileError] = useState('');
 
   // Load filters when products are available
   useEffect(() => {
@@ -580,26 +580,19 @@ const HomePage = () => {
       return;
     }
     
-    // Show CAPTCHA if not already shown
-    if (!showCaptcha) {
-      setShowCaptcha(true);
-      setCaptchaError('');
-      return;
-    }
-    
-    // CAPTCHA validation
-    if (!captchaValue.trim()) {
-      setCaptchaError('Please complete the CAPTCHA verification.');
+    // Turnstile validation
+    if (!turnstileToken.trim()) {
+      setTurnstileError('Please complete the security verification.');
       return;
     }
     
     try {
       setIsSubmitting(true);
-      setCaptchaError('');
+      setTurnstileError('');
       
       const response = await axios.post('/api/newsletter/subscribe', {
         email: newsletterEmail,
-        captcha: captchaValue
+        'cf-turnstile-response': turnstileToken
       });
       
       if (response.data.success) {
@@ -608,8 +601,7 @@ const HomePage = () => {
           message: 'Thank you for subscribing! Please check your email for confirmation.'
         });
         setNewsletterEmail('');
-        setShowCaptcha(false);
-        setCaptchaValue('');
+        setTurnstileToken('');
       } else {
         setNewsletterStatus({
           type: 'error',
@@ -624,10 +616,10 @@ const HomePage = () => {
         message: errorMessage
       });
       
-      // If CAPTCHA error, refresh CAPTCHA
-      if (errorMessage.includes('CAPTCHA') || errorMessage.includes('captcha')) {
-        setCaptchaError(errorMessage);
-        setCaptchaValue('');
+      // If Turnstile error, refresh Turnstile
+      if (errorMessage.includes('verification') || errorMessage.includes('Security')) {
+        setTurnstileError(errorMessage);
+        setTurnstileToken('');
       }
     } finally {
       setIsSubmitting(false);
@@ -1710,12 +1702,12 @@ const HomePage = () => {
           </span>
         </label>
 
-              {/* CAPTCHA Component */}
-              <Captcha 
-                show={showCaptcha}
-                onCaptchaChange={setCaptchaValue}
-                error={captchaError}
-                onRefresh={() => setCaptchaValue('')}
+              {/* Turnstile Component */}
+              <Turnstile 
+                show={showTurnstile}
+                onCaptchaChange={setTurnstileToken}
+                error={turnstileError}
+                onRefresh={() => setTurnstileToken('')}
               />
               
               {/* Status message */}

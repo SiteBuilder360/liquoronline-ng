@@ -1,7 +1,7 @@
-import { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { UserIcon, ShieldCheckIcon, ExclamationCircleIcon } from '@heroicons/react/24/outline';
+import { UserIcon, ShieldCheckIcon, ExclamationCircleIcon, CheckCircleIcon, XCircleIcon, EyeIcon, EyeSlashIcon } from '@heroicons/react/24/outline';
 import AnimatedSection from '../components/home/AnimatedSection';
 import { useUserAuth } from '../contexts/UserAuthContext';
 import { GoogleLogin } from '@react-oauth/google';
@@ -13,7 +13,7 @@ import bannerImg from '../assets/images/Slide1.jpg';
 
 const MyAccountPage = () => {
   const navigate = useNavigate();
-  const { login, register, loginWithGoogle, isAuthenticated, loading, error, validationErrors, clearErrors, isInitialized } = useUserAuth();
+  const { login, register, loginWithGoogle, isAuthenticated, loading, error, validationErrors, clearErrors, isInitialized, setUser } = useUserAuth();
   
   const [loginForm, setLoginForm] = useState({
     username: '',
@@ -51,12 +51,14 @@ const MyAccountPage = () => {
     color: 'bg-red-500'
   });
   
-  // Turnstile states
-  const [showLoginTurnstile, setShowLoginTurnstile] = useState(false);
-  const [showRegisterTurnstile, setShowRegisterTurnstile] = useState(false);
+  // Login Turnstile state
+  const [showLoginTurnstile, setShowLoginTurnstile] = useState(true);
   const [loginTurnstileToken, setLoginTurnstileToken] = useState('');
-  const [registerTurnstileToken, setRegisterTurnstileToken] = useState('');
   const [loginTurnstileError, setLoginTurnstileError] = useState('');
+
+  // Register Turnstile state  
+  const [showRegisterTurnstile, setShowRegisterTurnstile] = useState(true);
+  const [registerTurnstileToken, setRegisterTurnstileToken] = useState('');
   const [registerTurnstileError, setRegisterTurnstileError] = useState('');
   
   // Refs to track previous values and prevent unnecessary re-renders
@@ -323,25 +325,34 @@ const MyAccountPage = () => {
     setLoginError(null);
     setLoginTurnstileError('');
     
+    // Reset form errors
+    setFormErrors(prev => ({
+      ...prev,
+      login: {}
+    }));
+    
+    // Mark all fields as touched for validation
+    setTouched(prev => ({
+      ...prev,
+      login: {
+        username: true,
+        password: true
+      }
+    }));
+
     // Validate form before submission
     const isValid = validateLoginForm();
     if (!isValid) {
-      console.log('Login form validation failed', formErrors.login);
+      console.log('Login form validation failed');
       return;
     }
-    
-    // Show Turnstile if not already shown
-    if (!showLoginTurnstile) {
-      setShowLoginTurnstile(true);
-      return;
-    }
-    
+
     // Validate Turnstile
     if (!loginTurnstileToken.trim()) {
       setLoginTurnstileError('Please complete the security verification');
       return;
     }
-    
+
     try {
       const success = await login({
         username: loginForm.username,
@@ -398,18 +409,12 @@ const MyAccountPage = () => {
       return;
     }
     
-    // Show Turnstile if not already shown
-    if (!showRegisterTurnstile) {
-      setShowRegisterTurnstile(true);
-      return;
-    }
-    
     // Validate Turnstile
     if (!registerTurnstileToken.trim()) {
       setRegisterTurnstileError('Please complete the security verification');
       return;
     }
-    
+
     try {
       console.log('Attempting registration with:', {
         username: registerForm.username,
@@ -600,7 +605,7 @@ const MyAccountPage = () => {
                 disabled={loading}
                 className="w-full bg-black hover:bg-gray-800 text-white py-3 uppercase font-medium transition-colors disabled:bg-gray-400"
               >
-                {loading ? 'LOGGING IN...' : showLoginTurnstile ? 'VERIFY & LOGIN' : 'LOGIN'}
+                {loading ? 'LOGGING IN...' : 'LOGIN'}
               </button>
             </form>
             
@@ -786,7 +791,7 @@ const MyAccountPage = () => {
                 disabled={loading}
                 className="w-full bg-[#c0a483] text-white py-3 px-4 hover:bg-[#a38b6c] transition-colors"
               >
-                {loading ? 'Creating account...' : showRegisterTurnstile ? 'Verify & Register' : 'Register'}
+                {loading ? 'Creating account...' : 'Register'}
               </button>
             </form>
             
