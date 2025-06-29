@@ -467,8 +467,8 @@ const NavBar = () => {
     rememberMe: false
   });
 
-  // Turnstile state for navbar login
-  const [showNavbarTurnstile, setShowNavbarTurnstile] = useState(false);
+  // Turnstile states for navbar login
+  const [showNavbarTurnstile, setShowNavbarTurnstile] = useState(true); // Show immediately when form is open
   const [navbarTurnstileToken, setNavbarTurnstileToken] = useState('');
   const [navbarTurnstileError, setNavbarTurnstileError] = useState('');
 
@@ -485,13 +485,6 @@ const NavBar = () => {
   const handleLoginSubmit = async (e) => {
     e.preventDefault();
     
-    // Show Turnstile if not already shown
-    if (!showNavbarTurnstile) {
-      setShowNavbarTurnstile(true);
-      setNavbarTurnstileError('');
-      return;
-    }
-
     // Validate Turnstile
     if (!navbarTurnstileToken.trim()) {
       setNavbarTurnstileError('Please complete the security verification');
@@ -516,16 +509,15 @@ const NavBar = () => {
           rememberMe: false
         });
         // Reset Turnstile state
-        setShowNavbarTurnstile(false);
         setNavbarTurnstileToken('');
         setNavbarTurnstileError('');
       }
     } catch (err) {
       console.error('Login error:', err);
-          // If Turnstile error, refresh Turnstile
-    if (userAuthError && (userAuthError.includes('verification') || userAuthError.includes('Security'))) {
-      setNavbarTurnstileError(userAuthError);
-      setNavbarTurnstileToken('');
+      // If Turnstile error, refresh Turnstile
+      if (userAuthError && (userAuthError.includes('verification') || userAuthError.includes('Security'))) {
+        setNavbarTurnstileError(userAuthError);
+        setNavbarTurnstileToken('');
       }
       // Error is already handled by context
     }
@@ -1583,7 +1575,7 @@ const NavBar = () => {
                           disabled={userAuthLoading}
                           className="w-full bg-black text-white py-3 uppercase font-serif transition-colors hover:bg-[#c0a483] disabled:bg-gray-400"
                         >
-                          {userAuthLoading ? 'LOGGING IN...' : showNavbarTurnstile ? 'VERIFY & LOGIN' : 'LOGIN'}
+                          {userAuthLoading ? 'LOGGING IN...' : 'LOGIN'}
                         </button>
                       </form>
                     </div>

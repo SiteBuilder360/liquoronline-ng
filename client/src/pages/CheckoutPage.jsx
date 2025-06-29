@@ -257,17 +257,20 @@ const CheckoutPage = () => {
     if (step === 1) {
       const isValid = validateCustomerInfo();
       if (isValid) {
-      setStep(2);
-      window.scrollTo(0, 0);
+        setStep(2);
+        window.scrollTo(0, 0);
       }
     } else if (step === 2) {
+      // Step 2 is shipping method selection - no validation needed, just proceed
       setStep(3);
+      // Show Turnstile immediately when reaching step 3
+      setShowTurnstile(true);
       window.scrollTo(0, 0);
     } else if (step === 3) {
+      // Validate payment info before placing order
       const isValid = validatePaymentInfo();
       if (isValid) {
-      // Place order
-      placeOrder();
+        placeOrder();
       }
     }
   };
@@ -329,7 +332,8 @@ const CheckoutPage = () => {
   const verifyCartItemsStock = () => {
     if (!products || products.length === 0) {
       // If products haven't loaded yet, we can't verify
-      return { valid: false, errorMessage: "Product data not available. Please try again." };
+      toast.error("Product data not available. Please try again.");
+      return false;
     }
 
     // Check each cart item against current stock
@@ -338,41 +342,28 @@ const CheckoutPage = () => {
       const currentProduct = products.find(p => p.id == cartItem.productId);
       
       if (!currentProduct) {
-        return { 
-          valid: false, 
-          errorMessage: `Product "${cartItem.name}" is no longer available.` 
-        };
+        toast.error(`Product "${cartItem.name}" is no longer available.`);
+        return false;
       }
       
       if (!currentProduct.stock || currentProduct.stock <= 0) {
-        return { 
-          valid: false, 
-          errorMessage: `Sorry, "${cartItem.name}" is now out of stock.` 
-        };
+        toast.error(`Sorry, "${cartItem.name}" is now out of stock.`);
+        return false;
       }
       
       if (cartItem.quantity > currentProduct.stock) {
-        return { 
-          valid: false, 
-          errorMessage: `Sorry, only ${currentProduct.stock} units of "${cartItem.name}" are available.` 
-        };
+        toast.error(`Sorry, only ${currentProduct.stock} units of "${cartItem.name}" are available.`);
+        return false;
       }
     }
     
-    return { valid: true };
+    return true;
   };
 
   // Place order
   const placeOrder = async () => {
     if (isProcessingOrder) return; // Prevent multiple clicks
     
-    // Show Turnstile if not already shown
-    if (!showTurnstile) {
-      setShowTurnstile(true);
-      setTurnstileError('');
-      return;
-    }
-
     // Validate Turnstile
     if (!turnstileToken.trim()) {
       setTurnstileError('Please complete the security verification');
@@ -381,21 +372,19 @@ const CheckoutPage = () => {
 
     // Clear Turnstile error
     setTurnstileError('');
+
+    // Verify cart items stock
+    const stockValid = verifyCartItemsStock();
+    if (!stockValid) {
+      return;
+    }
+
     setIsProcessingOrder(true);
     
     try {
       setLoading(true);
-      
-      // Verify all items are in stock before placing order
-      const stockVerification = verifyCartItemsStock();
-      if (!stockVerification.valid) {
-        toast.error(stockVerification.errorMessage);
-        setIsProcessingOrder(false);
-        setLoading(false);
-        return;
-      }
 
-      // Prepare order data
+      // Prepare order data in original format
       const subtotal = cartTotal;
       const shipping = shippingMethod === 'express' ? 15 : 5;
       const taxes = Math.round(subtotal * 0.13 * 100) / 100; // 13% tax rate
@@ -439,9 +428,9 @@ const CheckoutPage = () => {
         paymentMethod: paymentInfo.method,
         'cf-turnstile-response': turnstileToken
       };
-      
+
       console.log('Sending order data:', orderData);
-      
+
       // Submit order to API
       const response = await createOrder(orderData);
       
@@ -469,10 +458,10 @@ const CheckoutPage = () => {
         setTimeout(() => {
           clearCart();
           setIsProcessingOrder(false);
-                  // Reset Turnstile state
-        setShowTurnstile(false);
-        setTurnstileToken('');
-        setTurnstileError('');
+          // Reset Turnstile state
+          setShowTurnstile(false);
+          setTurnstileToken('');
+          setTurnstileError('');
         }, 500);
       } else {
         setIsProcessingOrder(false);
@@ -482,10 +471,10 @@ const CheckoutPage = () => {
       console.error('Error placing order:', error);
       const errorMessage = error.response?.data?.message || error.message || 'There was a problem placing your order. Please try again.';
       
-              // If Turnstile error, refresh Turnstile
-        if (errorMessage.includes('verification') || errorMessage.includes('Security')) {
-          setTurnstileError(errorMessage);
-          setTurnstileToken('');
+      // If Turnstile error, refresh Turnstile
+      if (errorMessage.includes('verification') || errorMessage.includes('Security')) {
+        setTurnstileError(errorMessage);
+        setTurnstileToken('');
       } else {
         toast.error(errorMessage);
       }
@@ -998,20 +987,14 @@ const CheckoutPage = () => {
               
               {/* Turnstile Section - Only show on step 3 and when showTurnstile is true */}
               {step === 3 && showTurnstile && (
-                <div className="mt-6 p-4 border border-gray-200 bg-gray-50">
-                  <h4 className="font-medium mb-3">Security Verification</h4>
-                  <Turnstile
-                    show={true}
-                    onCaptchaChange={(value) => {
-                      setTurnstileToken(value);
-                      setTurnstileError('');
-                    }}
-                    onError={(error) => setTurnstileError(error)}
-                  />
-                  {turnstileError && (
-                    <p className="text-red-500 text-sm mt-2">{turnstileError}</p>
-                  )}
-                </div>
+                <Turnstile
+                  show={true}
+                  onCaptchaChange={(value) => {
+                    setTurnstileToken(value);
+                    setTurnstileError('');
+                  }}
+                  onError={(error) => setTurnstileError(error)}
+                />
               )}
               
               <div className="mt-8">
@@ -1033,7 +1016,7 @@ const CheckoutPage = () => {
                             </svg>
                             Processing...
                     </span>
-                  ) : step === 3 ? (showTurnstile ? 'VERIFY & PLACE ORDER' : 'Place Order') : step === 2 ? 'Continue to Payment' : 'Continue to Shipping'}
+                  ) : step === 3 ? 'PLACE ORDER' : step === 2 ? 'Continue to Payment' : 'Continue to Shipping'}
                       </button>
                     </div>
             </div>

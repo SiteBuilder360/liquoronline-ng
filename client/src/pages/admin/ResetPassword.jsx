@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
-import Captcha from '../../components/common/Captcha';
+import Turnstile from '../../components/common/Turnstile';
 import axios from 'axios';
 import { toast } from 'react-toastify';
 
@@ -16,10 +16,10 @@ const ResetPassword = () => {
   const [loading, setLoading] = useState(false);
   const [userType, setUserType] = useState("admin");
 
-  // CAPTCHA states
-  const [showCaptcha, setShowCaptcha] = useState(false);
-  const [captchaValue, setCaptchaValue] = useState('');
-  const [captchaError, setCaptchaError] = useState('');
+  // Turnstile states
+  const [showTurnstile, setShowTurnstile] = useState(true);
+  const [turnstileToken, setTurnstileToken] = useState('');
+  const [turnstileError, setTurnstileError] = useState('');
 
   // Get email and userType from location state
   useEffect(() => {
@@ -38,7 +38,7 @@ const ResetPassword = () => {
     e.preventDefault();
     setError("");
     setMessage("");
-    setCaptchaError('');
+    setTurnstileError('');
 
     if (newPassword !== confirmPassword) {
       setError("Passwords do not match");
@@ -49,16 +49,10 @@ const ResetPassword = () => {
       setError("Password must be at least 6 characters long");
       return;
     }
-
-    // Show CAPTCHA if not already shown
-    if (!showCaptcha) {
-      setShowCaptcha(true);
-      return;
-    }
     
-    // Validate CAPTCHA
-    if (!captchaValue.trim()) {
-      setCaptchaError('Please complete the CAPTCHA verification');
+    // Validate Turnstile
+    if (!turnstileToken.trim()) {
+      setTurnstileError('Please complete the security verification');
       return;
     }
 
@@ -79,7 +73,7 @@ const ResetPassword = () => {
         email,
         code,
         newPassword,
-        captcha: captchaValue,
+        'cf-turnstile-response': turnstileToken,
         role: userType === 'sales' ? undefined : (userType === 'superadmin' ? 'superadmin' : 'admin')
       }, {
         withCredentials: true
@@ -97,10 +91,10 @@ const ResetPassword = () => {
     } catch (err) {
       console.error("Error:", err.response?.data);
       const errorMessage = err.response?.data?.message || err.response?.data?.msg || "An error occurred. Please try again.";
-      if (errorMessage.includes('CAPTCHA')) {
-        setCaptchaError(errorMessage);
-        // Reset CAPTCHA on error
-        setCaptchaValue('');
+      if (errorMessage.includes('verification') || errorMessage.includes('Security')) {
+        setTurnstileError(errorMessage);
+        // Reset Turnstile on error
+        setTurnstileToken('');
       } else {
         setError(errorMessage);
       }
@@ -213,11 +207,11 @@ const ResetPassword = () => {
               </div>
             </div>
 
-          {/* CAPTCHA Component */}
-          <Captcha
-            show={showCaptcha}
-            onCaptchaChange={setCaptchaValue}
-            error={captchaError}
+          {/* Turnstile Component */}
+          <Turnstile
+            show={showTurnstile}
+            onCaptchaChange={setTurnstileToken}
+            error={turnstileError}
           />
 
             <div>
@@ -226,7 +220,7 @@ const ResetPassword = () => {
                 disabled={loading}
                 className="group relative w-full flex justify-center py-2 px-4 border border-transparent text-sm font-medium rounded-md text-white bg-black hover:bg-[#c0a483] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#c0a483] transition-colors duration-300"
               >
-              {loading ? "Resetting..." : showCaptcha ? "Verify & Reset Password" : "Reset Password"}
+              {loading ? "Resetting..." : "Reset Password"}
               </button>
             </div>
           </form>
