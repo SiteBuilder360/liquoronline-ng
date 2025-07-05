@@ -169,7 +169,7 @@ router.post('/:section', (req, res, next) => {
     console.log('Image size requirements received:', imageSizeRequirements);
     
     // Define allowed customization sections
-    const allowedSections = ['logo', 'header', 'vintage_collections', 'fine_wines', 'special_deal', 'testimonial_background', 'feature_panels', 'newsletter', 'contact_details'];
+    const allowedSections = ['logo', 'email_logo', 'header', 'vintage_collections', 'fine_wines', 'special_deal', 'testimonial_background', 'feature_panels', 'newsletter', 'contact_details', 'product_image_settings'];
     if (!allowedSections.includes(section)) {
       return res.status(400).json({ 
         error: `Invalid section. Must be one of: ${allowedSections.join(', ')}` 

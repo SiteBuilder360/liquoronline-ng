@@ -102,10 +102,60 @@ const HomePage = () => {
   const [newsletterStatus, setNewsletterStatus] = useState({ type: '', message: '' });
   const [isSubmitting, setIsSubmitting] = useState(false);
   
+  // Add state for recommendation image settings
+  const [recommendationImageSettings, setRecommendationImageSettings] = useState({
+    width: null,
+    height: null,
+    aspectRatio: null,
+    description: null
+  });
+  
+  // Add state for trending image settings
+  const [trendingImageSettings, setTrendingImageSettings] = useState({
+    width: null,
+    height: null,
+    aspectRatio: null,
+    description: null
+  });
+  
   // Add Turnstile state
   const [showTurnstile, setShowTurnstile] = useState(true);
   const [turnstileToken, setTurnstileToken] = useState('');
   const [turnstileError, setTurnstileError] = useState('');
+
+  // Fetch recommendation image settings
+  useEffect(() => {
+    const fetchRecommendationImageSettings = async () => {
+      try {
+        const response = await fetch('/api/recommendation-image-settings');
+        if (response.ok) {
+          const data = await response.json();
+          setRecommendationImageSettings(data);
+        }
+      } catch (error) {
+        console.error('Error fetching recommendation image settings:', error);
+      }
+    };
+
+    fetchRecommendationImageSettings();
+  }, []);
+
+  // Fetch trending image settings
+  useEffect(() => {
+    const fetchTrendingImageSettings = async () => {
+      try {
+        const response = await fetch('/api/trending-image-settings');
+        if (response.ok) {
+          const data = await response.json();
+          setTrendingImageSettings(data);
+        }
+      } catch (error) {
+        console.error('Error fetching trending image settings:', error);
+      }
+    };
+
+    fetchTrendingImageSettings();
+  }, []);
 
   // Load filters when products are available
   useEffect(() => {
@@ -1232,6 +1282,11 @@ const HomePage = () => {
                             src={product.image}
                             alt={`Image of ${product.name}`}
                             className="max-h-full max-w-full object-contain relative z-10"
+                            style={{
+                              maxWidth: recommendationImageSettings.width ? `${recommendationImageSettings.width}px` : undefined,
+                              maxHeight: recommendationImageSettings.height ? `${recommendationImageSettings.height}px` : undefined,
+                              aspectRatio: recommendationImageSettings.aspectRatio || undefined,
+                            }}
                           />
                         </div>
                       </div>
@@ -1439,6 +1494,11 @@ const HomePage = () => {
                             src={product.image}
                             alt={`Image of ${product.name}`}
                             className="max-h-full max-w-full object-contain relative z-10"
+                            style={{
+                              maxWidth: trendingImageSettings.width ? `${trendingImageSettings.width}px` : undefined,
+                              maxHeight: trendingImageSettings.height ? `${trendingImageSettings.height}px` : undefined,
+                              aspectRatio: trendingImageSettings.aspectRatio || undefined,
+                            }}
                           />
                         </div>
                       </div>

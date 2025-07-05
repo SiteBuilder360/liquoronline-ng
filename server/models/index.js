@@ -11,6 +11,8 @@ const Brand = require('./Brand');
 const LoginToken = require('./LoginToken');
 const SalesRepresentative = require('./SalesRepresentative');
 const NewsletterSubscriber = require('./NewsletterSubscriber');
+const RecommendationImageSettings = require('./RecommendationImageSettings');
+const TrendingImageSettings = require('./TrendingImageSettings');
 
 // Define schema for Category
 const categorySchema = new mongoose.Schema({
@@ -75,5 +77,7 @@ module.exports = {
   ClientTestimonial,
   LoginToken,
   SalesRepresentative,
-  NewsletterSubscriber
+  NewsletterSubscriber,
+  RecommendationImageSettings,
+  TrendingImageSettings
 }; 

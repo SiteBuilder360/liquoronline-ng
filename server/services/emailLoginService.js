@@ -1,5 +1,5 @@
 const crypto = require('crypto');
-const { User, LoginToken } = require('../models');
+const { User, LoginToken, SiteCustomization } = require('../models');
 const { emailLoginLinkTemplate } = require('../utils/emailTemplates');
 const nodemailer = require('nodemailer');
 
@@ -16,6 +16,32 @@ const transporter = nodemailer.createTransport({
     pass: process.env.EMAIL_SMTP_PASS || 'jqeqcjbowjgkuabr'
   }
 });
+
+/**
+ * Get the email logo from the database
+ * @returns {Promise<Object>} - The email logo configuration or null if not found
+ */
+const getEmailLogo = async () => {
+  try {
+    console.log('[emailLoginService] Attempting to fetch email logo configuration');
+    const logoConfig = await SiteCustomization.findOne({ section: 'email_logo', active: true });
+    console.log(`[emailLoginService] Email logo config found: ${logoConfig ? 'Yes' : 'No'}`);
+    
+    if (logoConfig && logoConfig.content && logoConfig.content.imageUrl) {
+      return {
+        imageUrl: logoConfig.content.imageUrl,
+        alt: logoConfig.content.alt || 'Email Logo',
+        width: logoConfig.content.width || 150,
+        height: logoConfig.content.height || 60
+      };
+    }
+    
+    return null;
+  } catch (error) {
+    console.error('[emailLoginService] Error fetching email logo:', error);
+    return null;
+  }
+};
 
 /**
  * Generate a secure random token for email login
@@ -84,8 +110,31 @@ const sendLoginEmail = async (email, token) => {
     
     console.log(`Sending login email to: ${email} with URL: ${loginUrl}`);
     
+    // Get email logo configuration
+    const emailLogo = await getEmailLogo();
+    
     // Generate the email HTML using the template
-    const html = emailLoginLinkTemplate(loginUrl, TOKEN_EXPIRATION_MINUTES);
+    let html = emailLoginLinkTemplate(loginUrl, TOKEN_EXPIRATION_MINUTES);
+    
+    // Add email logo if available
+    if (emailLogo && emailLogo.imageUrl) {
+      const logoHtml = `<img src="${emailLogo.imageUrl}" alt="${emailLogo.alt}" width="${emailLogo.width}" height="${emailLogo.height}" style="display: block; margin: 0 auto 20px auto;" />`;
+      
+      // Replace {{emailLogo}} placeholder if it exists, otherwise add at the beginning
+      if (html.includes('{{emailLogo}}')) {
+        html = html.replace(/{{emailLogo}}/g, logoHtml);
+      } else {
+        // Add logo at the beginning of the email body (after opening body tag if it exists)
+        if (html.includes('<body')) {
+          html = html.replace(/(<body[^>]*>)/i, `$1\n${logoHtml}`);
+        } else {
+          html = logoHtml + html;
+        }
+      }
+    } else {
+      // Remove {{emailLogo}} placeholder if no logo is configured
+      html = html.replace(/{{emailLogo}}/g, '');
+    }
     
     // Send the email
     const info = await transporter.sendMail({

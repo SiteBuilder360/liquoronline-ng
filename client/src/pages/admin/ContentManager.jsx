@@ -106,6 +106,27 @@ const ContentManager = () => {
     newsletter: {
       heading: 'Sign up for our newsletter',
       subheading: 'Keep updated with the latest and greatest from Liquor Online Ltd.'
+    },
+    email_logo: {
+      imageUrl: null,
+      alt: 'Email Logo',
+      width: 150,
+      height: 60,
+      imageSizeRequirements: {
+        width: 150,
+        height: 60,
+        aspectRatio: '2.5:1',
+        description: 'Logo that will be displayed in all email communications. Recommended size: 150x60px for optimal display across email clients.'
+      }
+    },
+    product_image_settings: {
+      title: 'Product Image Display Settings',
+      imageSizeRequirements: {
+        width: 800,
+        height: 800,
+        aspectRatio: '1:1',
+        description: 'Optimal dimensions for product images to ensure consistent display across all product pages'
+      }
     }
   };
 
@@ -120,6 +141,8 @@ const ContentManager = () => {
       case 'testimonial_background': return 'Testimonial Background';
       case 'feature_panels': return 'Feature Panels';
       case 'newsletter': return 'Newsletter';
+      case 'email_logo': return 'Email Logo';
+      case 'product_image_settings': return 'Product Image Settings';
       default: return section;
     }
   };
@@ -364,11 +387,13 @@ const ContentManager = () => {
           <div className="overflow-x-auto -mx-3 sm:mx-0 px-3 sm:px-0">
             <TabList className="flex flex-nowrap min-w-max sm:flex-wrap border-b border-gray-200 mb-4 sm:mb-6 pb-1">
               <Tab className="px-2 sm:px-4 py-1.5 sm:py-2 text-xs sm:text-sm cursor-pointer hover:text-[#c0a483] focus:outline-none border-b-2 border-transparent ui-selected:border-[#c0a483] ui-selected:text-[#c0a483] whitespace-nowrap">Logo & Brand</Tab>
+              <Tab className="px-2 sm:px-4 py-1.5 sm:py-2 text-xs sm:text-sm cursor-pointer hover:text-[#c0a483] focus:outline-none border-b-2 border-transparent ui-selected:border-[#c0a483] ui-selected:text-[#c0a483] whitespace-nowrap">Email Logo</Tab>
               <Tab className="px-2 sm:px-4 py-1.5 sm:py-2 text-xs sm:text-sm cursor-pointer hover:text-[#c0a483] focus:outline-none border-b-2 border-transparent ui-selected:border-[#c0a483] ui-selected:text-[#c0a483] whitespace-nowrap">Header Banner</Tab>
               <Tab className="px-2 sm:px-4 py-1.5 sm:py-2 text-xs sm:text-sm cursor-pointer hover:text-[#c0a483] focus:outline-none border-b-2 border-transparent ui-selected:border-[#c0a483] ui-selected:text-[#c0a483] whitespace-nowrap">Vintage Collections</Tab>
               <Tab className="px-2 sm:px-4 py-1.5 sm:py-2 text-xs sm:text-sm cursor-pointer hover:text-[#c0a483] focus:outline-none border-b-2 border-transparent ui-selected:border-[#c0a483] ui-selected:text-[#c0a483] whitespace-nowrap">Fine Wines</Tab>
               <Tab className="px-2 sm:px-4 py-1.5 sm:py-2 text-xs sm:text-sm cursor-pointer hover:text-[#c0a483] focus:outline-none border-b-2 border-transparent ui-selected:border-[#c0a483] ui-selected:text-[#c0a483] whitespace-nowrap">Special Deal Banner</Tab>
               <Tab className="px-2 sm:px-4 py-1.5 sm:py-2 text-xs sm:text-sm cursor-pointer hover:text-[#c0a483] focus:outline-none border-b-2 border-transparent ui-selected:border-[#c0a483] ui-selected:text-[#c0a483] whitespace-nowrap">Testimonial Background</Tab>
+              <Tab className="px-2 sm:px-4 py-1.5 sm:py-2 text-xs sm:text-sm cursor-pointer hover:text-[#c0a483] focus:outline-none border-b-2 border-transparent ui-selected:border-[#c0a483] ui-selected:text-[#c0a483] whitespace-nowrap">Product Image Settings</Tab>
               <Tab className="px-2 sm:px-4 py-1.5 sm:py-2 text-xs sm:text-sm cursor-pointer hover:text-[#c0a483] focus:outline-none border-b-2 border-transparent ui-selected:border-[#c0a483] ui-selected:text-[#c0a483] whitespace-nowrap">Feature Panels</Tab>
               <Tab className="px-2 sm:px-4 py-1.5 sm:py-2 text-xs sm:text-sm cursor-pointer hover:text-[#c0a483] focus:outline-none border-b-2 border-transparent ui-selected:border-[#c0a483] ui-selected:text-[#c0a483] whitespace-nowrap">Newsletter</Tab>
             </TabList>
@@ -379,6 +404,15 @@ const ContentManager = () => {
             <LogoSection 
               content={getSectionContent('logo')} 
               onSubmit={(data) => handleSubmit('logo', data)}
+              isLoading={isLoading}
+            />
+          </TabPanel>
+
+          {/* Email Logo */}
+          <TabPanel className="px-1 sm:px-0 pt-5">
+            <EmailLogoSection 
+              content={getSectionContent('email_logo')} 
+              onSubmit={(data) => handleSubmit('email_logo', data)}
               isLoading={isLoading}
             />
           </TabPanel>
@@ -427,6 +461,15 @@ const ContentManager = () => {
             <TestimonialBgSection 
               content={getSectionContent('testimonial_background')}
               onSubmit={(formData) => handleSubmit('testimonial_background', formData)}
+              isLoading={isLoading}
+            />
+          </TabPanel>
+
+          {/* Product Image Settings */}
+          <TabPanel className="px-1 sm:px-0 ">
+            <ProductImageSection 
+              content={getSectionContent('product_image_settings')}
+              onSubmit={(formData) => handleSubmit('product_image_settings', formData)}
               isLoading={isLoading}
             />
           </TabPanel>
@@ -1911,6 +1954,451 @@ const NewsletterSection = ({ content, onSubmit, isLoading }) => {
               Saving...
             </>
           ) : 'Save Changes'}
+        </button>
+      </div>
+    </form>
+  );
+};
+
+// Email Logo Section Component
+const EmailLogoSection = ({ content, onSubmit, isLoading }) => {
+  const [formData, setFormData] = useState({
+    imageUrl: content.imageUrl || null,
+    alt: content.alt || 'Email Logo',
+    width: content.width || 150,
+    height: content.height || 60,
+    image: null
+  });
+  
+  const fileInputRef = useRef(null);
+
+  useEffect(() => {
+    setFormData({
+      imageUrl: content.imageUrl || null,
+      alt: content.alt || 'Email Logo',
+      width: content.width || 150,
+      height: content.height || 60,
+      image: null
+    });
+  }, [content]);
+
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    setFormData({
+      ...formData,
+      [name]: value,
+    });
+  };
+
+  const handleFileChange = (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    // Check if file is an image
+    if (!file.type.match('image.*')) {
+      toast.error('Please select an image file (png, jpg, jpeg)');
+      return;
+    }
+
+    // Check file size (max 2MB)
+    if (file.size > 2 * 1024 * 1024) {
+      toast.error('Image size should be less than 2MB');
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      setFormData({
+        ...formData,
+        imageUrl: reader.result,
+        image: file
+      });
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const triggerFileInput = () => {
+    fileInputRef.current.click();
+  };
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    
+    const imageSizeRequirements = {
+      width: 150,
+      height: 60,
+      aspectRatio: '2.5:1',
+      description: 'Logo that will be displayed in all email communications. Recommended size: 150x60px for optimal display across email clients.'
+    };
+    
+    onSubmit({
+      formData,
+      imageSizeRequirements
+    });
+  };
+
+  return (
+    <form onSubmit={handleSubmit} className="space-y-4 sm:space-y-6">
+      <div className="border-b border-gray-200 pb-4 sm:pb-6">
+        <h2 className="text-base sm:text-lg font-medium text-gray-800 font-serif mb-3 sm:mb-4">Email Logo</h2>
+        <p className="text-xs sm:text-sm text-gray-600 font-serif mb-4">
+          Upload a logo that will be displayed in all email communications sent from your website. 
+          This logo will appear at the top of order confirmations, password reset emails, and other automated emails.
+        </p>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
+        {/* Logo Upload */}
+        <div>
+          <label className="block text-xs sm:text-sm font-medium text-gray-700 font-serif mb-2">
+            Email Logo Image
+          </label>
+          <input
+            type="file"
+            ref={fileInputRef}
+            onChange={handleFileChange}
+            accept="image/*"
+            className="hidden"
+          />
+          <div className="flex flex-col items-center p-3 sm:p-4 border border-dashed border-gray-300 rounded-md bg-gray-50">
+            {formData.imageUrl ? (
+              <div className="relative">
+                <img 
+                  src={formData.imageUrl} 
+                  alt="Email logo preview" 
+                  className="h-12 sm:h-16 object-contain mx-auto mb-3 sm:mb-4"
+                  style={{ maxWidth: '150px', maxHeight: '60px' }}
+                />
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    setFormData({
+                      ...formData,
+                      imageUrl: null,
+                      image: null
+                    });
+                  }}
+                  className="absolute -top-2 -right-2 bg-white rounded-full p-1 shadow-md hover:bg-gray-100"
+                >
+                  <XMarkIcon className="h-3 w-3 sm:h-4 sm:w-4 text-gray-500" />
+                </button>
+              </div>
+            ) : (
+              <div className="text-center">
+                <ArrowUpTrayIcon className="h-8 w-8 sm:h-12 sm:w-12 text-gray-400 mx-auto mb-2 sm:mb-4" />
+                <div className="text-xs sm:text-sm text-gray-500 mb-2">No logo selected</div>
+                <div className="text-xs text-gray-400">Recommended: 150x60px</div>
+              </div>
+            )}
+            
+            <div className="flex items-center justify-center w-full mt-3">
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.preventDefault();
+                  triggerFileInput();
+                }}
+                className="flex items-center px-3 sm:px-4 py-1.5 sm:py-2 text-xs sm:text-sm bg-gray-200 rounded-md hover:bg-gray-300 transition-colors"
+              >
+                <ArrowUpTrayIcon className="h-4 w-4 sm:h-5 sm:w-5 mr-1 sm:mr-2" />
+                {formData.imageUrl ? 'Change Logo' : 'Upload Logo'}
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {/* Logo Settings */}
+        <div className="space-y-4">
+          <div>
+            <label htmlFor="alt" className="block text-xs sm:text-sm font-medium text-gray-700 font-serif mb-1">
+              Alt Text
+            </label>
+            <input
+              type="text"
+              name="alt"
+              id="alt"
+              value={formData.alt}
+              onChange={handleChange}
+              placeholder="Email Logo"
+              className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-1.5 sm:py-2 px-2 sm:px-3 text-xs sm:text-sm focus:outline-none focus:ring-[#c0a483] focus:border-[#c0a483]"
+            />
+            <p className="text-xs text-gray-500 mt-1">Descriptive text for accessibility and when images don't load</p>
+          </div>
+
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label htmlFor="width" className="block text-xs sm:text-sm font-medium text-gray-700 font-serif mb-1">
+                Width (px)
+              </label>
+              <input
+                type="number"
+                name="width"
+                id="width"
+                value={formData.width}
+                onChange={handleChange}
+                min="50"
+                max="300"
+                className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-1.5 sm:py-2 px-2 sm:px-3 text-xs sm:text-sm focus:outline-none focus:ring-[#c0a483] focus:border-[#c0a483]"
+              />
+            </div>
+            <div>
+              <label htmlFor="height" className="block text-xs sm:text-sm font-medium text-gray-700 font-serif mb-1">
+                Height (px)
+              </label>
+              <input
+                type="number"
+                name="height"
+                id="height"
+                value={formData.height}
+                onChange={handleChange}
+                min="30"
+                max="150"
+                className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-1.5 sm:py-2 px-2 sm:px-3 text-xs sm:text-sm focus:outline-none focus:ring-[#c0a483] focus:border-[#c0a483]"
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Recommendations */}
+      <div className="bg-blue-50 border-l-4 border-blue-400 p-3 sm:p-4 rounded-md">
+        <div className="flex">
+          <div className="ml-3">
+            <h3 className="text-xs sm:text-sm font-medium text-blue-800">Email Logo Recommendations</h3>
+            <div className="mt-2 text-xs sm:text-sm text-blue-700">
+              <ul className="list-disc list-inside space-y-1">
+                <li>Use PNG format for best quality with transparency</li>
+                <li>Recommended size: 150x60px (2.5:1 aspect ratio)</li>
+                <li>Keep file size under 2MB for fast loading</li>
+                <li>Use high contrast colors for better visibility</li>
+                <li>Test how it looks on both light and dark backgrounds</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="flex justify-end">
+        <button
+          type="submit"
+          disabled={isLoading}
+          className="px-3 sm:px-4 py-1.5 sm:py-2 text-xs sm:text-sm bg-[#b12a2a] hover:bg-[#c0a483] text-white rounded-md transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center"
+        >
+          {isLoading ? (
+            <>
+              <span className="animate-spin rounded-full h-3 w-3 sm:h-4 sm:w-4 border-t-2 border-b-2 border-white mr-1 sm:mr-2"></span>
+              Saving...
+            </>
+          ) : 'Save Email Logo'}
+        </button>
+      </div>
+    </form>
+  );
+};
+
+// Product Image Settings Section Component
+const ProductImageSection = ({ content, onSubmit, isLoading }) => {
+  const [imageSizeRequirements, setImageSizeRequirements] = useState({
+    width: content.imageSizeRequirements?.width || '',
+    height: content.imageSizeRequirements?.height || '',
+    aspectRatio: content.imageSizeRequirements?.aspectRatio || '',
+    description: content.imageSizeRequirements?.description || ''
+  });
+
+  useEffect(() => {
+    setImageSizeRequirements({
+      width: content.imageSizeRequirements?.width || '',
+      height: content.imageSizeRequirements?.height || '',
+      aspectRatio: content.imageSizeRequirements?.aspectRatio || '',
+      description: content.imageSizeRequirements?.description || ''
+    });
+  }, [content]);
+
+  const handleImageSizeRequirementsChange = (e) => {
+    const { name, value } = e.target;
+    setImageSizeRequirements({
+      ...imageSizeRequirements,
+      [name]: value,
+    });
+  };
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    onSubmit({ 
+      formData: { title: content.title || 'Product Image Display Settings' }, 
+      imageSizeRequirements 
+    });
+  };
+
+  return (
+    <form onSubmit={handleSubmit} className="space-y-4 sm:space-y-6">
+      <div className="border-b border-gray-200 pb-4 sm:pb-6">
+        <h2 className="text-base sm:text-lg font-medium text-gray-800 font-serif mb-3 sm:mb-4">Product Image Display Settings</h2>
+        <p className="text-xs sm:text-sm text-gray-600 mb-3 sm:mb-4">
+          Configure the recommended image dimensions and aspect ratio for product images. These settings will help ensure consistent and optimal display of product images across your website.
+        </p>
+        <div className="bg-blue-50 border-l-4 border-blue-400 p-3 sm:p-4 rounded-md">
+          <div className="flex">
+            <div className="ml-3">
+              <h3 className="text-xs sm:text-sm font-medium text-blue-800">How Product Image Settings Work</h3>
+              <div className="mt-2 text-xs sm:text-sm text-blue-700">
+                <ul className="list-disc list-inside space-y-1">
+                  <li>These settings define the optimal dimensions for product images</li>
+                  <li>They help maintain consistent image quality and layout across your site</li>
+                  <li>Users uploading products will see these recommendations</li>
+                  <li>Images will be automatically resized to fit within these constraints while maintaining aspect ratio</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Image Size Requirements Section */}
+      <div className="border-b border-gray-200 pb-4 sm:pb-6">
+        <h2 className="text-base sm:text-lg font-medium text-gray-800 font-serif mb-3 sm:mb-4">Image Size Requirements</h2>
+        <p className="text-xs sm:text-sm text-gray-600 mb-3 sm:mb-4">
+          Set the recommended image dimensions for product images. These settings will be used to guide image uploads and ensure optimal display quality across all devices.
+        </p>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
+          <div>
+            <label htmlFor="product-width" className="block text-xs sm:text-sm font-medium text-gray-700 font-serif">
+              Recommended Width (px)
+            </label>
+            <input
+              type="number"
+              name="width"
+              id="product-width"
+              value={imageSizeRequirements.width}
+              onChange={handleImageSizeRequirementsChange}
+              className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-1.5 sm:py-2 px-2 sm:px-3 focus:outline-none focus:ring-[#c0a483] focus:border-[#c0a483] text-xs sm:text-sm"
+              placeholder="e.g., 800"
+            />
+            <p className="mt-1 text-xs text-gray-500">
+              Recommended width in pixels for optimal display quality.
+            </p>
+          </div>
+          
+          <div>
+            <label htmlFor="product-height" className="block text-xs sm:text-sm font-medium text-gray-700 font-serif">
+              Recommended Height (px)
+            </label>
+            <input
+              type="number"
+              name="height"
+              id="product-height"
+              value={imageSizeRequirements.height}
+              onChange={handleImageSizeRequirementsChange}
+              className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-1.5 sm:py-2 px-2 sm:px-3 focus:outline-none focus:ring-[#c0a483] focus:border-[#c0a483] text-xs sm:text-sm"
+              placeholder="e.g., 800"
+            />
+            <p className="mt-1 text-xs text-gray-500">
+              Recommended height in pixels for optimal display quality.
+            </p>
+          </div>
+          
+          <div>
+            <label htmlFor="product-aspectRatio" className="block text-xs sm:text-sm font-medium text-gray-700 font-serif">
+              Aspect Ratio
+            </label>
+            <input
+              type="text"
+              name="aspectRatio"
+              id="product-aspectRatio"
+              value={imageSizeRequirements.aspectRatio}
+              onChange={handleImageSizeRequirementsChange}
+              className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-1.5 sm:py-2 px-2 sm:px-3 focus:outline-none focus:ring-[#c0a483] focus:border-[#c0a483] text-xs sm:text-sm"
+              placeholder="e.g., 1:1, 4:3, 16:9"
+            />
+            <p className="mt-1 text-xs text-gray-500">
+              Recommended aspect ratio (e.g., 1:1 for square, 4:3, 16:9).
+            </p>
+          </div>
+          
+          <div>
+            <label htmlFor="product-description" className="block text-xs sm:text-sm font-medium text-gray-700 font-serif">
+              Additional Notes
+            </label>
+            <input
+              type="text"
+              name="description"
+              id="product-description"
+              value={imageSizeRequirements.description}
+              onChange={handleImageSizeRequirementsChange}
+              className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-1.5 sm:py-2 px-2 sm:px-3 focus:outline-none focus:ring-[#c0a483] focus:border-[#c0a483] text-xs sm:text-sm"
+              placeholder="e.g., For best quality and consistent display"
+            />
+            <p className="mt-1 text-xs text-gray-500">
+              Additional guidance for users uploading product images.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      {/* Preview Section */}
+      <div className="bg-gray-50 border border-gray-200 rounded-md p-4 sm:p-6">
+        <h3 className="text-sm sm:text-base font-medium text-gray-800 mb-3 sm:mb-4">Current Settings Preview</h3>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="space-y-2">
+            <div className="flex justify-between">
+              <span className="text-xs sm:text-sm font-medium text-gray-600">Width:</span>
+              <span className="text-xs sm:text-sm text-gray-800">{imageSizeRequirements.width || 'Not set'} px</span>
+            </div>
+            <div className="flex justify-between">
+              <span className="text-xs sm:text-sm font-medium text-gray-600">Height:</span>
+              <span className="text-xs sm:text-sm text-gray-800">{imageSizeRequirements.height || 'Not set'} px</span>
+            </div>
+          </div>
+          <div className="space-y-2">
+            <div className="flex justify-between">
+              <span className="text-xs sm:text-sm font-medium text-gray-600">Aspect Ratio:</span>
+              <span className="text-xs sm:text-sm text-gray-800">{imageSizeRequirements.aspectRatio || 'Not set'}</span>
+            </div>
+            <div className="flex justify-between">
+              <span className="text-xs sm:text-sm font-medium text-gray-600">File Size:</span>
+              <span className="text-xs sm:text-sm text-gray-800">Max 2MB (automatic)</span>
+            </div>
+          </div>
+        </div>
+        {imageSizeRequirements.description && (
+          <div className="mt-3 p-2 bg-white rounded border border-gray-200">
+            <p className="text-xs sm:text-sm text-gray-600 italic">"{imageSizeRequirements.description}"</p>
+          </div>
+        )}
+      </div>
+
+      {/* Product Image Best Practices */}
+      <div className="bg-green-50 border-l-4 border-green-400 p-3 sm:p-4 rounded-md">
+        <div className="flex">
+          <div className="ml-3">
+            <h3 className="text-xs sm:text-sm font-medium text-green-800">Product Image Best Practices</h3>
+            <div className="mt-2 text-xs sm:text-sm text-green-700">
+              <ul className="list-disc list-inside space-y-1">
+                <li>Use square images (1:1 aspect ratio) for consistent product grid display</li>
+                <li>Minimum recommended size: 800x800px for crisp display on all devices</li>
+                <li>Use white or transparent backgrounds for product focus</li>
+                <li>Ensure good lighting and high contrast for product details</li>
+                <li>Keep file sizes under 2MB for fast loading</li>
+                <li>Use consistent styling across all product images</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="flex justify-end">
+        <button
+          type="submit"
+          disabled={isLoading}
+          className="px-3 sm:px-4 py-1.5 sm:py-2 text-xs sm:text-sm bg-[#b12a2a] hover:bg-[#c0a483] text-white rounded-md transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center"
+        >
+          {isLoading ? (
+            <>
+              <span className="animate-spin rounded-full h-3 w-3 sm:h-4 sm:w-4 border-t-2 border-b-2 border-white mr-1 sm:mr-2"></span>
+              Saving...
+            </>
+          ) : 'Save Product Image Settings'}
         </button>
       </div>
     </form>

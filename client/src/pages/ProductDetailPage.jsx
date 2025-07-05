@@ -219,7 +219,7 @@ const ProductDetailPage = () => {
         title={`Buy ${product.name} | Liquor Online Canada`}
         description={`${product.description?.substring(0, 150)}... Shop premium ${product.category.toLowerCase()} online with fast delivery across Canada. ${product.details?.abv} ABV, ${product.details?.volume}. Best price guaranteed.`}
         keywords={`${product.name}, ${product.category}, buy ${product.category.toLowerCase()}, liquor online, ${product.details?.origin}, ${product.details?.abv}, alcohol delivery Canada, premium spirits`}
-        url={`https://demo.liquoronline.ca/product/${product.id}`}
+        url={`https://${import.meta.env.VITE_API_BASE_URL}/product/${product.id}`}
         type="product"
         image={product.image}
         structuredData={generateProductSchema(product)}
@@ -260,9 +260,9 @@ const ProductDetailPage = () => {
 
       {/* Product Detail Section */}
       <div className="bg-white rounded-lg shadow-sm overflow-hidden">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 p-6">
+        <div className="grid grid-cols-1 md:grid-cols-6 gap-6 p-6">
           {/* Product Image */}
-          <AnimatedSection className="flex items-center justify-center bg-gray-50 rounded-lg p-8">
+          <AnimatedSection className="md:col-span-5 flex items-center justify-center bg-gray-50 rounded-lg p-8">
             <motion.img 
               src={product.image} 
               alt={product.name}
@@ -274,7 +274,7 @@ const ProductDetailPage = () => {
           </AnimatedSection>
 
           {/* Product Info */}
-          <AnimatedSection className="flex flex-col" delay={0.2}>
+          <AnimatedSection className="md:col-span-1 flex flex-col" delay={0.2}>
             <div className="mb-2">
               <span className="text-sm font-medium text-primary uppercase">{product.category}</span>
               <h1 className="text-3xl font-bold text-dark mt-1">{product.name}</h1>

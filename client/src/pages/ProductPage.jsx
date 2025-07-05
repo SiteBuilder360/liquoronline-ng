@@ -11,6 +11,8 @@ import { toast } from 'react-toastify';
 import SEOHead from '../components/common/SEOHead';
 import { generateProductSchema, generateSEOTitle, generateSEODescription, generateProductKeywords } from '../utils/seoHelpers';
 import { InlineBrandLogo } from '../components/common/BrandLogo';
+import { useAdminAuth } from '../contexts/AdminAuthContext';
+import { useSalesRepAuth } from '../contexts/SalesRepAuthContext';
 
 const ProductPage = () => {
   const { id: productSlug } = useParams();
@@ -21,11 +23,45 @@ const ProductPage = () => {
   const [notFound, setNotFound] = useState(false);
   const [error, setError] = useState(null);
   const [selectedImage, setSelectedImage] = useState(0);
+  const [productImageSettings, setProductImageSettings] = useState({
+    width: null,
+    height: null,
+    aspectRatio: null,
+    description: null
+  });
 
   const { addToCart } = useCart();
   const { products } = useProducts();
   const { addToWishlist, removeFromWishlist, isInWishlist } = useWishlist();
   const navigate = useNavigate();
+  
+  // Auth contexts to check if admin or sales rep is logged in
+  const { isAuthenticated: isAdminAuthenticated } = useAdminAuth();
+  const { isAuthenticated: isSalesRepAuthenticated } = useSalesRepAuth();
+  
+  // Check if any admin or sales rep is logged in
+  const isStaffLoggedIn = isAdminAuthenticated || isSalesRepAuthenticated;
+
+  // Fetch product image settings from admin panel
+  useEffect(() => {
+    const fetchProductImageSettings = async () => {
+      try {
+        const response = await fetch('/api/customizations/product_image_settings');
+        if (response.ok) {
+          const data = await response.json();
+          if (data && data.content && data.content.imageSizeRequirements) {
+            setProductImageSettings(data.content.imageSizeRequirements);
+          } else if (data && data.imageSizeRequirements) {
+            setProductImageSettings(data.imageSizeRequirements);
+          }
+        }
+      } catch (error) {
+        console.error('Error fetching product image settings:', error);
+      }
+    };
+
+    fetchProductImageSettings();
+  }, []);
 
   useEffect(() => {
     const fetchProductDetails = async () => {
@@ -225,8 +261,8 @@ const ProductPage = () => {
         {/* Product Image */}
 
         {/* Product Details */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-10 mb-12">
-          <div className='p-4 md:p-10'>
+        <div className="grid grid-cols-1 md:grid-cols-5 gap-6 md:gap-10 mb-12">
+          <div className='md:col-span-3 p-4 md:p-10'>
             <div className="flex justify-center items-center bg-white p-2 md:p-4 relative border border-gray-200 hover:cursor-crosshair">
               {/* Watermark background */}
               <div className="absolute inset-0 z-0 flex flex-col justify-center overflow-hidden opacity-10 w-full h-full">
@@ -256,12 +292,16 @@ const ProductPage = () => {
                 alt={`Image of ${product.name}`}
                 className="min-h-[250px] md:min-h-[450px] object-contain relative z-10"
                 effect="blur"
+                style={{
+                  maxWidth: productImageSettings.width ? `${productImageSettings.width}px` : undefined,
+                  maxHeight: productImageSettings.height ? `${productImageSettings.height}px` : undefined,
+                }}
               />
             </div>
           </div>
 
           {/* Product Information */}
-          <div>
+          <div className="md:col-span-2 px-4 md:px-6 lg:px-8">
             <div className="mb-4 md:mb-6 pt-4 md:pt-20">
               <div className="flex items-center text-[#868686] text-xs md:text-sm">
                 <Link to="/" className="hover:text-[#c0a483]">Home</Link>
@@ -309,9 +349,9 @@ const ProductPage = () => {
                 <button
                   onClick={decrementQuantity}
                   className={`w-8 md:w-10 h-8 md:h-10 flex items-center justify-center border-r border-gray-300 text-gray-600 ${
-                    product.stock > 0 ? 'hover:bg-gray-100' : 'opacity-50 cursor-not-allowed'
+                    product.stock > 0 && !isStaffLoggedIn ? 'hover:bg-gray-100' : 'opacity-50 cursor-not-allowed'
                   }`}
-                  disabled={product.stock <= 0}
+                  disabled={product.stock <= 0 || isStaffLoggedIn}
                 >
                   <MinusIcon className="h-3 w-3 md:h-4 md:w-4" />
                 </button>
@@ -319,14 +359,14 @@ const ProductPage = () => {
                   type="text"
                   value={quantity}
                   readOnly
-                  className={`w-10 md:w-12 h-8 md:h-10 text-center focus:outline-none ${product.stock <= 0 ? 'bg-gray-100' : ''}`}
+                  className={`w-10 md:w-12 h-8 md:h-10 text-center focus:outline-none ${product.stock <= 0 || isStaffLoggedIn ? 'bg-gray-100' : ''}`}
                 />
                 <button
                   onClick={incrementQuantity}
                   className={`w-8 md:w-10 h-8 md:h-10 flex items-center justify-center border-l border-gray-300 text-gray-600 ${
-                    product.stock > 0 ? 'hover:bg-gray-100' : 'opacity-50 cursor-not-allowed'
+                    product.stock > 0 && !isStaffLoggedIn ? 'hover:bg-gray-100' : 'opacity-50 cursor-not-allowed'
                   }`}
-                  disabled={product.stock <= 0}
+                  disabled={product.stock <= 0 || isStaffLoggedIn}
                 >
                   <PlusIcon className="h-3 w-3 md:h-4 md:w-4" />
                 </button>
@@ -335,13 +375,14 @@ const ProductPage = () => {
               <button
                 onClick={handleAddToCart}
                 className={`py-2 px-3 md:px-8 flex-1 ${
-                  product.stock > 0 
+                  product.stock > 0 && !isStaffLoggedIn
                     ? 'bg-[#404040] hover:bg-[#c0a483]' 
                     : 'bg-gray-400 cursor-not-allowed'
                 } text-white uppercase font-semibold transition-colors text-xs md:text-sm`}
-                disabled={product.stock <= 0}
+                disabled={product.stock <= 0 || isStaffLoggedIn}
+                title={isStaffLoggedIn ? 'Purchase disabled for staff members' : ''}
               >
-                {product.stock > 0 ? 'Add to Cart' : 'Out of Stock'}
+                {product.stock > 0 ? (isStaffLoggedIn ? 'Staff Mode' : 'Add to Cart') : 'Out of Stock'}
               </button>
 
               <button
@@ -359,13 +400,14 @@ const ProductPage = () => {
             <button
               onClick={handleBuyNow}
               className={`w-full py-3 ${
-                product.stock > 0 
+                product.stock > 0 && !isStaffLoggedIn
                   ? 'bg-[#c0a483] hover:bg-[#a38b6c]' 
                   : 'bg-gray-400 cursor-not-allowed'
               } text-white uppercase font-semibold mb-6`}
-              disabled={product.stock <= 0}
+              disabled={product.stock <= 0 || isStaffLoggedIn}
+              title={isStaffLoggedIn ? 'Purchase disabled for staff members' : ''}
             >
-              {product.stock > 0 ? 'Buy Now' : 'Out of Stock'}
+              {product.stock > 0 ? (isStaffLoggedIn ? 'Staff Mode' : 'Buy Now') : 'Out of Stock'}
             </button>
 
             <div className="border-t border-gray-200 pt-4 md:pt-6">
@@ -624,6 +666,10 @@ const ProductPage = () => {
                           alt={`Image of ${relatedProduct.name}`}
                           className="w-full h-[180px] md:h-[300px] object-contain relative z-10"
                           effect="blur"
+                          style={{
+                            maxWidth: productImageSettings.width ? `${productImageSettings.width}px` : undefined,
+                            maxHeight: productImageSettings.height ? `${productImageSettings.height}px` : undefined,
+                          }}
                         />
                       </div>
                       <div className="text-center mt-2 md:mt-4">
