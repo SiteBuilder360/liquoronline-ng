@@ -1,6 +1,6 @@
 const nodemailer = require('nodemailer');
 const { adminPasswordResetLinkTemplate } = require('./emailTemplates');
-const { EmailTemplate } = require('../models');
+const { EmailTemplate, SiteCustomization } = require('../models');
 
 // Check if required SMTP settings exist
 if (!process.env.EMAIL_SMTP_USER || !process.env.EMAIL_SMTP_PASS || 
@@ -29,6 +29,32 @@ const transporter = nodemailer.createTransport({
 });
 
 /**
+ * Get the email logo from the database
+ * @returns {Promise<Object>} - The email logo configuration or null if not found
+ */
+const getEmailLogo = async () => {
+  try {
+    console.log('[email.js] Attempting to fetch email logo configuration');
+    const logoConfig = await SiteCustomization.findOne({ section: 'email_logo', active: true });
+    console.log(`[email.js] Email logo config found: ${logoConfig ? 'Yes' : 'No'}`);
+    
+    if (logoConfig && logoConfig.content && logoConfig.content.imageUrl) {
+      return {
+        imageUrl: logoConfig.content.imageUrl,
+        alt: logoConfig.content.alt || 'Email Logo',
+        width: logoConfig.content.width || 150,
+        height: logoConfig.content.height || 60
+      };
+    }
+    
+    return null;
+  } catch (error) {
+    console.error('[email.js] Error fetching email logo:', error);
+    return null;
+  }
+};
+
+/**
  * Get an email template from the database by name
  * @param {string} templateName - The name of the template to retrieve
  * @returns {Promise<Object>} - The template object or null if not found
@@ -52,9 +78,10 @@ const getEmailTemplate = async (templateName) => {
  * Process a template with variables
  * @param {string} template - The HTML template string
  * @param {Object} variables - Object with variable values
+ * @param {Object} emailLogo - Email logo configuration
  * @returns {string} - Processed template with variables replaced
  */
-const processTemplate = (template, variables) => {
+const processTemplate = (template, variables, emailLogo = null) => {
   if (!template) return '';
   
   let processedTemplate = template;
@@ -64,6 +91,26 @@ const processTemplate = (template, variables) => {
     const regex = new RegExp(`{{${key}}}`, 'g');
     processedTemplate = processedTemplate.replace(regex, variables[key]);
   });
+  
+  // Add email logo if available
+  if (emailLogo && emailLogo.imageUrl) {
+    const logoHtml = `<img src="${emailLogo.imageUrl}" alt="${emailLogo.alt}" width="${emailLogo.width}" height="${emailLogo.height}" style="display: block; margin: 0 auto 20px auto;" />`;
+    
+    // Replace {{emailLogo}} placeholder if it exists, otherwise add at the beginning
+    if (processedTemplate.includes('{{emailLogo}}')) {
+      processedTemplate = processedTemplate.replace(/{{emailLogo}}/g, logoHtml);
+    } else {
+      // Add logo at the beginning of the email body (after opening body tag if it exists)
+      if (processedTemplate.includes('<body')) {
+        processedTemplate = processedTemplate.replace(/(<body[^>]*>)/i, `$1\n${logoHtml}`);
+      } else {
+        processedTemplate = logoHtml + processedTemplate;
+      }
+    }
+  } else {
+    // Remove {{emailLogo}} placeholder if no logo is configured
+    processedTemplate = processedTemplate.replace(/{{emailLogo}}/g, '');
+  }
   
   return processedTemplate;
 };
@@ -88,8 +135,11 @@ const sendTemplatedEmail = async (options) => {
       throw new Error(`Email template "${templateName}" not found or inactive`);
     }
     
-    // Process template with variables
-    const htmlContent = processTemplate(templateData.template, variables);
+    // Get email logo configuration
+    const emailLogo = await getEmailLogo();
+    
+    // Process template with variables and logo
+    const htmlContent = processTemplate(templateData.template, variables, emailLogo);
     
     // Use template subject if not overridden
     const emailSubject = subject || templateData.subject;
@@ -144,12 +194,30 @@ const sendResetPasswordEmail = async (email, token) => {
       console.warn('[email.js] Falling back to hardcoded template:', templateError.message);
       console.warn('[email.js] Error details:', templateError);
       
+      // Get email logo for fallback template
+      const emailLogo = await getEmailLogo();
+      
+      // Generate the base template HTML
+      let htmlContent = adminPasswordResetLinkTemplate(resetUrl);
+      
+      // Add email logo to the fallback template
+      if (emailLogo && emailLogo.imageUrl) {
+        const logoHtml = `<img src="${emailLogo.imageUrl}" alt="${emailLogo.alt}" width="${emailLogo.width}" height="${emailLogo.height}" style="display: block; margin: 0 auto 20px auto;" />`;
+        
+        // Add logo at the beginning of the email body
+        if (htmlContent.includes('<body')) {
+          htmlContent = htmlContent.replace(/(<body[^>]*>)/i, `$1\n${logoHtml}`);
+        } else {
+          htmlContent = logoHtml + htmlContent;
+        }
+      }
+      
       // Fallback to hardcoded template
       const mailOptions = {
         from: process.env.EMAIL_SMTP_USER,
         to: email,
         subject: 'Password Reset Request',
-        html: adminPasswordResetLinkTemplate(resetUrl)
+        html: htmlContent
       };
 
       await transporter.sendMail(mailOptions);

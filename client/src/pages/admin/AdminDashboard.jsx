@@ -24,7 +24,8 @@ import {
   UserGroupIcon,
   Bars3Icon,
   XMarkIcon,
-  KeyIcon
+  KeyIcon,
+  PhotoIcon
 } from '@heroicons/react/24/outline';
 import { useAdminAuth } from '../../contexts/AdminAuthContext';
 import { useSalesRepAuth } from '../../contexts/SalesRepAuthContext';
@@ -339,6 +340,12 @@ const AdminDashboard = () => {
                   icon={<BookmarkIcon className="h-5 w-5" />} 
                   label="Top Brands" 
                   active={activeMenu === 'top-brands'} 
+                />
+                <NavItem 
+                  to="/admin/dashboard/product-image-settings" 
+                  icon={<PhotoIcon className="h-5 w-5" />} 
+                  label="Product Images" 
+                  active={activeMenu === 'product-image-settings'} 
                 />
               </div>
               

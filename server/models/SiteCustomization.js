@@ -6,7 +6,7 @@ const siteCustomizationSchema = new mongoose.Schema({
     type: String,
     required: true,
     unique: true,
-    enum: ['logo', 'header', 'banner', 'vintage_collections', 'fine_wines', 'special_deal', 'testimonial_background', 'feature_panels', 'newsletter', 'contact_details']
+    enum: ['logo', 'header', 'banner', 'vintage_collections', 'fine_wines', 'special_deal', 'testimonial_background', 'feature_panels', 'newsletter', 'contact_details', 'email_logo', 'product_image_settings']
   },
   content: {
     type: Schema.Types.Mixed,

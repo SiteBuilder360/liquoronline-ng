@@ -76,6 +76,10 @@ const newsletterRoutes = require('./routes/newsletterRoutes');
 const privacyPolicyRoutes = require('./routes/privacyPolicyRoutes');
 // Import contact routes
 const contactRoutes = require('./routes/contactRoutes');
+// Import recommendation image settings routes
+const recommendationImageSettingsRoutes = require('./routes/recommendationImageSettingsRoutes');
+// Import trending image settings routes
+const trendingImageSettingsRoutes = require('./routes/trendingImageSettingsRoutes');
 // Import email templates loader script
 const ensureEmailTemplates = require('./scripts/loadEmailTemplatesOnStartup');
 
@@ -198,6 +202,8 @@ app.use('/api/carousel-brands', carouselBrandRoutes);
 app.use('/api/newsletter', newsletterRoutes);
 app.use('/api/privacy-policy', privacyPolicyRoutes);
 app.use('/api/contact', contactRoutes);
+app.use('/api/recommendation-image-settings', recommendationImageSettingsRoutes);
+app.use('/api/trending-image-settings', trendingImageSettingsRoutes);
 
 // Cloudflare Turnstile verification (captcha routes removed - using middleware only)
 

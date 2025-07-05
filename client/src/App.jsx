@@ -92,6 +92,7 @@ const TestimonialsManager = lazy(() => import('./pages/admin/TestimonialsManager
 const CategoriesManager = lazy(() => import('./pages/admin/CategoriesManager'));
 const ClientTestimonialsManager = lazy(() => import('./pages/admin/ClientTestimonialsManager'));
 const BrandsManager = lazy(() => import('./pages/admin/BrandsManager'));
+const ProductImageManager = lazy(() => import('./pages/admin/ProductImageManager'));
 const ContactDetailsManager = lazy(() => import('./pages/admin/ContactDetailsManager'));
 const VerifyLoginPage = lazy(() => import('./pages/VerifyLoginPage'));
 const SalesRepManagement = lazy(() => import('./pages/admin/SalesRepManagement'));
@@ -182,7 +183,8 @@ const AdminRoutes = () => (
       <Route path="email-templates/new" element={<EmailTemplateEdit isNew={true} />} />
       <Route path="popular-categories" element={<CategoriesManager />} />
       <Route path="client-testimonials" element={<ClientTestimonialsManager />} />
-      <Route path="top-brands" element={<BrandsManager />} />
+                      <Route path="top-brands" element={<BrandsManager />} />
+                <Route path="product-image-settings" element={<ProductImageManager />} />
       <Route path="contact-details" element={<ContactDetailsManager />} />
       <Route path="users" element={<AnimatedUserManagementPage />} />
       <Route path="newsletter-subscribers" element={<NewsletterSubscribers />} />
