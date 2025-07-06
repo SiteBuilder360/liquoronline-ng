@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import AnimatedSection from '../components/common/AnimatedSection';
 import { CreditCardIcon, CurrencyDollarIcon, DocumentTextIcon, ShieldCheckIcon, CheckCircleIcon } from '@heroicons/react/24/outline';
+import SEOHead from '../components/common/SEOHead';
 
 const FeatureCard = ({ title, description, icon: Icon }) => {
   return (
@@ -96,6 +97,13 @@ const FinancePage = () => {
 
   return (
     <div className="container mx-auto px-4 py-12">
+      <SEOHead
+        title="Interest Free Finance | Liquor Online"
+        description="Get premium spirits today with 0% interest financing. Flexible payment plans of 3, 6, or 12 months. Quick approval with no hidden fees."
+        keywords="interest free finance, payment plans, buy now pay later, liquor financing"
+        url="https://demo.liquoronline.ca/finance"
+        type="website"
+      />
       <AnimatedSection>
         <div className="max-w-4xl mx-auto">
           <h1 className="text-4xl font-bold text-dark mb-6">Interest Free Finance</h1>

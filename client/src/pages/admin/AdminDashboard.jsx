@@ -405,6 +405,16 @@ const AdminDashboard = () => {
               </div>
               
               <div className="py-4">
+                <p className="sidebar-heading px-5 text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2 font-serif">SEO</p>
+                <NavItem 
+                  to="/admin/dashboard/seo-settings" 
+                  icon={<GlobeAltIcon className="h-5 w-5" />} 
+                  label="SEO Settings" 
+                  active={activeMenu === 'seo-settings'} 
+                />
+              </div>
+              
+              <div className="py-4">
                 <p className="sidebar-heading px-5 text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2 font-serif">SETTINGS</p>
                 <NavItem 
                   to="/admin/dashboard/email-templates" 

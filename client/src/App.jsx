@@ -102,6 +102,7 @@ const NewsletterSubscribers = lazy(() => import('./pages/admin/NewsletterSubscri
 const AdminManagement = lazy(() => import('./pages/admin/AdminManagement'));
 const PrivacyPolicyManager = lazy(() => import('./pages/admin/PrivacyPolicyManager'));
 const PrivacyPolicyPage = lazy(() => import('./pages/PrivacyPolicyPage'));
+const SEOSettings = lazy(() => import('./pages/admin/SEOSettings'));
 
 // HOC to wrap pages with animation
 const withPageAnimation = (Component) => (props) => (
@@ -189,6 +190,7 @@ const AdminRoutes = () => (
       <Route path="users" element={<AnimatedUserManagementPage />} />
       <Route path="newsletter-subscribers" element={<NewsletterSubscribers />} />
       <Route path="privacy-policy" element={<PrivacyPolicyManager />} />
+      <Route path="seo-settings" element={<SEOSettings />} />
     </Route>
   </Routes>
 );

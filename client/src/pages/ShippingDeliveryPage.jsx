@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import AnimatedSection from '../components/common/AnimatedSection';
 import { TruckIcon, ClockIcon, GlobeAltIcon, CurrencyDollarIcon, ShieldCheckIcon } from '@heroicons/react/24/outline';
+import SEOHead from '../components/common/SEOHead';
 
 const ShippingInfoCard = ({ title, description, icon: Icon }) => {
   return (
@@ -54,6 +55,13 @@ const ShippingDeliveryPage = () => {
 
   return (
     <div className="container mx-auto px-4 py-12">
+      <SEOHead
+        title="Shipping & Delivery | Liquor Online"
+        description="Fast shipping across Canada. Free shipping on orders $50+. Standard, express, and same-day delivery options available. Adult signature required."
+        keywords="shipping, delivery, fast shipping, free shipping Canada, express delivery"
+        url="https://demo.liquoronline.ca/shipping-delivery"
+        type="website"
+      />
       <AnimatedSection>
         <div className="max-w-4xl mx-auto">
           <h1 className="text-4xl font-bold text-dark mb-6">Shipping & Delivery</h1>

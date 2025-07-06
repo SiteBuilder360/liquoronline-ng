@@ -80,6 +80,7 @@ const contactRoutes = require('./routes/contactRoutes');
 const recommendationImageSettingsRoutes = require('./routes/recommendationImageSettingsRoutes');
 // Import trending image settings routes
 const trendingImageSettingsRoutes = require('./routes/trendingImageSettingsRoutes');
+const seoSettingsRoutes = require('./routes/seoSettingsRoutes');
 // Import email templates loader script
 const ensureEmailTemplates = require('./scripts/loadEmailTemplatesOnStartup');
 
@@ -204,6 +205,62 @@ app.use('/api/privacy-policy', privacyPolicyRoutes);
 app.use('/api/contact', contactRoutes);
 app.use('/api/recommendation-image-settings', recommendationImageSettingsRoutes);
 app.use('/api/trending-image-settings', trendingImageSettingsRoutes);
+app.use('/api/seo-settings', seoSettingsRoutes);
+
+// Dynamic robots.txt route
+app.get('/robots.txt', async (req, res) => {
+  try {
+    const { SEOSettings } = require('./models');
+    const seoSettings = await SEOSettings.findOne();
+    // CLIENT REQUIREMENT: Default to NO search engine visibility
+    // Only enable indexing if database explicitly has indexingEnabled: true
+    const indexingEnabled = seoSettings && seoSettings.indexingEnabled === true;
+    
+    let robotsContent;
+    
+    if (indexingEnabled) {
+      // Allow indexing - use the current robots.txt content
+      robotsContent = `User-agent: *
+Allow: /
+
+# Important pages for SEO
+Allow: /shop
+Allow: /product/*
+Allow: /about
+Allow: /contact
+Allow: /category/*
+Allow: /brand/*
+
+# Block admin and sensitive areas
+Disallow: /admin/
+Disallow: /api/
+Disallow: /checkout
+Disallow: /my-account
+Disallow: /cart
+
+# Sitemap location
+Sitemap: https://demo.liquoronline.ca/sitemap.xml
+
+# Crawl delay (optional)
+Crawl-delay: 1`;
+    } else {
+      // Block indexing - client requirement: disable by default
+      robotsContent = `User-agent: *
+Disallow: /
+
+# Sitemap location (still available but not crawled)
+Sitemap: https://demo.liquoronline.ca/sitemap.xml`;
+    }
+    
+    res.setHeader('Content-Type', 'text/plain');
+    res.send(robotsContent);
+  } catch (error) {
+    console.error('Error serving robots.txt:', error);
+    // Default to blocking indexing on error
+    res.setHeader('Content-Type', 'text/plain');
+    res.send('User-agent: *\nDisallow: /');
+  }
+});
 
 // Cloudflare Turnstile verification (captcha routes removed - using middleware only)
 

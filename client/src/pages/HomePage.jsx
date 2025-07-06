@@ -18,6 +18,7 @@ import OptimizedImage from '../components/common/OptimizedImage';
 import axios from 'axios';
 import BrandShowcase from '../components/home/BrandShowcase';
 import Turnstile from '../components/common/Turnstile';
+import SEOHead from '../components/common/SEOHead';
 
 // Remove direct imports and replace with constants for public image paths
 // This greatly improves load time by avoiding webpack processing
@@ -745,6 +746,13 @@ const HomePage = () => {
 
   return (
     <div className="bg-white">
+      <SEOHead
+        title="Liquor Online - Premium Liquor Store | Wine, Beer & Spirits Delivery Canada"
+        description="Shop premium liquor, wines, and beers online with fast delivery across Canada. Browse our extensive collection of spirits, wine, and beer from top brands."
+        keywords="liquor store online, wine delivery Canada, beer delivery, spirits online, premium liquor, alcohol delivery, liquor online Canada"
+        url="https://demo.liquoronline.ca"
+        type="website"
+      />
 
       {/* Add CSS for the slide-from-bottom animation to be used on non-hero sections */}
       <style jsx="true">{`

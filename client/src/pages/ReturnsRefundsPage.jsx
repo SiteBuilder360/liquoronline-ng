@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import AnimatedSection from '../components/common/AnimatedSection';
 import { ArrowRightIcon, ShieldCheckIcon, TruckIcon, CurrencyDollarIcon, ExclamationTriangleIcon } from '@heroicons/react/24/outline';
+import SEOHead from '../components/common/SEOHead';
 
 const ReturnStep = ({ number, title, description, icon: Icon }) => {
   return (
@@ -38,6 +39,13 @@ const ReturnsRefundsPage = () => {
 
   return (
     <div className="container mx-auto px-4 py-12">
+      <SEOHead
+        title="Returns & Refunds Policy | Liquor Online"
+        description="Learn about our return process and refund policy. 30-day returns on unopened items. Contact customer service for easy returns and refunds."
+        keywords="returns, refunds, return policy, refund policy, customer satisfaction"
+        url="https://demo.liquoronline.ca/returns-refunds"
+        type="website"
+      />
       <AnimatedSection>
         <div className="max-w-4xl mx-auto">
           <h1 className="text-4xl font-bold text-dark mb-6">Returns & Refunds</h1>

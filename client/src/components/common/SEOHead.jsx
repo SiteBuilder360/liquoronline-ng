@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { useSEOSettings } from '../../hooks/useSEOSettings';
 
 const SEOHead = ({ 
   title = "Liquor Online - Premium Liquor Store", 
@@ -10,6 +11,13 @@ const SEOHead = ({
   structuredData = null,
   noindex = false
 }) => {
+  const { seoSettings, loading } = useSEOSettings();
+  
+  // Determine if indexing should be disabled based on database settings
+  // CLIENT REQUIREMENT: Default to NO search engine visibility
+  // Only enable indexing if database explicitly has indexingEnabled: true
+  const shouldDisableIndexing = loading || !seoSettings || !seoSettings.indexingEnabled;
+  const finalNoindex = noindex || shouldDisableIndexing;
   
   useEffect(() => {
     // Update document title
@@ -35,7 +43,7 @@ const SEOHead = ({
     // Update basic meta tags
     updateMetaTag('meta[name="description"]', description);
     updateMetaTag('meta[name="keywords"]', keywords);
-    updateMetaTag('meta[name="robots"]', noindex ? 'noindex, nofollow' : 'index, follow');
+    updateMetaTag('meta[name="robots"]', finalNoindex ? 'noindex, nofollow' : 'index, follow');
     
     // Add additional SEO meta tags
     updateMetaTag('meta[name="author"]', 'Liquor Online');
@@ -122,7 +130,7 @@ const SEOHead = ({
         dynamicStructuredData.remove();
       }
     };
-  }, [title, description, keywords, url, image, type, structuredData, noindex]);
+  }, [title, description, keywords, url, image, type, structuredData, finalNoindex]);
   
   return null; // This component doesn't render anything
 };
