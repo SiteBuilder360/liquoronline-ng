@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { MapPinIcon, PhoneIcon, EnvelopeIcon } from '@heroicons/react/24/outline';
+import SEOHead from '../components/common/SEOHead';
 
 // Import banner images
 import bannerImg from '../assets/images/Banner4.png';
@@ -43,6 +44,13 @@ const PrivateCommercialPage = () => {
 
   return (
     <>
+      <SEOHead
+        title="Private Events & Commercial Services | Liquor Online"
+        description="Professional liquor catering for weddings, parties, and special events in Alberta. Commercial supply for bars, restaurants, and venues."
+        keywords="private events, wedding catering, commercial liquor supply, special events, bars restaurants"
+        url="https://demo.liquoronline.ca/private-commercial"
+        type="website"
+      />
     <div className='font-["Marcellus",_serif]'>
       {/* Hero Banner */}
       <div className="relative bg-black flex items-center justify-center overflow-hidden h-60">

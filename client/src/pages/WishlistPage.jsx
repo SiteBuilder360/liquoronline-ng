@@ -6,6 +6,7 @@ import { useWishlist } from '../context/WishlistContext';
 import { useCart } from '../context/CartContext';
 import { useProducts } from '../context/ProductContext';
 import AnimatedSection from '../components/common/AnimatedSection';
+import SEOHead from '../components/common/SEOHead';
 
 const WishlistPage = () => {
   const { wishlistItems, removeFromWishlist, clearWishlist } = useWishlist();
@@ -83,6 +84,14 @@ const WishlistPage = () => {
 
   return (
     <div className="container mx-auto py-10">
+      <SEOHead
+        title="My Wishlist | Liquor Online"
+        description="Manage your favorite liquor, wine, and spirit selections. Save items for later purchase and track special offers."
+        keywords="wishlist, favorites, save items, liquor wishlist"
+        url="https://demo.liquoronline.ca/wishlist"
+        type="website"
+        noindex={true}
+      />
       {/* <AnimatedSection className=''>
         <div className="mb-8 text-center">
           <h1 className="text-3xl font-bold text-dark mb-2">My Wishlist</h1>

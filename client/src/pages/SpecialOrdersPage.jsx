@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import AnimatedSection from '../components/home/AnimatedSection';
+import SEOHead from '../components/common/SEOHead';
 
 // Import banner images
 import bannerImg from '../assets/images/Banner4.png';
@@ -63,6 +64,13 @@ const SpecialOrdersPage = () => {
 
   return (
     <div>
+      <SEOHead
+        title="Special Orders | Liquor Online"
+        description="Request rare, limited edition, and special allocation liquors. Custom special orders with 35% deposit. Access to exclusive spirits from around the world."
+        keywords="special orders, rare liquor, limited edition, special allocation, custom orders"
+        url="https://demo.liquoronline.ca/special-orders"
+        type="website"
+      />
       {/* Hero Banner */}
       <div className="relative bg-black flex items-center justify-center overflow-hidden h-60">
         <div className="absolute inset-0">

@@ -7,6 +7,7 @@ import { useUserAuth } from '../contexts/UserAuthContext';
 import { GoogleLogin } from '@react-oauth/google';
 import EmailOnlyLogin from '../components/auth/EmailOnlyLogin';
 import Turnstile from '../components/common/Turnstile';
+import SEOHead from '../components/common/SEOHead';
 
 // Import banner image
 import bannerImg from '../assets/images/Slide1.jpg';
@@ -497,6 +498,14 @@ const MyAccountPage = () => {
 
   return (
     <div>
+      <SEOHead
+        title="My Account - Login & Register | Liquor Online"
+        description="Login to your account or create a new account for faster checkout, order tracking, and exclusive offers at Liquor Online."
+        keywords="login, register, account, sign in, create account"
+        url="https://demo.liquoronline.ca/my-account"
+        type="website"
+        noindex={true}
+      />
       {/* Hero Banner */}
       <div className="relative bg-black flex items-center justify-center overflow-hidden">
         <div className="absolute inset-0">

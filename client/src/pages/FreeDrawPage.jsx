@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import GolfVaCay20252psd from '../assets/images/GolfVaCay20252psd.png';
 import { FaFacebook } from 'react-icons/fa';
+import SEOHead from '../components/common/SEOHead';
 
 const FreeDrawPage = () => {
   useEffect(() => {
@@ -12,6 +13,13 @@ const FreeDrawPage = () => {
 
   return (
     <div className="container mx-auto px-4 py-8 max-w-xl">
+      <SEOHead
+        title="VIP Golf Weekend Free Draw | Liquor Online"
+        description="Enter our free VIP Golf Weekend draw for 4 people worth $1250! Multiple ways to enter. Draw date July 1st, 2025. Enter now!"
+        keywords="golf contest, free draw, VIP golf weekend, prize draw, contest"
+        url="https://demo.liquoronline.ca/free-draw"
+        type="website"
+      />
       <div className="bg-white border border-gray-200 shadow-sm">
         {/* Header with entries and days left */}
         <div className="flex justify-between border-b p-4 text-center">

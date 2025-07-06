@@ -4,6 +4,7 @@ import { motion } from 'framer-motion';
 import { TrashIcon, XMarkIcon, MinusIcon, PlusIcon, ShoppingCartIcon } from '@heroicons/react/24/outline';
 import { useCart } from '../context/CartContext';
 import AnimatedSection from '../components/common/AnimatedSection';
+import SEOHead from '../components/common/SEOHead';
 
 const CartPage = () => {
   const { cartItems, cartTotal, updateCartItemQuantity, removeFromCart, clearCart } = useCart();
@@ -49,6 +50,14 @@ const CartPage = () => {
 
   return (
     <div className="container mx-auto px-4 py-10">
+      <SEOHead
+        title="Shopping Cart | Liquor Online"
+        description="Review your cart items and proceed to secure checkout. Fast shipping on premium liquor, wine, and spirits across Canada."
+        keywords="shopping cart, liquor cart, checkout, order review"
+        url="https://demo.liquoronline.ca/cart"
+        type="website"
+        noindex={true}
+      />
       <AnimatedSection>
         <div className="mb-8">
           <h1 className="text-3xl font-bold text-dark mb-2">Your Cart</h1>

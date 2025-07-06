@@ -13,6 +13,7 @@ const SalesRepresentative = require('./SalesRepresentative');
 const NewsletterSubscriber = require('./NewsletterSubscriber');
 const RecommendationImageSettings = require('./RecommendationImageSettings');
 const TrendingImageSettings = require('./TrendingImageSettings');
+const SEOSettings = require('./SEOSettings');
 
 // Define schema for Category
 const categorySchema = new mongoose.Schema({
@@ -79,5 +80,6 @@ module.exports = {
   SalesRepresentative,
   NewsletterSubscriber,
   RecommendationImageSettings,
-  TrendingImageSettings
+  TrendingImageSettings,
+  SEOSettings
 }; 

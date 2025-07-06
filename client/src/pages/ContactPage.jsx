@@ -11,6 +11,7 @@ import { FaMapMarked, FaMapMarker, FaMapMarkerAlt, FaPhoneVolume } from 'react-i
 import { PhoneXMarkIcon } from '@heroicons/react/24/solid';
 import Turnstile from '../components/common/Turnstile';
 import axios from 'axios';
+import SEOHead from '../components/common/SEOHead';
 
 const ContactPage = () => {
   const [formData, setFormData] = useState({
@@ -85,6 +86,13 @@ const ContactPage = () => {
 
   return (
     <div className="container mx-auto  py-12">
+      <SEOHead
+        title="Contact Us | Liquor Online"
+        description="Get in touch with Liquor Online customer service. Call 1-833-306-7355 or visit our Red Deer location for expert advice on liquor, wine, and spirits."
+        keywords="contact, customer service, liquor store Red Deer, phone support, help"
+        url="https://demo.liquoronline.ca/contact"
+        type="website"
+      />
       
         {/* Map */}
         <AnimatedSection delay={0.4} className="">

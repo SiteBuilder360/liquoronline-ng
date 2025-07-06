@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { ChevronDownIcon, ChevronUpIcon } from '@heroicons/react/24/outline';
 import AnimatedSection from '../components/common/AnimatedSection';
+import SEOHead from '../components/common/SEOHead';
 
 const FAQItem = ({ question, answer, isOpen, toggleOpen }) => {
   return (
@@ -144,6 +145,13 @@ const ContactFaqPage = () => {
 
   return (
     <div className="container mx-auto px-4 py-12">
+      <SEOHead
+        title="FAQ & Contact | Liquor Online"
+        description="Find answers to frequently asked questions about orders, shipping, returns, and more. Contact our customer service team for help with your liquor purchases."
+        keywords="FAQ, frequently asked questions, customer service, help, support, contact"
+        url="https://demo.liquoronline.ca/contact-faq"
+        type="website"
+      />
       <AnimatedSection>
         <div className="max-w-4xl mx-auto">
           <h1 className="text-4xl font-bold text-dark mb-6">Contact & FAQ</h1>

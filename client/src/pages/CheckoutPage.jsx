@@ -20,6 +20,7 @@ import { useUserAuth } from '../contexts/UserAuthContext';
 import { toast } from 'react-toastify';
 import { useProducts } from '../context/ProductContext';
 import Turnstile from '../components/common/Turnstile';
+import SEOHead from '../components/common/SEOHead';
 
 // Banner image
 import bannerImg from '../assets/images/Slide1.jpg';
@@ -542,6 +543,14 @@ const CheckoutPage = () => {
 
   return (
     <div>
+      <SEOHead
+        title="Checkout | Liquor Online"
+        description="Complete your order with secure checkout. Fast delivery of premium liquor, wine, and spirits across Canada."
+        keywords="checkout, secure payment, liquor order, fast delivery"
+        url="https://demo.liquoronline.ca/checkout"
+        type="website"
+        noindex={true}
+      />
       {/* Hero Banner */}
       <div className="relative bg-black flex items-center justify-center overflow-hidden">
         <div className="absolute inset-0">
