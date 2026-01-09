@@ -13,7 +13,7 @@
     "copy-excel": "copyfiles -f client/public/products.xlsx server/public"
   },
   "devDependencies": {
-    "concurrently": "^9.2.0",
+    "concurrently": "^9.2.1",
     "copyfiles": "^2.4.1",
     "react-snap": "^1.23.0"
   },
