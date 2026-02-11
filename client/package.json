@@ -20,7 +20,7 @@
     "@react-oauth/google": "^0.12.1",
     "ace-builds": "^1.40.1",
     "aws-sdk": "^2.1692.0",
-    "axios": "^1.8.4",
+    "axios": "^1.13.5",
     "buffer": "^6.0.3",
     "crypto-browserify": "^3.12.1",
     "date-fns": "^4.1.0",
